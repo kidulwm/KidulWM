@@ -25,3 +25,11 @@ udevd_pid=$!
 /usr/bin/udevadm info --export-db > /var/log/kushd-udevd-db.log 2>&1
 
 wait "$udevd_pid"
+rc=$?
+
+# If udevd died (bad caps, a missing helper, a native crash) kushd will respawn
+# this act. Hold the act open for a beat first so a crash loop cannot flood the
+# log — bash builtin delay, the image has no coreutils and no `sleep`.
+exec 9</dev/null
+read -r -t 10 -u 9
+exit "$rc"
