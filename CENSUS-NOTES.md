@@ -1,5 +1,44 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
+# SESSION 2026-11-27 17:26 (bobdotrix) — APP-NODE LAW: SCREENS SOVEREIGN, APPS ARE NODES, MEDIA PAUSES.
+#   Barticus ruled (his words in docs/law/app-node.md): anything on another screen must have ZERO impact
+#   here; all state/pipes per screen, never a generalised pool; on the SAME screen video moves left like a
+#   slide but PAUSES where it was, controls showing, one press resumes, NO autoplay; killing on "another app
+#   opened" is not as good as pausing; NOTHING tears down the WM, every app is its own node, the app has
+#   rights only to itself, pipes scoped not pooled. His Q: does the ktty rule apply to every app? YES — and
+#   the proof is already in the 16:20 hunt: the same crash reproduced with weston-terminal, so ktty was never
+#   special; every toplevel goes through the one Window path and the one detach law.
+#   FROZEN: docs/law/app-node.md (§1 screen sovereignty, §2 app-node rights, §3 nothing tears down the WM,
+#   §4 pipes scoped not pooled, §5 media is a pausing slide) + acceptance tests A-F.
+#   CODE (a5314bf, signed B&B, pushed):
+#     src/core/stage_gate.zig — the gate as a pure rule + 4 tests (other screen / owner screen / unknown /
+#       nothing playing). All 4 pass.
+#     Server.videoOwnsStage + retireVideoOnFocus — every retire door routes through it (keyboard action
+#       router, overview, Escape, focusNext, focusPrev = 5 doors). Quit doors unchanged (card close, stop,
+#       player surface died = 5).
+#     RETIRE != QUIT: videoFullscreenExit(.quit) vs videoFullscreenRetire(.retire). Retire sends kplayd
+#       'pause' and PARKS the session (surface disabled, position kept); enter resumes with 'unpause', no
+#       respawn. BEFORE THIS every retire called videoTeardown -> unparent + close: the movie was KILLED, not
+#       paused — that is the bug Barticus named.
+#     Zombie-hold fences (§4): closing the card closes a parked session too; a parked surface that vanishes
+#       is closed, never left holding kplayd.
+#     keyboard.zig: spawn no longer retires from another screen; focus_output_next removed from the retire
+#       set (it moves the stage AWAY, it does not touch the video's deck).
+#   VERIFIED: 4/4 gate tests; ReleaseSafe 3x open/close + ktty quit = alive, zero AUDIT/SCRUB/segv; two
+#     output headless run (HEADLESS-1 + HEADLESS-2, distinct boxes 0,0 and 1024,0) with 3 cycles + ktty quit
+#     = compositor alive, both outputs intact, zero crash lines.
+#   DEPLOYED 17:25, drive back on ro: /mnt/ksd/usr/local/bin/kidulwm sha256 f1847885c696…20cfd, 8,555,064 B
+#     (ReleaseSafe). ROLLBACK = kidulwm.bak-pre-appnode-20261127 (8,532,336 B). Hash diffs because the
+#     deployed build is ReleaseSafe and zig-out was Debug when hashed at 17:24.
+#   NOT YET PROVEN (needs the real boot — no way to fake a decode path headlessly):
+#     · movie on eDP-1 + ktty on DP-3: movie KEEPS PLAYING (gate never fires — log must show no
+#       "fullscreen exit" line at all when the action is on DP-3);
+#     · same screen: navigation/spawn -> "fullscreen exit — RETIRE (pause at position, session parked)" then
+#       "fullscreen PARKED", kplayd STILL ALIVE, card in deck;
+#     · refocus card: no autoplay; one press -> "fullscreen RESUME — parked stream unpaused".
+#     If a park log is followed by "park failed" the daemon refused the verb and we quit instead (safe path,
+#     but then the resume story needs kplayd attention).
+#
 # SESSION 2026-11-27 17:06 (bobdotrix) — "WE HAVE VISION, THEN THE WM KILLED IT": THE SCRUB WAS THE CRASH.
 #   The 16:20 deck-level fullscreen fix WORKED — first confirmed VISION: kushd-kidulwm.log shows "fullscreen enter —
 #   curtain fading deck to black" -> "fullscreen video revealed", movie played perfectly on eDP-1. Then Barticus opened
