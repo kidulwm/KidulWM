@@ -26,7 +26,7 @@ Cue words (the aliases — Layer 1, kept small):
   gr       GREAT RESET — read order: SYSTEM.md -> KSD-INDEX -> CENSUS-NOTES
   ksd      KidulWM / compositor / system dockets
   kmedia   kmedia / kplayd dockets
-  next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended by the boot-test read 2026-11-28 — amendment awaiting Barticus's word): 1. THE TEARDOWN SEGV — kidulwm dies on toplevel destroy with two apps open (SIGSEGV in libwayland-server after the pre-teardown scrub unlinks foreign listeners). THE BOOT TEST IS DONE and its results are in the docket below (hotplug PASS, fullscreen PASS, TV sound untestable — HDMI drop-in parity-off, kplayd close reasons working). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
+  next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read — amendment awaiting Barticus's word): 1. KTTY IDLE BURN — fix landed (ktty fefa62b), DEPLOY pending to host + drive. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
 SEAT TABLE — ONE PIPE, ONE HOLDER, PAUSE NEVER KILL. LAW LOCKED 2026-11-27, CODE PARKED.
   cue:   ksd
@@ -167,23 +167,32 @@ DONE 2026-11-27 (kmedia 3161a19, `zig build sinkcaps` passes): SINK CAPS — THE
          kplayd sha 514a7ed5…, rollback /usr/local/bin/kplayd.prev-20261127-1241),
          ksound (untouched — gain law is not ours).
 
-THE TEARDOWN SEGV — THE FACE DIES WHEN A WINDOW IS DESTROYED WITH TWO APPS OPEN. (top docket, boot test 2026-11-28)
+KTTY IDLE BURN — THE DOT'S HOVER REVEAL COMMITTED A FULL FRAME FOREVER. (top docket; fix landed, deploy pending)
   cue:   ksd / next
-  why:   Boot A 2026-11-28 died twice (kushd `died kidulwm status=6`), both times with kmedia + ktty open and a
-         toplevel destroyed (id=3 ktty, then id=1 kmedia). Order: `AUDIT destroy: 2 listener(s) STILL LINKED
-         our=false` -> `teardown id=N: 2 residual toplevel listener(s) — scrubbing to survive the wlroots assert`
-         -> `SCRUB destroy: unlinking leftover listener` x2 -> `Segmentation fault at address 0x8` in
-         libwayland-server. The 2026-11-27 pre-teardown scrub turned the wlroots assert into a SEGV; it is a
-         band-aid, not the fix.
-  land:  KidulWM — the toplevel teardown path (detachListeners / destroy handler). The two foreign listeners have
-         their notify fn inside libwayland-server, i.e. they are wlroots/libwayland's own (request_fullscreen and
-         its twin), not ours; the WM must remove ONLY listeners it owns and must not unlink foreign ones. Root
-         cause to find: who attaches them and who fails to remove them before wl_signal destroy.
-  done:  A window closes (any app, with a second app open) and the compositor survives; boot log shows no AUDIT /
-         SCRUB / Segmentation fault lines; the wlroots assert never fires because the list is empty by construction.
-  next:  Reproduce on the host first (kidulwm + ktty + kmedia, kill a window), then deploy and re-run the same
-         three-window close on KSD. The scrub binary stays only as a rollback.
-  klink: KidulWM (toplevel listeners, fullscreenZOrder, placeKplayWindow), /usr/local/bin/kidulwm.bak-pre-teardownscrub-20261127.
+  why:   Barticus: "multiples of ktty in htop, ~10% cpu every time I look". Measured on the host: 21% of a core,
+         ~30 commits/s, zero pty traffic. The present loop asked `dotOpacity() > 0` to decide whether to request
+         another frame, and dotOpacity pins a HOVERED dot at exactly 1.0 — so the predicate was true forever and
+         ktty re-presented a full 1920x1080 shm buffer (memcpy + full-surface damage + commit) at frame rate with
+         nothing on screen changing. Proof by causality: 21% with the pointer in the right-edge 72px activation
+         band, 3% the moment it leaves, 21% the moment it returns. The "multiples" in htop are the process's
+         THREADS (ktty, renderer, io, io-gath, io-read) — never more than one ktty process.
+  land:  ktty fefa62b — Surface.zig: dotFadeInFlight() replaces the opacity>0 test in presentNow. Grab/hover =
+         no animation (a static dot needs one present; enter/leave/scroll already commit); otherwise animate only
+         inside DOT_HOLD_MS + DOT_FADE_MS.
+  done:  DONE on the host: same window, same cursor, ~4% vs 21%. Build: zig build -Dapp-runtime=kidul
+         -Drenderer=cairo -Doptimize=safe (debug env alone is not enough — the default renderer fails with
+         `no field named 'surface' in renderer.opengl.Device.Options`).
+  next:  Deploy to /usr/local/bin/ktty on the host and on the drive (keep .bak-<date>), then confirm a fresh
+         terminal idles at 3-4%. RESIDUAL (separate item): ~17 commits/s survives at rest in BOTH builds — both
+         unhovered binaries read 3-4%, so it predates this fix; suspect cursor blink + full-surface damage.
+  klink: ktty (src/apprt/kidul/Surface.zig bobs-dot), skills: bobs-dot.
+
+THE TEARDOWN SEGV — CLOSED, IT WAS THE SCRUB BUILD (2026-11-28).
+  Verdict: NOT a live bug and not older than two boots. The AUDIT/SCRUB code was an uncommitted experiment; it
+  crashed on ANY window close (wl_signal_emit_mutable moves listeners to a stack list, so unlinking a not-yet-called
+  node poisons the cursor) and killed the compositor twice in the 16:29 boot of 27th. 66a35f1 deleted it, the fixed
+  binary went to the drive at 17:25, and the NEWEST boot (00:23 on 28th) destroyed three toplevels with zero AUDIT,
+  zero SCRUB, zero SEGV. No work to do — do not re-open this docket on the strength of the old log lines.
 
 THE BOOT TEST — PRIORITY #1 (2026-11-27 close). ONE BOOT DECIDES SOUND, HOTPLUG, DP-3 AND FULLSCREEN.
   RESULT 2026-11-28 (logs read, no re-boot needed): HOTPLUG PASS — the newest boot started with eDP-1 only and

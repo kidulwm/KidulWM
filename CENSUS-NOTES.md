@@ -21,12 +21,12 @@
 #   zero-copy present. WHAT IS UNPROVEN: the TV half of audio-sink.md (the HDMI drop-in is STILL parity-off, so no
 #   HDMI sink existed in the graph — sound came out the analog sink); app-node §5 park/resume; the entire seat
 #   table; the entire columns model.
-# THE NEXT ACTION, IN ORDER (proposed, awaiting Barticus's lock): 1. THE TEARDOWN SEGV — kidulwm dies (SIGSEGV in
-#   libwayland-server after the scrub unlinks foreign toplevel listeners) whenever a window is destroyed with two
-#   apps open. This is the blocker; nothing else matters while the face can be killed. 2. HDMI SINK BACK ON
-#   (10-ksd-alsa.conf is named .parity-off) + re-read `audio out ... (sink ... via ...)` on a Kogan boot.
-#   3. kernel.log drain (stops at 181s / 6.8s — blind to HPD). THEN: COLUMNS first cut (ktty multiples + bar counts
-#   + paging), then SEAT TABLE code (parked on the same boot proof).
+# THE NEXT ACTION, IN ORDER (proposed, awaiting Barticus's lock): 1. DEPLOY THE KTTY HOVER FIX (ktty fefa62b, host
+#   + drive, keep .bak). 2. HDMI SINK BACK ON (10-ksd-alsa.conf is named .parity-off) + re-read
+#   `audio out ... (sink ... via ...)` on a Kogan boot. 3. kernel.log drain (stops at 181s / 6.8s — blind to HPD).
+#   4. ktty residual idle redraw (~17 commits/s at rest, both builds). THEN: COLUMNS first cut (ktty multiples + bar
+#   counts + paging), then SEAT TABLE code (parked on the same boot proof). NOTE: the teardown SEGV is NOT a task —
+#   it was the scrub build, deleted in 66a35f1, and the newest boot proves the fix in the field.
 # WHERE THE BRAIN LIVES NOW: SYSTEM.md, GLOSSARY.md, CARD-CENSUS.md, CLONE-ROAD-BACKUP.md, DOCKETS.draft.md
 #   and KSD-INDEX.md have MOVED into KidulWM/docs/ledger/ and are VERSIONED ON CODEBERG. Symlinks remain at
 #   ~/dev so every cue word and old habit still works. Non-git dev trees are tarred to
@@ -34,7 +34,8 @@
 # ============ END CURRENT STATE ============
 #
 # SESSION 2026-11-28 00:45 (bobdotrix) — THE BOOT TEST, READ FROM THE LOGS: HOTPLUG PASSES, FULLSCREEN PASSES,
-#   THE COMPOSITOR SEGFAULTS ON TEARDOWN, AND TV SOUND WAS STRUCTURALLY IMPOSSIBLE (HDMI drop-in still parity-off).
+#   TV SOUND WAS STRUCTURALLY IMPOSSIBLE (HDMI drop-in still parity-off), THE TEARDOWN CRASH TURNED OUT TO BE THE
+#   SCRUB BUILD (already fixed and field-proven), AND KTTY WAS FOUND BURNING A CORE ON HOVER.
 #   THE RECORD, CORRECTED: Barticus remembers the second-last boot as the test. The logs say the LIVE PLUG
 #   happened in the NEWEST boot. Boot A (second-last, ~433s) had DP-3 up at bootcheck in ALL THREE of its
 #   compositor incarnations; boot B (newest, ~164s, the "fudged reboot") booted with eDP-1 ONLY and created DP-3
@@ -65,20 +66,38 @@
 #     Two real ones: `reason=new_open (live)` then `Connection to tcp://i.mjh.nz:443 failed: Network is unreachable`
 #     (no network at boot), and the deliberate `STANDBY assertion failed: renderD fd survived video close —
 #     exit(1) to respawn clean` (kushd reseated kplayd afterwards).
-#   NEW BLOCKER — THE COMPOSITOR SEGFAULTS ON TOPLEVEL TEARDOWN (boot A died twice, kushd `died kidulwm status=6`).
-#     Both times with kmedia + ktty open and a toplevel destroyed (id=3 ktty, then id=1 kmedia): `AUDIT destroy: 2
-#     listener(s) STILL LINKED our=false`, then the pre-teardown SCRUB unlinked those two FOREIGN listeners, then
-#     `Segmentation fault at address 0x8` inside libwayland-server. The scrub band-aid turned the wlroots assert
-#     into a SEGV — it is not the fix. The listeners are wlroots/libwayland owned (notify fn resolves inside
-#     libwayland-server), so the WM must not unlink them: find who attaches request_fullscreen (and its twin) and
-#     who fails to remove it, and make the WM remove ONLY listeners it owns.
+#   THE CRASH, RE-CLASSIFIED (bobdotrix, same session — my first read over-called it as a live blocker): the
+#     teardown SEGV is the SCRUB BUILD, and that build is no longer on the drive. 66a35f1 "window: delete the
+#     teardown listener scrubs — they were the crash" deleted the AUDIT/SCRUB code, and the binary at
+#     /usr/local/bin/kidulwm (mtime 27th 17:25, sha f1847885…, identical to ~/dev/KidulWM/zig-out/bin/kidulwm)
+#     contains NO "SCRUB destroy" / "AUDIT destroy" / "STILL LINKED" strings at all. TIMELINE BY WALLCLOCK:
+#     pipewire.log boot starts are 13:01, 13:41, 15:17, 16:03, 16:29 (27th) and 00:23 (28th); the scrub backup is
+#     16:16 and the fix build 17:24 — so the ONLY boot between them is 16:29, and 16:29 IS the second-last boot
+#     (the one whose compositor blocks print AUDIT/SCRUB and die at 0x8 twice). The newest boot (00:23) ran the
+#     fixed binary and destroyed THREE toplevels (ids 1, 2, 3) with zero AUDIT, zero SCRUB, zero SEGV. FIX
+#     DEPLOYED AND FIELD-PROVEN. Barticus's memory — "a major crash a few boots ago, thought we fixed that" — is
+#     exactly right. Nothing to get at here. (For the record: the 0x0 SEGVs in blocks 10-14 are a DIFFERENT crash
+#     in the cb643e7-era build, and the 16 old assert deaths are a third era; neither is this.)
+#   NEW FINDING — KTTY BURNS A CORE ON HOVER (bobs-dot). "Multiples of ktty in htop" = the THREADS of ONE process
+#     (ktty, renderer, io, io-gath, io-read); only one ktty was running. The burn: the present loop asked
+#     `dotOpacity() > 0` to decide whether to request another frame, but a hovered dot is pinned at exactly 1.0 by
+#     dotOpacity's own reveal rule, so ktty re-presented a full 1920x1080 shm buffer (memcpy + full-surface damage
+#     + commit) at frame rate with nothing on screen changing. Measured on the host: 21% of a core (~30 commits/s,
+#     zero pty traffic) with the pointer in the right-edge 72px activation band, 3% the moment it leaves, 21% the
+#     moment it returns — the trigger is the hover reveal, not the terminal. FIXED in ktty fefa62b
+#     (dotFadeInFlight: animate only inside DOT_HOLD_MS+DOT_FADE_MS and only when not hovered/grabbed); the same
+#     window under the same cursor now sits at ~4%. NOT DEPLOYED — the ~/dev/ktty zig-out build
+#     (-Dapp-runtime=kidul -Drenderer=cairo -Doptimize=safe) replaces /usr/local/bin/ktty on host + drive on
+#     Barticus's word. RESIDUAL, separate and smaller: ~17 commits/s at idle survives in BOTH builds (both
+#     unhovered binaries read ~3-4%) — next ktty item, likely cursor blink + full-surface damage.
 #   ALSO FOUND: kernel.log drain stops early — boot A's segment ends at 181s (session ran 433s), the newest boot's
 #     at 6.8s. We are blind to i915 HPD exactly where hotplug lives; the drain needs fixing before the next HPD
 #     question. And libinput refuses 9 devices at every compositor start (`Failed to add input device
 #     /dev/input/event6..14`) while others attach — a kudev perms/order gap, not a wlroots bug.
-#   PROPOSED ORDER (awaiting Barticus): 1. THE TEARDOWN SEGV (blocker — any session with two apps open kills the
-#     WM). 2. HDMI SINK BACK ON (restore the drop-in, or let kudev+wireplumber build it dynamically) and re-read
-#     `audio out ... (sink ... via ...)` on a Kogan boot. 3. kernel.log drain. Then COLUMNS as planned.
+#   NEXT (proposed, awaiting Barticus): 1. DEPLOY THE KTTY FIX (host + drive, keep .bak) and verify a fresh
+#     terminal idles at ~3-4%. 2. HDMI SINK BACK ON (restore the drop-in, or let kudev+wireplumber build it
+#     dynamically) and re-read `audio out ... (sink ... via ...)` on a Kogan boot. 3. kernel.log drain.
+#     4. ktty residual redraw. Then COLUMNS as planned, then SEAT TABLE.
 #
 # SESSION 2026-11-27 21:20 (bobdotrix) — CLOSE-OUT: EVERYTHING PUSHED, THE BRAIN IN GIT, ORDER LOCKED.
 #   kmedia was the only dirty repo and it was 7 commits ahead: pushed 90aa00d..3161a19 (8 commits) — sink
