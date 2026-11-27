@@ -1,6 +1,6 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
-# ============ CURRENT STATE — READ THIS FIRST (2026-11-27 21:20) ============
+# ============ CURRENT STATE — READ THIS FIRST (2026-11-28 00:45) ============
 # WHAT IS LOCKED (docs/law/):
 #   seat-table.md  the pipes. SEAT (screen+sound, a movie) / EAR (sound only, music) / NOTHING (silent app
 #                  holds neither). Latest USER press wins; the seat is a pair; a blink DIPS, a take PAUSES;
@@ -16,15 +16,69 @@
 # WHAT IS BUILT AND PUSHED: kmedia @ 3161a19 — player read-error EOF fix, sink caps (EDID), library wall
 #   re-cut, music backgrounds, TV ordering, kplayd close reasons. `zig build sinkcaps` GREEN.
 #   ALL REPOS CLEAN AND 0 AHEAD at close (codeberg). Deployed to the drive, NOT boot-verified.
-# WHAT IS UNPROVEN: the TV half of audio-sink.md; app-node §5 park/resume; the entire seat table; the entire
-#   columns model.
-# THE NEXT ACTION, IN ORDER: 1. THE BOOT TEST (docket #1 — five checks, in the docket). 2. COLUMNS first cut
-#   (ktty multiples + bar counts + paging). 3. SEAT TABLE code (parked on the same boot proof).
+# WHAT IS PROVEN (boot 2026-11-28, logs read): hotplug of the USB-C display works at runtime (new output created
+#   mid-session, no restart); video fullscreen enter/reveal/exit works; playback ran ~394s continuous with VA-API
+#   zero-copy present. WHAT IS UNPROVEN: the TV half of audio-sink.md (the HDMI drop-in is STILL parity-off, so no
+#   HDMI sink existed in the graph — sound came out the analog sink); app-node §5 park/resume; the entire seat
+#   table; the entire columns model.
+# THE NEXT ACTION, IN ORDER (proposed, awaiting Barticus's lock): 1. THE TEARDOWN SEGV — kidulwm dies (SIGSEGV in
+#   libwayland-server after the scrub unlinks foreign toplevel listeners) whenever a window is destroyed with two
+#   apps open. This is the blocker; nothing else matters while the face can be killed. 2. HDMI SINK BACK ON
+#   (10-ksd-alsa.conf is named .parity-off) + re-read `audio out ... (sink ... via ...)` on a Kogan boot.
+#   3. kernel.log drain (stops at 181s / 6.8s — blind to HPD). THEN: COLUMNS first cut (ktty multiples + bar counts
+#   + paging), then SEAT TABLE code (parked on the same boot proof).
 # WHERE THE BRAIN LIVES NOW: SYSTEM.md, GLOSSARY.md, CARD-CENSUS.md, CLONE-ROAD-BACKUP.md, DOCKETS.draft.md
 #   and KSD-INDEX.md have MOVED into KidulWM/docs/ledger/ and are VERSIONED ON CODEBERG. Symlinks remain at
 #   ~/dev so every cue word and old habit still works. Non-git dev trees are tarred to
 #   /mnt/sda_backup/ksd-dev/2026-11-27/dev-nongit-trees.tar.gz (29M).
 # ============ END CURRENT STATE ============
+#
+# SESSION 2026-11-28 00:45 (bobdotrix) — THE BOOT TEST, READ FROM THE LOGS: HOTPLUG PASSES, FULLSCREEN PASSES,
+#   THE COMPOSITOR SEGFAULTS ON TEARDOWN, AND TV SOUND WAS STRUCTURALLY IMPOSSIBLE (HDMI drop-in still parity-off).
+#   THE RECORD, CORRECTED: Barticus remembers the second-last boot as the test. The logs say the LIVE PLUG
+#   happened in the NEWEST boot. Boot A (second-last, ~433s) had DP-3 up at bootcheck in ALL THREE of its
+#   compositor incarnations; boot B (newest, ~164s, the "fudged reboot") booted with eDP-1 ONLY and created DP-3
+#   mid-session. Either way both boots are wins; only the attribution moves.
+#   CHECK 1 FULLSCREEN — PASS. Boot A: `client fullscreen -> FULL` -> kplayd toplevel classified id=2 (no deck/
+#     chrome/focus) -> `fullscreen enter — curtain fading deck to black` -> `scanout candidate — disabling
+#     overlay_tree (fullscreen video)` -> `fullscreen video revealed`; exit logged `fullscreen exit -> torn down
+#     (card persists) -> exited`. The 86acfc2a order fix is LIVE on the drive.
+#   CHECK 2 TV SOUND — NOT TESTED, and could not be: /etc/pipewire/pipewire.conf.d/10-ksd-alsa.conf is still
+#     renamed `.parity-off`, so the graph has NO HDMI sink (streamwatch census lists only
+#     alsa_output.pci-...analog-stereo). Audio DID flow: kplayd `audio out 2ch (sink 2ch via edid, source 6ch)`,
+#     PCM RUNNING on 780/781 ticks, hw_ptr to 18,932,056 frames (~394s of continuous playback, no early close) —
+#     but through the ANALOG sink, not the Kogan. ksound never reaches STREAMING(4): ZERO occurrences in the whole
+#     log; only the appear->uncork->cork->gone churn on stream 53 (kmedia), roughly every 10s. Every compositor
+#     start logs `kmedia: stream connect failed: pw_stream_connect rc=-112 (Host is down)` (face connects before
+#     pipewire is up and never retries); boot B added 6x `pw_context_connect failed` from ksound's watcher.
+#   CHECK 3 TV HOTPLUG — PASS, and it is the thing he felt. Boot B bootcheck = ONE output (eDP-1, 8 keyboards);
+#     mid-session the WM logged `output DP-3 3840px wide -> scale 2`, `new output DP-3 3840x2160 scale=2
+#     phys=620x350mm`, `placed via addAuto (no declared position)`, `output added to layout`, box=1920,0 — no
+#     restart, no reload, no crash, then `UserHome summoned` on it. Independent corroboration: kushd re-claimed the
+#     DRM nodes at 49.7/49.8s and kudev added USB input devices (event15/16/19) at the same moment. THE KUDEV
+#     PARITY RIG IS THE REASON: libudev hotplug is real on KSD now. DP-3 negotiated 3840x2160@30 (DP-alt lane) —
+#     correct picture at half rate; cable/mode worth a look later, not a defect.
+#   CHECK 4 DP-3 RENDERED/FREEZE — NOT FROZEN. Rendered climbs on damage: boot A 0->734; boot B after the plug
+#     0->26, idle at 26 (correct for a static second screen), then 28/31 when he touched it. The old "DP-3 frozen"
+#     reading was static-screen idleness, not a dead output.
+#   CHECK 5 KPLAYD CLOSE REASON — the instrument works: isDone pos/dur, client_close, new_open(file/live) all seen.
+#     Two real ones: `reason=new_open (live)` then `Connection to tcp://i.mjh.nz:443 failed: Network is unreachable`
+#     (no network at boot), and the deliberate `STANDBY assertion failed: renderD fd survived video close —
+#     exit(1) to respawn clean` (kushd reseated kplayd afterwards).
+#   NEW BLOCKER — THE COMPOSITOR SEGFAULTS ON TOPLEVEL TEARDOWN (boot A died twice, kushd `died kidulwm status=6`).
+#     Both times with kmedia + ktty open and a toplevel destroyed (id=3 ktty, then id=1 kmedia): `AUDIT destroy: 2
+#     listener(s) STILL LINKED our=false`, then the pre-teardown SCRUB unlinked those two FOREIGN listeners, then
+#     `Segmentation fault at address 0x8` inside libwayland-server. The scrub band-aid turned the wlroots assert
+#     into a SEGV — it is not the fix. The listeners are wlroots/libwayland owned (notify fn resolves inside
+#     libwayland-server), so the WM must not unlink them: find who attaches request_fullscreen (and its twin) and
+#     who fails to remove it, and make the WM remove ONLY listeners it owns.
+#   ALSO FOUND: kernel.log drain stops early — boot A's segment ends at 181s (session ran 433s), the newest boot's
+#     at 6.8s. We are blind to i915 HPD exactly where hotplug lives; the drain needs fixing before the next HPD
+#     question. And libinput refuses 9 devices at every compositor start (`Failed to add input device
+#     /dev/input/event6..14`) while others attach — a kudev perms/order gap, not a wlroots bug.
+#   PROPOSED ORDER (awaiting Barticus): 1. THE TEARDOWN SEGV (blocker — any session with two apps open kills the
+#     WM). 2. HDMI SINK BACK ON (restore the drop-in, or let kudev+wireplumber build it dynamically) and re-read
+#     `audio out ... (sink ... via ...)` on a Kogan boot. 3. kernel.log drain. Then COLUMNS as planned.
 #
 # SESSION 2026-11-27 21:20 (bobdotrix) — CLOSE-OUT: EVERYTHING PUSHED, THE BRAIN IN GIT, ORDER LOCKED.
 #   kmedia was the only dirty repo and it was 7 commits ahead: pushed 90aa00d..3161a19 (8 commits) — sink
