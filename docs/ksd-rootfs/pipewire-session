@@ -1,18 +1,74 @@
 #!/bin/bash
 # pipewire-session — the audio organ's launcher (bill: pipewire -> THIS).
 #
-# kushd's bill seats one exe per act. The audio organ needs two one-shot jobs
+# kushd's bill seats one exe per act. The audio organ needs one-shot jobs
 # before/around pipewire that KSD has no init to run:
 #   ksd-mixer-init     restore a sane mixer (no udev -> nothing ever runs
 #                      alsactl restore; the codec keeps the BIOS's amps)
-#   ksd-audio-census   dump the graph 8s in (KSD ships no pw-cli/pw-dump)
-# Both log to /var/log. Then exec pipewire so the act's pid, uid, groups and
-# kushd's respawn-on-death semantics are exactly what they were before.
+#   ksd-audio-census   dump the graph 8s in
+#   ksd-streamwatch    the crackle instrument (pile-up + DAC occupancy)
+# Then exec pipewire so the act's pid, uid, groups and kushd's respawn-on-death
+# semantics are exactly what they were before.
 #
-# Bash builtins only — the image has no coreutils, so no `sleep`: the delay is
-# `read -t` on /dev/null.
-PATH=/usr/local/bin
+# 2026-11-27 15:55 (bobdotrix, Barticus at the bench) — TWO DEFECTS FIXED HERE:
+#
+#  1. `read -r -t 8 -u 9 </dev/null` IS NOT A DELAY. /dev/null returns EOF
+#     immediately, so the census ran at 1.3s on every boot ("census 1.30s
+#     uptime", four times in the log) and — worse — the same idiom inside
+#     ksd-streamwatch turned that loop into a ~300 Hz `pw-cli` fork storm
+#     (41,700 pipewire clients per boot, a 62 MB log, fans at full).
+#     /usr/bin/sleep now ships in the image. NEVER use `read -t` on /dev/null.
+#
+#  2. THE JACK. ksd-mixer-init runs BEFORE pipewire, then ACP applies its own
+#     route and switches the headphone pin OFF — last boot, 40 ms after init:
+#     Speaker 87 [100%] [on], Headphone 0 [0%] [off]. With the GENERIC codec
+#     parser the jack never reports to ACP, so ACP never selects
+#     analog-output-headphones: sound comes out of the laptop speakers and the
+#     jack is dead. The hold below re-asserts the headphone amp AFTER
+#     wireplumber has configured the card, so the jack plays.
+#     It is a HOLD, not a router: the real owner is ACP the day the vendor codec
+#     ships (snd-hda-codec-alc269 + snd-hda-codec-realtek-lib are both already
+#     =m in the 7.2.14 build). Delete this block when the jack switches itself.
+#     Hardware stays pinned at unity on purpose: ksound is the only loudness
+#     governor (sound.md). ACP mirrors the sink volume onto the hardware Master,
+#     so a -23 dB Master is a soft box no matter what software thinks.
+PATH=/usr/local/bin:/usr/bin:/bin
+JHOLD=/var/log/kushd-jackhold.log
+
 [[ -x /usr/local/bin/ksd-mixer-init ]] && /usr/local/bin/ksd-mixer-init
 [[ -x /usr/local/bin/ksd-streamwatch ]] && /usr/local/bin/ksd-streamwatch &
-( exec 9</dev/null; read -r -t 8 -u 9; /usr/local/bin/ksd-audio-census ) &
+( sleep 8; /usr/local/bin/ksd-audio-census ) &
+
+# jack hold — wireplumber needs a couple of seconds to build the card/routes;
+# re-assert for ~12 s, then stop for good and leave the mixer alone.
+(
+    sleep 3
+    first=1
+    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+        if ((first)); then
+            {   read -r up _ < /proc/uptime
+                printf '=== jackhold start %ss\n' "$up"
+                for c in Master Speaker Headphone "Auto-Mute Mode"; do
+                    printf -- '--- before: %s\n' "$c"
+                    amixer -c0 sget "$c" 2>&1
+                done
+            } >>"$JHOLD" 2>&1
+        fi
+        amixer -c0 sset "Auto-Mute Mode" Disabled >/dev/null 2>&1
+        amixer -c0 sset Master 100% unmute       >/dev/null 2>&1
+        amixer -c0 sset Speaker 100% unmute      >/dev/null 2>&1
+        amixer -c0 sset Headphone 100% unmute    >/dev/null 2>&1
+        amixer -c0 sset PCM 100% unmute          >/dev/null 2>&1
+        if ((first)); then
+            for c in Master Speaker Headphone; do
+                printf -- '--- after: %s\n' "$c"
+                amixer -c0 sget "$c" 2>&1
+            done >>"$JHOLD" 2>&1
+            printf '=== jackhold holding (pin held live; ACP owns the route)\n' >>"$JHOLD"
+        fi
+        first=0
+        sleep 1
+    done
+) &
+
 exec /usr/bin/pipewire

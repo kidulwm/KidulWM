@@ -35,35 +35,48 @@ printf '=== watch start %ss (pw-cli census; pcm occupancy heartbeat)\n' "$up"
 last=-1
 tick=0
 while :; do
-    exec 9</dev/null; read -r -t 2 -u 9
+    # THE TICK MUST BLOCK. `read -r -t 2 -u 9 </dev/null` returns EOF at once, so
+    # the "2s" wait was 0 and this loop ran ~300 Hz forking pw-cli every pass
+    # (41,700 pipewire clients per boot, 62MB log, fans at full). /usr/bin/sleep
+    # now ships in the image; if it is ever removed this loop must fail closed,
+    # not spin.
+    sleep 0.5 2>/dev/null || sleep 1 2>/dev/null || {
+        printf '=== FATAL: no sleep binary — refusing to busy-loop\n'
+        exit 1
+    }
     tick=$((tick + 1))
     read -r up _ < /proc/uptime
 
-    out=$(pw-cli ls Node 2>&1)
-    cnt=0
-    while IFS= read -r l; do
-        case $l in
-            *'media.class = "Stream/Output/Audio"'*) cnt=$((cnt + 1));;
-        esac
-    done <<<"$out"
-
-    # ── 1. stream census: full node dump on change, or while piled up ──────
-    if ((cnt != last)) || ((cnt > 1)); then
-        last=$cnt
-        printf '=== %ss  sink-inputs=%d\n' "$up" "$cnt"
+    # the census FORKS pw-cli — it is the expensive half. Run it at 0.5 Hz, not
+    # on every tick. The DAC trace below stays at 2 Hz, which is what the
+    # underrun/overflow question actually needs.
+    if ((tick % 4 == 0)); then
+        out=$(pw-cli ls Node 2>&1)
+        cnt=0
         while IFS= read -r l; do
             case $l in
-                *'id '*', type PipeWire:Interface:Node'*|\
-                *'node.name = '*|\
-                *'media.class = '*|\
-                *'application.name = '*|\
-                *'application.process.binary = '*|\
-                *'media.name = '*|\
-                *'media.role = '*|\
-                *'object.serial = '*)
-                    printf '  %s\n' "$l";;
+                *'media.class = "Stream/Output/Audio"'*) cnt=$((cnt + 1));;
             esac
         done <<<"$out"
+
+        # ── 1. stream census: full node dump on change, or while piled up ──
+        if ((cnt != last)) || ((cnt > 1)); then
+            last=$cnt
+            printf '=== %ss  sink-inputs=%d\n' "$up" "$cnt"
+            while IFS= read -r l; do
+                case $l in
+                    *'id '*', type PipeWire:Interface:Node'*|\
+                    *'node.name = '*|\
+                    *'media.class = '*|\
+                    *'application.name = '*|\
+                    *'application.process.binary = '*|\
+                    *'media.name = '*|\
+                    *'media.role = '*|\
+                    *'object.serial = '*)
+                        printf '  %s\n' "$l";;
+                esac
+            done <<<"$out"
+        fi
     fi
 
     # ── 2. DAC occupancy: every tick while a stream exists ─────────────────

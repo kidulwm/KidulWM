@@ -1,6 +1,30 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # SESSION 2026-11-27 15:17 BOOT (bobdotrix, GSI) — "SOFT & ONLY ON THE LAPTOP / FANS SCREAMING / STILL NO VISION"
+#   >>> DEPLOYED 15:58, DRIVE BACK ON ro — PLANNER RUN SO THE CODE IS FIXED, NOT THE SYMPTOM:
+#   (1) LOOP KILLED. ksd-streamwatch tick = `read -r -t 2 -u 9 </dev/null` = EOF at once
+#       = ~300 Hz + a pw-cli fork per pass ("read -t is not a sleep"). Rewritten to a real
+#       `sleep 0.5` (fail-closed if the binary is ever missing) with the pw-cli census at
+#       0.5 Hz and the DAC trace at 2 Hz. /usr/bin/sleep (host copy, glibc 2.44 == image
+#       glibc 2.44, PROVEN by chroot: `chroot /mnt/ksd /usr/bin/sleep 0.2` exits 0).
+#       Measured on the host with the deployed file: 3 s run = 5 ticks, 1 census (was ~900/900).
+#       pipewire-session's `read -t 8` census delay was the same bug (census at 1.30s every
+#       boot) — now `sleep 8`. Nothing fan/thermal/power-saver was touched: the fans come on
+#       because the code was looping (Barticus law, 15:52).
+#   (2) JACK HELD LIVE (interim, ACP still owns the route). ksd-mixer-init runs BEFORE
+#       pipewire; ACP then switches the headphone pin off 40 ms later. pipewire-session now
+#       spawns a 12 s "jack hold" that re-asserts Auto-Mute Disabled + Master/Speaker/
+#       Headphone/PCM at unity AFTER wireplumber builds the card, and records before/after in
+#       /var/log/kushd-jackhold.log (0666). Hardware pinned at unity per sound.md — ACP mirrors
+#       the sink volume onto Master, and that is where the -23 dB came from.
+#       The HOLD retires when the vendor codec ships; it is not a router and must not grow.
+#   Source of truth for both: KidulWM/docs/ksd-rootfs/{ksd-streamwatch,pipewire-session}.
+#   Verified after deploy: repo sha == image sha for both files; `bash -n` clean under the
+#   IMAGE's bash; /mnt/ksd remounted ro.
+#   NOT DONE ON PURPOSE (needs a Barticus cue): the ALC295 vendor codec. Both modules are =m
+#   in ~/dev/ksd-kernel/linux-7.2.14 (snd-hda-codec-realtek-lib, snd-hda-codec-alc269) and are
+#   BUILT now, but generic is =y so it owns the codec at probe; loading the module needs a
+#   codec unbind/rebind (sysfs hdaudio bus) or a kernel config flip. Deferred, not lost.
 #   FOUR FAULTS. THREE ARE NAMED BY THE LOGS AND ONE IS OURS TO INSTRUMENT. Read in this order:
 #   (1) THE HEADPHONE JACK: WE HAVE NO SWITCHER, AND THE HOST PROVES IT IS A MISSING CODEC DRIVER.
 #       KSD: `snd_hda_codec_generic hdaudioC0D0: autoconfig for Generic`  (kernel.log, every boot)
