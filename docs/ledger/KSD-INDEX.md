@@ -1,0 +1,123 @@
+# KSD INDEX — the whole system at a glance
+
+This is the map. Read it before working. If a doc is not listed here it is
+either ARCHIVE (retired, git-history only) or UNCLAIMED (flag it — it is
+either promoted into the map or archived). SYSTEM.md is the arbiter; this
+index says WHERE everything lives and what STATE it is in.
+
+## The anti-staleness rule (why this map is worth keeping)
+
+Every doc has exactly one ROLE. A doc's lifecycle is decided the moment it is
+created, and it RETIRES when that role ends — it does not accumulate.
+
+  law       frozen truth; changes only by an explicit lock decision.
+  ledger    live running state; the countdown, not the diary.
+  handoff   the session bridge; RECYCLED each relog, never appended.
+  reference stable knowledge (commands, geometry, secrets map).
+  skill     one procedural topic per file (lives in ~/.hermes/.../skills).
+  docket    one open work item (cue/why/klink/done); lives in DOCKETS.draft.md,
+            priority-ordered; RETIRES (archive) when done.
+  archive   retired; git history is the record; never duplicated.
+
+Staleness signal: any doc that is not a `law` and has not been touched in
+several sessions is STALE — archive it. The index is re-verified at the start
+of each reset session (read SYSTEM.md + this page, reconcile the STALE rows).
+
+## The Brain — layer map (docs/law/brain.md)
+
+Layers are the LOAD ORDER the brain touches them; a doc's ROLE says WHERE it
+lives, its LAYER says WHEN it loads.
+
+  Layer 1  INDEX         MEMORY.md (pointers) + doc/skill NAMES   — always on
+  Layer 2  ORCHESTRATOR  KSD-INDEX.md + SKILL-INDEX (router maps)
+  Layer 3  SENSE         vocabulary-law + design-language + every law's "why"
+  Layer 4  LANDSCAPE     SYSTEM.md (all) + per-tentacle HANDOFF/CENSUS (zoom)
+  Layer 5  RESOURCE      skills (known-best-way) + web (truth-of-the-time)
+
+## The tier shape
+
+  SYSTEM.md            the constitution (I1-I7, phase order). Arbiter.
+  THIS PAGE            the map + lifecycle + STALE list.
+  DOCKETS.draft.md     the dockets (open work, priority-ordered).
+  CARD-CENSUS.md       the cut-map (card -> word rename; retires after cuts).
+  docs/law/*           frozen truth (one law per concern; no duplicates).
+  docs/ledger/*        the constitution + ledgers, VERSIONED (SYSTEM.md, GLOSSARY, CARD-CENSUS, DOCKETS, this page, CLONE-ROAD-BACKUP; symlinks at ~/dev keep every cue word working).
+  docs/design/*        drafts and reasoning records — never build from a draft, only from a law.
+  CENSUS-NOTES.md      the ledger (live position + process laws).
+  HANDOFF.md           the bridge (recycled, not a diary).
+  skills/*             procedural how-to; only load-bearing references.
+  docs/archive/        everything retired.
+
+## INDEX — load-bearing docs by state
+
+  LIVE / ARBITER
+    /home/dad/dev/SYSTEM.md               law     I1-I7 + phase order (the one truth)
+
+  LIVE / LAWS (KidulWM/docs/law/)
+    godcodemode.md                        law     LOCKED — slide protocol + kslate + scanout-by-default (folded render-path.md)
+    screens.md                            law     Boss/slaves/pack + screen geometry
+    daily-driver.md                       law     GRUB + sddm kept; niri = escape hatch
+    kplay.md                              law     kplayd = the player; clock is Player.zig
+    licensing.md                          law     license posture (with licensing-todo.md)
+    documentation.md                      law     THE note-taking law (roles + lifecycle) — this index's parent
+    power-states.md                       law     LOCKED — boot ladder + power states (foundation: knetd; vault=cold; kboot=the usher's handoff, kboot->kbuggerOff; recovery path lives BELOW the thing it recovers)
+    kboot.md                              law     LOCKED 2026-10-04 — kboot is SYSTEM-WIDE: one boot stage, three machine-class branch points; mounts+loads+starts foundation, FORKS kushd (never exec — kboot stays PID 1, kushd is its child; recovery law holds); grub init= is emergency only
+    verified-boot.md                      law     LOCKED 2026-10-04 — verified boot + fallback policy: dm-verity(base)+fs-verity/IMA(executables); THREE failures THREE responses (integrity=auto-fallback, authenticity=fail-closed, authorization=fail-closed); warning rides the mouth, below the thing it recovers
+    crypto.md                             law     LOCKED — E2E substrate + kidulKey root of trust (one substrate, three consumers)
+    cold-storage.md                       law     LOCKED — the vault is cold storage, not a resident daemon
+    dom0.md                               law     LOCKED — we ARE dom0; network does NOT live in the trust core (knetd = caged sys-net brig); "colder than Qubes" = the vault
+    input-trust.md                        law     LOCKED — the seat admits input devices by proof, not presence; seeds on the devices, vault is cold; auth gate below seatd; keycombo.map pre-settings; remote = fallback getty's hand
+    starship.md                           law     LOCKED — StarShipKidul is the ship; the theatre is its UPPER LEVEL (sheltered, not the weather top deck); sea/sky boundaries; trust grades bridge/wardroom/deck/quarters/brig; kushd = first-mate/usher joint
+    host-parity.md                        law     CUT 2026-11-27 (Barticus) — the CachyOS host is the REFERENCE IMPLEMENTATION; systemd->kushd is the ONLY intended variable; a divergence is a PORT DEFECT found by DELTA CENSUS, never by re-deriving player theory. Census: versions/compositor/player/env/logs PARITY; session bus + device events MISSING; default sink + mixer restore WORKAROUNDS; hotplug MISSING; network-at-boot UNKNOWN. Withdrew the pacer + P010 theories. Companion rig: docs/ksd-rootfs/kudev-session + deploy-udev-rig.sh
+    columns.md                            law     LOCKED 2026-11-27 — FLOW vs DECK: one column per open instance grouped by app; the bar is the index (one pill per app + count + on-demand +N + PAGING); cold apps are cold pills; moving never closes; QUIT on a flow goes HOME and on a deck as today; THE SEND is user-only and takes focus+cursor; roles per output BY NAME (flow/deck/none all legal). Supersedes the design drafts and scopes kidul-flow.md (flow) + back-home.md (deck).
+    seat-table.md                         law     LOCKED 2026-11-27 — one pipe, one holder, pause never kill: SEAT (screen+sound) / EAR (sound only) / NOTHING; latest USER press wins; the seat is a pair; a blink DIPS and a take PAUSES; holders hold only while using; the holder owns the remote transport keys; four-verb fence, no volume and no route ever. Code parked on the boot proof.
+
+  LIVE / LEDGER + HANDOFF (KidulWM/)
+    CENSUS-NOTES.md                       ledger  live position (latest: 2026-11-27 21:20 CLOSE-OUT — everything pushed (kmedia 3161a19), the brain moved into docs/ledger and versioned, order locked BOOT TEST -> COLUMNS -> SEAT TABLE, SINK CAPS + DECK-vs-FLOW closed, PII sweep clean, non-git trees tarred to sda1. PRIOR: 19:20 COLUMNS LOCKED (flow vs deck); 17:45 SEAT TABLE LOCKED; 16:20 VIDEO FULLSCREEN MODE LANDED — deck-level video mode in KidulWM, deployed sha 86acfc2a, rollback kidulwm.bak-pre-videofullscreen: a kplay toplevel mapping over the focused kmedia CLIENT IS the play handoff, because the retired media-slide gate meant fullscreen never engaged and placeKplayWindow() DISABLED the real surface (perfect audio, black picture); plus the client card is an .app window so applyLayout re-asserts fullscreenZOrder every pass. Boot decides: `fullscreen enter` present = order fixed; kplay climbing but still black = P010/NV12 sampler. PRIOR: 2026-11-27 SOUND FOUND (no alsa-card-profiles -> the graph had NO sink at all; profile-sets + udev parity landed), music stays background via audio_active, BITE-2 client segfault + cross-uid kplay.sock fixed, VAAPI/libOpenCL gaps; #59 PARTITIONS parked [LATER])
+    HANDOFF.md                            handoff the bridge (recycled each relog, never appended)
+    KNOWN_CMDS.md                         reference build/deploy/VM commands
+    AGENTS.md                             reference agent strategy + secrets map
+
+  LIVE / DOCKETS + CUT-MAP (dev root, born 2026-09-30)
+    DOCKETS.draft.md                      docket  priority-ordered open work (cue/why/klink/done)
+    CARD-CENSUS.md                        ledger  the card->word rename surgery map (retires after CUT A + B)
+
+  LIVE / DESIGN (KidulWM/docs/design/ — never build from a draft)
+    columns.draft.md                      record  SUPERSEDED 2026-11-27 by law/columns.md (kept as the reasoning record)
+    deck-vs-flow.draft.md                 record  CLOSED 2026-11-27 — absorbed by law/columns.md (flow vs deck)
+
+  FOLD / ARCHIVE (docs/law/ — reconciled 2026-09-21)
+    media-slide-location.md               archived  (self-superseded by media-is-a-slide 2026-09-08)
+    render-path.md                        archived  (folded into godcodemode.md)
+    TASKCARD-phaseA1-knet-settings.md     archived  (a taskcard misplaced in law/, not a law)
+
+  LIVE LAWS (docs/law/, 11 files — no duplicates)
+    brain.md                              law   THE BRAIN — 5-layer knowledge architecture (Index/Orchestrator/Sense/Landscape/Resource); the spine
+    media-is-a-slide.md                   live  slide semantics (media = normal slide, not a sentinel)
+    playback.md                           live  audio authority (music survives / video quits) — DISTINCT, do not merge
+    slide-geometry.md                     live  geometry reconciliation target (note: wants to retire media-is-a-slide on landing — needs Barticus call, not a merge)
+    licensing-todo.md                     open  fold into licensing.md when licensing settles
+
+  ARCHIVE (moved 2026-09-21, spring clean)
+    docs/archive/*                        archive 13 TASKCARD-*.md + WARGAME-ARCH + WARGAME-SCOPE-video-render + RECAP + ROADMAP
+
+  OTHER REPOS (each keeps ONE handoff; the rest is git history)
+    kmedia/HANDOFF.md                     handoff (1.2K lines — recycle)
+    kmedia/KNOWN_CMDS.md                  reference
+    kmedia/docs/law/  (18 files: 17 .md + 1 .draft)  law  kmedia's own law set — INCLUDING local-brain.md
+    kmedia/docs/law/audio-sink.md         LAW     only reference to "number of channels": mixing law, sum law. LANDED 2026-11-27, not Barticus-locked until the TV reads back.
+    kmedia/docs/law/local-brain.md        LAW     the NORTH STAR (cloud LLM = last hole; small local model; docs = corpus). "No Pokémon stats" = the pikachu.
+    knetd/HANDOFF.md + KNOWN_WATCHER.md   handoff + reference
+    ksound/HANDOFF.md + TASKCARD-*.md     handoff (TASKCARDs -> archive)
+    kbrain/SPEC.md + SIGNALS.md           reference
+    kidul-browser/HANDOFF.md + ARCHITECTURE.md  handoff + reference
+    kfiles/HANDOFF.md                     handoff
+    kcell/HANDOFF.md                      handoff
+
+## STALE list (to reconcile next, then archive)
+
+  - docs/DESIGN-INPUTS.md, WIDGET-PROTOCOL.md, REMOTE-DESKTOP.md, DRIVES-AND-DISASTER.md, per-pixel-chrome-architecture.md, kmedia-zig-audio-endgame.md (inception-era, superseded by laws — re-verify before archiving).
+  - kidul-browser/WARGAME-SCOPE.md, kidul-files/WARGAME-SCOPE.md (inception).
+  - KidulWM/DumpFile.md (symlink to a session dump).
+  - Profile skills: kidulwm-development (99KB cap) + 6 overlapping kidulwm-* skills — CONSOLIDATE (one topic per file, prune dead references like multi-gpu-hybrid-intel-nvidia.md now that NVIDIA is compute-only (off the display path; ollama keeps it awake)).
+  - ~65 /usr/local/bin/kidulwm.bak-* binaries — prune to 2 (approval-gated).

@@ -1,0 +1,2727 @@
+# DOCKETS — the priority list (draft, k'ified 2026-09-30, bobdotrix)
+
+NAME (Barticus, locked): "dockets" = the delivery-driver paperwork he hated.
+It stopped him thinking. B&B works because the agent carries the dockets so he
+thinks the next thing — that is the agent's job, mastered beyond any human.
+The name is the promise: paperwork handled, mind free.
+
+The dockets are the priority list of open work. Each docket carries four fields
+so it can be fired by a cue and read by a sysadmin who needs to know WHY it
+exists and WHAT it klinks to before touching anything. The ledger (CENSUS-NOTES)
+holds the live state; the dockets hold the open work. Not a diary, not the law.
+
+Docket fields:
+  cue      which cue-word fires it (gr / ksd / kmedia / next)
+  why      the verdict/root-cause that birthed it (traces to CENSUS-NOTES)
+  klink    which parts of the brain this docket connects to (its blast radius)
+  done     done-when, one testable sentence
+
+KLINK (Barticus, locked): a klink is when two or more parts of the brain connect.
+The brain's links.yaml already holds the AUTOMATED klinks (state -> action, fired
+on a schedule); a docket's klink field names the STRUCTURAL ones (what it affects).
+Same connective tissue, two faces. The correlations view is the full klink graph
+— the sysadmin's "what breaks if this goes south" map, derived, never hand-kept.
+
+Cue words (the aliases — Layer 1, kept small):
+  gr       GREAT RESET — read order: SYSTEM.md -> KSD-INDEX -> CENSUS-NOTES
+  ksd      KidulWM / compositor / system dockets
+  kmedia   kmedia / kplayd dockets
+  next     the top non-DONE docket, by priority. ORDER LOCKED 2026-11-27 (close-out): 1. THE BOOT TEST — kboot -> kushd, then READ THE LOGS (parity rig is on the drive; one boot decides TV hotplug, TV sound, DP-3 rendered count, fullscreen enter, kplayd close reason). 2. COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). 3. SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after the boot. Prior legal cut: host-parity.md.
+
+SEAT TABLE — ONE PIPE, ONE HOLDER, PAUSE NEVER KILL. LAW LOCKED 2026-11-27, CODE PARKED.
+  cue:   ksd
+  why:   CENSUS 2026-11-27 17:40. Barticus: the Boss holds the truth of the pipes and hands
+         it to the latest request; the loser pauses and asks again. Music must play in the
+         background (EAR), movies take screen+sound (SEAT), silent apps hold nothing. Five
+         decisions locked by him on the spot (all five "spot on").
+  land:  docs/law/seat-table.md — SEAT / EAR / NOTHING; latest = latest USER-INITIATED;
+         pair for the seat; blink DIPS, never pauses; holders hold only while using; the
+         holder owns the remote transport keys; music hands the screen back to UserHome.
+         Four-verb fence: request/grant/revoke/release — no volume, no route, ever.
+  done:  PARKED ON PURPOSE until the boot proves app-node §5 park/resume (sand castle rule).
+         Then, in this order:
+           1. transport keys bound to the holder (parsed today, bound to nothing);
+           2. the WM's table (lease + epoch) with ksound cork/uncork glue (ksound already
+              has corkNode/corkStream — verified, no new mixer surface);
+           3. music-start → library returns to the deck → focus UserHome;
+           4. blink dip via ksound (chime path already exists).
+  next:  Boot pass first. See WMFULLSCREEN RULING below for the exact log lines.
+  klink:  app-node.md §1/§4/§5 · seat-table.md · sound.md · kplay.md · screens.md ·
+          media-is-a-slide.md · ksound enforcer/floor/ladder/chime
+
+COLUMNS — LAW LOCKED 2026-11-27 (docs/law/columns.md). CODE PENDING, after the boot pass.
+  cue:   ksd
+  why:   Barticus settled D1-D11 on the spot. NAMING: flow vs DECK (never "strip", never "primary");
+         all of it is Kidul. He overruled two of my recommendations and both were improvements:
+         (a) QUIT on a flow lands on USERHOME, always — "Quit takes you home" — so the flow has no
+         left-sibling landing at all (that stays the DECK's behaviour, back-home.md unchanged);
+         (b) FOCUS + CURSOR + ACTIVE OUTPUT follow the app on a SEND (my "active never changes" was
+         too clever) — the user is moving, not the system.
+  land:  docs/law/columns.md — R1 nothing hidden within its own screen (hidden ACROSS screens is by
+         design; any screen inventorying another is forbidden) · R2 one column per instance, grouped,
+         bar order = group order · R3 cold apps are cold PILLS, the row is open-only · R4 moving never
+         closes (state by construction) · R5 bar = one permanent pill per app + count + on-demand +N,
+         AND PAGING (edge button each side when the catalogue is wider than the screen; arrow/remote/
+         keyboard/mouse all page it; focused pill always visible) · R6 QUIT: flow → UserHome always,
+         deck → neighbour as today · R7 rows per screen · R8 app declares instances · R9 remote never
+         sees columns · R10 THE SEND (was "shuttle"; plain word): user-only, flow→deck loses its place
+         and becomes the newest slide, deck→flow regains base pill or next +N, identity travels, and
+         an app may have a USER-SET preferred screen that applies only to where a NEW open lands ·
+         R11 every open on a flow is a placement (keycombo opens land in their assigned column, UP
+         returns to that pill) · R12 one verb set, two button sets (arrows/D-pad, Mod4+Q, XF86HomePage,
+         Enter, Esc back-inside).
+         ROLES: default one .flow (single screen, else the sign-in screen); multiple flow screens allowed
+         and free; no flow = all decks = today's KSD (legal); role latched BY OUTPUT NAME, never an index.
+         GRANNY: "The buttons along the top are your apps. Press one and you are in it. To leave, press
+         Quit — it always takes you home. If a button shows a number, press it again for the other one.
+         Nothing is ever lost by moving. A second screen is a desk — you only go there if you send
+         something to it."
+  done:  LAW + scope sentences added to back-home.md (DECK law) and kidul-flow.md (FLOW law) — neither
+         deleted, each right about its own room. Draft marked SUPERSEDED.
+  next:  BOOT PASS first (parity boot is the top docket; the seat table is parked on the same proof).
+         Then first cut: ktty multiples + bar counts + paging on the flow screen — that exercises R2,
+         R5, R6 and R11 in one go.
+  klink:  columns.md · columns.draft.md (record) · kidul-flow.md · back-home.md · landing.md ·
+          screens.md · app-node.md §1/§2/§3 · seat-table.md
+
+CLOSED 2026-11-27 — ABSORBED by docs/law/columns.md (flow vs deck, D1-D11). Kept as the record of the fork.
+  cue:   ksd
+  why:   Barticus, 2026-11-27: "do we stick with the KSD WM/SD or go full kidulFlow … can
+         you think of a middle ground". Answer: the middle ground is already law —
+         kidul-flow.md (LOCKED 2026-11-14) says the tree is the model and "the deck is
+         keyboard/mouse only. The remote never walks the deck". What he is feeling is CODE
+         DRIFT: Mod4+Q and Ctrl+Q both = close_focused (one verb), XF86HomePage unbound,
+         peeks still drawn, transport keys unbound. Also back-home.md (2026-10-13) still
+         says HOME and QUIT are "the same verb" — the one place two locked laws contradict.
+  land:  KidulWM/docs/design/deck-vs-flow.draft.md — one model, two lenses: MOTION stays KSD
+         (slides move left, left peek = "the way back"), DESTINATION obeys the tree (HOME →
+         UserHome in one press from any depth; QUIT → KidulHome; Esc stays in-app
+         back/cancel and never closes a slide). No modes, no mode switch.
+  done:  NOTHING until Q1-Q4 in the draft are answered. Q1 two-button model + amend
+         back-home.md; Q2 Esc stays in-app; Q3 apps are siblings under UserHome; Q4 left
+         peek = "the way back", navDots take the "what's either side" job.
+  next:  Barticus's thinking time. Both are our babies; no code moves.
+  klink:  kidul-flow.md · back-home.md · landing.md · keyboard.zig (close_focused) ·
+          keybinds.zig (XF86HomePage/transport unbound)
+
+WMFULLSCREEN RULING — RULED 2026-11-27, LANDED a5314bf, BOOT-VERIFY PENDING.
+  cue:   ksd
+  why:   CENSUS 2026-11-27 17:26. Barticus ruled past A/B: screens are sovereign (nothing on
+         screen N touches screen M), media is a PAUSING slide on its own screen, and every app
+         is a node. Frozen in docs/law/app-node.md; implemented as the stage gate + the
+         retire(pause/park) vs quit(close) split. The old code KILLED the stream on every
+         retire (videoTeardown = unparent + close) and retired from ANY screen.
+  land:  DONE — src/core/stage_gate.zig + 5 gated retire doors, videoFullscreenRetire parks
+         via kplayd 'pause', enter resumes via 'unpause', zombie-park fences, keyboard
+         spawn/focus_output_next corrected. Deployed 17:25, sha f1847885c696…20cfd.
+  done:  Boot pass (only a real decode can prove it):
+         1. movie on eDP-1, ktty on DP-3 -> movie KEEPS PLAYING, and NO "fullscreen exit"
+            line at all (the gate must never fire from the other stage).
+         2. on eDP-1, navigate/spawn -> "fullscreen exit — RETIRE (pause at position, session
+            parked)" then "fullscreen PARKED"; kplayd still alive; card in the deck.
+         3. refocus card -> no autoplay; one press -> "fullscreen RESUME — parked stream
+            unpaused" at the same position.
+         4. quit ktty / close any app -> desktop stays up, no reseat in kushd.log.
+  next:  If (2) logs "park failed" the daemon refused the pause verb — then kplayd needs the
+         look, not the WM. If (3) resumes at 0:00 the position truth is being copied somewhere;
+         it must stay kplayd's.
+  klink:  app-node.md · fullscreen.md §3 · media-is-a-slide.md 3/4 · screens.md · stage_gate.zig
+          · server.zig videoOwnsStage/retireVideoOnFocus/videoPark · kplay_client pause/unpause
+
+KSD HEARTBEAT — THE 100% CPU THAT LEFT NO TRACE.
+  cue:   ksd
+  why:   The crash-loop CPU spike was UNMEASURABLE: kmedia-watchdog.service runs only on the
+         host, it samples `ps %cpu` (lifetime average — blind to a spike), and its log is
+         616MB and never rotated. Every future "fans screaming / pinged 100%" report will be
+         as blind as this one until the image has its own record.
+  land:  a kushd-seated heartbeat writing to /var/log/kushd-heartbeat.log: kidulwm/kplayd/
+         ktty pid + RSS + INSTANTANEOUS cpu from /proc/<pid>/stat deltas + busy-proc top-3,
+         at 1Hz, size-capped with one generation of rotation.
+  done:  after a forced crash-loop the log names the process that burned the CPU, with the
+         second it started, and the file never exceeds a fixed cap.
+
+DONE 2026-11-27 (kmedia 3161a19, `zig build sinkcaps` passes): SINK CAPS — THE PLAYER ASKS THE SINK (EDID), NOT A CONSTANT.
+  cue:   kmedia / next
+  why:   Player.zig hardcoded `AUDIO_CHANNELS = 2`, so every 5.1 film was folded into a
+         stereo pa_simple stream before it ever reached the graph — centre channel mixed
+         into L/R, dialogue with it. The inverse was equally live: an 8ch-capable sink was
+         never offered 8ch because the number was compile-time. This is the player lying
+         about the sink, not a fault in ksound or the graph, and it does NOT explain the
+         live silence (that stands as mixer/amp, see AUDIO SINK above).
+  land:  kmedia src/player/SinkCaps.zig — EDID CEA-861 LPCM parse from
+         /sys/class/drm/cardN-CONNECTOR/edid, quantise to real layouts (1/2/6/8),
+         KMEDIA_AUDIO_CHANNELS override, failure always = 2ch. Player.zig — aud_channels
+         decided per open, av_channel_layout_default for the source side, explicit
+         pa_channel_map above 2ch, fold guard (x0.707) only when folding really happens,
+         mono still dupes to stereo. out = min(sink, source), never up-mix.
+         Law: kmedia/docs/law/audio-sink.md. Steps: `zig build sinkcaps` (10 unit tests),
+         `zig build sinkpolicy` (end-to-end through Player.open()).
+  done:  the Kogan logs `[player] audio out 8ch (sink 8ch via edid, source 8ch)` on an
+         8ch film and the ear agrees; a 6ch film on a 2ch sink still folds at headroom
+         0.707 with no clipping; a mono track still goes out 2ch.
+  next:  TV-attached boot. READ THE `audio out <n>ch (sink <m>ch via …)` LINE FIRST, before
+         pressing anything else — it settles what the Kogan actually claims. Test with
+         Turing Red (TrueHD 8ch) and one AC-3 5.1 title. KMEDIA_AUDIO_CHANNELS=<n> is the
+         escape hatch when the panel lies; it outranks EDID and logs `via override`.
+  klink: kmedia (Player.zig, SinkCaps.zig, kplayd_main.zig), the KSD rootfs (deployed
+         kplayd sha 514a7ed5…, rollback /usr/local/bin/kplayd.prev-20261127-1241),
+         ksound (untouched — gain law is not ours).
+
+THE BOOT TEST — PRIORITY #1 (2026-11-27 close). ONE BOOT DECIDES SOUND, HOTPLUG, DP-3 AND FULLSCREEN.
+  cue:   next / kmedia
+  order: boot KSD from the drive (kboot -> kushd), then read the logs in THIS order:
+           1. `fullscreen enter` present? — the video-fullscreen order fix (86acfc2a)
+           2. TV sound: ksound stream reaching STREAMING(4), audible
+           3. TV hotplug: unplug/replug HDMI — does the graph re-profile? (a static drop-in cannot)
+           4. DP-3: rendered count / freeze status
+           5. kplayd `close: reason=` — if a movie bails, that line names the cause
+         Rollback for each: one rename (10-ksd-alsa.conf -> .parity-off; kidulwm.bak-*).
+  why:   Proved from the m.2 trail (10:01 boot). libspa-alsa.so on the image ships exactly
+         ONE device enumerator, api.alsa.enum.udev; KSD ships no /lib/udev, no udevd and no
+         /run/udev database, so WirePlumber's monitor.alsa enumerates NOTHING — silently
+         (kushd-wireplumber.log: 0 alsa lines, 0 udev lines, across 49 boots). With no sink
+         in the graph kplayd's pa_simple stream parks in PAUSED (ksound logs 1->3
+         corked=false, then 3->1, then gone — never STREAMING/4) and the player tears down
+         with it. That is BOTH "no sound" and "nothing on screen". This RETIRES the prior
+         docket's "kplayd lifetime" attribution: kplayd is not being replaced mid-stream,
+         it is writing into a graph with no output. Also retires the crash-loop theory:
+         76 kidulwm boot banners = 49 boots, and the tail incarnation ran the whole boot.
+  land:  /mnt/ksd/etc/pipewire/pipewire.conf.d/10-ksd-alsa.conf — two sinks built from
+         api.alsa.pcm.sink through the adapter factory (module-alsa-sink no longer exists
+         in 1.6.9): analog hw:0,0 default (priority.session 1000, host parity), HDMI
+         hw:0,3 for the TV (900). No udev, no daemon, no new process. Chroot-proven against
+         real /dev with the host's pw-cli: both nodes Audio/Sink, error=None.
+  done:  ksound logs a real stream reaching state 4 (STREAMING); music is audible with the
+         wall still up; a movie plays past 5s with no `[kplayd] close: reason=` line.
+  next:  BOOT-VERIFY (Barticus). kplayd now prints `close: reason=...` (isDone pos/dur /
+         client_close / client_stop / new_open / shell_closed) — if a movie still bails,
+         that line names the cause and the next slice cuts it.
+  klink: kmedia (src/kplayd_main.zig close reasons, Player.zig audio clock), kushd (bill,
+         seating), the KSD rootfs (/etc/pipewire/pipewire.conf.d, /usr/lib/spa-0.2/alsa).
+
+NEXT (open, 2026-11-27 late): KSD DEVICE ENUMERATION IS AN ARCHITECTURAL GAP, NOT AN ALSA BUG.
+  why:   kboot hand-writes /dev rules for dri/input/snd because KSD has no udev. PipeWire and
+         every future device class (camera, BT, sensors, hotplug) assume a device database and
+         an event source that KSD does not have. Today's sink drop-in is a static workaround;
+         the general answer is ONE enumeration story for the body (the usher owns it per
+         SYSTEM.md I2), either a small kudevd that fills /run/udev + libudev, or a
+         pipewire-native enumerator. No action until the daily driver is unblocked.
+
+NEXT (PRIOR, 2026-11-27 — attribution RETIRED, superseded by AUDIO SINK above): KPLAYD AUDIO LIFETIME — SOUND IS A ROOTFS GAP, NOT A FRONT-END BUG.
+  cue:   kmedia / next
+  why:   2026-11-27: MIRROR-HOST parity cut 1+2 landed (music now backgrounds instead of
+         black-fullscreen; TV pill now sorts most-watched and lands on the last-watched
+         channel — kmedia da1b9ed, deployed sha f9d989ed). The SOUND fault survived the
+         code read and is now correctly attributed: the stream ksound sees is kplayd's own
+         (Player.zig:773 `pa_simple_new(null, "kmedia", …)` — the name is hardcoded, so
+         "owner reports 'kmedia'" proves nothing about the client). ksound LAW 5
+         (backend.zig:101-106) reaps a stream whose owner pid is dead — the observed
+         "appear → uncorked → re-cork + gone" with a 233↔234 pid flip means kplayd is
+         being REPLACED mid-stream. kplayd's own boot crash-loop (libOpenCL.so.1, exit
+         127) and the missing libigdgmm.so.12 (iHD won't load → no VAAPI → software GL,
+         "frames commit but present black") are the same class: rootfs assembly of the
+         KSD image, which the last "chroot ldd clean" note did not actually hold.
+  klink: kmedia (Player.zig audio + kplayd_main.zig), kushd (bill/seating, respawn), the
+         KSD rootfs (/mnt/ksd/usr/lib: ocl-icd, libva, intel-media-driver, libigdgmm),
+         /mnt/ksd/var/log/kushd-{kplayd,ksound,spawn}.log
+  done:  kplayd holds ONE pid across a full track and a full movie; ksound shows the
+         stream uncorked and alive for its whole duration (no re-cork/gone, no pid flip);
+         iHD_drv_video loads (VAAPI hw-decode active, no libigdgmm warning); kplayd boots
+         with zero exit-127 lines.
+
+NEXT (PRIOR, 2026-11-27 — cut 1+2 LANDED, rest superseded by KPLAYD AUDIO LIFETIME above): MIRROR-HOST MEDIA FRONT-END PARITY.
+  cue:   kmedia / next
+  state: CUT 1 [DONE 2026-11-27 kmedia da1b9ed]: music backgrounds — `audio_active` instead
+         of player_active, so Wayland.zig never set_fullscreen and render() keeps the wall;
+         tick() drains kplayd events but keeps the wall clock; Escape stops audio first.
+         CUT 2 [DONE 2026-11-27 kmedia da1b9ed]: TV pill mirrors host ordering — watch-state
+         text read once (WatchState.readText), tv.sortByWatchCounts in App.init, and
+         rebuild() lands .tv on TvChannels.lastWatchedIndex().
+         RETRACTED (do not build): "leaveGrid must clear up_plus_one" (R4 landing IS
+         up_plus_one — self-consistent) and "adjustScrollToSelection must clamp" (host
+         max_scroll_offset = total_rows-1 ⇒ the clamp is a no-op).
+         REMAINING (not blocking): no now-playing indicator on the wall while music
+         backgrounds (host shows it on the media card) — its own future slice.
+         R3 (retire media.zig) STAYS GATED on live parity.
+
+NEXT (2026-11-27 NIGHT — superseded, kept for the record): MIRROR-HOST MEDIA FRONT-END PARITY — the code-comparison task.
+  cue:   kmedia / next
+  why:   Barticus live-tested KSD 2026-11-27. GOOD: media SHOWS (86 items in Movies+Music; both
+         last-session fixes held — no segfault, open reaches kplayd, 27 opens). BROKEN: playback
+         still wrong, and it DIVERGES from the HOST player (media.zig MediaWidget — LIVE + correct).
+         RULE (Barticus): mirror the host front-end EXACTLY; the ONLY legal difference vs host is
+         the kushd backend. Three divergences named from the logs:
+         (a) MUSIC MUST BACKGROUND (keep browsing / do other things while it plays). It must NOT
+             engage the fullscreen presentation to black. Host backgrounds music; KSD lifts the
+             curtain to black (frametrace reveal=648 plateau on an audio play).
+         (b) NO SOUND — ksound watches the stream appear (vol 1.00, uncorked) then re-cork+gone
+             with a pid 233<->234 respawn flip; stream owner reports 'kmedia' (the CLIENT), role
+             Movie/Music — NOT kplayd (the player). Arch: kplayd owns decode+audio.
+         (c) FOCUS + TILE MOVEMENT + TILE-RESET must mirror host. Tiles reset to middle after
+             moving up/down one row; placeholder handling identical.
+         SECONDARY (same logs): VAAPI hw-decode DOWN (libigdgmm.so.12 missing -> iHD won't load ->
+         EGL/GLES2 software fallback); kplayd still crash-loops libOpenCL.so.1 at boot
+         (status 32512 = exit 127) ~25x before settling — the "chroot ldd clean" note did NOT hold.
+  klink: kmedia (Wall.zig/App.zig R4 = the NEW client) vs KidulWM (media.zig MediaWidget = the
+         HOST reference to mirror) + kplayd + /mnt/ksd/var/log/kushd-{kplayd,ksound,kidulwm,spawn}.log
+  done:  on KSD, a movie plays sound+vision AND a song plays in the BACKGROUND (wall stays
+         navigable, no black fullscreen, audio sustains). FRAMETRACE kplay>0 for video; no
+         re-cork/gone cycle; music leaves reveal=0. R3 (retire media.zig) stays GATED on parity.
+
+  FIRST MOVE (for the fresh LLM): line-by-line compare host media.zig (play-handoff / focus
+  movement / tile-reset) against kmedia R4 Wall.zig/App.zig. Name the exact diverging sites,
+  report BEFORE cutting. DO NOT retire media.zig (R3) until parity is eyeballed live on KSD.
+
+NEXT (PRIOR, 2026-11-27 — live-verified, superseded by MIRROR-HOST MEDIA PARITY above): BITE 2 — PROVE TV CHANNEL SOUND+VISION ON KSD (BOTH ROOT CAUSES FIXED + LIVE VERIFIED).
+  cue:   ksd / kmedia
+  why:   Session 2026-11-27 diagnosed from the fresh crash logs. BOTH blockers are now named AND fixed
+         in the R4 CLIENT code (Barticus called it — new frontend):
+         (a) INTEGER OVERFLOW at Wall.zig:493+505 — enterGrid/exitUpPlusOne n-1 underflows when
+             category empty → panic. FIXED (a5b8add): n-1 → n-|1. (Note: the DEPLOYED 74e3adcf still
+             threw it → the a5b8add fix had NOT shipped to KSD; now rebuilt clean + re-deployed.)
+         (b) SEGFAULT at 0x40 in buildMediaCards (line 275) ← movePillLeft on LEFT-arrow TV→Movies.
+             ROOT CAUSE: App.init() bound the wall to &self.library/&self.tv/&self.music (pointers into
+             init's OWN stack frame) then returned App BY VALUE. Those pointers dangle the instant init
+             returns. TV rendered only because bind() ran while the init-local was still alive; the
+             first pill-switch derefd dead self.lib → segfault 0x40. FIX: bind in main.zig AFTER app is
+             at its final address. (kmedia 24fd144)
+         (c) SILENT NO-PLAY (frametrace kplay=0, reveal=0): kplayd (seat user uid 1001) vs kmedia
+             client (conductor uid 990) each resolved $XDG_RUNTIME_DIR/kplay.sock to a DIFFERENT
+             per-uid dir (/run/user/1001 vs /run/user/990) — client's open/open_live never reached
+             kplayd. FIX: route kplay.sock through the shared SETGID /run/kushd/wayland dir when
+             KIDULWM_WAYLAND_DISPLAY marks KSD; KPLAY_SOCK override + host fallback. (kmedia 24fd144
+             kplayd+sockPath + KidulWM 0424d47 ipc/kplay_client)
+         kplayd STATUS: stabilized (listening, kushd seated pid=236). libOpenCL crash-loop lines were
+         stale appends from pre-re-slice boot. chroot ldd clean.
+  klink: kmedia (Wall.zig + kplay_client/kplayd) + kidulwm (ipc/kplay_client) + /mnt/ksd/var/log/kushd-*.log
+  done:  TV channel plays with sound + vision, verified by FRAMETRACE kplay>0 + fullscreen
+         video revealed + kushd-kplayd.log shows open_live received. (SOUND FIRST per
+         audio-master law.)
+
+NEXT (PRIOR SESSION, 2026-11-26 NIGHT — DONE): READ THE KSD TEST RESULTS — NO QUESTIONS, GO STRAIGHT TO THE LOGS.
+  The bar for this docket: 'gr & next' lands on the log read with ZERO back-and-forth. Barticus
+  reboots KSD + tests (his hands, hardware). bobdotrix READS the outcome — never asks "did you
+  boot it". The logs answer that question themselves via the timestamp barometer.
+  TIMESTAMP BAROMETER: /mnt/ksd/var/log/kushd.log — last "seated" line recent (this boot) = he
+  tested; stale (last boot's tail) = not yet -> say so and STOP, don't guess.
+  LOGS TO READ, IN ORDER:
+    (1) /mnt/ksd/var/log/kushd.log      — "seated kplayd pid=N" present or absent (the bill fix).
+    (2) /mnt/ksd/var/log/kushd-kplayd.log — EXISTS at all? (was absent = never cued). Content =
+        kplayd's startup / pa_simple_new / scan output.
+    (3) /mnt/ksd/var/log/kushd-kidulwm.log — "classifyKplay" reveal chain + FRAMETRACE kplay=N
+        (0 = no playback surface; >0 = live). Watch for "stream connect" rc=-112 (audio dead).
+    (4) /mnt/ksd/var/log/kushd-pipewire-pulse.log — pw_stream up vs rc=-112 (audio clock anchor).
+  VERDICT MATRIX (read it, then report, don't re-derive):
+    kplayd seated + kplay>0 in frametrace      -> VISION + SOUND live; verify + record, then BITE 2 closes.
+    kplayd seated + kplay=0                    -> kmedia not surfacing kplayd; AUTO-DIAG nose into kmedia.
+    kplayd NOT seated (no line)                -> bill patch didn't take / wrong binary; re-deploy.
+    pipewire-pulse rc=-112 still               -> audio clock dead; BITE 2 lane (1) audio seat.
+  CONTEXT (prior session, same day): kplayd fix deployed (bill.kush cued->BODY), media.env
+  created (KMEDIA_ROOTS). Movies/Music STILL blocked by content mount (Jelly on HOST sda1, KSD
+  sda1 empty) — TV channels are the test surface, IPTV m3u needs no local content.
+NEXT (current, 2026-11-26 LATE): BOOT KSD + READ LOGS — FIRST BOOT DONE (Barticus), LOGS READ
+  (bobdotrix). R4 landing VERIFIED (channel cards BELOW pillsBar, cleaner). Wall R4 LANDED
+  (Wall.zig 9b6fa05). TV channels DISPLAYED but ZERO playback (blank screen) — ROOT CAUSE:
+  kplayd was CUED in bill.kush, never cued (no kushd-kplayd.log, kplayd never showed in htop).
+  FIX DEPLOYED to KSD m.2: (a) bill.kush:38 kplayd cued->BODY always-on, (b) /etc/kidulwm/
+  media.env created (KMEDIA_ROOTS). Content mount NOT LANDED — KSD sda1 is empty (Jelly drive
+  lives on HOST sda1). Movies/Music blocked. pipewire-pulse crash-looped on boot but stabilised
+  (htop confirms). NEXT: reboot KSD -> verify kplayd in htop -> open TV channel -> check
+  sound+vision. BITE 2 lanes (1) audio seat + (2) content mount still open; (3) front-end
+  fingerprint parked. Nav: ball highlights leaked from test card, CFC alignment needed.
+  FanArt deferred. Arc'd banner title still OPEN.
+NEXT (current, 2026-11-26): BITE 2 — PROVE SOUND + VISION ON KSD. ORDER (Barticus 2026-11-26,
+  GSI, code-confirmed): SOUND FIRST — kushd seats the audio bill (pipewire-pulse cued ->
+  kplayd pa_simple_new connects -> DAC anchors), THEN vision. Why: under AUDIO-MASTER the audio
+  DAC IS the master clock (Player.zig:1379 now_us = anchor_valid ? masterClockUs()+av_offset
+  : videoClockUs()); video's correct silk/lipsync timing keys off that anchor. Sound plays
+  WITHOUT vision (audio = independent path, DAC paces itself). Vision's CORRECT state NEEDS the
+  anchor — without it video only free-runs on the warmup videoClockUs fallback (Player.zig:2291
+  "warmup fallback + telemetry only"), which is degraded and untimed, not "right". (Pulse init
+  failure is non-fatal — pa_simple_new null degrades to video-only; Player.zig:770 — so a picture
+  MIGHT show, but free-running, never silk.) Root causes already
+  NAMED in the kmedia skill, three lanes: (1) AUDIO SEAT — pipewire/pipewire-pulse NOT
+  cued (pw_stream_connect rc=-112 "Host is down") -> kushd bill/cue gap, cue the acts so
+  kplayd gets an audio clock; (2) CONTENT MOUNT — the library = host sda1 /mnt/sda_backup/Jelly
+  at the scan roots; empty wall while the host shows the library = mount not landed (kboot
+  mountEarly, bench phase direct mount, no NFS yet); (3) FRONT-END — fingerprint WHAT the media
+  card spawns (MediaWidget vs kmedia client; toggle was reverted 2026-11-18 46d3cd5 back to
+  MediaWidget — the client spawn is a dead function, ZERO callers) BEFORE touching code. WARNING
+  (Barticus 2026-11-26): the host's CURRENT MediaWidget renders wall/pills/titles + plays SOUND but
+  video/TV output is a BLACK SCREEN (regression from a cut last week, quick-fixed but vision still
+  broken) — do NOT copy the host video-render path as a working reference; diagnose the render
+  pipeline (decode->dmabuf->texture->surface) for BITE 2's "vision" half. BITE 1 is DONE (the Kidul mark LOCKED,
+  KidulWM 9b326a2; full spec docs/design/logo-landing-amendment.draft.md).
+NEXT-TOMORROW (2026-11-26, KSD PRESENTATION — the pivot, keys dockets PARKED):
+  BITE 1 (design-first) — LOGO / LANDING AMENDMENT. [DONE 2026-11-26, GSI — the Kidul mark
+    LOCKED, KidulWM 9b326a2: one mark two presentations keyed to seat; depth ladder below the
+    usersBar = percentage-ALPHA transparency not fade, nothing above the bar, Library first-
+    focused; renders .home/.user_home NOT media.zig]. Upgrade the small KidulWorks sig
+    (landing.md LOCKED) to a first-class brand element: BIG on the public-seat landing CFC
+    (public = keyless), then SHRUNK into the top ~1/3rd when the deck drops into the userBar
+    (authenticated). Content below slides the APP-TOPS (top of each app) as the pills are
+    walked — logo static on top, app-top peeks change with pill focus. FREEZE as an
+    amendment to law/landing.md (brand, theme-immune) BEFORE code. Respect public-seat.md
+    (keyless) vs userBar (authenticated) split. Canonical impl: KidulWM src/ui/media.zig
+    (PILL_*/renderCard) + server.zig deck-state (LANDING/UP/DOWN/STANDARD).
+  BITE 2 (prove sound + vision on KSD — root causes already NAMED in kmedia skill):
+    (1) AUDIO SEAT — pipewire/pipewire-pulse NOT cued (pw_stream_connect rc=-112 Host is
+        down) -> kushd bill/cue gap: cue the acts so kplayd gets an audio clock.
+    (2) CONTENT MOUNT — library = host sda1 /mnt/sda_backup/Jelly at the scan roots; empty
+        wall while host shows the library = mount not landed (kboot mountEarly, bench phase
+        direct mount, no NFS yet).
+    (3) FRONT-END — fingerprint WHAT the media card spawns (MediaWidget vs kmedia client,
+        mediaCardToggle vs mediaSlideFocusOrSpawn) BEFORE touching code.
+    GOAL: a movie + song PLAYING WITH SOUND on the KSD. VM-first (ksd-reset), verify, then
+    the daily driver.
+  WHY NOW: the visible half of keys/entry (People app, key-entry ceremony) lives ON these
+    surfaces — proving presentation unblocks them. The cold-crypto half (ksign seam,
+    attestation) is pure software, parked, non-decaying.
+NEXT (current, 2026-11-25): BUILD THE SIGNER SEAM (ksign) — LOCKED 2026-11-25 (GSI, A-D).
+  docs/design/signer.draft.md (KidulWM 20d9a0f) freezes ONE verb ksign <source> <canon> [sig]
+  with two sources: dev-root:<seed> (disposable, rigs) | se050:<device> (production APDU).
+  kseed's arg becomes <source> (raw-seed back door removed); kpax/kalloc `sign` TEST helper
+  retires on landing; se050 backend stubbed fail-closed; attestation out of this cut. Pure
+  software, provable against the disposable dev root — zero silicon. This is the piece that
+  retires the "test key vs production key" fork for good. (Signing boundary: production signer
+  = cold SE050 ROOT, kidulkey.md LOCKED; hardware parked on $6 chip + carrier / $115 eval board.)
+NEXT-B (queued 2026-11-25): ADD THE PERSONAL-FACTOR LANE (FIDO2/CTAP2 open interop) — LOCKED (GSI, A-D).
+  docs/design/resident-factors.draft.md (KidulWM) — speak open FIDO2/CTAP2, not "YubiKey"; every
+  security key (YubiKey/Titan/SoloKeys/Nitrokey/kidulKey) is the same thing to the system. The box:
+  personal factor = WITNESS (presence+consent), NEVER a NOTARY (no sign roster/map, no device-proof,
+  no attest). Use free forever; "Approved for Kidul TV" badge = opt-in token endorsement (parked
+  under licensing.md). First cut: CTAP2 client + roster enrollment (personal-factor only), owner-gated,
+  no badge machinery. Consumes the roster; does NOT touch the ksign seam / signing root.
+NEXT (current, 2026-11-25): CLAIM/CARVE STEPS 5-6 BUILT + RIG-PROVEN; STEP 7 ALREADY PROVEN.
+  kskel (kidulkey d9b5774) — defaultHome skeleton verb (tracked template -> carved subvolume);
+  kseed (kidulkey 6dcab97) — seed+sign verb (append resident to roster+allocation, version-bump,
+  prev-chain, re-sign with ROOT, verify). Rig-proven; the kseed rig caught + fixed a canonical-sort
+  bug (entries must sort by key-id before canonicalize or verify fails). Step 7 (mount-on-proof)
+  already proven by ceremony-e2e (kushd df79178). THE SIGNING BOUNDARY: production signer = cold
+  SE050 ROOT (kidulkey.md LOCKED) — the MECHANISM is proven against the disposable dev root; the
+  production ROOT is the parking dongle/SE050 question (that IS step 5's boundary). NEXT = (a) the
+  dongle/SE050 signer decision, (b) wire kskel+kseed into the claim ceremony sequence, (c) retire the
+  kpax/kalloc `sign` TEST helper.
+NEXT (current, 2026-11-25): END-TO-END CEREMONY PROOF COMPLETE (kushd df79178, B&B,
+  codeberg). kushd/tools/test-ceremony-e2e.sh ran pool->carve->resolve->mount as ONE
+  flow, green on the first run — the four JOINTS (each seam was rig-proven alone)
+  held: kopen POOL's PARTUUID pool == kmount's mountinfo source; the minted home-hash
+  flowed carve->map->mount byte-identical (zero token drift); the CLAIM key-id is one
+  consent latch bound to one identity; NO per-user kopen/kclose in the seq (pool opens
+  once at boot). Full chain: kopen POOL -> boot step -> CLAIM -> homes-carve 50 -> real
+  kcarve -> signed kalloc -> TRUSTED -> real resolve -> real kmount -> re-mint. NEXT =
+  claim/carve steps 5-7 re-cut onto the subvolume token (seed+sign with the PROVED owner
+  key via the gate — the signing boundary, defaultHome skeleton, mount-on-proof close).
+NEXT (current, 2026-11-25): STEP 6 FREE-SPACE SECOND OPINION DONE — carve-subvolume
+  RE-CUT COMPLETE (kidulkey c49c724, B&B). kcarve reads data free AND metadata headroom,
+  quota = min(data, metadata); reject on 0. usage.zig note: btrfs floors "Free
+  (estimated)" at the global reserve, so the ==0 reject is a backstop; min() is the
+  live guard. All 6 steps done. NEXT: end-to-end ceremony proof (pool->carve->
+  resolve->mount one flow), THEN claim/carve steps 5-7 (seed+sign etc.).
+NEXT (current, 2026-11-25): STEP 5 kushd MOUNT-SEQ + CARVE RE-CUT BUILT + RIG-PROVEN
+  (kushd 99c2d90, B&B, codeberg). Chain resolve->kmount(subvolume)->re-mint; per-user
+  kopen + kclose RETIRED. Carve cue MINTS a random home-hash + forks kcarve <pool>
+  <percent> <home-hash> (no LABEL resolve). FLAG: home-hash gen now in kushd. NEXT:
+  step 6 free-space second opinion.
+NEXT (current, 2026-11-25): STEP 4 kmount RE-CUT BUILT + RIG-PROVEN (kidulkey deba36a,
+  B&B, codeberg). Proper mount -o subvol=@home/<hash> on the ONE pool device (mountinfo-
+  resolved from /mnt/ksd-pool); MOUNTED -> stdout; kalloc key-id/pub helpers. Rig-proven
+  (tools/kmount-rig.sh). NEXT: step 5 kushd mount-sequence re-cut.
+NEXT (current, 2026-11-25): STEP 3 kalloc TOKEN COLLAPSE BUILT (kidulkey 30461fe, B&B,
+  codeberg). Entry collapses partition+home -> subvolume=home-hash (ruling C); resolve()
+  returns home-hash; kmount drops resolveToken/Map; tests green. Note: kushd parser
+  temporarily stale (step 5 fix). NEXT: step 4 kmount re-cut.
+NEXT (current, 2026-11-25): STEP 2 kcarve RE-CUT BUILT + RIG-PROVEN (kidulkey 62b6c50,
+  signed B&B, pushed codeberg). kcarve now creates @home/<home-hash> + qgroup limit (% of free);
+  per-home LUKS/keyfile retired; output CARVED <home-hash>; rollback+dup+bad-name fail-closed
+  (gate/tools/carve-rig.sh). quota-enable = commissioning step-1 prerequisite. NEXT: step 3 kalloc
+  token collapse (subvolume = home-hash, ruling C).
+NEXT (current, 2026-11-25): STEP 1 POOL COMMISSIONING — kopen POOL verb BUILT + RIG-PROVEN (kidulkey dbe009a,
+  signed B&B, pushed codeberg). `kopen POOL <keyfile>` opens the FREE POOL btrfs-on-LUKS as "ksd-pool" by stable
+  PARTUUID (/etc/kboot/pool), key = cast keyfile (never kalloc); success line fixed to stdout (kcarve convention);
+  rig-proven open/re-open/btrfs-show/subvolume-list/fail-closed (gate/tools/pool-rig.sh). TOPOLOGY LOCKED (GSI):
+  pool LUKS = storage-at-rest (allowed), key via key-cast at first proof (not boot fetch), opens ONCE + stays open.
+  NEXT: step 1 remaining = pool cue + fixed mount (/mnt/ksd-pool) via first-cast — rides steps 4-5, not the boot
+  floor. Then kcarve re-cut (step 2: subvolume create + qgroup quota).
+NEXT (current, 2026-11-23): DISK-GUARD LAW LOCKED (KidulWM d25a228, signed B&B).
+  docs/law/disk-guard.md — one physical identity (PTUUID/PARTUUID), many consumers; two observers
+  (block layer + signed kalloc) cross-check at carve+mount. Rulings A/B/C [Barticus: yes]:
+  A = btrfs SUBVOLUME is the production carve unit (REVERSES the carve-half of partitions.md /
+  allocation-map.md "partition = token"); B = fscrypt-per-home DEFERRED to its own docket (must-get-right,
+  never folded unproven into a carve cut); C = KSD m.2 drive class is a per-deployment commissioning
+  assignment (PLAYGROUND on dev bench, SYSTEM on shipped TV), never baked. Agent-side guard BUILT + tested
+  (tools/disk_guard.py + approval_detection hook, 22 unit + 80 approval tests green) but UNCOMMITTED in
+  ~/.hermes/hermes-agent — takes effect next Hermes restart. NEXT BUILD: reconcile claim/carve step 4
+  (carve MECHANISM) against ruling A — kcarve currently carves a PARTITION; the new law makes the unit a
+  btrfs SUBVOLUME. Steps 1-3, 5-7 of claim/carve stand unchanged. Then Homes provisioning UI + defaultHome.
+
+NEXT (current, 2026-11-23, later): CLAIM/CARVE SPEC LOCKED, BUILD AUTHORIZED (KidulWM 0a81af9, signed B&B, pushed
+  both). Spec-first: partitioning is FATAL (settings.md). 7-step build order frozen on the real seams:
+  claim detection (empty-roster = the ONLY unclaimed state, no flag) -> ceremony cues -> name+size input ->
+  carve via the PROVEN kcarve verb (block-device only; mkfs stays app-side) -> seed+sign roster (kpax) +
+  allocation map (kalloc) with the REAL owner key (NEVER kalloc's TEST seed sign) -> defaultHome skeleton
+  (artifact, not ad hoc) -> mount-on-proof closes the loop. Four rulings LOCKED (Barticus, GSI):
+  A = letter pill-bar PRIMARY + keyboard path PARALLEL (one name field, two surfaces; fold-out remote keyboard +
+  separate keyboards drop in with zero rework — product note recorded). B = kushd owns claim; sign with proved
+  owner key via gate. C = TV -> 50% fill-bar default. D = carve KSD drive by LABEL (~771 GiB FREE POOL,
+  partitions.md:120, fixed-config, no "biggest disk" probe). Spec: docs/design/claim-carve.draft.md.
+  NEXT = build step 1 (claim detection); then Homes provisioning UI + defaultHome skeleton.
+  GO CHECK THE FROST on hardware (blur = heavier alpha, leaf-done, awaits deploy/eyes-on — see entry below).
+NEXT (current, 2026-11-23, late): PRIVACY GUARD BUILT (KidulWM 6fa75cb, signed B&B, pushed both). Signed-in freeze
+  now black-frosts: seat_signed_in (monotonic) set on any TRUSTED verdict on kidulwm's own gate connection (no new
+  kushd verb; the 0666 cue socket is not a trust boundary, so a spoofable "seated role=" was rejected). dimEnsure:
+  public=140 (~55% dim) vs signed-in=235 (~92% black frost, unreadable). BLACK (not white), shader-free, zero new
+  per-frame cost, 255 blank = fail-safe floor. Spec privacy-guard.draft.md (Q A+B RESOLVED). Builds+tests green.
+  NOT deployed to KSD this cut — eyes-on the live freeze waits on next deploy. next = claim/carve (kcarve -> kalloc
+  sign); then Homes provisioning UI + defaultHome skeleton.
+NEXT (current, 2026-11-23): CONDUCTOR-RECONNECT PROBE PASSED (on real hardware). Boot-watch read back from
+  the m.2: the three most recent boots seat kidulwm class=conductor (uid 990), current boot clean (zero died
+  kidulwm / panic / refused), surface rename live ("UserHome summoned KidulHome→UserHome"), homes-gate chain
+  correct end-to-end. The trail's crash-loop (status=6/256) was ALL pre-flip class=user history — the flip fixed
+  it. Also fixed boot-watch.sh blindness (NUL padding + wrong 990 lookup), KidulWM b0dc01b signed B&B pushed.
+  next = PRIVACY GUARD (blank/blur on lock/re-auth); then claim/carve + Homes provisioning UI + defaultHome.
+NEXT (current, 2026-11-18): RE-SEAT ENTRY HALF SPEC'd — the BUILD ORDER written (docs/design/re-seat-entry.draft.md, KidulWM 480b1c2, signed B&B, pushed). Sibling to re-seat-mount.draft.md (the mount half). 6-step build order: (1) socket convention (shared /run/kushd/wayland + absolute WAYLAND_DISPLAY), (2) conductor account (face off class user -> own data-blind uid), (3) entry slide (freeze-not-kill: SIGSTOP tentacles + frozen-frame backdrop + privacy guard), (4) key->home-hash resolution, (5) kmount mount-point correction, (6) the re-mint wiring (public 1001 -> proved uid, face never re-seats). FOUR open Qs -> RULINGS A-D LOCKED (A foundation-first, B conductor 990, C Homes upgraded, D /run/kushd/wayland) + self-dismantling steer folded into re-seat.md v3. ALL SIX STEPS BUILT + PROVEN (end-to-end freeze->proof->resolve->open->mount->re-mint). next = conductor-reconnect probe + privacy guard; then claim/carve + Homes UI.
+NEXT (current, 2026-11-17, late): RE-SEAT DESIGN FROZEN TO LAW (re-seat.md, KidulWM 67202f5, signed B&B, pushed).
+  The FACE = a CONDUCTOR uid (data-blind, never public, never a user, NEVER re-seats). Sign-in re-mints only the
+  USER identity (public 1001 -> proved owner 1002) via kushd mintSession (PROCESS-mount), face never dies, no blink.
+  SAFEST-first: face data-blind / sealed-verb vault unlock / uid separation / browser passwords in the partition.
+  Verdicts: conductor-split forced; music survives (sign-in = focused app); owner PRE-PROVISIONED (disk: uid 1002 =
+  bee62e237cdd37a455eeafca, random hash); Q3 REVERSES kid.md (home = random home-hash, NOT key-derived key-id);
+  browser profile swaps IN PLACE + auto-open; user personal stuff separate from cold vault; tap replaces all passwords.
+  NEXT BUILD: (5a) the ENTRY SLIDE + the SOCKET CONVENTION (spec-first) — sign-in as a deck slide that
+  FREEZES the data tentacles (SIGSTOP; only {face,audio} survive) and holds the last frame as a dimmed
+  backdrop with the tap prompt overlaid (privacy guard: blank/blur on lock/re-auth); one shared socket dir
+  + seat group + absolute paths across Wayland/ksound/kplayd. (5b) key->home-hash resolution, (5c) kmount
+  mount-point correction (/home/<key-id> -> /home/<home-hash>), (5d) conductor account + bill.kush act.
+NEXT (current, 2026-11-17, evening): STEP 4 MOUNT HALF DONE + LIVE-PROVEN (kushd b4ff2db + KidulWM 9d02ad0, GSI).
+  The proof->mount sequence is wired: on a TRUSTED verdict kushd drives resolve (kalloc resolve -> token)
+  -> open (kopen <by-partuuid/token> <token> <vault>/<key>.key) -> mount (kmount <key> /home/<key-id>, same
+  map/sig/pub passed so resolve+mount can't disagree), non-blocking, fail-closed, rollback (kclose) on mount
+  fail, crew ("none") no-ops. Rig-proven fake + real verbs; real kopen OPENED a real LUKS2 as its token;
+  kmount verified the map + resolved the mapper + mount(2) EINVAL on the empty (no-fs) container. mount(2)
+  SUCCESS = mkfs-gated (the app's step at carve). vault-shape RESOLVED: interim plain 0600 keyfile NOW,
+  kidulKey-wrap -> SE050/secure-HW backlog. Boot-mode taxonomy + defaultHome step + vault-shape fork all
+  recorded in the census. NEXT (fresh session): step 4b = RE-SEAT (re-mint the session public uid 1001 ->
+  proved owner — the HARD half; design-freeze-first), then claim/carve (kcarve -> kalloc sign), the Homes
+  provisioning UI (fill bar + name, step 6), defaultHome skeleton. Handoff = CENSUS-NOTES top + kidulkey skill.
+NEXT (current, 2026-11-17): AUTH-STRUCTURE DAY — STEP 3 KUSHD ROUTE DONE + PUSHED (kushd a5e91ca + KidulWM
+  b3c2825, GSI). The Homes slide's "waiting for tap" -> cue kushd ("homes-gate") -> kushd forks
+  kidulkey-gate -> "TRUSTED role=<role>" verdict returns over the SAME IPC connection -> slide surfaces
+  the role (UNTRUSTED -> "no access"). Slide never owns the gate — it cues the usher and renders.
+  Rig-proven: TRUSTED role=owner relays; silent/failed gate -> fail-closed UNTRUSTED (POLLHUP drain fix);
+  concurrent cue -> busy. Fail-closed everywhere: EOF/error -> untrusted; back-out/close cancels + resets.
+  NEXT: step 4 = RE-SEAT + MOUNT (proof -> re-seat the seat to the key's role -> mount the drives
+  the role is allowed: Residents local+ext+net, KidulCrew ext-only). Then 5 = landing reveal, 6 = claim.
+NEXT (current, 2026-11-16, evening): AUTH-STRUCTURE DAY — design FROZEN + pushed (KidulWM 99aaab0 + 0c1e017).
+  TWO-NAME IDENTITY (kid.md LOCKED): kID = hash (identity, key-derived, /home/$HASH, never shown) + alias
+  (display, "Dave", changeable, user-facing only; residents local-unique via symlink, crew free + hash-logged).
+  kidulName = STORE-side, NOT local (parked -> future KidulVerse doc: store + OwnedProductList = storage-
+  without-storage; the kID hash = the account key). PROVISIONING + SIZE CONTROL (settings.md LOCKED):
+  provisioning = name + partition size, system does the rest (carve -> defaultHome skeleton -> seed roster ->
+  bind kID -> mount). Size = ONE fill bar (tap=quarter jump, hold=1% fine, +/- buttons, ball, % CFC'd, hint,
+  nag-on-consent default-cancel, "full" extra beat), device-class default (TV 50% "sharing is caring", PC
+  full), keyboard types the %. Name-entry letter-bar = the ONE TBD. HOMES two-door BUILT (3fdba76): Residents
+  list vs KidulCrew sign-in, dip-your-toe "waiting for tap", consent on ->.
+  NEXT (step 3, KUSHD ROUTE LOCKED): wire the Homes slide's "waiting for tap" -> cue kushd -> kushd forks
+  kidulkey-gate (kidulkey/gate, slice 4, PROVEN) -> "TRUSTED role=<role>" verdict returns over IPC -> slide
+  surfaces the role (UNTRUSTED -> "no access"). Surgical, no rush. The gate + kpax roster are already live;
+  only the slide<->kushd cue + verdict IPC is unbuilt.
+NEXT (current, 2026-11-14, evening): SLICE 4 LANDED + LIVE-PROVEN (tap -> TRUSTED role=remote;
+  per-device roster proof; global verdict + pair-once burn DROPPED; trust anchor = the signing
+  ROOT). PIVOT (Barticus, same day): slice 5 (wire the remote) -> DEFERRED, "waiting the remote"
+  (no remote yet — see #60). The NEW next = #59 USER PARTITIONS & ISOLATIONS: every user lives
+  on their own key-gated partition (external/net drives are "just another partition" behind the
+  key; co-owned = add a second key with internal separation; per-folder is the common ask,
+  per-key is our upgrade). Build order: (1) globalPillsBar on the public landing (Browser /
+  Library / People); (2) People/admin settings app (#57's wall — "person" key exchange); (3) add/
+  delete users + key-gated partitions (extend partitions.md). Security checked in the background
+  as each verb lands. #58 OUR PACMAN rides parallel. kmail business tailwind: the Nov 12-13 2026
+  Outlook outage (2 days, 74 countries, 100k+ reports — a network-upgrade fault, NOT a hack).
+NEXT (current, 2026-11-14): KSD live — boots, renders, INPUT WORKS (ktty types from the
+  keyboard, apps open/close + move through the deck, steady ~512MB RAM; Barticus:
+  "ridiculously snappy — cleaner than host + Niri"). #54's input-trust re-boot-test
+  effectively PASSED. Next in order: (1) Tier-2 crypto proof -> roster (the keyboard-less
+  TV crypto remote, gated on #53 kidulkey device-registry) — the remaining #54 harden
+  slice; (2) #57 THE CORRECT BASE (settings app + "person" key exchange). #58 OUR PACMAN
+  (NATIVE store: libalpm engine + iLoveCandy, distribution.md) rides PARALLEL. Soft gaps:
+  pipewire/wireplumber are ON the root but not spawned (ksound "no pipewire", kmedia
+  "Host is down"); browser backend not solid yet.
+NEXT (current, 2026-11-11): KSD BOOTS+RENDERS on nvme1 (clock/KSD logo/cursor/widgets, kidulwm bootcheck OK, eDP-1 1920x1080@144) — re-boot-test PASSED, #54's boot goal MET. BLOCKER = NO INPUT, two gaps (NEITHER is udev; the patched no-udev stack IS deployed): (1) xkeyboard-config absent (no /usr/share/X11/xkb → xkbcommon can't build a keymap → even the admitted AT keyboard emits zero keys); (2) Planck not admitted (USB, enumerates ~1.4s AFTER the cold-plug scan; Phase-2 netlink hotplug not built). NEXT IN ORDER: (0) LAND the libinput fork — DONE 2026-11-11 (bacf8d9+a742cdd, signed B&B, tree clean, libinput-src/ gitignored); (1) bake xkeyboard-config — DONE 2026-11-11 (507d124; /mnt/ksd/usr/share/X11/xkb 293 files; xkbcli compile-keymap EXIT 0; GAP 1 closed, AT keyboard will type); (2) Phase-2 hotplug — DONE 2026-11-12: NETLINK_KOBJECT_UEVENT listener in wlroots backend/libinput/hotplug.c (Q2 LOCKED "inside the backend", NOT path-seat.c) → binds pre-scan, replays buffered uevents, libinput_path_add_device/remove_device, dedupe by sysname. Built clean (DT_NEEDED identical to stock), deployed /mnt/ksd/usr/lib/libwlroots-0.20.so (old → .pre-hotplug), netlink smoke PASS (18 input uevents received+parsed, non-root). REMAINING: RE-BOOT-TEST (Barticus) → Planck admits → real typing box; then harden slices (Tier-2 crypto proof + kidulwm per-device enforcement — getter exists). Vault/roster OMEMO still LATER; mouth-ttyS0 still open.
+  Drive = Samsung 980 Pro 1TB NVMe (nvme1n1) — the ONLY 1TB in the machine, ALREADY slotted
+  (was the stale Oct-2024 spare). Barticus BIOS-swap boot-tests in-and-out. Goal: miniPC
+  cold-boots init=kboot, zero systemd, kushd seats kidulwm/klipd/kmedia. PREREQ DONE (f602041): input-trust gate is now ADMISSION-in-the-path-backend (events.c 4-tier + getter). Remaining = re-boot-test, then harden slices (Tier-2 crypto proof + netlink hotplug + kidulwm per-device enforcement).
+  Vault + roster/OMEMO are LATER boots, not this one.
+  KIDULKEY #53 now PARKED behind #54. Step 5 (input-trust) BUILT 2026-11-01 — slice 1 gate core
+  (kidulkey-gate Ed25519 challenge/verify), slice 2 kushd NETLINK_KOBJECT_UEVENT detection,
+  slice 3 kidulwm keybind gate (seatTrusted(): Mod4/Ctrl + XF86HomePage inert while UNTRUSTED).
+  Gate PROVEN LIVE 2026-11-01 (tap → TRUSTED 20a6b571...aabe). Remaining: VM-seat functional
+  proof + PIN-fallback slice + /sys/authorized (deferred). Laws LOCKED 2026-11-01: PIN/passwdless
+  (kidulkey.md) + per-folder cells (cells.md). Persistence VERIFIED (unplug → same pubkey).
+  [2026-11-09] fw#2 device-proof RE-VERIFIED LIVE on the dongle (tap-sign → VERIFY OK,
+  pubkey 20a6b571...aabe, 2nd tap, same identity). Closes device-proof.md "done-when".
+  Remaining to fire #53: VM-seat functional proof (kushd detects dongle via
+  NETLINK_KOBJECT_UEVENT + gate verdict → seat admits) — gated on #54 boot-test.
+  Klipboard #52 mid-flight: v0.4a identity relay SHIPPED; v0.4b input-trust enforcement depends
+  on this seam. Prior milestone below.
+
+DEFERRED DOCKET (post-v1.0, Barticus 2026-11-09) — KIDULKEY 2FA ON GIT PUSH (BOTH HANDS SIGN EVERY UPDATE).
+  cue:  (deferred — fires after KSD v1.0 ships; not gr/ksd/kmedia/next yet)
+  why:  B&B = literally two hands on every shipped update. The B&B git identity signs everything today,
+        but Barticus wants a push to require BOTH: Bob's software signature AND his physical kidulKey tap.
+        "Neither is perfect, but together we can pull off anything."
+  klink: kidulkey law (signing root, three tiers) + B&B git identity (bnb@ratukidultech.com) +
+         kidulwm-codeberg-workflow (push discipline) + the deploy pipeline.
+  done: every Codeberg push/deploy is gated on a kidulKey hardware tap co-signing the update, so no
+        code ships without both hands confirming. Set up AFTER KSD v1.0.
+
+DEFERRED DOCKET (post-v1.0, Barticus 2026-11-12) — ZERO-TRUST PUSH GATE (100% SURE OF EVERY FILE BEFORE IT GOES PUBLIC).
+  cue:  (deferred — fires with kidulKey v1.0 launch, AFTER KSD v1.0; not gr/ksd/kmedia/next yet)
+  why:  Barticus: "when everything goes live we need to be 100% sure of each & every file we push."
+        The signing law proves WHO, not WHAT. 2026-11-12 found the proof-in-practice: a live wifi PSK
+        + SSID had been committed to the (private) knetd repo in Aug 2026 under the pre-B&B unsigned
+        "Bob Dotrix" identity — the exact class of leak that must be physically impossible before any
+        public flip. Signing alone would not have caught it; only a content gate would. Barticus's
+        mitigation verdict: this is exactly what we should be doing, but NOT ready yet — it must ride
+        on kidulKey v1.0, not the in-flux keys of today.
+  klink: kidulkey law (signing root, three tiers) + B&B git identity (bnb@ratukidultech.com) +
+         kidulwm-codeberg-workflow (push discipline) + kidulwm-codeberg-workflow pre-push hooks +
+         the PII-scrub lesson (CENSUS-NOTES 2026-11-12) + the deploy pipeline.
+  done: a pre-push gate that hard-fails a push on (a) any secret-shaped content in staged files —
+        PSK/WPA passphrase patterns, 64-hex blobs, SSH/WireGuard/age private keys — so a live
+        credential physically cannot leave the machine; AND (b) identity enforcement: every commit
+        must be signed by the kidulKey root AND carry name="B&B" <bnb@ratukidultech.com>, else the
+        push is refused. Wired as automatic git hooks (not manual discipline). Build AFTER kidulKey
+        v1.0 ships, together with the sibling KIDULKEY-2FA-ON-PUSH docket.
+
+DEFERRED DOCKET (post-C5, Barticus 2026-11-12) — KWM (rename kidulwm -> kwm).
+  cue:  ksd (fires AFTER the C5 media cut + the klibrary rename land; not 'next' yet)
+  why:  "kidulwm" never stuck as a name; KSD is more than a WM but still HAS one, and the
+        WM deserves the short k-family name. kwm = kidul window manager, matching
+        ksd / knetd / kushd / kplayd.
+  klink: KidulWM repo (rename + Codeberg remotes) + binary name + bill.kush act name +
+         kidulwm-codeberg-workflow + every docs/law + CENSUS reference to kidulwm.
+  done: repo + binary + bill + src + live law all carry 'kwm' (grep returns 0 in those);
+        Codeberg remote updated; tree clean + pushed. Historical archives keep 'kidulwm'.
+
+DEFERRED DOCKET (when the time is right, Barticus 2026-11-14) — BOOT-SPLASH CAPTURE / FAST-FRAME SCREEN RECORDER.
+  cue:  ksd (fires "when the time is right" — not 'next' yet)
+  why:  one annoying line flashes during the KSD boot-splash -> deck handoff (firmware -> kboot ->
+        kidulwm); too fast to read live, and it needs a screen-recorder with frames faster than it
+        appears to catch it. Barticus 2026-11-14: the recorder is "a big ask but ... used elsewhere
+        for capturing live TV to watch later."
+  klink: kboot (the boot ladder + logdrain — the #1 mouth), kmodd/kushd (seating handoff), kidulwm
+         (deck takes over), kidulwm-debug-vm (boot a disposable VM + record the frame), kmedia/kplayd
+         (the same recorder later captures live TV for watch-later).
+  done: a fast-frame screen-recorder captures the KSD boot, we SEE the annoying line and kill it;
+         the same tool later records live TV (kmedia) for watch-later.
+
+PREV (2026-10-28): #46 move/copy LIFT DONE (commit 49e261d, deployed sha 46ed6852).
+  Move/Copy now LIFT the file "in hand": the right-third placecard freezes on the SOURCE in an
+  orange chamfer border + "Moving"/"Copying" word-mark, the whole walk stays live as the
+  destination browser (top pills NOT locked — cross-drive moves), green places / red drops, and
+  a same-name collision escalates orange->RED as a CFC'd centre-stage takeover (Enter overwrite,
+  Esc back). Non-destructive until green. Harness PASS (copy/move/drop/no-op/collision) +
+  pixel-verified lift + collision renders. Reopen Mod4+n to eyeball.
+  NOW ON: #18 ktty — fork ghostty, strip GTK/GL. M2a+b (apprt+cairo) DONE,
+    M2c (cells render) DONE, M2d sizing+INPUT DONE, M2e CORE DONE (tear-free
+    present + repeat + ctrl utf8 + cursor fade + house defaults; cursor border
+    fixed; rename khostty->ktty), M2f SCROLL INPUT WIRED (b65d894: wl_pointer ->
+    core scrollCallback). NEXT = verify wheel direction LIVE (may be inverted —
+    kfiles vs browser disagree on axis_discrete sign; flip one sign in
+    pointerFrame if backwards), then the fade-away border scrollbar.
+    NOTE: keybind (Mod4+Return / Mod4+y -> ktty) needs a FULL RELOG — keybinds.conf
+    is parsed once at WM startup; Mod4+r = requestQuit only, no re-read.
+  #50 aig 0.17.0 migration — DONE 2026-10-29 (push + toolchain swap + VM-proven KidulWM).
+    10/15 repos migrating via subagents (build->fix->iterate); 5 queued; aig re-base pending.
+    ktty (#18) milestone 1 DONE: ghostty 1.4.0 core builds clean on 0.17.0 (app-runtime=none
+    -> libghostty-vt, no GTK/GL/exe). Name locked: ktty (renamed from khostty).
+  TOP THREE (fire 'next'):
+    #50 aig 0.17.0 re-base + house migration — DONE 2026-10-29 (pushed, toolchain swapped, VM-proven)
+    #18 ktty — fork ghostty, strip GTK/GL (M2e DONE; M2f scroll + scrollbar next)
+    #38 unified pill theme (kfiles folded in; wire media.zig + kidul-browser + kushd)
+  #45 — DONE 2026-10-28 (view+play f518de6/8afe797, glyphs cb53ccc). install/edit -> #48.
+  #47 drawer shape — DONE 2026-10-28 (half-split, commit f17b3ff).
+  #46 move/copy LIFT — DONE 2026-10-28 (commit 49e261d, deployed).
+  #41 scroll input — DONE + LOCKED (goldilocks). #36 marquee — DONE 2026-10-27 (seamless).
+  #44 — DONE 2026-10-27.
+  Also queued: #38 unified pill theme (kfiles folded in; wire media.zig + kidul-browser + kushd);
+  #39 browser searchbar (zone-coloured, fed by #38); #37 KISS landing DEFERRED (space empty).
+  (Prior this-week NEXT — placecard centring, top-nav CFC, pillsBar, crumbs, viewer/open-in,
+  depth gauge, layout split, text unification, 0-byte + ghost-back + Esc bugs — all
+  RESOLVED/DEPLOYED; detail in their dockets below + CENSUS-NOTES.)
+  NTH-STAR PATH (Barticus 2026-10-23): browser #29 -> kfiles #30 -> thin terminal (#18) -> kscope
+
+## The dockets (open, priority-ordered)
+
+1. [DONE 2026-09-30] RELOG-VERIFY 68/69
+   cue: next
+   why: verdicts 68 + 69 fixed four createSceneBuffer creator-drop leaks (media
+        slide ARGB32 re-render + overview/home card+chrome); all four DEPLOYED
+        and now RE-VERIFIED (verdict 70).
+   klink: kidulwm (media-slide, overview, home-slide, chrome) — the face
+   done: VERDICT 70 — 4 play/close cycles, anon returned to 222MB each close
+         (deltas +16/+28/+36 kB noise), no per-cycle stack. CLOSED.
+
+2. [DONE 2026-09-30] CLOSE PHASE 2 GATE (I4 GPU pool)
+   cue: ksd
+   why: Phase 2 gate re-verified 2026-09-30 (verdict 71/72): LEAK DEAD (anon
+        pinned 227504 kB, zero drift, bounded fds/GEM). CPU ~11% pinned to
+        compositing (1080p buffer on 4K scale-2.0 output -> per-frame GL
+        composite) + kplayd double-commit/render-at-vsync. Not a leak.
+   klink: kidulwm (face), kplayd (zero-copy chain), host i915 — daily driver
+   done: verdict 75 — compositing cost ACCEPTED as not-a-leak; efficiency fix
+         = mode-select = docket #5 (kadence built + deployed, eyeball pending).
+         CLOSED.
+
+3. [DONE 2026-10-01] PIN kplayd renderD VA-decode leak
+   cue: kmedia
+   why: iHD vaTerminate doesn't close the decode fd after vaExportSurfaceHandle
+        + EGL import (verdict 63/67); intermittent, ~1-in-3 closes, exit(1) catches.
+   klink: kplayd, systemd respawn, GEM (system RAM on iGPU)
+   done: MANAGED-NOT-FIXED (locked session 39, Barticus). Process death IS the
+         kill: exit(1) -> systemd respawn into provably-clean STANDBY (0 renderD
+         fds, asserted). The iHD vaTerminate fd wart is a driver teardown bug we
+         stop depending on — never patch in-place (drm_release reaps GEM the
+         compositor holds -> black screen). Documented gpu-pool.md §1-§6.
+         Optional future polish: av_hwframe_map / COMPOSED_LAYERS / newer iHD
+         (parked, non-blocking).
+
+4. [DONE 2026-10-12] BUILD kushd (Phase 1)
+   cue: ksd
+   why: retires the four-way supervision split + kvisd-dead-after-reboot; spec is
+        usher.md (verdict 67 next#2).
+   klink: kidulwm (stops hand-spawning satellites), kvisd, kweather, kcell,
+          kbrain, identity/env authority (I1), content-aware mode-select (A: the
+          usher owns the content-rate->output-mode decision; kplayd reports rate,
+          kidulwm switches mode on cue — see docket #5)
+   done: cold reboot in VM -> all daemons up, media plays, zero hands, zero
+         systemd units for our daemons.
+   state: SLICES 5-10 DONE (2026-10-01). kushd proven: kpen seat (5), full bill
+          (6), seat grade + root caps (7-8), seeds (9), real seating chart (10).
+          Mechanism complete — four classes + uid axis + fail-closed, the whole
+          body in one bill. SLICE 11 IN PROGRESS (2026-10-02): full roster now
+          deployed to ksd-reset. Cued-tentacle cycle PROVEN with real binaries
+          (kweather/kbrain: ABSENT->cue->ACTIVE->exit->ABSENT + re-cue). Body/
+          service respawn PROVEN under root kushd (kvaultd SIGTERM->respawn 1s;
+          ksound crash-loop -> backoff 1s..30s cap; CapBnd 000001fffffcffff
+          verified live = SYS_MODULE/SYS_RAWIO dropped). Bill corrected: stale
+          `kvisd body` line dropped (kvisd->kplayd, verdict 38; player is cued).
+          CUTOVER PROVEN: knetd flipped off systemd -> kushd (service/body),
+          verified stable + CapBnd + network OK, then reverted (manual kushd is
+          ephemeral). SLICE 12 DONE (2026-10-02): kushd = PID-1 proven in a
+          disposable COW clone (ksd-boot) — boots as init (network gone = zero
+          systemd), no panic, VM stable. Serial console DEAD (8250 driver is a
+          module = the udev gap; no devtmpfs node, no console=ttyS0).
+          FULL FLOOR DONE (commit c976d02): early mounts + shutdown signals +
+          power verbs PROVEN (SIGTERM=poweroff, SIGINT=reboot on the ksd-boot
+          clone; signal map in the kidul-system-daemons skill).
+          MEDIA-PLAYS RUNG (2026-10-05): two session-mint bugs found + fixed
+          (commit 686c39d in kushd repo): mintSession never set WAYLAND_DISPLAY
+          (cued children born blind — kplayd shell never spawned, kmedia died
+          WaylandConnectFailed) and pipewire-pulse never cued (no pulse socket ->
+          no audio clock). Deployed to ksd-boot, full tree now seats clean, screen
+          live, kplayd maps its surface + commits (kplay=2->4). THEN the software-
+          present fallback was BUILT (kmedia 12dada1 + 7bc14de): on a no-virgl VM
+          Mesa llvmpipe makes Gl.init() return non-NULL -> old code flipped
+          zero_copy_ok -> dead VAAPI decode -> black frames + poll-loop wedge.
+          Fix = EglShell rejects softpipe/llvmpipe/swrast via glGetString(GL_RENDERER)
+          -> gl==null -> presentSoftware() blits decoded BGRA into the shm
+          double-buffer (letterbox, nearest-neighbour). pos_us advances, FRAMETRACE
+          kplay climbs. RUNG COMPLETE: media plays on a no-GPU VM, zero systemd.
+          Seat grade second arm: the brig (docket #13).
+          BRIG SEAM PROVEN (2026-10-06, VERDICT 107): kmodd loads virtio_gpu +
+          virtio_dma_buf in-guest; the dma-buf handoff works via qemu -display
+          dbus p2p (RegisterListener -> Scanout raw X8R8G8B8 -> brig-shim ->
+          brig-present wl_shm -> kidulwm slide, RED on the face, no GTK/VNC).
+          Design FROZEN (micro-brig.md §20-21): the brig is a SLIDE PRODUCER — 1:1
+          at the slide's logical size, no desktop, host hardware cursor
+          (CursorDefine -> kidulwm), no letterbox.
+          1:1 SLIDE PROVEN (VERDICT 108, 2026-10-06): drm-fill sets a custom
+          virtio-gpu mode (1673x1064) via SETCRTC -> FULL RED SLIDE, no bars, no
+          misalignment. USER: "full red slide".
+          UNDER/OVER FROZEN (§21): deck slide + fullscreen share ONE shape, 16:9
+          (1920x1080 = both outputs). Peeks are HOST chrome (notifications), not
+          guest content -> they float as glass OVERLAYS above the full slide, not
+          columns that shrink it to 1673x1064 (the split 0.06/0.88/0.06 -> focus
+          88% of 1920 = 1673). Guest renders 16:9 forever; fullscreen = show/hide
+          chrome. "the wayland remote desktop we only dreamed of at the start."
+          UNDER/OVER DONE + DEPLOYED (VERDICT 109, 2026-10-06): style.zig split
+          focus 0.88->1.0 + gap 8->0 (full 16:9 1920x1080 == fullscreen); peek
+          glass already lives in overlay_tree; guest drm-fill + brig-present ->
+          1920x1080; initramfs rebuilt. Commit b4ae652, nested-smoke passed,
+          mv-over swap deployed (kidulwm.bak-b4ae652 kept). RELOG DONE
+          (2026-10-12): VERDICT 115 — post-relog E2E PASSED. drive14.py guest
+          rendered 1920x1080 RED, brig-present letterboxed 1920x1080 into
+          1920x1080 at +0+0 = FULL 16:9 1:1. USER: "full red screen". Peek law
+          verified per-output (verdict 114: removed on the content-slide
+          output, shown on the empty one). Docket #4 relog thread CLOSED.
+          CONSOLIDATED COLD-REBOOT E2E (VERDICT 117, 2026-10-12): done-line
+          re-proven as ONE clean boot on ksd-boot with TODAY's binaries (kboot
+          5368c4a + kmodd 5368c4a + kushd 686c39d, ReleaseSafe, sha256-matched
+          into the overlay). kboot PID-1 -> kmodd(tv) -> knetd+getty+kushd ->
+          seatd+kidulwm+ksound; /run/systemd ABSENT; DHCP 192.168.122.88;
+          face renders (clock+wifi+KSD logo); cued tentacles seat on cue
+          (kplayd/pipewire/wireplumber/pipewire-pulse). MEDIA PIPELINE PLAYS:
+          open test-media.mp4 -> ok, pos_us 2s->5s real-time (audio clock).
+          LADDER DONE. MEDIA-LANE FLAG (NOT kushd): the video SURFACE does not
+          map to the face (get_windows=[]) — audio plays, pixels don't reach
+          the deck; kplayd software-present on the STALE Sep-19 face. Route to
+          media lane (kplayd present-path / kscope seam), separate item.
+
+5. [PARKED — Kogan=hardware ceiling; folds into #21] JUDDER (screen-stats C1 -> C3 mode-select)
+   cue: ksd
+   why: Kogan 4K panel is DOTCLOCK-CAPPED at 300MHz (EDID "max dotclock 300"),
+        so 4K runs 24/25/30Hz ONLY — 4K@60 needs ~594MHz, impossible. 30Hz is
+        a hardware ceiling, not a bug. 30/24 = 1.25 = wandering 1-2 judder.
+        Verdict 67 #4, confirmed verdict 72 (scanout won't engage on a 1080p
+        buffer vs 4K scale-2.0 either). Full rationale: kmedia/docs/design/silk.md.
+   klink: kidulwm (screen-stats, output-mode switch verb), kmedia (24p rate
+          report), kushd (the COORDINATOR — content rate -> mode decision)
+   done: kushd routes kplayd's content-rate report into a kidulwm mode switch;
+         24fps film plays at a 24/48/120Hz native mode without judder. NOT a
+         kplayd/kidulwm standalone build — it's a usher task (Barticus).
+   state: kadence VERB BUILT + DEPLOYED (2026-09-30). It is the C3 conductor
+          primitive: `kadence <out> <w> <h> <mhz> [scale]` (refresh in mHz).
+          VERDICT 76 — MODE-SELECT DEAD on the Kogan: 1080p@60 not better
+          (1080p is NON-native, TV rescales -> same wall as 1440p@48), 1080p@24
+          WORST (below panel V-range 40-62Hz), back-to-4K BLACK-SCREENED
+          (setCustomMode emitted a non-native 4K timing — FIXED, kadence now
+          prefers EDID modes). No clean cadence on this panel: 48Hz needs
+          non-native res, 120Hz exceeds the dotclock cap, 24Hz out of V-range.
+          Judder = hardware ceiling. C3 stays valid for eDP-1 (144Hz native 6:6)
+          + future battery-TV panel; on THIS Kogan the silk lever is the present
+          path = docket #12, not mode-select.
+          REDIRECT 2026-10-14 (bobdotrix, "follow your lead" gsi): #12
+          (commit-rate) is DONE. The silk lever is now the DISPLAY-SYNC
+          PRESENT PATH = docket #21 (build spec kmedia/docs/design/
+          display-sync.md). On eDP-1 144Hz, 24fps is already native 6:6 —
+          no mode switch needed to prove the present path. C3 mode-select
+          for 30/60fps content folds into #21's klink. PARKED here,
+          tracked under #21.
+
+6. [DONE 2026-10-14] KSCRIPTS (journalctl wrappers)
+   cue: ksd
+   why: first card of the log-lifecycle work (§2.5) — dev-time helpers against the
+        live journal (HANDOFF next#3).
+   klink: journald/drain, analysis cadence (usher/bobDotrix)
+   done: what-changed / what-crashed / who-ooms / drain-tails named wrappers work.
+
+7. [DONE 2026-10-14 — formally deferred] sd-bus notify-bridge -> kushd routing
+   cue: ksd
+   why: the one live systemd remnant; contradicts I2 (one usher) + I7 (systemd
+        gone). Verdict 127 sharpened: the bridge is a RECEIVER (implements
+        org.freedesktop.Notifications on the session bus, forwards Notify ->
+        kidulwm-control notification_test -> NotificationStore). The literal
+        "sd-bus" seam is the dead Zig scaffold (src/notify-bridge/main.zig
+        @cIncludes systemd/sd-bus.h, not built); the live path is Python
+        dbus-python. Fix is gated on kushd live (built 686c39d but NOT running).
+   klink: kidulwm notify path (NotificationStore/home slide), kushd (lifecycle
+          owner), systemd seam (the user unit file)
+   done: SEAM FORMALLY DEFERRED (verdict 127). Un-block = kushd live as PID-1;
+         then kushd cues the bridge (I1 env from the usher — no hardcoded
+         uid 1000 / wayland-1). Do NOT finish the Zig scaffold on libsystemd.
+
+8. BOOT STATE — remember last, TV-first (Barticus 2026-09-30)
+   cue: ksd
+   why: KSD is a TV. Boot should remember the last known state (TV/PC) and boot
+        to it — for Granny that is ALWAYS TV (she may never touch the PC side);
+        for the PC user it never silently defaults to TV. One switch, remembered,
+        toggleable in settings to override to a fixed TV or PC.
+        CLARIFICATION (Barticus 2026-10-19, LOCKED): NOT static-boot-to-TV. Boot-
+        to-TV is a STANDARD SETTING we turn ON for our own TVs — flexible, never
+        a hardcoded boot behaviour. The boot TARGET is a configurable autostart
+        entry (TV / PC / remember-last / ANY app), so a hotel can autostart into
+        ITS OWN menu and Granny lands on her channel with zero code cut. Static
+        boot-to-TV = a gremlin we'd burn a GREAT RESET killing; the setting,
+        not the behaviour, is the law.
+   klink: kidulwm boot path (KIDULWM_BOOT_MEDIA gate, server.zig ~3800), kushd
+          (A5 boot ladder), settings surface, autostart/boot-target config,
+          docs/law/boot-state.md (the law, LOCKED 2026-10-19)
+   state: SETTING SLICE DONE (2026-10-19, bobdotrix): boot.toml + boot_config.zig
+          (target = pc|tv|remember-last|<app-id>) + `kidulwm-control set-boot-target`.
+          `tv` wired to the in-process media ladder; env KIDULWM_BOOT_MEDIA=1 kept
+          as a DEPRECATED shim until the TV golden ships its boot.toml. Build+
+          test green, setter smoke-tested. remember-last resolver + last-primary
+          record + kushd seating = post-#24 (MEGA ROACH C1-C3) far side; the
+          settings UI surface rides the same cut.
+   done: cold boot -> last-known state restored; settings exposes a boot-target
+         entry (TV / PC / remember-last / any autostart app — a hotel menu is
+         just another target); Granny's box boots straight into her last channel.
+
+9. BOOT AUTO-PLAY last channel (not just focus)
+   cue: kmedia
+   why: boot lands focus on the last-watched channel (media.zig loadTvChannels +
+        watch.state) but does NOT play it — "channel plays straight away" needs
+        the extra enter/play step on TV boot.
+   klink: kmedia Player, kidulwm media slide boot-open path, watch.state
+   done: on TV boot the last-watched channel plays with zero input (remote arrow
+         then just moves channels).
+
+10. DEMOTE launcher — privileged index-0 -> plain fallback slide
+    cue: ksd
+    why: verdict 64 made the home slide "the ONLY far-left index-0 resident". On a
+         TV the boot target is the channel, not the launcher; the launcher should
+         be just another slide in the fallback set, not a resident.
+    klink: kidulwm deck (homeSlideFocusOrSpawn, addCompositorSlide(.home, 0)),
+           kushd A5 key-boot path
+    done: home slide is a plain fallback slide (no privileged index-0 residency);
+          key-boot still lands on it, TV-boot does not reserve it.
+
+11. STRIP ghostty special-casing from the face
+    cue: ksd
+    why: window.zig special-cases ghostty by app_id (nickname, 90/s commit-storm
+         mitigation, ft_commit_ghostty telemetry) — a thick tentacle leaking into
+         the face, violating §2.1. On a TV ghostty is a fallback, not the go-to.
+    klink: kidulwm window.zig, render loop, §2.1 tier model
+    done: ghostty treated as a plain client (no app_id special-casing in the face);
+          the commit-storm fix generalises to any redrawing client or moves out.
+
+12. kplayd commit-rate — double-commit + render-at-vsync
+    cue: kmedia
+    why: verdict 72 pinned ~62/s commits against a 24fps source: presentDmabuf
+         eglSwapBuffers + a second wl_surface_commit at kplayd_shell.zig:346
+         (double-commit), and tick() renders at the compositor's 30Hz vsync
+         instead of the video fps. Half the ~11% CPU; independent of mode-select.
+    klink: kplayd render loop, present path (silk.md zero-copy tiers), kidulwm
+           scanout — present-path overhead above docket #5's mode-select
+    done: verdict 77 — double-commit REMOVED (single commit, ~30/s at vsync,
+          within the 24-30/s target). verdict 79 — CPU re-measure (relog done):
+          kplayd ~5.0% + kidulwm ~6.5% = ~11.5%, IDENTICAL to baseline. The
+          double-commit was CPU-NEUTRAL (a wl_surface_commit is a cheap
+          round-trip; the real cost is render-at-vsync re-blit ~6x/s extra +
+          scale-2.0 compositing). Commit-rate cleanup DONE; the CPU lever is
+          silk.md §7 (DRM atomic queue), gated behind kushd — tracked there.
+
+13. LOCAL-AI DOWNLOAD AUDIT (known-bad triage, not zero-day)
+    cue: ksd
+    why: residual risk after browser/email sit in the restricted class: a
+         downloaded file, once opened OUTSIDE the pen, runs with user privilege.
+         AI audit = run the STANDARD industry known-bad suite (signature +
+         reputation + sandbox triage — what the big sec firms do) against
+         downloads LOCALLY. Explicitly NOT zero-day hunting. First paying job
+         for the go-local brain (H200 idle cycles), not a cash-scheme chatbot.
+    klink: kbrain (local AI), kmedia downloads path, kvault (quarantine zone),
+           kushd (seats the viewer class on first-open)
+    done: a download is triaged by the local brain against the standard
+          known-bad suite before first-open; verdict lands in the digest. No
+          charge. The walls (inert download, pened first-open, keye'd
+          full-trust) stay the PRIMARY defense; this is the backstop net.
+
+14. BOOT ENCRYPTION — accommodate LUKS + youbikey (Barticus 2026-10-01)
+    cue: ksd
+    why: the dev machine is LUKS-encrypted, so any boot-to-open must default to
+         "wait for luks". The TVs won't need whole-disk encryption (immutable
+         golden image + the seat-grade design already removes the need). Optional
+         path: use LUKS as the youbikey-type encryption for a home folder, not
+         the whole disk. Flag for the root-usher test phase so the usher isn't
+         painted into a no-luks corner.
+    klink: boot ladder (kushd A5), kvault (youbikey), storage/fabric — per-user
+           remote decrypt keyed by the uid axis (seat-grade slice 9)
+    done: cold boot on a LUKS machine waits for the passphrase; on a TV it boots
+          to a clean golden image with zero luks prompt; the uid axis (which
+          remote/keye) is the handle that selects what decrypts.
+
+15. PICTURE MODES (gamma -> movie / sports)
+    cue: kmedia
+    why: gamma control landed (verdict 80) as the substrate for night-light;
+         Barticus: movie + sports are the next consumers — a "picture mode"
+         layer (gamma temp + contrast) over the gamma LUT, switched per content.
+    klink: kidulwm gamma control, kmedia (content type), noctalia nightlight
+    done: movie mode (warm, accurate gamma) + sports mode (bright, punchy)
+          switchable from the media card, applied via the gamma LUT.
+
+16. LICENSE SWEEP — Apache-2.0 -> GPLv3 / AGPLv3
+    cue: ksd
+    why: 10 repos carry an untracked Apache-2.0 LICENSE (permissive = anyone
+         can close it), contradicting the GPL law. Resolved 2026-10-02:
+         appliance code GPLv3, network/server code AGPLv3 (knetd, krouter,
+         Brain), trademark for brand/coin. Full rationale + the recovery/mesh/
+         hardware notes: docs/design/recovery-and-kweb.md.
+    klink: every repo, the licensing law, the coin (trademark)
+    done: GPLv3 (or AGPLv3 for knetd/Brain) LICENSE + SPDX headers in every
+          repo; no Apache-2.0 remains; Barticus confirms the split.
+
+17. USER INSTRUCTIONS — the "feel local" manual (Barticus 2026-10-04)
+    cue: ksd
+    why: the cells + usher + knetwork are not a VM GUI (no SPICE, no virt-manager);
+         every interaction must feel LOCAL, and the user never learns virt-manager's
+         "remote" mental model. Our setup needs its own user instructions — how a
+         human actually uses kboot, kushd, the cells, the knetwork — written in the
+         house voice, not upstream docs. Not now, but authored alongside the build
+         so nothing ships unexplained. Two audiences: (1) the "feel local" manual
+         for the user (Granny's TV path needs no manual at all), and (2) the public
+         "kidulKode" explainer — the docs people should have access to, so outsiders
+         can actually play with it. Same tree, two reads. We keep everything
+         anyway, so nothing is lost; the task is only how we EXPLAIN it, made clear
+         as we go.
+    klink: kboot, kushd, kcell, knetd/knetwork, the face (kidulwm) — every
+           user-facing surface
+    done: a single "how you use it" manual exists for kboot drop-backs, cell
+          launch, knetwork selection — in B&B voice, local-first, no upstream
+          jargon; Granny can follow the TV path without reading a manual at all.
+
+18. [UN-PARKED 2026-10-28] STRIP ghostty DOWN — the thin VT terminal (the "smooth operator")
+    cue: next
+    why: ghostty eats the CPU on the face (Barticus, watching live htop via the
+         new mouth, 2026-10-05). TWO causes, one symptom: (1) on the no-GPU
+         ksd-boot VM it falls back to llvmpipe software GL — that number is a LIE
+         for the real i915 TV; (2) the standing cost is GTK4 + libadwaita + a
+         general-purpose VT emulator (~330MB resident, ~8-14 commits/s idle).
+         Already a parked card in HANDOFF-diary-2026-09: "fork ghostty, keep only
+         the Zig VT/GPU-cell core, target <100MB". NOT a config trim — the trunk
+         is GTK4 + feature-parity VT, not leaves.
+         2026-10-28 sharpened (Barticus): the FLICKER over both screens is the
+         live complaint — GTK4 + the OpenGL per-frame presents under our
+         compositor. Direction: fork ghostty (MIT, ~367K zig), keep the VT/font/
+         termio/input core, strip GTK4+libadwaita+GL+X11, render SOFTWARE (cairo
+         first, pixman+freetype atlas as escalation), present wl_shm, CFC chrome
+         from KSD tokens, never a ghostty.conf, target <100MB. Spec PROPOSED at
+         docs/law/terminal.md — awaiting lock.
+    klink: kidulwm face (window.zig special-casing, docket #11), §2.1 tier model
+           (thick tentacle), the one-terminal concept (Card 1.5)
+    done: a thin Zig VT terminal (VT parser + grid + pixman/GL cell renderer,
+          <100MB, no GTK) replaces ghostty as the one terminal concept; measured
+          on REAL i915 hardware (not the llvmpipe VM) to prove the win.
+    state: ACTIVE 2026-10-28 — un-parked on Barticus's go ("the last annoying
+           thing"). Spec proposed; build starts on lock.
+           RENAMED khostty -> ktty 2026-10-29 (Barticus): drop the ghostty echo.
+           ktty is ours. app_id com.kidulwm.ktty, binary /usr/local/bin/ktty,
+           keybind Mod4+y. No name clash (kitty=Kovid's, kty=K8s dashboard,
+           KiTTY=Windows PuTTY fork).
+           M2a+b DONE 2026-10-29 (commit 3b111cb): kidul apprt + cairo renderer
+           backend land — `zig build -Dapp-runtime=kidul -Drenderer=cairo` emits
+           zig-out/bin/ghostty (wayland/cairo/xkbcommon linked, app_id
+           com.kidulwm.khostty), clears to #0a0a0b via cairo, commits, runs until
+           Escape; `-Demit-lib-vt` still green. Runtime verified live (vision
+           read the near-black surface).
+           M2c DONE (820809b): Cairo.zig is a REAL CPU renderer — bg fill,
+           per-cell bg rects, glyph blits tinted by cell colour, over wl_shm.
+           kidul App spawns a real core Surface (terminal+renderer+thread) and
+           drives dispatch+tick.
+           M2d sizing DONE (3b62755): resizes to the compositor slide (no more
+           hardcoded 1280x800), 17pt default.
+           M2d INPUT DONE (b999be2): keyboard -> termio LIVE. kidul/Key.zig
+           translates xkbcommon -> input.KeyEvent; Window forwards key + focus
+           via callbacks; Surface keyCallback/focusCallback -> core encoder ->
+           PTY. LIVE-VERIFIED 2026-10-29 by Barticus: typing works, fish talks
+           back, lsblk + nano render perfectly.
+           M2e CORE DONE (980e310, 2026-10-29) — "the terminal is home":
+           (1) type-FLICKER killed — tear-free present: renderer draws a BACK
+           buffer, apprt snapshots to a PRESENT buffer and commits only that,
+           paced by wl_surface.frame, mutex-guarded against the draw (Cairo
+           swap_mutex). (2) key auto-REPEAT (30/s, 500ms) + server-repeat dedup.
+           (3) ctrl utf8 (ctrl+o = 'o'+ctrl, not 0x0f). (4) cursor FADE
+           (heartbeat: out 1.2s / rest 1s / in 1.2s, floor 0.15). (5) house
+           defaults: 20pt, bg #141414 @96%, fg #c8c8c8, padding x14/y20.
+           Cursor BORDER fixed (fa29e3e): block cursor is a chamfered-octagon
+           OUTLINE (char visible), the .off carve now erases (was src_over
+           no-op -> solid), and the 45-degree chamfer is uniform t thick (was
+           t/sqrt(2), corners looked missing).
+           Cursor CHAMFER DROPPED (e05c51d, 2026-10-29): corners still read
+           thin/missing on the face even after the uniform-thickness fix, so
+           the chamfered octagon is gone — cursor_rect is now a PLAIN block
+           OUTLINE (rectangle border of cursor_thickness, char visible).
+           Fade slowed (same commit): FADE_IN 1200->2000ms, FADE_REST
+           1000->1600ms (holds the dim beat longer, breathes back in slower).
+           SCROLL SIGN FIXED (bc07c39, 2026-10-29): wheel was INVERTED on the
+           face. axis_discrete POSITIVE = wheel toward user (down) on this
+           hardware (kfiles' proven sign), but core wants positive yoff = up,
+           so raw passthrough read backwards. Negate in pointerAxisDiscrete.
+           Barticus confirmed live.
+           KNOWN / NEXT (M2f): SCROLL INPUT WIRED (b65d894, 2026-10-29) —
+           wl_pointer -> core scrollCallback LIVE. kidul apprt now binds
+           wl_pointer (was keyboard-only), accumulates axis/axis_discrete per
+           wl_pointer.frame, prefers discrete for wheel devices, forwards one
+           scrollCallback per gesture. OPEN: wheel direction UNVERIFIED (kfiles
+           vs kidul-browser disagree on axis_discrete sign — flip one sign in
+           Window.zig pointerFrame if it feels inverted). THEN the fade-away
+           border SCROLLBAR (right edge, dot-peek, visible only near cursor or
+           while auto-scrolling; reuse house drawSlider), horizontal scroll
+           speed matching vertical. Then CFC chrome + KSD tokens + buffer
+           margins + two-line fish prompt, then <100MB resident measured on
+           REAL i915 TV.
+
+19. KSCOPE — the telescope (thin client over the LAN)
+    cue: ksd
+    why: Barticus's original dream of "wayland thin clients on the LAN", now
+         possible after every prerequisite fell into place (cells, krypto/kpax,
+         knetd/krouter, kushd hierarchy). Server kushd runs the game in a brig;
+         TV kushd presents it. Server BUILDS, TV PRESENTS. Same seam doubles as
+         Wayland remote-desktop. Law frozen: docs/law/kscope.md (LOCKED
+         2026-10-05, commit 21d4d43). LOSSless-first (locked "100%"), and the
+         signature = video-as-clock (the media player's closed-loop timing, one
+         level up). This is the ONE place Barticus is open to going BEYOND what
+         is available, not tuning it.
+    klink: kcell (the AV bridge IS the seam, locally proven), kmedia/kplayd
+           (the clock discipline), knetd/krouter (rendezvous + owned link),
+           krypto (machine attestation), kushd (two-machine rendezvous), kidulwm
+           (plane/scanout present path)
+    done: a server-side brig's game surface pushes a LOSSLESS damage-rect stream
+          to a TV that paints it on vblank cue, zero decode on the TV, over a
+          krypto-attested knetd-routed direct link, with input riding back down.
+          Proved in a VM pair first (no hardware needed — the transport is a
+          socket; the seam is the code).
+    state: LAW FROZEN only. Mechanism not built. The local kcell AV bridge is the
+           proven predecessor. No wire transport, no rendezvous protocol, no
+           lossless damage-rect stream yet. Proving order: (1) two-machine
+           rendezvous (kushd-to-kushd over a krypto-attested channel), (2) the
+           lossless damage-rect present path (reuse silk.md §7 + the kcell AV
+           bridge export), (3) input back down, (4) audio as a class (TV's ksound
+           stays the sole governor).
+
+20. SYSADMIN PARITY AUDIT — what systemd offered that a troubleshooter needs (NOT NOW, later)
+    cue: ksd
+    why: Barticus (2026-10-06): before we forget, enumerate what systemd actually
+         PROVIDED (journald, udev, tmpfiles, sysctl, coredumps, rescue shell,
+         timers, socket activation, cgroups, network/time config, dbus) and
+         confirm the KSD stack has an equivalent for EACH — because the
+         troubleshooter is going to be US (bobdotrix) when the user hits the BIG
+         RED/GREEN button and needs help: "where will you need to look, and what
+         do you want to be there." Also: the ENTIRE kidulBoot procedure BEFORE
+         the usher handoff is not yet fully mapped — the mountEarly catch (kboot
+         fopen before mountEarly) reminded us we don't know it all yet. Back of
+         mind, not now.
+    klink: kboot (the full boot ladder), kushd, logdrain (the mouth — the #1
+           troubleshooter tool), knetd, verified-boot, power-states — every
+           recovery/debug lane
+    done: a written map of the full kidulBoot ladder (firmware -> kboot ->
+          foundation -> usher handoff) + a sysadmin toolset ledger (log, rescue,
+          dump, state) naming the KSD equivalent for each systemd facility — no
+          blind spot when the red button is hit.
+
+21. DISPLAY-SYNC PRESENT PATH — video is its own timing source (silk §7)
+    cue: kmedia
+    why: Barticus (2026-10-13): video must present keyed to its OWN PTS on the
+         vblank grid, never gated on the audio DAC clock. Today the master clock
+         IS the DAC position (Player.zig masterClockUs); every frame is held
+         until "audio catches up" — the per-frame cross-clock jitter source and
+         the "sound needs to catch up" artifact. Zero-copy is the copy path, not
+         the clock; packets never set the pace (bursty decode) — the frame's PTS
+         sets WHICH vblank, the vblank sets WHEN. Law frozen in silk.md §7
+         (LOCKED 2026-10-13).
+    klink: kplayd present path (silk §7 scanout-tier "submit early"), kidulwm
+           DRM atomic queue / vblank, kadence mode-select (integer multiple =
+           the two grids coincide by construction), ksound (audio stays
+           DAC-perfect, NEVER gates video)
+    done: on eDP-1 (laptop, 144Hz native): 24fps presents 6:6, 30fps 2:2 (60Hz),
+          60fps 1:1 — each frame flips on its own PTS against the vblank grid
+          with zero audio involvement in the timing decision; the "sound needs
+          to catch up" artifact is gone. One slow A/V drift term, never
+          per-frame. Gated behind kushd owning the content-rate -> mode decision
+          (C3) — first proof is the laptop, not the Kogan (dotclock-capped,
+          docket #5).
+    state: M1 (kplayd clock decouple) IMPLEMENTED + PROVEN HEADLESS 2026-10-14
+           (bobdotrix). videoClockUs() is now the present-decision clock —
+           video's own PTS advanced at wall rate; sound never gates a frame.
+           One-time origin snap locks phase to the first graph-paced audio
+           anchor + slow drift term (10%/250ms, ±1ms cap). Proven headless:
+           displaysync red/green (audio clock frozen -> 78 presents/3s);
+           clockprobe clock-alignment vc-mc p50=-11ms, bounded ±32ms. Commits
+           6efc7a9 + d06517e. NEXT: laptop eDP-1 144Hz eyeball (fresh 24fps =
+           6:6), then #24 MEGA ROACH, then M2 DRM atomic.
+           VERDICT 2026-10-14 (Barticus, playback eyeball): "very very close,
+           keep playback AS IS until a perfect copy on the perfect screen" —
+           remaining imperfection suspected SOURCE-FILE quality (sharing-site
+           rips), not our timing. Playback timings FROZEN; no further timing
+           tuning until a reference-grade source. Good job on the timings.
+           DRIFT BUG FOUND 2026-10-19 (bobdotrix, driftprobe 90s @ 30Hz on
+           Raya, KMEDIA_TIMING=1): the M1 slow-drift term has a latent
+           UNBOUNDED-RAMP bug. correctVideoDrift (Player.zig ~2241) measures
+           `drift = masterClockUs() - raw` where raw = video clock WITHOUT the
+           already-banked offset; it integrates THAT, so it over-corrects
+           against the wrong reference and the real A/V offset runs away
+           monotonically. Telemetry: off (mc-vc) held ~±3ms for the first ~30s
+           (why the 10s clockprobe called it healthy), then marched to -57ms by
+           t=90s while the banked drift_offset ramped 0->60ms. Zero AUGAP, zero
+           AUPTS, zero ANCHOR — a clean ramp, NOT stacked one-offs (the "couple
+           of one-offs adding up" hypothesis is RULED OUT). Fix is a one-liner:
+           measure against the CORRECTED clock, `drift = masterClockUs() -
+           (raw + video_drift_offset_us)`, so the loop converges off->0 instead
+           of winding up. NOT applied — clock is magic/off-limits, needs
+           Barticus sign-off before touching Player.zig. Harness committed:
+           test_driftprobe.zig + build.zig "driftprobe" step (90s @ 30Hz, full
+           Timing telemetry -> /tmp/kmedia-timing.log).
+           FIX APPLIED + PROVEN 2026-10-19 (bobdotrix, Barticus "gsi"): changed
+           correctVideoDrift to measure against the corrected clock
+           `drift = masterClockUs() - (raw + video_drift_offset_us)`. Re-ran the
+           90s driftprobe: off (mc-vc) now bounded -4.4..+6.4ms, mean -0.01ms
+           (was marching to -57ms); banked drift_offset bounded ±4.7ms (was
+           ramping to +60ms). Ramp dead. Regression clean: displaysync GREEN
+           (75 presents/3s), clockprobe "clocks locked" (vc-mc p50=3.8ms).
+           Commit pending next kmedia laundry.
+           DEPLOYED LIVE 2026-10-19 09:15 (bobdotrix): /usr/local/bin/kplayd
+           sha fbf7b926 (ReleaseSafe, rebuilt 09:14 from fixed source),
+           restarted clean (pid fresh, 27MB RSS, 4 fds / 0 renderD). Root cause
+           of Barticus's "still out of sync from the start" movie was a STALE
+           binary — deployed kplayd was 2026-10-14, predating the fix; he was
+           watching Oct-14 code. Lifecycle verified single-slot (see note).
+
+22. MEDIA SLIDE IS "JUST A SLIDE" — kill the self-drawn card frame
+    cue: kmedia (also gr — this is the media-is-a-slide law's last holdout)
+    why: Barticus (2026-10-13, while eye-testing verdict 122): the media player
+         "still shows a border around the edges, not a full slide" — the bipolar
+         remnant that kicked off the GREAT RESET. Root cause (mapped this
+         session): media.zig renderCard's as_slide path DRAWS ITS OWN FRAME and
+         never consults focusedSlideIsFullBleed(). Concrete:
+          1. renderCard (media.zig:1589) clips everything to mediaSlidePath with
+             corner_depth=16.0 rounded corners and paints transparent OUTSIDE the
+             path — so a full-bleed slide shows rounded transparent corners.
+          2. renderCard (media.zig:2120-2128) strokes a 1px border ring at the
+             buffer edge, unconditionally, when as_slide. This is the "border
+             around the edges."
+          3. mediaSlideRefresh (server.zig:2095) renders the card at
+             deck.targetForSlide(idx) — full-bleed ONLY when focus==1.0 && gap==0
+             (under/over default split). Under a split the card is inset. It does
+             NOT pass any full-bleed signal into the widget.
+         By contrast window.zig updateChrome DOES gate on full-bleed; the media
+         card is carved out of that path (chrome.md "what stays") and thus keeps
+         drawing its own frame forever. This is the last thing that "thinks it
+         runs the place."
+         NOTE (resolved 2026-10-13): the "two gap values" below are NOT the cause
+         of the border. layout.gap=0 (live deck inset) and Style.gap=8 (dead
+         field, no renderer reads it — only the config parser writes theme.gap at
+         server.zig:4425) are tracked separately in docket 23.
+         IMPLEMENTED 2026-10-13 (build + test green): renderCard gains a
+         full_bleed param; frame = as_slide && !full_bleed. Full-bleed skips the
+         rounded corner clip + transparent-outside paint + the 1px ring. The
+         full_bleed signal is computed in mediaSlideRefresh from the media
+         slide's OWN target rect (>= deck w/h), threaded through
+         media_slide.renderToBuffer. chrome.md amended: media slide self-frame
+         obeys the full-bleed test, no carve-out.
+         RELATED FINDING (the real ghost): the "border" was alpha-0 rounded
+         corners REVEALING the wallpaper + background-color layers beneath the
+         card. The browser uses the SAME rounded-clip + transparent-outside
+         pattern — any surface doing that shows the layer under it at the
+         corners. Not a single ghost layer, a porous-corner pattern. Also the
+         card mat is painted at 0.91 alpha (black-glass-halo, intentional
+         translucency) — if a full-card wash of wallpaper is part of the ghost,
+         that 0.91 is the lever, but it is DESIGN, not a bug. Do not touch
+         without Barticus.
+    klink: media.zig renderCard (the self-frame), server.zig mediaSlideRefresh
+           (the geometry source), core/slidedeck.zig focusedSlideIsFullBleed (the
+           law's gate), chrome.md + media-is-a-slide.md (the laws it violates)
+    done: opening the media card as the only slide renders edge-to-edge with
+          zero border ring and square (or clipped-to-screen) corners — the same
+          full-bleed the window path already respects — and under a split it
+          renders the stock frame like every other inset slide. Verified on host
+          (i915) and ksd-reset (pixman).
+
+23. DELETE DEAD Style.gap (peek-era remnant)
+    cue: ksd
+    why: Barticus (2026-10-13) suspected a bipolar gap instruction. Traced this
+         session: Style.gap=8 (style.zig:8) has ZERO readers — the config parser
+         writes self.theme.gap at server.zig:4425 but no renderer consumes it.
+         It is the peek-era leftover from before the layout namespace took the
+         job in verdict 108. layout.gap=0 (style.zig:212) is the LIVE deck inset
+         (seeds State.gap -> deck.sync -> targetForSlide inset). Ghostty may
+         carry the same class of remnant (it predates the reset and has its own
+         GTK layer), but ghostty is being forked imminently so NO ghostty work
+         now — the boot-order/getty suspicion is logged, not acted on.
+    klink: style.zig (the dead field + its header comment), server.zig:4425
+           (the redundant theme.gap write in the config parser)
+    done: Style.gap removed OR the 4425 write dropped, build + test clean, and
+          the Style header comment no longer claims gap as chrome truth.
+
+24. MEGA ROACH — side-step ownership: kmedia is a USER app, not a WM organ (slide-process.md)
+    cue: next (also kmedia, gr — this is the mother roach)
+    why: Barticus (2026-10-13, "mother roach ... squash it before it breeds").
+         The media player is the ONE app that is not a separate process. It is a
+         compositor-owned scene tree, and its entire CONTENT (model + state) is
+         compiled INTO the WM:
+           kidulwm/src/ui/media.zig  scanCategory() = `find -L "*.mkv"` at boot
+                                     (prewarmThread); g_music/g_movies/g_tv
+                                     library globals; ArtPipeline; watch-state.
+         And a SECOND, parallel copy of the model sits RETIRED in kmedia
+         (Scanner.zig + Library + WatchState + Wall + Expansion) in a standalone
+         App.zig still carrying an embedded Player (Player.init/Player.open).
+         Two copies of the model, no owner; the live one is in the WRONG process
+         (the conductor doing the app's job — theatre.md forbids it). This is
+         WHY the player "doesn't act like a slide" and "has a weird hold over
+         other apps": it is not an app being placed, it is part of the WM.
+         LAW LOCKED 2026-10-14: KidulWM/docs/law/slide-process.md — "an APP owns
+         its CONTENT; the WM owns the WINDOW; a SLIDE is a PLACEMENT." Naming
+         frozen in GLOSSARY.md (KEYE=eye, kbrain=decipherer, content=model+state
+         +presentation). Building blocks map: docs/building-blocks.md.
+    klink: kidulwm/src/ui/media.zig + media_slide.zig (the brain to re-home),
+           kmedia (Scanner/Library/WatchState — the libkmedia home), kplayd
+           (kplay.sock hand-off), kushd (the seating owner — BUILT 686c39d +
+           INSTALLED, but NOT RUNNING = the other half of the roach),
+           port-mapping.md (library-not-daemon: the brain is libkmedia linked
+           in-process, never a new daemon)
+    done: kidulwm knows nothing about media files/art/resume; kmedia is a normal
+          Wayland client whose surface the WM places; play hands a path to kplayd
+          over kplay.sock only on play; one model, one window, one player; proven
+          in VM (ksd-reset pixman) BEFORE host.
+    state: REFRAMED (2026-10-21, ownership.md LOCKED): the roach is not the media
+           brain's complexity, it is its OWNERSHIP. The fix is a side-step, not a
+           five-card extraction: make kmedia a USER app (own surface, seated/removed
+           on demand by kushd) and the grip is gone; extraction becomes a non-blocking
+           sweep. media.zig is reusable as-is — it MOVES, not rewritten.
+           GATE   client-ify + seat (was C2+C3) — kmedia becomes a standalone
+                  Wayland client (own xdg-toplevel, paints its own pixels like the
+                  browser); media_slide.zig render-to-buffer deleted; kushd seats/
+                  removes kmedia on demand. Breaks the hold: no client surface =
+                  the hold; a client surface = a normal app. A user app's death
+                  never cascades into a system daemon (ownership.md corollary).
+           SWEEP  extract + delete (was C1+C5) — non-blocking cleanup: pull the
+                  model out of media.zig into libkmedia (one copy), delete
+                  App.zig's embedded Player + WM's media.zig. Removes the corpse
+                  AFTER the grip is gone; never gates the gate.
+           HANDOFF (was C4) — a LAW now, not a card: kmedia -> kplayd over
+                  kplay.sock on play; list/art/watch-state never leave kmedia.
+           GATE: kushd is built+installed but NOT running — seating kmedia needs
+           kushd live first. Reconcile with docket #4's cutover (kushd proven in
+           ksd-boot, not yet PID-1 on the daily driver) before the gate.
+           C1 PREP DONE (2026-10-19, bobdotrix): refresh law (library-model) +
+           lazy-art law (art-chain) LOCKED (kmedia 92acd54, Barticus gsi);
+           scanreal real-drive proof GREEN (kmedia 5636e96) — Scanner produces
+           the real library (127 items = 119 movie / 8 series / 0 collection,
+           sections correct). FOUND: App.zig WRITES library.cache but never
+           LOADS it (re-scans on init) — the "scan once, deltas after" load
+           path is unbuilt sweep work.
+           C2 REVERTED ON HOST (2026-10-20, CENSUS VERDICT 135): C2 client-ify deployed
+           live 16:15 and crash-looped (xdg-foreign parent made kplayd exit(1) fatal to
+           the compositor; the "self-contained" turn a739fb1 re-embedded the DELETED test
+           player). ROLLED BACK kidulwm@4117226 + kplayd@fbf7b926. RE-DO THE GATE IN THE
+           VM (ksd-reset pixman) FIRST — never host; never re-introduce the embedded player.
+           GATE + SWEEP DONE (2026-10-21, VERDICT 142, commit 5db316d): C2 client-ify +
+           quit-coupling proven in VM (verdicts 140/141), then the SWEEP deleted media.zig +
+           media_slide.zig + all media content from server.zig/keyboard.zig/slidedeck.zig and
+           decoupled libkmedia (ffmpeg/av/pulse/va) from the WM build. kidulwm knows nothing
+           about media; the card is the kmedia CLIENT. PROVEN live in ksd-reset. Remaining tail:
+           kmedia->kplayd play seam (DEFERRED) + kushd seating (needs kushd live).
+
+25. KNETD 5GHz BAND-STEER — fix scan() completeness (host pinned to 2.4GHz)
+    cue: next
+    why: host re-links to 2.4GHz every boot. Band-preference (prefer 5GHz when
+         >= -75dBm, else strongest) is CODED + DEPLOYED in main.zig
+         (bootWifiFromStore + runWifiConnect, 2026-10-14) but DORMANT:
+         nl80211.scan() returns on the FIRST non-empty dump (always the 2.4GHz
+         BSS) and each fresh triggerScan cancels the in-flight sweep, so the
+         5GHz BSS never lands in the dump. iw scan shows 5180MHz; knetd never
+         sees it. The selection logic is correct — the scan feed is truncated.
+    klink: nl80211.zig scan()/dumpScan, main.zig selection loops, host wlan0
+           lifeline — DRILL IN THE RIG/VM FIRST, never the host lifeline.
+    done: scan() accumulates results across dumps (dedup by BSSID) until the
+          sweep stabilises/timeout; host re-links on 5GHz (freq >= 5000MHz)
+          with the strongest-else-2.4GHz fallback intact; verified in VM then
+          host.
+
+26. KROUTER — build the owned AP/router box (FPGA + fibre; fibre-to-TV moat)
+    cue: gr
+    why: Barticus (2026-10-14). The ISP router is the last foreign box in the
+         house; krouter = knetd's router stance (DHCP server, forwarding, v1
+         firewall, guest cell, QoS over guest) on hardware we own. Radio =
+         MediaTek mt7996 / Qualcomm ath12k for AP mode (NOT Intel — client-only).
+         SFP+ 10G fibre server<->router. MOAT: fibre-to-the-TV — no consumer TV
+         ships a fibre/SFP+ port, and our TV is a miniPC running KSD so the cage
+         is free; also future-proofs the TV -> H200 Brain high-bandwidth link.
+         FPGA = later (line-rate crypto/identity-routing on the KWEB mesh edge).
+    klink: knetd router stance, miniPC/TV hardware, kushd (less-running), H200 Brain
+    done: a krouter box runs knetd router-stance end-to-end (AP + DHCP + forwarding
+          + guest QoS) and a prototype TV carries an SFP+ cage on 10G fibre from
+          the server — proven on the bench, not paper.
+
+27. DUAL-KEY UPDATE SIGNING — 2-of-2, both keys required (PARKED, not-now)
+    cue: gr
+    why: Barticus (2026-10-19): when we move to the kidulworks account he gets a
+         key and I hold my own; "prove the update is real" must require BOTH keys
+         — his youbikey/kidulkey AND mine — never one-or-the-other, no way to
+         fake it. If one of us is compromised the other can veto ("NO if the key
+         doesn't match"). Not now, but the seam must exist before we move.
+    klink: verified-boot (kboot update channel), repo signing (B&B identity ->
+           a 2-key threshold, not a single shared key), the kidulworks account,
+           update artefacts
+    done: a signed update carries two distinct signatures (Barticus key + bob
+          key); the boot ladder refuses any update missing EITHER; a single
+          compromised key cannot push an update (the other half vetoes). Spec
+          frozen as docs/law before any code.
+
+28. BRAIN-SCOPE — separate shared vs personal knowledge in the brain
+    cue: next (post-MEGA-ROACH)
+    why: Barticus (2026-10-21, ownership-law freeze). The brain (kbrain + the
+         north-star local model) holds TWO kinds of knowledge with different
+         fates: SHARED (procedural — "open a VM/app on screen", useful to
+         others) vs PERSONAL (private klinks, learnings, the file graph — most
+         of it, read only by B&B). Most will be personal. The split is a SCOPE
+         on each piece of knowledge, enforced at the boundary by crypto
+         (kidulKey for personal, roster signature for shared), DEFAULT
+         personal — never a menu flag, never two brains (the roach again).
+    klink: kbrain (share-house), north-star local model (docs = training
+           corpus), crypto.md (kidulKey/roster roles), starship.md seat grades,
+           ownership.md (kbrain-ui USER / kbrain SHARE HOUSE)
+    done: every klink/learning/note carries shared|personal scope; personal is
+          encrypted under the owner kidulKey and NEVER enters the training
+          corpus; shared is roster-readable and corpus-eligible; one brain,
+          scoped content, default personal. Spec frozen as docs/law before code.
+
+29. BROWSER ATTENTION — kidul-browser hardening/polish on the Nth-star path
+    cue: next
+    why: Barticus (2026-10-23): the browser needs attention before the Nth star.
+         (flesh out with Barticus — specific pain points + acceptance to follow)
+    klink: kidul-browser, kidulwm slide placement, kushd seating
+    done: TBD — flesh out with Barticus.
+
+30. [DONE 2026-10-26] KFILES ATTENTION — placecard redesign (spec captured 2026-10-25, Barticus)
+    cue: next
+    why: Barticus (2026-10-25): kfiles reads wrong on the TV. The list-with-pill
+         focus must become a placecard matching the media player's language.
+         Baseline: bobdotrix scratch/kfiles-baseline.png (3840x4320). SPEC:
+         A. THREE SECTIONS (Kidul Flow kept, just cleaner — NOT a bottom bar):
+            - CENTER = the CFC'd file/folder NAME — the MAIN feature. Large for
+              TV ("Granny from the lounge"), SOFT-WHITE, dead-centre, focus =
+              colour-only (same size as every other name). UNCHANGED position
+              from the current Kidul Flow — do NOT move it. The name already
+              carries the file/folder name "up in lights", so there is NO name
+              text on the card. Long names MARQUEE: show the FULL name first;
+              once the image fades in (~0.5s dwell) the marquee starts and
+              walks the name across. No marquee while scrolling — no flicker.
+            - LEFT = details (date / type / size-for-files, amount-for-folders —
+              3 lines) as a "movie-poster" block — NO border, text in 3 rows
+              forming the poster shape (the notification poster text). Folders
+              may add size beside amount only if it reads clean. SECONDARY to
+              the centre text.
+            - RIGHT = a placecard image/icon for the file type (image -> thumb,
+              video -> poster, folder -> folder icon, other -> type glyph).
+              Static (not an interactive preview). SECONDARY. Fades in ~0.5s on
+              focus-change (no flicker when moving fast).
+            - Stretch the three sections (left / centre / right) to the FULL
+              slide width.
+         B. ACTION MENU (kfiles = the ONLY file manager we ship, so it does
+            EVERYTHING): Enter on a file/folder opens the list of all actions —
+            Open (assigned program), Edit (nano), Move, Copy, Delete, Rename,
+            Zip/Unzip, Tar/Untar, Install (.deb). File-type -> opener map
+            (text -> viewer/nano, image -> viewer, video -> kmedia, folder ->
+            navigate in). ROLE-AWARE: guest = read/play only (no
+            move/cp/delete/install; guest mostly uses media+browser, kfiles
+            rarely); owner = full CRUD + operations; .deb install = owner-only
+            admin action (sudo/kidulKey, via kushd). kidulFlow NAV: up/down =
+            move the CFC'd list; RIGHT on a FILE = open the tool drawer (secure
+            stop — never launches directly); RIGHT on a FOLDER = navigate in
+            directly (fast, Kidul Flow); LONG-PRESS ENTER on a folder = folder
+            drawer (Move/Copy/Delete/Rename/Zip/Tar); LEFT = close the drawer /
+            parent-dir in the list; ENTER = execute the focused tool ("Open" =
+            seat the program's slide ON TOP of kfiles via kushd, kfiles stays in
+            the stack); Esc = back to kfiles. DRAWER: the tools take over the
+            CFC'd centre (tools instead of files); the file name pins large at
+            the TOP as context; a subtle mode cue (border/tint) marks "in the
+            tools".
+         C. KILL THE SKIP: centre line dead-centred at ALL times. Fix = lock
+            the card/panel bounds (fixed top + fixed height, the Renderer's
+            fixed_textbox_h intent) so focus never shifts.
+         D. REMOVE the scrollbar (TV AND laptop) — alpha-jump (type letter) +
+            up/down scroll the list under the dead-centre focus. A scrollbar is
+            a mouse affordance and slower than letter-jump in a 1000-file dir.
+         E. DRIVES (public-user boot, NEW GROUND): system drive NEVER rendered
+            in kfiles (immutable; admin touches it via ksh/kushd, not the file
+            browser). Public user (guest) sees NO drive — opens straight to the
+            public library, play-only. Owner (kidulKey unlock) sees their
+            attached+decrypted drive as a button; public media stays
+            owner-owned, guest = play-not-delete.
+         F. Text size: bump main text for TV legibility (all rows equal; focus
+            is colour-only, never bigger).
+         G. TOP CHROME — breadcrumbs + two buttons (NEW GROUND, 2026-10-25,
+            Barticus): the drive PILLS/labels at the top are GONE. The
+            breadcrumbs get BIGGER text ("granny-seeable from the lounge") and
+            become the primary top element. TWO buttons sit to the RIGHT of
+            the breadcrumbs, SEPARATE from it: [DRIVES] [SETTINGS]. kidulFlow
+            NAV: on the breadcrumbs, RIGHT arrow → focus [DRIVES] (RIGHT again
+            → [SETTINGS]; LEFT returns). Selecting [DRIVES] shows the available
+            drives as the CFC centre-stage list (drives instead of files) so
+            the owner picks one — no per-drive labels, one "DRIVES" button.
+         H. SETTINGS — default-program (opener) map (NEW GROUND, 2026-10-25,
+            Barticus): the [SETTINGS] view lists file TYPES and their default
+            opener; the user picks which installed program each type opens in
+            ("so they can have their own programs usable"). Feeds section B's
+            opener map (defaults: text→viewer/nano, image→viewer, video→kmedia,
+            folder→navigate). PERSISTED (config file). ROLE-AWARE: guest =
+            read/play only, no opener changes; owner sets the map.
+         I. LIST-TO-BOTTOM-EDGE (NEW GROUND, 2026-10-25, Barticus): the file
+            list panel runs ALL THE WAY to the bottom of the screen — no bottom
+            buffer/pad. Rows flow off the bottom edge naturally, so a partial
+            bottom row reads as "more below", not a cut line mid-panel. (The
+            current bottom pad leaves a half-row clipping against black space,
+            which reads as a render bug.) Optional crispness: snap the list
+            region height to an exact multiple of row_h so the bottom always
+            shows full rows — but the edge-flow is the primary fix, and a
+            half-row at the screen edge is fine (far from focus).
+    klink: kfiles, kidulwm slide placement, kmedia placecard (design language),
+           ownership.md (public-user / immutable-system / share-house), kushd
+           (seating + admin surface), wayland satellite-app (mini-slide preview)
+    done: focused file renders name (soft-white, dead-centre, marquee if long)
+          + poster details (left) + placecard image (right, fade-in); no pill,
+          no scrollbar, no skip; click opens the file in its assigned program;
+          drives locked (system hidden, public=no drive, owner drive on
+          decrypt). THREE SECTIONS = TRUE EQUAL THIRDS + centred (2026-10-25,
+          commit 0344949): details centred in the left third, card in the
+          right third, CFC list dead-centre — harness pixel-verified. G/H/I
+          DONE (2026-10-26): top chrome — breadcrumbs CFC'd (focused crumb
+          dead-centre) at middle-ground size (34px font/68px pill), [SETTINGS]
+          far right + [DRIVES] just left of it; settings opener-map (5 types,
+          LEFT/RIGHT cycle, persisted openers.conf, role-aware). TOP-NAV
+          "focus = centre stage" redesign (commit 8471b42, deploy 198d3a6b):
+          the focused slot (crumbs/[DRIVES]/[SETTINGS]) owns the centre + the
+          stage; before-elements left, after-elements right; no Enter-to-open /
+          Esc-to-close views — Esc returns to files, never quits; collapsed
+          "end crumb" + NEEDS FILLER identity slot at the SETTINGS hard-stop
+          (kidul-filler-zones law). Settings LEFT/RIGHT opener cycle nested one
+          level down, preserved. Harness pixel-verified (DRIVES/SETTINGS centre
+          960, filler ~1469). FULL CFC refinement (commit 57af09a, deploy
+          17abd13f): the focused slot drops to the VERTICAL centre (h/2), not
+          the top — pill bar CENTERED or ABSENT (kmedia slide law #1). The
+          stage list trades the centre: on a slot the pill sits at h/2 with a
+          dim preview list below; in the list the pill retreats dormant to the
+          top and the focused row centres. Fixes the pill-vs-list focus
+          ambiguity (3-level distinction). UNIFIED PILL TRACK (commit 0949a08,
+          deploy d8b6f9b8): top chrome is now ONE connected stadium track (THE
+          PILL aesthetic — separators + sliding gold-ring highlight). Focus
+          always centred; [SETTINGS] FIXED right; ancestors VARIABLE-WIDTH (fit
+          label) push [DRIVES] left; deep path hard-stops [DRIVES] at the left
+          edge and fades the MIDDLE crumbs, holding the HOME FOLDER (basename
+          home_root) as the trail's floor. Harness pixel+vision verified.
+          3-BUTTON PILL REVERT (commit d89cbf5, deploy c3503612): Barticus
+          pivot — the unified crumb track welded a nav-rail onto a breadcrumb
+          trail & broke the hard-stop. Back to THREE fixed buttons (media-player
+          PILL): [DRIVES]|[HOME]|[SETTINGS], focused centred, others flank.
+          HOME labelled with the user's name (user_label, KIDUL_USER env) — the
+          'only user' made visible. Crumbs moved OUT of the bar to the TOP-LEFT
+          VOID (read-only, left-truncated, never a nav target). Movement
+          DRIVES<->HOME<->SETTINGS, hard-stops both ends. Pixel+vision verified.
+
+31. PENS/BRIGS/PLANKS INTERFACE — the containment-cell user surface
+    cue: next
+    why: Barticus (2026-10-23): the pens/brigs/planks cells need an interface.
+         Gated on kushd live as PID-1 (the seating owner, docket #4 cutover).
+    klink: kushd (seating), kidulwm (face), kcell/knetd (the brig)
+    done: TBD — flesh out with Barticus.
+
+32. MEDIA FILE-SYSTEM RE-ORG — land the exact sub-categories, then sort the tree (LATER)
+    cue: kmedia
+    why: Barticus (2026-10-24): "jelly's system is ok, but we will need to tweak
+         the files how we want them separated." The current /mnt/sda_backup/Jelly
+         tree has sub-categories BUNCHED over time (e.g. a 3-season series like
+         The Bear dropped under Movies/ instead of Shows/; flat Kids Movies mixed
+         with series). Before touching anything, land the EXACT sub-cat list with
+         long thought — "the kmedia shop will want to know exactly where to send
+         them," so the folder layout IS the contract. Lock the list as docs/law
+         BEFORE any file moves; the sort into folders/files follows the lock.
+    klink: kmedia Scanner (MediaSection model + sectionRank), library-model.md,
+           /mnt/sda_backup/Jelly tree, port-mapping (the "where do downloads
+           land" seam)
+    done: a LOCKED sub-category spec (docs/law) that the Scanner sections mirror,
+          and the real tree sorted to match — proven by scanreal before any host
+          move. Spec frozen as docs/law before code.
+
+33. MANUAL ART CHANGER/SELECTOR — pick-and-lock fanart that can't be overwritten (LATER)
+    cue: kmedia
+    why: Barticus (2026-10-24): "jellyfin kept changing them on me" — wrong fanart
+         keeps getting written over. Observed instance this session: many flat
+         Kids Movies resolve to the WRONG "Scooby-Doo And The Spooky Scarecrow
+         (2013)-poster.jpg" (an orphaned wrong-stem poster in the shared dir wins
+         the *-poster fallback when no exact-stem match exists). Need a manual
+         art changer/selector that is NON-OVERWRITABLE — the user's pick persists
+         and nothing (jellyfin, scanner, auto-fetch) writes over it.
+    klink: kmedia ArtFetcher (currently movie-only — TV-series support is a
+           separate gap), art-chain.md (the <stem>-poster -> poster -> folder
+           resolve order), Scanner.findArt, folder.jpg convention
+    done: a user can pick art for any card from the UI; the pick persists and no
+          auto path (scan/jellyfin/fetch) overwrites it. Spec frozen as docs/law
+          before code.
+
+34. [DONE 2026-10-26] KFILES PILLSBAR — colours + 1px border around the entire bar
+    cue: next
+    why: Barticus (2026-10-26): the 3-button bar (DRIVES|HOME|SETTINGS) "displays
+         almost properly" but lacks the colours + the 1px border around the WHOLE
+         bar. It should read as ONE connected media-player PILL — a single stadium
+         outline around all three buttons — the focused button carrying the gold
+         ring + brighter fill, the others dim inside (no per-button gaps).
+    klink: kfiles Renderer.zig (drawTopChrome), styles (THE PILL), kidulwm chrome
+    done: the 3 buttons render inside ONE 1px-bordered stadium; the focused button
+          gold-ringed, others dim; harness pixel-verified (outline spans
+          DRIVES..SETTINGS contiguously).
+    state: DONE (commit 5b74fcf, deploy 29c41236). drawTopChrome redrawn as ONE
+          stadium: track fill #0a0a0b + dim border #6a6354 (1px, contiguous
+          DRIVES..SETTINGS), 1px separators, floating inner pill on the focused
+          segment (gold #948e7b fill 0.20 + full-gold ring), active label
+          soft-white / inactive muted. Dropped the three-separate-pills renderer
+          (drawStadiumPill/Ex). Harness pixel-verified: top-edge outline one
+          contiguous run (565..1354); ring lands on the focused segment in all
+          three states; focused label maxR 232 vs inactive 106. Deployed via
+          atomic sudo swap (running kfiles keeps old inode; new on Mod4+n reopen).
+
+35. [DONE 2026-10-27] KFILES CRUMBS -> BUTTON-STACK + THEME COLOURS (DISPLAY-ONLY crumbs; pills orange/blue/purple)
+    cue: next
+    why: Barticus (2026-10-26, refined): crumbs must LEAVE the top-left — GONE, not
+         relocated there. They become a vertical BUTTON-STACK attached ON TOP of the
+         details block in the LEFT panel (each ancestor = a button, in the SAME
+         button style / the OLD TRAY BUTTON look), reusing the old tray's
+         auto-centring stack logic. Do NOT bring back the tray slide — only its
+         button/stack logic is reusable. CRUMBS ARE DISPLAY-ONLY, NEVER NAVABLE.
+         LANDING LAW: the landing is the pillBar CFC'd with the space ABOVE it
+         EMPTY (awaiting design) and ZERO crumbs — that clean landing (pills
+         centred + files centred) is the goal look. Crumbs appear only while
+         browsing a folder, as the read-only "you are here" button-stack on the
+         details.
+         FOLDED IN (Barticus 2026-10-26): the kfiles pill colours leave mono-gold
+         for the theme law — DRIVES = ORANGE #d9722e, HOME = BLUE #6a8fc4 (the
+         landing anchor), SETTINGS = PURPLE #BD00FF — per docs/law/theme.md. One
+         fresh session touches BOTH the crumbs AND the pill colours.
+    klink: kfiles Renderer.zig (drawDetailsPoster, drawCrumbTrail), Files.zig (focus),
+           Colors.zig, styles (THE PILL), docs/law/theme.md
+    done: ZERO crumbs at the top-left; landing = centred pillBar + empty space above;
+          crumbs render as a display-only button-stack ON TOP of the details
+          (ancestors dim, current highlighted), old-tray-button style; pills coloured
+          DRIVES orange / HOME blue / SETTINGS purple per the theme law; harness
+          pixel+vision verified.
+    state: DONE (commit 69b6396, deploy 7e90d2d5). drawCrumbTrail removed; new
+           drawCrumbStack renders the path segments BELOW home_root (or a drive
+           mount) as a read-only vertical button-stack above the details block
+           (old-tray drawShadedButton style; current soft-white + gold border,
+           ancestors muted). ZERO crumbs at the landing (current_path == home_root).
+           Pills wear theme slots: DRIVES orange / HOME blue / SETTINGS purple
+           (90/255 fill + gold focus ring #948e7b retained); guest = HOME/SETTINGS
+           only. Harness pixel-verified (pill hues, top-left empty, current>ancestor
+           brightness) + vision (Documents single-crumb + 5-crumb deep stack).
+
+36. [DONE 2026-10-27] KFILES MARQUEE — faster + fixed gap between name-end and name-repeat
+    cue: next
+    why: Barticus + daughter (2026-10-26): the marquee blanks for a second or two
+         between loops (the "black zone"). Fix = speed it up AND keep a small fixed
+         gap between the end of the name and the start of the repeat, so it is
+         ALWAYS moving (cinematic), never a dead panel.
+    klink: kfiles Renderer.zig (marquee clock, MARQUEE_SPEED/MARQUEE_GAP), placecard
+    done: DEPLOYED 2026-10-27 (commit 3559961). The single-copy draw scrolled fully off-screen,
+          leaving a ~1.7s dead panel before snapping back. Fix: draw a SECOND copy offset by one
+          loop period — copy 2 enters from the right as copy 1 exits left, with a fixed
+          MARQUEE_GAP between them; no blank frame ever. Speed 40 -> 50 px/s (120 raced — Barticus
+          wanted "calmly moving"). Harness marquee-continuity test (400 samples / 40s window,
+          pixel-checks the soft-white name is always present) PASSES. Live-tune the speed if 50
+          feels off.
+
+37. KISS LANDING TITLE + GODDESS CORNER ART (cross-app: browser/files/media) — DEFERRED
+    cue: next
+    why: Barticus (2026-10-26, revised): the space above the pillBar is EMPTY
+         "awaiting design" for now — pillBar CFC'd + empty space above is the clean
+         landing. The KISS TITLE ("Folders & Files"/"Browser"/"Library") + Batik
+         corner art + KidulWorks sig is a LATER design pass, NOT now. Parked until
+         the landing/crumbs (#35) settle.
+    klink: kfiles drawFiller (currently retained), browser chrome, media landing,
+           styles (text style), Batik corner art
+    done: (deferred) the space above the pillBar is empty; title + corner art is a
+          future pass.
+
+38. UNIFIED PILL-COLOUR THEME — 5 semantic colour slots (FROZEN: docs/law/theme.md 2026-10-26)
+    cue: next
+    why: Barticus (2026-10-26, refined + LOCKED): browser & media pillsBars hardcode
+         a colour combo each; files is mono-gold (#34). Unify into ONE set-and-changable
+         THEME where COLOUR = MEANING (subtle Qubes: Qubes colours VM borders by
+         security domain; we tint the pill you land on). FROZEN as docs/law/theme.md.
+         Five pill slots, blue (slot 3) = the LANDING anchor:
+           1 = SHOP    "What's New" — buy media, far edge, subtle — colour TBD
+           2 = ORANGE  warning/least-safe #d9722e  kfiles DRIVES · media MOVIES · browser CELL
+           3 = BLUE    calm/landing/default #6a8fc4  kfiles HOME · media TV · browser BRIG
+           4 = PURPLE  play/safe #BD00FF  kfiles SETTINGS · media MUSIC · browser PLANK
+           5 = GREEN   books/status #6b9e75  media BOOKS · healthy/ok signals
+         Chrome (not pill slots): gold ring #948e7b; border focused=brighter same-hue /
+         unfocused=dimmer. Browser zone remap (was cell=green/brig=blue/plank=rust):
+         cell->ORANGE, brig->BLUE, plank->PURPLE — FIXES the cell=green reads-"safe"
+         bug. Media 5-button future: [SHOP][MOVIES][TV][MUSIC][BOOKS], blue still lands.
+    klink: KidulWM media.zig (pillModeColor, PILL_*), kidul-browser (Theme.zig,
+           Renderer.modeColor), kfiles Colors.zig, kushd (theme delivery),
+           docs/law/theme.md
+    done: SPEC FROZEN (docs/law/theme.md, 2026-10-26) — 5 semantic slots + chrome
+          tokens. kfiles Colors remap FOLDED into #35; remaining build = media.zig
+          + kidul-browser + kushd theme delivery; change slot N once and every pill
+          that MEANS that colour re-colours across all three apps.
+
+39. BROWSER SEARCHBAR — zone-coloured, "search" / "address", no logo (fed by theme #38)
+    cue: next
+    why: Barticus (2026-10-26): dislikes the logo mark in the searchbar (the Kidul
+         trident / duck mark). The searchbar landing pill represents the colour of
+         the cells/brigs/planks zone the browser is in (slot 1/2/3 from #38) — the
+         "area the browser is working in", a Qubes-style safety signal, subtler.
+         Rename SEARCH & DIRECT -> SEARCH (left) and ADDRESS (right): ONE colour
+         button, text "search" left / "address" right (the text replaces the logo).
+         On SEARCH the cursor bar is centred by itself; moved to ADDRESS (right) the
+         "https://" sits LEFT of centre with the bar cursor centred.
+    klink: kidul-browser Renderer.zig (searchbar draw, drawSearchEngineLogo),
+           Shell.zig (focus), Theme.zig (modeColor), docs/law/browser-landing.md
+    done: searchbar shows "search"/"address" text (no logo), pill coloured by the
+          current zone (orange/blue/purple), cursor centred (https:// left-of-centre
+          in address mode); landing law updated.
+
+40. [DONE 2026-10-27] KFILES FULL-SCREEN VIEWER + OPEN IN (Barticus relog request)
+    cue: next
+    why: Barticus relogged mid-design-proof and couldn't READ the /tmp/kfiles-*.png
+         proof cards — the right-third placecard is a postage stamp at lounge
+         distance. Two asks: (1) something to show the current file FULL SCREEN, and
+         (2) a functional "Open In…" to open the current file in the app of the
+         user's choice. Also surfaced a latent bug: Wayland.zig closed the whole app
+         on any Esc press (contradicts the "Esc never quits" top-nav law).
+    klink: kfiles (Model/Files/Renderer/Wayland.zig), the drawer action menu, the
+           settings opener-map (OpenerKind.candidates)
+    done: drawer gains "View" (image files → full-screen contain-fit viewer,
+          Esc/Enter/Left/BackSpace dismiss) + "Open In…" (one-off submenu of the
+          kind's candidates, Enter launches, Left/Esc back); Esc no longer quits the
+          app. Harness pixel+vision verified; commit 9f1a96f (signed B&B) pushed
+          codeberg; deployed sha f7511679… (reopen Mod4+n). render_harness.zig
+          dotrix-field instr proof left un-frozen.
+          FOLLOW-UP (gsi, same day): the instr proof refined to the left-panel
+          DEPTH GAUGE (current dir name on a lit gold dot + shrinking ancestor
+          dots above, nothing else) and shipped — commit 3fa3114, deployed sha
+          a7364803…, replaces the #35 crumb button-stack.
+          FOLLOW-UP 2 (gsi): LAYOUT SPLIT — left = gauge only (name centred,
+          dots a locked 27px rail); details → right (date above card, type+size
+          below); folder icon carries item count. + 2 bug fixes (empty-folder
+          ghost back; 0-byte stat). Commit c0c587f, deployed sha 219b8081….
+          FOLLOW-UP 3 (gsi): TWEAK PASS — unified 36px text size; title-case
+          pills + dim top bar; gauge dots halfway to text; size under type.
+          Commit a78425d, deployed sha 0eaea557….
+          FOLLOW-UP 4 (gsi): FINISH PASS — gauge name + right details all
+          border colour; more type/size gap; last 30px stragglers → 36px.
+          Commit 66a6acb, deployed sha a940f84b….
+          LOCKED (Barticus gsi "very good") — the kfiles face is frozen as-is; next is the
+          candy (#41 scroll-repeat, #36 marquee, #42 tools).
+
+41. [DONE 2026-10-27] KFILES SCROLL INPUT — MOUSE WHEEL + KEY AUTO-REPEAT (both never wired)
+    cue: next
+    why: Barticus (2026-10-27): "I have to 1 press every movement" + "we may not have
+         set up mouse scroll or long-press up/down". CONFIRMED in code: Wayland.zig
+         pointerAxis / pointerAxisSource / pointerAxisStop / pointerAxisDiscrete are all
+         EMPTY STUBS — the wheel is received and discarded. Files.zig has long-press
+         logic ONLY for Enter (LONG_PRESS_US); Up/Down have none. So neither wheel nor
+         hold-to-scroll exists; movement = one selection step per physical keypress.
+         (kidulwm almost certainly never emits xkb repeat either, else hold would scroll.)
+    klink: kfiles (Wayland.zig pointer axis listeners; Files.zig Up/Down hold-to-scroll),
+           kidulwm (xkb keymap 'repeat' + compositor repeat config)
+    plan: (1) wire pointerAxisDiscrete -> move selected_index + scroll_offset one row per
+          wheel notch, direction-aware, only when focus == .files; (2) add hold-to-repeat
+          for Up/Down in kfiles (dwell acceleration on press-without-release, reusing the
+          keyDown/keyUp plumbing) — compositor-independent and gives smooth control; (3)
+          separately consider xkb repeat in kidulwm for global consistency. Prove in the
+          ksd-reset VM before the daily driver. Fold the marquee glide into #36.
+    done: DEPLOYED 2026-10-27 (commit 31732e7, sha d7abb559…). Wheel wired (axis_discrete
+          -> scrollWheel: files/drives/settings/drawer/submenu); hold-to-repeat (280ms dwell,
+          80->30ms accel; immediate step via handleKey so edge behaviour holds). Harness
+          scroll-logic test PASSES (n=14). LIVE-CHECK pending: wheel sign (+=down) + repeat
+          feel on the TV; kidulwm xkb repeat left for a separate compositor pass.
+          LOCKED (Barticus gsi "goldilocks"): speed "just so damn nice" — constants FROZEN
+          (280ms dwell, 80->30ms accel). Wheel direction correct, no sign flip. Fade-in is
+          the anti-flicker: moveSelection resets the settle clock each step, so fast scroll
+          never re-fades the preview (zero thrash) — it fades in only once movement stops.
+          FOLLOW-UP (commit e1d1367): scroll went jerky in a photo folder — thumbFor decoded
+          the full-res image per step in the frame loop. Fixed by deferring the decode to
+          selection-settle (glyph while scrolling; decode on stop). See #43 for the residual
+          (full-res settle decode on huge photos -> downscale + cache).
+
+42. KFILES TOOLS OPENING — OPENER MAP END-TO-END
+    cue: next
+    why: the drawer's View / Open In / Open verbs and the settings opener map exist, but
+         the actual LAUNCH path needs proving: every file kind opens in the right program
+         (video -> kmedia, text -> nano, image -> viewer, …), seated correctly, Esc back.
+    klink: kfiles (Model.zig launch/opener, Wayland.zig spawn), kushd (slide seating),
+           openers config (video/text/image/audio/…)
+    plan: walk each OpenerKind candidate through a real launch in the ksd-reset VM; fix the
+          spawn path (fork/exec + Wayland seat) so the seeded program owns its slide; verify
+          Esc returns clean; cover unknown-extension fallback (default opener).
+
+43. KFILES THUMBNAIL DECODE — DOWNSCALE + DISK CACHE (docket #41 follow-up)
+    cue: next (after #42)
+    why: the placecard decode is now DEFERRED to selection-settle (commit e1d1367), so
+         scroll is silky — but when you STOP on a large photo the decode still runs at FULL
+         resolution (stb_image stbi_load, no downscale) + a full-width R<->B swap inside one
+         frame. A 12MP+ phone photo = a ~200ms-1s one-shot hitch on settle, and the full-res
+         RGBA buffer (48MP ~= 192MB) is held for the surface.
+    klink: kfiles (img_shim.c decode; Renderer.zig thumbFor)
+    plan: (1) downscale at decode to a thumb cap (e.g. 512px) so the settle decode is
+          ~10-20ms and memory is bounded — stb_image_resize (decode-then-resize) or, for
+          real speed, a reduced-size JPEG decode (libjpeg-turbo scale_num/denom); (2) persist
+          decoded thumbs to ~/.cache/kfiles/thumbs/<hash>.png so repeat visits never re-decode;
+          (3) keep the defer-to-settle gate as the anti-jank front line. Prove in the VM with
+          a folder of large JPEGs.
+
+44. [DONE 2026-10-27] KFILES — "OPEN" IS THE VIEWER (navigable + PLAY slow-loop)
+    cue: next
+    why: Barticus (2026-10-27): the full-screen image viewer (#40) is ALREADY the perfect
+         in-app player — same Wayland surface, same cairo paint, left-arrow back to the list,
+         so it feels welded into kfiles. The 'View' verb was hiding our best feature behind a
+         second menu press. Re-aim it: 'View' -> 'Open' (the hard-stop destination for a photo),
+         the viewer becomes NAVIGABLE (arrow through a folder's photos without dropping back),
+         and a PLAY slow-loop turns Granny's TV into a photo-frame of ALL her memories for
+         hours on end. Barticus: "the view can become Play ... leave playing on Grannys TV for
+         hours on end ... an every minute or couple minute loop ... a variable settable by user".
+    klink: kfiles (Model.zig ActionKind/openDrawer/openViewer/step; Files.zig handleViewerKey/
+           executeAction; Renderer.zig renderViewer; openers.conf + a new play-interval key;
+           SETTINGS slide), harness (viewer-nav + play-advance pixel tests)
+    plan (interaction model, frozen):
+        LIST: Enter (short) image -> viewer (the 'Open' hard stop); Enter (short) non-image ->
+              external opener (video->kmedia, text->nano, ...); Enter (short) folder -> navigate
+              in (unchanged); long-press Enter or RIGHT on a file -> tools drawer.
+        VIEWER: Up/Down = prev/next image (wrap, skip folders); Left/BackSpace/Esc = back to
+              list; Enter = tools drawer over the viewer; Space = PLAY toggle.
+        TOOLS drawer (file): Open In… (external), Play (image only), Edit/Move/Copy/Delete/
+              Rename/Zip/Tar/(Unzip/Install) — NO 'Open', NO 'View' (you're already open/viewing).
+        PLAY: explicit, never auto. Space or the Play verb starts a slow auto-advance through the
+              folder's images (sorted, wrap, skip folders), runs until stopped (hours). Interval =
+              USER-SETTABLE variable, default 60s, persisted, editable in SETTINGS as a "Play
+              interval" row (range 10s..10min). Reuses the run-loop keep-alive tick (scroll/marquee).
+    state: DEPLOYED 2026-10-27 (commit 9795ca3, sha 801708fa…). 'View'->'Open' (image -> in-app
+          viewer; non-image -> external; folder -> navigate). Viewer navigable: Up/Down prev/next
+          (wrap, skip folders), Left/BackSpace/Esc/Enter back, Space toggles PLAY (60s default).
+          Harness NAV+PLAY PASS (n=3: step/wrap/interval/stop). SETTINGS "Play interval" row +
+          persistence + per-panel burn-time cap -> #45.
+    done: Enter on a photo drops into the navigable full-screen viewer; Up/Down glides the album;
+          Space plays the whole folder as a slow loop at the user's chosen interval; Open In… is
+          the only external-launch door; 'View' is gone. Harness proves nav + play.
+    revision: 2026-10-28 — the OPEN gesture moves from Enter to RIGHT (docs/law/open-flow.md):
+          RIGHT flows into the viewer from the main stage, LEFT backs out, Enter acts only.
+
+45. KFILES SMART TOOLS — view + play (the verbs we own); install/edit deferred to #48
+    cue: next
+    why: Barticus (2026-10-27): the tools drawer must be SMART — show only the actions each file
+         type needs, in words Granny understands ("WTF is zip & tar to Granny?"), and give EVERY
+         file type "a place" so .app/.deb auto-install for her and nothing sits as a raw file.
+         "Not reinventing the wheel, just the most perfect sysadmin via prior thought." KISS.
+    klink: kfiles (ActionKind/openDrawer/executeAction), kushd (seated auto-install: guest opens a
+           .deb/.app -> kushd installs with caps, no root prompt), launcher (installed apps appear),
+           openers config, "everything has a place" directory law, panel burn-time law (play max).
+    plan (design, frozen — spec-first):
+        PER-TYPE TABLE (Linux/XDG-approved, bobdotrix, LOCKED 2026-10-28):
+          IMAGE   jpg/png/gif/webp/svg/heic   RIGHT->viewer (+Play loop)   Granny: Open,Play  Photos
+          VIDEO   mp4/mkv/mov/webm/avi        drawer "Play"->kmedia        Granny: Play       Videos
+          AUDIO   mp3/wav/flac/ogg/m4a        drawer "Play"->kmedia        Granny: Play       Music
+          DOC     pdf/txt/md/odt/rtf/doc      "Open" txt/md->text viewer   Granny: Open       Documents
+          PKG     deb/rpm/app/appimage/flatpak drawer "Install" (#48)      Granny: —           Apps+inbox
+          ARCHIVE zip/tar/gz/bz2/xz/7z/rar    drawer "Extract" (owner)     Granny: (hidden)   in-place
+          FOLDER  directory                   RIGHT->navigate in           Granny: navigate in —
+          OTHER   * (unknown extensions)      drawer "Open In…"            Granny: Open In…   Downloads
+          owner adds (every class): Move/Copy/Rename/Delete + Archive▾ + Open In… (only where a
+            REAL choice exists — never when our app is the sole handler).
+          edge cases folded: font ttf/otf->PKG install; iso/img->owner Mount; sh/py->DOC Open
+            (editor) + owner Execute; executable binary->owner Launch.
+          logos = text type-labels for now (public-logo asset pass later, non-blocking).
+        Grannyable verbs: unzip/untar -> "Extract"; zip/tar hidden from guest (owner "Compress");
+              "Install" is never a Granny pick — opening a .deb/.app auto-installs.
+        Role split: guest (Granny) = Open/Play for media + auto-install for packages, NO CRUD, NO
+              zip/tar; owner = primary + CRUD + "Open In…" + advanced behind "More…".
+        Everything has a place: canonical home per type (images->Photos, video->Videos,
+              audio->Music, docs->Documents, .deb/.app->auto-install + archive to an inbox), so
+              files self-organize and Granny only ever consumes.
+        Open is a FLOW, not a verb (docs/law/open-flow.md): RIGHT flows in — folder->navigate,
+              image->viewer, non-image->the drawer (primary first); LEFT backs out; Enter only ACTS
+              (fires the focused tool, confirms a place). Image is the ONLY in-app open (the viewer);
+              everything else opens in the drawer with its primary (Play/Open/Install) and Enter fires.
+        SPLIT (Barticus 2026-10-28): build the verbs we OWN first — view (image viewer #44 + an
+              in-app text viewer on the SAME framework, "like the viewer") + play (video/audio ->
+              kmedia). INSTALL and EDIT are PLACEHOLDERS -> #48 (the kernel/brig "Smart File
+              System"); the drawer shows the verb but it defers to that system. PDF has no backend
+              in plain sight — route to external now, poppler/mupdf flagged as the follow-up.
+              Creeds: docs/law/grannyize.md (Grannyize the surface, hide the GeekFeatures).
+    done: design LOCKED 2026-10-28 (per-type table + canonical homes + guest/owner split;
+          bobdotrix, Linux/XDG-approved — Barticus delegated the standards call). SCOPE (2026-10-28):
+          view + play SHIPPED (commits f518de6 + 8afe797): in-app text viewer (txt/md/... open in
+          the viewer, monospace, wrapped, Up/Down scrolls) + video/audio primary verb = "Play",
+          routed through the WM's media_play door (kplayd over kplay.sock, docs/law/play-handoff.md)
+          — music=background (kfiles stays), video=fullscreen, NEVER the kmedia wall. Guest (Granny)
+          sees only Open/Play (docs/law/grannyize.md). INSTALL + EDIT remain placeholders -> #48.
+          GAP: video fullscreen from kfiles (media slide closed) needs deck-level fullscreen -> #49.
+
+46. [DONE 2026-10-28] KFILES MOVE/COPY — the LIFT (file in hand, orange until it finds a home)
+    cue: next
+    why: Barticus (2026-10-28): move/copy had no UX — it was a raw verb that would
+         fire on Enter with no consent gate. kidulFlow is a single linear walk; a
+         dual-pane source/destination is two-CFC (developer-tool energy the placecard
+         killed). SPEC (frozen as docs/law/move-copy.md): the LIFT. Move/Copy doesn't
+         move — it lifts the file "in hand": the right-third placecard freezes on the
+         source in a warning-orange border + one-word mark, the whole kfiles walk stays
+         live as the destination browser (top pills NOT locked — you may move across
+         drives), green places / red drops, and a same-name collision escalates
+         orange->RED as a centre-stage CFC'd takeover.
+    klink: kfiles (ActionKind/openDrawer/executeAction, Files.zig lift state, Renderer
+           frozen-card + red takeover), theme (RED = critical token, NEW), input law
+           (arrows nav / Enter commits), harness (lift/collision/place/drop tests)
+    plan (design, frozen — spec-first):
+        LIFT: drawer Move/Copy -> file "in hand"; right 1/3 freezes (card + date/type/
+              size) in orange chamfer border + "Moving"/"Copying" word-mark; card
+              decouples from the list cursor (pins the SOURCE). Drives/Home/Settings
+              stay navable; depth-gauge dots = destination path; centre list = dest
+              contents. Date shows source mtime (updates only on execute).
+        VERBS: green = place into current folder (Enter / remote green / green pill);
+               red = drop (Esc / remote red / red pill). During lift Esc = CANCEL
+               (up-a-folder is Left/BackSpace, never Esc).
+        COLLISION: same-name at dest -> RED takeover (centre stage, red border, CFC'd
+              Granny-readable instruction); Enter = overwrite, Esc = back.
+    done: DONE 2026-10-28 (commit 49e261d, deployed sha 46ed6852). Lift state + frozen
+          orange placecard (chamfer + "Moving"/"Copying" word-mark) + green place / red
+          drop pills + same-name RED collision takeover, all non-destructive until green.
+          Harness PASS (copy/move/drop/no-op/collision) + pixel-verified lift + collision
+          renders. Deployed to /usr/local/bin/kfiles; reopen Mod4+n to eyeball live.
+
+47. KFILES TOOLS DRAWER SHAPE — the far-right hard stop (half-split landing)
+    cue: next
+    why: Barticus (2026-10-28): the drawer currently "takes over the centre" (docket #30), which
+         covers the file. The far-right of kidulFlow should be a HALF-SPLIT landing instead — the
+         file stays visible on the LEFT half, the tools sit CFC'd in the RIGHT half (dead-centre
+         at 3w/4), so Granny always sees the thing she's about to act on. CFC is scoped to the
+         zone: tools centred in their half, exactly like the list is CFC'd at w/2 in its third.
+    klink: kfiles (openDrawer/renderDrawer geometry), styles (CFC law, corner law: chamfer=framing
+           round=interactive), landing law (Batik corners WIP — blank now, apply later)
+    plan (design, frozen — spec-first):
+        GEOMETRY: file (image, contain-fit) LEFT half; tools RIGHT half, CFC'd at 3w/4, same 36px
+              text. Chamfer border on the tools panel; Batik corners = WIP (reserve the slots, zero
+              draw, drop in later).
+        NAV (input law): Up/Down focus tools, Left returns to the viewer/list, Right = hard-stop at
+              the far edge, Enter fires the focused tool, Esc returns to the list.
+        This REPLACES the centre-overlay drawer — the file is never covered.
+    done: DEPLOYED 2026-10-28 (commit f17b3ff, sha fb2a9e46). Half-split drawer: file contain-fit
+          LEFT half, tools CFC'd at 3w/4 RIGHT half (36px, same as the rest). Harness + PIL
+          pixel-verified (tools centroid 1438.8 vs 1440; file 481.7 vs 480). Reopen Mod4+n to see it.
+
+48. KERNEL + BRIGS — ship the latest kernel, no pkg manager, "Smart File System" feel
+    cue: placeholder (Barticus "has an idea" — not 'next' yet)
+    why: Barticus (2026-10-28): we don't ship an "Arch kernel"; we ship the LATEST Linux kernel —
+         our own build, unnamed, "pure as we need it to function". No package manager of our own:
+         we just BUILD packages. The user brings their own deb/fedora/arch packages on their drives;
+         the brigs let what won't run on the new kernel FALL BACK to an older one (we keep old
+         kernels around for the brigs). The whole thing must APPEAR like a Smart File System — files
+         self-organize, installs happen behind the scenes, and the user only ever consumes.
+    klink: kushd/knetd (the brig, kernel fallback), kfiles (Install verb + auto-place -> hooks here),
+           kernel build (our own toolchain, no distro kernel), package build pipeline
+    plan (placeholder — to flesh out with Barticus):
+        KERNEL: ship the latest upstream Linux, our own minimal config, no distro branding/name.
+        PACKAGES: no pkg manager — we build what we ship; user-supplied deb/fedora/arch packages
+              install through the brig (seated, caps-managed, verify-first — no auto-install without
+              signature verify, docs/law/open-flow security note).
+        BRIG FALLBACK: a package that won't run on the new kernel falls back to an older kernel in
+              a brig; the user sees ONE consistent Smart File System, not a kernel matrix.
+        KFILES HOOK: the drawer's "Install" verb + "everything has a place" (auto-place) are the
+              user-facing surface of this system — they stay placeholders in #45 until this lands.
+    done: TBD — separate docket because "we'll need to be really smart to make it appear like a
+          Smart File System". Placeholder only.
+
+49. VIDEO FULLSCREEN FROM ANY SLIDE — deck-level video mode (the play-handoff gap)
+    cue: not 'next' yet (WM slice, VM-proven first)
+    why: Barticus (2026-10-28, the Klinks): "for videos it plays & drops back to kfiles 'NOT kmedia'".
+         kfiles "Play" now routes through media_play (docs/law/play-handoff.md), but media_play
+         fullscreens ONLY while the media slide is open (server.zig: o.media_slide.isOpen()). From
+         kfiles (media slide closed) a video would play audio-only. Fullscreen must become a
+         DECK-LEVEL video mode (curtain + placeKplayWindow pins kplayd's surface by app_id
+         com.kidul.kplay), not anchored to the media slide.
+    klink: kfiles (Play verb), KidulWM (deck-level videoFullscreen + host surface), kplayd (surface
+           owner, app_id com.kidul.kplay)
+    plan:
+        - WM: make videoFullscreenEnter work from ANY focused slide (deck-level), not only the media
+          slide; spawn the compositor-owned host surface for kplayd's video surface.
+        - Land-on-title refinement: when kfiles+kmedia share a library identity, Play on a library
+          title lands the player on it (now-playing + art); else just play.
+        - VM-prove FIRST (the playback seam has a long crash/wedge history — see kmedia skill), then
+          deploy.
+    done: gap recorded in docs/law/play-handoff.md; music (background) works NOW, video fullscreen
+          from kfiles is the open slice.
+
+50. AIG 0.17.0 RE-BASE + HOUSE MIGRATION — one toolchain, "take over at 17"
+    cue: next
+    why: Barticus (2026-10-28): ghostty was the last foreign-zig holdout. khostty
+         (docket #18) needs Zig 0.17.0 (ghostty 1.4.0 targets it), but aig + the
+         whole house build on 0.16.0. Barticus: "0.17.0 is where we take over" —
+         fork number 17. One toolchain ends the version sprawl.
+         Found: 17 Zig projects; none import the aig a/ namespace yet, so the code
+         migration is pure "compile on 0.17.0". First breakages: std.process.EnvMap
+         -> Environ, std.Build.args removed, process.args -> process.Args.
+         (main() !void still works — no main-signature migration.)
+    klink: aig (compiler), khostty (#18), all 15 app repos
+    plan:
+        - Toolchain: /home/dad/dev/tools/zig-0.17.0 (official, sha-verified) as the
+          interim; aig re-based to 0.17.0 as the owned toolchain (separate track).
+        - Migrate 15 repos (build -> fix -> iterate) via parallel subagents.
+        - khostty milestone 1 DONE: ghostty 1.4.0 core builds clean (app-runtime=none
+          -> libghostty-vt, no GTK/GL/exe).
+    state: MIGRATION DONE 2026-10-28 — 14/15 repos migrated+committed (signed); kiduldm
+           = stale duplicate (skipped — authoritative DM lives in KidulWM/src/dm). 
+           AIG RE-BASE DONE 2026-10-28 — aig 0.17.1 builds (LLVM-enabled), reports
+           "0.17.1-dev.3+55c57cb4f". a/ namespace re-applied; version bumped 0.17.0→0.17.1
+           (fork guard lives in BOTH CMakeLists.txt + build.zig zig_version). 0002 LLD
+           .sframe workaround = OBSOLETE (0.17's rewritten linker links glibc 2.44 libc
+           clean; verified). aig commits: 8f2bc67f89 (re-base+a/), ad6b7d581e (ver),
+           55c57cb4f8 (build.zig ver), b66e8f0cd1 (patches/SERIES+BUILD-AIG.md carried over).
+           aig branch: aig-0.17.0 (NOT merged to main). Binary: /home/dad/dev/aig/zig-out/bin/zig
+           (0.17.1-dev.3+55c57cb4f). Drop-in VERIFIED: kfiles + libc test build clean under aig.
+           COMPLETE 2026-10-29 (bobdotrix, "next >>> gsi"): all three remaining items done.
+           PUSH: 14 migration repos pushed to Codeberg (12 existing remotes + kweather +
+           kvaultd created via API as private, default main). aig-0.17.0 branch pushed
+           (b66e8f0cd1, NOT merged to main — separate track). All 14 ahead=0.
+           TOOLCHAIN SWAP: /usr/local/bin/zig -> symlink /home/dad/dev/tools/zig-0.17.0/zig
+           (0.17.0 official interim, sha 7c61539a…). Pacman /usr/bin/zig (0.16.0) UNTOUCHED;
+           revert = `rm /usr/local/bin/zig`. All 14 repos build clean under 0.17.0.
+           VM-PROVE: KidulWM cb643e7 ReleaseSafe built under 0.17.0 (8.3MB), deployed to
+           ksd-reset /usr/local/bin/kidulwm, boots clean (NRestarts=0), Virtual-1 1920x1080,
+           bootcheck OK, IPC get_layout/get_windows OK, deck renders (sha 777c008a… matched).
+           (wallpaper "CairoError" warning = pre-existing since Sep-19, NOT a migration bug.)
+           NEXT TRACK (not #50): aig 0.17.1 -> daily toolchain (VM-prove KidulWM under aig,
+           drop-in verify all repos, merge aig-0.17.0 to main) — separate follow-on.
+           Commits (batch 1): kfiles d2a2116, KidulWM cb643e7, kmedia 6d0a38c,
+           kidul-browser 1504cf2, kboot a23b702, kushd 310416d, ksound e2be2b6,
+           knetd 1093cc8, kbrain 52847e1, kcell de08fe5.
+           (batch 2): kweather cc0d0e1, ksignals bce661d, kvaultd f19425a,
+           kslide-template 1911945.
+
+51. KAWUNG ORNAMENT + KFILES SVG THUMBNAILS (LATER — time filler, parked)
+    cue: ksd
+    why: batik Kawung motif was sketched 2026-10-29 as time filler while the
+         khostty M2a+b build ran. Barticus's live spec: 4 petals only (no
+         squares, no centre dot), 13 dots per petal (not 8), petals in the
+         border colour #696555, dots TRANSPARENT ("NO colour"), one flower per
+         corner. Plus a separate kfiles gap noticed in passing: .svg files do
+         not render thumbnails in kfiles ("if we can make them show").
+    klink: khostty (#18, CFC chrome / corner art), kfiles (#43 thumbnail
+           decode — SVG not in the decode set), KSD theme tokens (#38)
+    done: the 4-petal/13-dot kawung drawn natively in cairo (two beziers per
+          petal + 13 punched dots) for khostty/kfiles chrome; AND kfiles
+          renders .svg thumbnails. Neither is a khostty milestone — parked.
+    state: SKETCHED ONLY. kawung.svg / kawung-corner.svg on disk under
+           design/kawung/ (untracked) hold the OLD 8-dot checkerboard version —
+           Barticus's 13-dot correction never landed (write blocked at session
+           end). SVG-thumbnail gap untouched.
+
+52. KLIPD — the klipboard organ (permissioned, app-scoped, default-deny)
+    cue: next
+    why: Wayland has no central clipboard and no PRIMARY. ktty (#18) owns the
+         selection + highlight + the middle-click gesture; klipd is the single
+         clipboard AUTHORITY — one chokepoint every copy/paste crosses, identity
+         from SO_PEERCRED -> /proc/<pid>/exe (kernel truth, never a wire claim),
+         policy default-deny. Law: docs/law/klipboard.md (LOCKED). Barticus:
+         "best security by default, but don't stop the user being stupid." Money:
+         FREE, GPL — never closing it.
+    klink: ktty (selection + middle-click + apprt client klip.zig), kushd (cues
+           klipd — a SHARE HOUSE organ, same class as kplayd), crypto (identity/
+           muster + kidulKey grant approval), knetd/brig (VM bridge), KidulWM
+           (wlr-data-control + settings-slide grant surface)
+    done: house apps copy/paste with per-app, per-direction grants (read=paste,
+          write=copy) managed in a settings slide, kidulKey-tap approved, cross-
+          VM only on request; at-rest encrypted; purge-on-demand.
+    state: v0.1 DONE 2026-10-31 (klipd c328075: socket + SO_PEERCRED identity +
+           in-RAM store + same-app read-back policy; ktty wiring 7665b47).
+           v0.2 DONE 2026-10-31 (klipd b4380bc: two slots .standard + .primary;
+           ktty 7685719: the middle-click gem — ghostty's core calls it
+           `.selection`, the apprt maps it to klipd's "primary" slot;
+           copy-on-select=primary + middle-click-action=primary-paste, both
+           Linux defaults, NO config override needed). Barticus CONFIRMED LIVE:
+           Ctrl+Shift+C/V + drag-select highlight + middle-click all work.
+           OPEN QUESTIONS (Barticus, 2026-10-31 — settle before the next cut):
+             (a) right-click CONTEXT DROPDOWN for mouse users — "what do they
+                 normally have? maybe copy/paste/move? not sure." Decide the menu
+                 items, then wire ktty's right-click surface (CFC'd).
+             (b) RETENTION — SETTLED 2026-10-31 (Barticus): RAM-only, replace-on-
+                 klip, gone on logout; no vault, no history-by-default (law Q.I).
+           NEXT BUILD (bobdotrix's order):
+             v0.3a COMPOSITOR DONE + PROVEN 2026-10-31 (KidulWM dc480d8 + 3b51e26,
+                 both pushed): server.zig exposes ext_data_control_manager_v1 (v1)
+                 + zwp_primary_selection_device_manager_v1 AND forwards
+                 request_set_selection/request_set_primary_selection to
+                 wlr_seat_set_selection/set_primary_selection. Protocol LOCKED in
+                 klipboard.md: ext-data-control-v1, NOT the deprecated zwlr
+                 (wlroots 0.20 ships both; zwlr is legacy). NOTE: dc480d8 (globals
+                 only) was NOT enough — without the request_set_selection handler
+                 every clipboard op no-op'd; 3b51e26 is the real fix. GSI.
+             v0.3b KLIPD CLIENT DONE + PROVEN 2026-10-31 (klipd f3040a4, on
+                 Codeberg kidulwm/klipd): klipd owns the seat's standard+primary
+                 selections via ext-data-control-v1 (translate-C + scanner,
+                 kslide-template pattern); foreign copy -> device 'selection' ->
+                 offer.receive -> slot -> re-own; foreign paste -> source 'send'
+                 -> write slot. VM-proven end-to-end on ksd-reset (copy "world" ->
+                 paste "world"; house set "hello" -> paste "hello"). Degrades to
+                 socket-only with no compositor. Foreign copies tagged owner
+                 "foreign" until the grant engine.
+             v0.4a IDENTITY RELAY DONE + PROVEN 2026-10-31 (KidulWM 59eaf3c +
+                 klipd 0597618, both pushed): compositor resolves the focused
+                 surface's app_id at request_set_selection and relays
+                 `seat-set <slot> <app_id>` over klip.sock; klipd tags foreign
+                 copies with the real app_id (was "foreign"). VM-proven
+                 (foreign.test -> "foreign copy -> foreign.test"). Owner-class
+                 still "host". NOTE: exposed a PRE-EXISTING KidulWM crash —
+                 focused window destroy trips a wlroots request_fullscreen
+                 assertion and ABORTS the compositor; needs a separate fix.
+             NEXT: v0.4b input-trust enforcement + the automated-path grant
+                 table (deny any read with no trusted input driving it) — the
+                 primary wall per Barticus's ruling; then the pillsBar surface
+                 (its own law), VM bridge + at-rest + muster binding.
+
+53. KIDULKEY — the signing root / trust anchor (BORN 2026-10-31)
+    cue: next
+    why: the key that certifies everything — muster identity, OMEMO trust
+         bootstrap, clipboard grants, the boot ladder, owner drive unlock.
+         Hardware ARRIVED + CONFIRMED: Nordic nRF52840 USB dongle (PCA10059,
+         1915:522a, serial C5F4C6F86C814ECA, currently the factory Zephyr
+         BLE-sniffer at /dev/ttyACM0) — the exact board crypto.md names the
+         provisional kidulKey. klipd v0.4b (input-trust wall) and v0.4d (grant
+         tap) both need it; it is ALSO the prototype for the future SYSTEM key
+         (same key, similar setup — good prep).
+    klink: crypto.md (signing root, WYSIWYS ledger #2, two-key rule), klipd
+           (input-trust device-proof + grant approval), kushd (seat admits
+           devices by proof), vault (cold), muster (identity), kboot (user boot
+           ladder), kfiles (owner drive unlock), kbrain (personal scope)
+    done: TWO keys present + confirmed working (sign + tap, unforgeable Ed25519
+          device-proof), with a PASSWORD BACKUP kept in place until both are
+          proven live — we never lock ourselves out of our own tests.
+    state: SAFETY RULE (Barticus, LOCKED): we are the guinea pigs — hold a
+           PASSWORD backup as the escape hatch until the two-key setup is
+           confirmed working. Do NOT brick our own test rig.
+           BUILD ORDER (incremental, bobdotrix):
+             1. Freeze the kidulKey spec as law (first job: what it signs;
+                the two-key + WYSIWYS rulings) BEFORE any firmware. [DONE 2026-10-31]
+             2. Install the NCS/Zephyr toolchain (none present yet — multi-GB). [DONE 2026-11-01]
+             3. Firmware #1: USB HID presence + tap (no signing) — the seam. [DONE + VERIFIED]
+             4. Firmware #2: Ed25519 device-proof (unforgeable) — the truth.
+                [DONE + VERIFIED 2026-11-01 — flashed via DFU, tap-signed a host nonce,
+                Ed25519 sig verified by host; device pubkey 20a6b571...aabe; repo
+                kidulwm/kidulkey]
+             5. Wire kushd/seat to admit devices by that proof (input-trust).
+           Hardware: nRF52840 = Cortex-M4F + CC310 crypto cell (HW Ed25519/
+           ECDH/AES/SHA) + HW RNG (key born on-die) + BUTTON1 (tap) + USB.
+           Reflash over the sniffer firmware. Multi-session — no one-shot.
+           STEP 1 DONE + LOCKED (2026-10-31, Barticus "lock & load"): law at
+           docs/law/kidulkey.md v2 — KEY FAMILY (ROOT cold / SYSTEM resident /
+           PERSONAL fingerprint) + what-it-signs by tier + two-key + WYSIWYS +
+           pair-for-life + tidy-up/zeroize + key/salt residence + personal
+           shell (dual-computer keyboard, HD = encrypted networked drive,
+           screen disposable).
+           STEP 2 DONE (2026-11-01): NCS/Zephyr toolchain installed + PROVEN
+           (hello_world builds for nrf52840dongle/nrf52840; SDK source pulled
+           from GitHub via west — Nordic CDN flaky through Mullvad).
+           STEP 3 DONE + VERIFIED (2026-11-01): firmware #1 USB HID keyboard +
+           tap flashed + verified (BUTTON1 → NUMLOCK; host LED toggles,
+           mirrored to dongle RGB).
+           STEP 4 DONE + VERIFIED (2026-11-01): firmware #2 Ed25519 device-proof
+           — spec LOCKED at docs/law/device-proof.md. Built (114KB flash / 42KB
+           RAM, cc3xx + Oberon), DFU-flashed, full chain proven: host-minted
+           nonce → BUTTON1 tap (consent) → Ed25519 sig → host VERIFY: OK.
+           Persistence proven: unplug → same pubkey 20a6b571...aabe (vault
+           round-trip holds — seed minted on-die, AES-CCM-encrypted under a
+           FICR-device-id KEK, written to flash, decrypted back on power-cycle).
+           Source at repo kidulwm/kidulkey (Codeberg, private). Honest limit:
+           FICR-KEK, not HUK/FPROTECT (dongle's top flash is full, nRF5
+           bootloader owns it); SE050 closes physical-clone in production.
+           NOW ON: step 5 BUILT 2026-11-01 (slices 1-3) + gate PROVEN LIVE
+           (tap → TRUSTED); PARKED behind #54 (TV m.2 build). Remaining:
+           VM-seat functional proof + PIN-fallback slice + /sys/authorized (deferred).
+           OPEN PONDER (Barticus, 2026-11-01): owner/master-key + space-
+           allocation hierarchy — captured OPEN in kidulkey.md.
+           HARDWARE SOURCING: fast-half app-SoC WiFi6/7+M.2; Nordic nRF for
+           kidulKey/BLE; ESP32s in hand for keyboard testing.
+
+54. BUILD TV m.2 — real kboot→kushd→kidulwm boot on the 980 Pro (BORN 2026-11-01)
+    cue: next
+    why: the input-trust gate is proven live (tap→TRUSTED); the next proof is the
+         REAL boot — kboot as PID 1, zero systemd, on the actual TV hardware. The
+         bench (ksd-reset) runs systemd, so only a real drive boot proves the
+         ladder. Drive = Samsung 980 Pro 1TB NVMe (nvme1n1) — the only 1TB in
+         the machine, already slotted (was the stale Oct-2024 spare); Barticus
+         BIOS-swap boot-tests in-and-out).
+    klink: kboot (init, forks knetd+kushd), kushd (seats kidulwm/klipd/kmedia),
+           kidulwm (compositor), klipd, kmedia (front-end), input-trust gate
+           (seatTrusted), vault (LATER — not this boot)
+    done: the miniPC cold-boots to the kidulwm deck with init=kboot and zero
+          systemd, kushd seats klipd+kmedia, klipd answers its socket — BIOS-swap
+          proven on the host first, then a miniPC cold-boot.
+    state: BUILD ORDER (incremental, bobdotrix):
+             1. PREREQ — close the input-trust "missing verdict" gap. [DONE 2026-11-01]
+                kushd writes "UNTRUSTED" at startup (verdict never MISSING in the real
+                boot; commit 1afd1dc) + kidulwm bench override KIDULWM_INPUT_GATE=off
+                (commit 0fd0d16). [slice-3 smoke-test finding]
+                FOLLOW-UP: kushd only fires the gate on a netlink "add" event — a dongle
+                ALREADY plugged at boot (the normal case) fires no add, so the verdict
+                stays UNTRUSTED until a replug. Needs a startup scan for a pre-existing
+                dongle + device-node handling in the kboot boot (udev is absent there).
+             2. Prep the 980 Pro. [DONE 2026-11-01] Fresh GPT: p1 ESP vfat 1G
+                (UUID E7E6-3652) + p2 root ext4 930G (UUID 89bf75b0). Old "Ruby"
+                Proxmox install wiped (sgdisk --zap-all + Barticus mkfs).
+             3. Lay the ksd-boot image (rootfs assembly + limine). [DONE 2026-11-09]
+                BOOT CHAIN (recon 2026-11-01): firmware -> limine(Boot0003) ->
+                kernel init=/usr/local/bin/kboot -> kboot (PID 1: mounts proc/sys/
+                dev/devpts/shm/run/tmp, remounts /) -> forks kmodd (module loader,
+                class "tv"=baked drivers) -> knetd + getty(ttyS0) -> kushd (usher,
+                reads bill.kush, seats kidulwm/klipd/kmedia/kplayd).
+                Binary paths all /usr/local/bin/{kboot,kmodd,kushd,knetd,kidulwm,
+                klipd,kmedia,kplayd} + /bin/bash. NO systemd (kboot is PID 1) —
+                assemble the rootfs by hand (copy binaries + ldd deps + minimal
+                /etc), no pacstrap. Kernel = host's CachyOS kernel + /lib/modules
+                (i915/iwlwifi present).
+                [SYSTEM LAID 2026-11-01] rootfs on p2: 15 KSD bins + seatd/pipewire/
+                wireplumber/bash + 175 libs + linker + usrmerge + /etc (passwd,
+                group, bill, seat, pubkey, hostname). PROVEN: chroot resolves kboot
+                + kidulwm deps. REMAINING: build the KSD-tuned kernel (bake i915/
+                iwlwifi + devtmpfs + ext4/vfat + DRM/KMS/input, strip the fat), then
+                limine install + cfg + UEFI entry, first boot.
+                KERNEL DECISION (Barticus 2026-11-01): build our own tuned kernel —
+                upstream source + host .config, bake the drivers, drop modules,
+                "tiny but powerful", no perf sacrificed. Proves how minimal we can
+                go on known Intel before we carry the same approach to prod hw.
+                FOLLOW-UPS: bill fixed kidulwm-seat -> kidulwm (bench scaffolding
+                dropped). [PRE-BOOT OBSERVABILITY 2026-11-09] kboot/kmodd/kushd
+                logs moved /tmp -> /var/log (persistent ext4; /tmp was tmpfs=RAM
+                so they died on power-off). kboot now chowns /dev/dri->video,
+                /dev/input->input, /dev/snd->audio (0660) right after devtmpfs
+                mount — the non-root seat (kidul: groups video/input/audio/
+                render) can open DRM/input with zero udev. Binaries rebuilt
+                ReleaseSafe (were Debug). Remaining no-udev gap: dynamic devrules
+                (this is the static chown only). Kernel log drain added:
+                forkLogDrain() streams /dev/kmsg -> /var/log/kernel.log (fsync
+                per record so the panic tail survives; /dev/kmsg replays the
+                full ring buffer from boot on first read). All four logs now
+                persist: kernel.log + kboot.log + kmodd.log + kushd*.log.
+                [KERNEL DROPPED 2026-11-09] tuned kernel built (bzImage 7.2.14,
+                baked i915/iwlwifi/devtmpfs/ext4/vfat/DRM-KMS/input, modules dropped),
+                sha256 86af7eb2… -> ESP/vmlinuz-ksd. Limine 12.9 UEFI: fallback
+                EFI/BOOT/BOOTX64.EFI + EFI/limine/limine_x64.efi + /limine.conf.
+             4. UEFI boot entry. [DONE 2026-11-09] Boot0001 "KSD" ->
+                \EFI\limine\limine_x64.efi on nvme1n1p1 (GPT GUID 618683A9). Boot
+                order: 0003 (host limine) first, KSD second — host stays default,
+                KSD is a BIOS-swap / boot-menu pick.
+                [FIRST BOOT PANIC 2026-11-09] HOST boot-test panicked (blue screen
+                = CONFIG_DRM_PANIC blue bg, CONFIG_PANIC_TIMEOUT=0 so it hangs).
+                Root cause: CONFIG_VMD=m, but this Tiger Lake host (i7-11800H) has
+                Intel RST VMD enabled — BOTH NVMe (incl. 980 Pro nvme1n1) sit
+                behind VMD (domain 10000:xx), invisible without CONFIG_VMD=y. No
+                initrd + kmodd(tv)=zero modules => vmd never loads => root=UUID
+                unmountable => "Unable to mount root fs" panic. FIX: CONFIG_VMD=y,
+                rebuilt bzImage sha 8cd5e615 -> ESP/vmlinuz-ksd (old 86af7eb2
+                saved vmlinuz-ksd.bak-novmd). Kernel was tuned for miniPC (gen
+                9/10, no VMD) — host is 11th gen, a clean hw mismatch.
+                NEXT after VMD: firmware TOO LATE — /usr/lib/firmware HAS iwlwifi
+                .ucode + i915 DMC, but baked drivers probe BEFORE root mounts (no
+                initramfs) so iwlwifi logs 'no suitable firmware found' + i915 DMC
+                ENOENT (wifi dead, i915 runtime-PM off). Fix at kernel build:
+                CONFIG_EXTRA_FIRMWARE (bake .ucode/.bin into vmlinuz, matching the
+                baked-drivers stance), or ship the drivers =m.
+             5. BIOS-swap boot-test ON THE HOST first, then move to the miniPC and
+                cold-boot there.
+                [HOST BOOT-TEST 2026-11-09] ladder RUNS (kboot PID-1 -> kmodd(tv) ->
+                knetd+getty+logdrain+kushd -> seatd+kidulwm+ksound, zero systemd,
+                logs persist to /var/log) but the deck never renders. TWO MORE
+                blockers beyond firmware, both rootfs-level (the rootfs-assembly
+                recipe now covers both): (1) kidulwm crash-loops — Mesa userspace
+                MISSING (ldd copies only the GLVND stubs; iris_dri.so + libGLX_mesa
+                + libEGL_mesa + libvulkan_intel are dlopen'd, not DT_NEEDED) ->
+                'EGL_EXT_platform_base not supported' / RendererCreateFailed.
+                (2) mouth getty crash-loops on /dev/ttyS0 (no 8250 UART on this
+                laptop; console is tty0/fbcon) -> needs a VT fallback. knetd forks
+                clean and is NOT the blocker.
+                [MESA FIXED 2026-11-09] Mesa runtime closure copied onto KSD-root
+                (iris + libgallium + libGLX/EGL_mesa + libvulkan_intel + full
+                transitive closure — libLLVM, xcb family, libdrm_intel/amdgpu,
+                SPIRV-Tools etc., 14 libs; chroot-ldd verified clean). Ready to
+                re-boot-test the deck. Firmware (kernel) + mouth (kboot) still open.
+                [KIDULWM SEGFAULT FIXED 2026-11-10] after Mesa closure, kidulwm
+                crash-looped on a use-after-free segfault (0x0) in Environ.getPosix
+                (main.zig:41). Root cause: Server.init -> applyTitleBarEnvironment ->
+                setenv() reallocates libc's environ VECTOR; Init.Minimal.environ is a
+                snapshot of that vector, so getPosix() after the realloc reads freed
+                heap (NOT a null environ — kushd minted XDG_RUNTIME_DIR fine). FIX:
+                read all env ONCE before Server.init; XDG_RUNTIME_DIR now REQUIRED.
+                Commits 07cbfc8 (unsetenv WAYLAND_DISPLAY, DRM-not-nested — recovered
+                pre-existing dirty) + bafe895 (the read-once fix). Built ReleaseSafe,
+                deployed /mnt/ksd/usr/local/bin/kidulwm (stamp bafe895). OLD cb643e7
+                not backed up on disk — recoverable from git. REBOOT-TEST PENDING.
+                FORK FLAG CLEARED 2026-11-10: the kboot logdrain/devRules/log-path work
+                + kushd log-path work are COMMITTED (kboot a7d513f, kushd 68a102d, signed
+                B&B). Already built+deployed — the Nov 9 binaries carry it (kernel.log
+                persists via forkLogDrain, devRules chowns /dev/dri|input|snd, all logs
+                at /var/log). No rebuild needed before flip.
+               MILESTONE (Barticus 2026-11-01): when the minimal KSD boot pulls
+               off, the "kidulwm" name retires and the system is born "ksd".
+           HARDWARE (miniPC = the TV): older Intel i5 (gen 9 or 10 — CONFIRM exact
+           model on boot), Intel UHD 630 iGPU (i915+KMS), Intel AX2xx wifi (one gen
+           before Killer; CONFIRM model — iwlwifi), 1TB Samsung 980 Pro NVMe (nvme1n1).
+           Dev display = Kogan 4K (EDID KGN; panel spec docs/design/panel-spec.draft.md).
+           KNOWN GAPS (NOT this boot): vault still v0.1 systemd-wired (kboot must
+           fork it as cold foundation — LATER); roster/OMEMO is law+firmware, not
+           wired to knetd/krouter yet. This boot proves the LADDER only; vault +
+           roster are the next boots after it.
+
+55. [LATER] BOB-OVERLAY — firstMate everywhere (replaces the bobPI app)
+    cue: (later — post-v1.0; fires on 'next' after the boot/vault/roster ladder)
+    why: the Captain needs his firstMate on every surface, not locked to one
+         app. The bobPI app (kbrain-ui — kbrain/src/ui/Renderer.zig) becomes an
+         OVERLAY Bob: summoned on ANY slide by the help button, voice-to-text
+         from the remote, face + reply over the slide you're on. Drops the app's
+         credit/token-usage (left) and the LLM picker (right) — scaffolding, not
+         the product. One of the FINAL jobs, deliberately the back of the list.
+    klink: kbrain-ui (bobPI, the app it replaces), kbrain (the decipherer),
+           KEYE (the eye), kidulwm (overlay/glass tree — the face drops from the
+           top edge and parks), grannyize.md + styles.md (CFC text, Granny font),
+           granny-silence-law (subtle, never a nag)
+    done: on any slide the help button summons Bob: the face drops in from the
+          top and parks at the top edge; the reply is CFC'd text on a TRANSPARENT
+          background so the slide stays visible behind it (Granny keeps the
+          thread of what she was talking about), Granny-sized CFC'd. A settings
+          button swaps the LLM (local H200 vs networked) — no token credit, no
+          right-side model picker. Same eyes/nose + text as today, but an
+          overlay, not an app.
+
+56. [DEFERRED] SLIDEDECK FOLLOWS THE GLOBAL PILL BAR — the deck as a projection
+    cue: ksd (fires on 'next' AFTER C5 + the global-bar cut — NOT before)
+    why: Barticus 2026-11-11 ("the potential HUGE change, needs real thought").
+         If the deck's left/right BECOMES left/right on the global pill bar (at
+         the depth of the last entry into that app, per session), the deck stops
+         needing its own ordering logic — it inherits order from the bar. That
+         deletes an entire category of "arrange windows" and turns a WM-with-
+         launcher into a spatial app navigator. OPEN QUESTIONS carried into this
+         docket (Barticus, same day):
+           Q1 (vertical)  RULED 2026-11-11 (GSI): up/down = instances of the SAME
+                          app, stacked DETERMINISTICALLY below the first. Column =
+                          app identity; every multiple opens BELOW the primary
+                          instance and takes focus — NOT to the right like a new
+                          slide. "Smart placement" = explainable logic: position
+                          is a function of app identity + instance count, so it is
+                          predictable and never free-form history. (Barticus: a
+                          free-form vertical axis would lose him; the permanent
+                          order is what makes it learnable.) Still a 2D grid —
+                          peeks need up/down neighbours. Sub-details for the
+                          design doc, NOT blocking: stack order within a column
+                          (creation vs last-focused) + what closing the primary
+                          does to the column.
+           Q2 (restore)   who owns per-app "depth of last entry" (session memory)?
+                          Deck? kushd? Needs a home + a law clause, not an
+                          assumption. Browser-style tab restore, per app.
+           Q3 (order)     derived order (deck = bar order, no free-form) vs
+                          user-editable bar order? Different cuts.
+           Q4 (non-apps)  dialogs, popups, dm login, fullscreen video — where do
+                          they live in the projected model? (fullscreen.md already
+                          says fullscreen is a MODE, not a position.)
+    klink: slide-process.md (deck ownership), layout.zig (deck order/peeks),
+           landing.md (ONE landing becomes a property of the projection), the
+           global-pill-bar surface (chrome.md), input law (INPUT LAW ↑↓/←→/Enter),
+           styles.md (CFC), fullscreen.md (non-app surfaces)
+    done: (DEFERRED — Q1 RULED 2026-11-11; Q2-Q4 still open. First step when
+          un-parked: write docs/design/ deck-follows-bar.md carrying the Q1
+          ruling + Q2-Q4 as gated decisions, not guessed answers.)
+
+57. THE CORRECT BASE — the settings app IS the wall; the key exchange fires from inside it (BORN 2026-11-13, re-framed same day)
+    cue: next
+    why: Barticus 2026-11-13: "how does the user access anything to warrant a key
+         verification? We need the wall / user settings app for the user to be
+         able to do anything at all. The best security in the world 'because it
+         can't be found' is not what I'm after." Security-by-invisibility is
+         explicitly REJECTED — the surface must be visible. The key exchange is
+         activated when the user opens their "person" (access required), from the
+         People button on the 3-button landing (Browser / Public Library / People
+         — c5-decoupling.md: "People is NOT media, it is the mesh, a separate
+         docket"). So the settings app is NOT a distant "later tentacle" — it is
+         the wall the key exchange hangs off, and the two build as ONE slice, not
+         mechanism-first-surface-last.
+         THE KIDULKEY IS "A KEY FOR EVERYTHING" (Barticus 2026-11-13): one key
+         verifies the user across EVERY surface — buying media / accessing the
+         account (the media shop + anything else we sell), the kweb 5-phones-per-
+         TV roster (crypto.md role ∈ {TV, child-1..5, guest, adult, NAS, remote}),
+         opening "person" in settings, and using the keyboard. They are the SAME
+         verification resolving to the ONE roster (kidulkey.md: "every admit-by-
+         proof resolves to the ONE signed roster"; crypto.md §One substrate, three
+         consumers). Input-trust is only the FIRST consumer (hardware today); the
+         settings app "person" is the first user-VISIBLE one. The "crossing over"
+         Barticus saw is the design, not a confusion.
+         THE SETTINGS APP IS A NORMAL APP: opened by a keybind now (exactly like
+         ktty = Mod4+y today); it rides the global pill bar later, in the SAME
+         cut that attaches every other app (CFC top+2 = shared MainPillBar, a
+         projection over kushd's seating plan — klip-grant-engine.draft.md). No
+         bespoke surface, no special casing.
+         THE BASE still stands (three legs, all LAW):
+           immutable root  partitions.md (SYSTEM dm-verity / USER key-gated) — not built
+           public face     public-seat.md — substantially done (boot lands public uid
+                           1001, media in /home/public/Media, keybinds load from user config)
+           keyed access    public-seat.md §Owner escalation — NOT built; fires from the
+                           settings app's "person" (this docket).
+    klink: kidulKey (Tier-2 proof, device-registry.draft.md — roster/kpax as the
+           WHO), kid.md (LAW 2026-11-13: kID = the kidul identification —
+           deny-by-default, one key, one roster, file-by-file; the umbrella that
+           ties crypto/kidulkey/identity/input-trust/verified-boot together),
+           kushd (re-seat the session on proof — re-mint, NOT a seatUid()
+           tweak), kidulwm (landing reveals full roster; the app keybind), the
+           People button (landing 3-button, c5-decoupling.md "separate docket"),
+           public-seat.md (owner uid 1002 random-hash name, public uid 1001),
+           profiles.md ("the settings app owns profiles" — user-add + profile
+           create/edit/delete land here), partitions.md (USER partition = the
+           personal layer the owner's key casts), cold-storage.md (vault stays
+           cold, keyed by kidulKey, NOT the roster's home), the global pill bar
+           (CFC top+2 — the LATER shared cut, not a prerequisite)
+    done: a keybind opens the settings app; inside it, opening "person" (access
+          required) triggers the kidulKey proof -> kushd re-seats the public
+          session as owner -> kidulwm landing reveals the full roster (admin
+          access via the key, no sudo binary, no password). The settings app
+          later rides the global pill bar in the same cut as every other app.
+    state: NOT STARTED. Sequenced AFTER the input-trust re-boot-test (#54's
+           remaining) and the Tier-2 crypto proof wiring (device-registry.draft.md
+           build order slices 2-4). Order: (1) re-boot-test today's input-trust
+           deploy; (2) Tier-2 crypto proof -> roster (device-registry); (3) THIS
+           docket — the settings app (keybind) + "person" key exchange as one
+           slice (kushd re-seat on proof); (4) the global pill bar cut attaches
+           the settings app with every other app — a shared, separate cut.
+
+58. OUR PACMAN — the NATIVE store (libalpm engine + kidulkey-signed repo), with iLoveCandy (first cut = base toolchain + fastfetch)
+    cue: ksd
+    why: ktty is ALIVE (2026-11-14 — opens/closes clean, steady 512MB) but its shell
+         is BARE: the KSD rootfs carries exactly 7 binaries (bash, sh, htop, seatd,
+         pipewire, pipewire-pulse, wireplumber). No ls/cat/grep/sed/awk/find/lsblk/
+         mount/ps, no busybox, no pacman. "command not found" is MISSING-not-blocked
+         (nothing filters exec; the input-trust gate is input devices, not process
+         spawn). ktty can't even ls until we can put packages on KSD repeatably.
+         Barticus (2026-11-14): "we need our version of pacman & iLoveCandy" — the
+         chomping progress treat that walks the download — then install everything
+         OUR way through it, fastfetch first as the test run.
+         ALIGNS WITH distribution.md (LOCKED 2026-11-10): "our pacman" IS the NATIVE
+         store — libalpm engine + kidulkey-signed repo (ruling C: reuse pacman's
+         .db + .pkg.tar.zst under our key). iLoveCandy is libalpm's OWN progress
+         callback (Arch's ILoveCandy config merely turns it on) — the chomper comes
+         free with the engine. It is the ONLY package manager we build, for NATIVE
+         KSD apps, shaped as a tentacle (an app, ruling B) and Grannyized (Install
+         verb, never a CLI). "Nothing installable touches /" — it installs to the
+         WRITABLE layer (fs-verity/IMA, verified-boot.md), never the immutable root.
+         FOREIGN distros (Debian/Rocky) are NOT our pacman — they run in a CELL
+         (pen/brig) where their OWN apt/dnf works inside the cage (distribution.md).
+    klink: distribution.md (NATIVE store = libalpm engine + kidulkey-signed repo,
+           ruling C), profiles.md (profile -> cell type -> package manager),
+           verified-boot.md (writable layer fs-verity/IMA), kidulkey.md (signing
+           root), #48 (kernel+brigs, foreign-in-cell), ktty (#18 — the bare shell
+           that needs coreutils), ksd-golden image repo
+    done: the NATIVE store is live as a Grannyized tentacle — libalpm engine +
+          kidulkey-signed repo — and its FIRST package set (coreutils + util-linux
+          + procps + findutils + fastfetch) installs to the WRITABLE layer behind
+          the iLoveCandy chomper, after which ls/cat/grep/lsblk/ps/find work in the
+          owner's ktty and fastfetch renders a bare "Linux" line (no /etc/os-release
+          = pure linux, nobody the wiser). "Nothing installable touches /."
+    state: NOT STARTED. fastfetch is a trivial drop-in (2MiB installed / 675KiB
+           download, deps glibc[present]+yyjson) = the ideal test run. It rides in
+           PARALLEL with #54-remaining + #57 and unblocks ktty as a real terminal
+           (coreutils first). Name = Barticus's call (the store, k-named).
+
+59. [LATER] USER PARTITIONS & ISOLATIONS — every user lives on their own key-gated partition (BORN 2026-11-14, parked 2026-11-27 — post-media-parity)
+    cue: ksd   (LATER — not 'next'; parked 2026-11-27 until media front-end parity closes)
+    why: (security becomes REAL) Tier-2 proof is live (slice 4, 2026-11-14), so the roster
+         answers WHO across every surface. Barticus pivots the NEXT work to the platform that
+         makes that WHO actually isolate data: EVERY USER = OWN PARTITION.
+           - Per-user partition: each user's home is its OWN partition, key-gated behind their
+             kidulKey. External & networked drives are NOT a special case — they are "just
+             another partition" that hides behind the user's key. Co-owned drive = "add another
+             drive to the user's key" with the internal separation the owner wants (Barry's key
+             sees LESS than Bob's key on a shared drive). This is where security becomes real —
+             the wrong detail must never reach the wrong hands.
+           - Access granularity: per-folder is the common business ask, but we have BETTER —
+             per-key / per-file (cells.md LOCKED: per-folder cells) and ship per-folder ruling as
+             an OPTION. Most will use per-folder; our per-key substrate is the upgrade path.
+           - OWNER = ADMIN, SUB-USERS, ATTENUATION (Barticus 2026-11-14): the TV owner IS the
+             admin (Granny); in a business, the CEO. EVERY allocation — user, partition,
+             permission — descends from the OWNER key. Sub-users: each department (R&D, Sales)
+             administers its OWN workers + permissions without seeing the others. Ruling: EVERY
+             PERMISSION HAS A CREATOR, and a creator grants a receiver only <= their own
+             permission — NEVER MORE (the same monotonic-decrease law as "you can only give
+             yourself less"). Johnny in Sales can never see B&B's R&D budget — the grant chain
+             attenuates, never amplifies. The roster ROOT is the top creator; sub-users are a
+             delegation TREE off it, each node an attenuating grant. This is the bullet-proof
+             heart the partition rules must express.
+           - KLIP TRANSFER = PER-CLASS AMBIENT + KEY-GATED ESCALATION (Barticus 2026-11-14): a
+             cell's class + sub-profile define what it may reach freely. Same class, same
+             sub-profile (pen<->pen, brig<->brig) = ambient; cross-class OR cross-sub-profile
+             (Private / Progress / Play) = a dongle keypress PER-KLIP (resolved to a roster
+             identity), never a broad ruling. Audit: every cross-scope klip is logged — who moved
+             what where & when — in an APPEND-ONLY HASH-CHAINED log (the roster's prev-hash
+             pattern) the CEO/Granny can replay; the log READ is itself an attenuating permission
+             (a sub-user sees only their own scope). Same-class moves append cheaply too, so the
+             audit is complete, not just the escalation events. [bobdotrix gap-fills pending gsi:
+             hash-chained log, log-read attenuation, same-class append]
+           - IMMUTABLE LOGS (Barticus 2026-11-14): ALL system logs — the printk drain (/dev/kmsg ->
+             /var/log/kernel.log, already root-owned via kushd redirectStdio), every daemon log,
+             and the klip audit — are APPEND-ONLY + HASH-CHAINED (tamper-evident), pairing the
+             immutable SYSTEM base (dm-verity) with immutable EVIDENCE. Logs that grow too large
+             rotate into an ENCRYPTED VAULT owned by root, decryptable ONLY by the owner
+             (Granny/CEO). Read = CEO/root-level (attenuating). The tailwind: immutable base +
+             immutable logs = audit-grade appliance Linux -> govs swap windblows -> the mega local
+             LLM gets born on gov money.
+           - kmail demand: the Nov 12-13 2026 Outlook outage (2 days, 74 countries, 100k+
+             Downdetector reports; a network-capacity-upgrade fault, NOT a hack) is the proof
+             people are ready for OWNED comms. kmail (our XMPP) + per-key access = the business
+             story.
+           - Install sizing: KSD is on a 1TB drive — work out the PROPER % split for root /
+             public / per-user partitions at install (take only what root + public safely need;
+             the rest is user-key-cast).
+    klink: #57 THE CORRECT BASE (the settings app IS the wall — the "People" app is its
+           surface; the key exchange fires from inside it), #56 (global pill bar), #58 OUR
+           PACMAN (installs to the writable layer, rides parallel), kidulKey + device-registry
+           .draft.md (roster/kpax = the WHO, slice 4 DONE), kid.md (LAW: one key, one roster,
+           file-by-file), cells.md (per-folder cells, LOCKED), partitions.md (SYSTEM dm-verity /
+           USER key-gated — the partition law to extend), profiles.md (settings app owns
+           profiles: user-add + create/edit/delete), public-seat.md (owner uid 1002 / public
+           uid 1001), kushd (re-seat on proof — re-mint, NOT a seatUid() tweak), crypto.md
+           (role in {TV, child-1..5, guest, adult, NAS, remote}), kmail/XMPP (the business
+           comms tentacle), landing 3-button (Browser / Library / People)
+    done: add + delete a user AND create + remove their key-gated home partition, end-to-end
+          through the People app — the owner's key casts the partition, the public seat never
+          sees it, and a second key on a shared drive sees only the folders its key grants.
+    state: STEP (1) DONE 2026-11-14 — partition/delegation/logs law FROZEN (commit 109a059, signed B&B,
+           pushed; see CENSUS-NOTES). Cell taxonomy RE-CUT same cut: plank = cell type 3, overboard =
+           discard verb; v2 re-cut same day: NO profiles — environment per-app (host/pen/brig/plank),
+           glow-coded; GPB = the apps list. Build order (ORDER LOCKED
+           2026-11-14, Barticus delegated to bobdotrix — SPEC BEFORE SURFACE):
+           (1) [DONE 2026-11-14] FREEZE the partition rules + the DELEGATION law — extend partitions.md (SYSTEM
+               dm-verity / USER key-gated -> per-user partition: created, key-gated behind the
+               user's kidulKey, mounted on proof, unmounted on lock; co-owned drive = second key
+               with internal separation; the install % split for root/public/user resolved HERE)
+               AND freeze the owner=admin / sub-user / attenuation ruling (every permission has a
+               creator; a creator grants <= their own, never more) as delegation.md, plus the
+               immutable-logs ruling (append-only + hash-chained system logs + encrypted vault
+               archive, read = CEO/root) as logs.md. A spec, not code — the foundation the People
+               verbs and the pillsBar's "People" doorway both need.
+           (2) globalPillsBar = a SLIDE in the deck (NOT a global overlay) — the home slide,
+               autostarted at boot (focused on Library, fades in after the background); kushd's
+               first job = seat the GPB, then rest. public: AI / Browser / Games / Library /
+               People (5); owner: every installed app = its own pill, each glowing its
+               environment colour (host/pen/brig/plank, environment.md); lazy-open (spawned only
+               on first down-move). "up ALWAYS = home" — trees expand DOWNWARD. Peeks RETIRED to
+               kgames; the title below the GPB = the focused app's generic name.
+           (3) People / admin user settings app (#57's settings app) — keybind-open, "person" fires
+               the kidulKey proof -> kushd re-seats public -> owner; the add/delete-user + partition
+               verbs live here.
+           (4) partition MECHANISM — the owner's key casts the user partition (mount on proof).
+               [MOUNT HALF DONE 2026-11-17, kushd b4ff2db]: the proof->mount sequence is wired +
+               rig-proven (resolve->kopen->kmount, fail-closed + rollback, crew no-op; real kopen
+               OPENED a LUKS2 as its token; mount(2) SUCCESS still mkfs-gated). vault-shape RESOLVED:
+               interim plain 0600 keyfile now, kidulKey-wrap -> SE050 backlog (no key-material-read
+               verb needed — kushd passes the keyfile path straight to kopen).
+           [carve-subvolume RE-CUT COMPLETE, 2026-11-25]: kcarve RE-CUT (62b6c50) + kalloc
+           collapse (30461fe) + kmount RE-CUT (deba36a) + kushd RE-CUT (99c2d90) + free-space 2nd
+           opinion (c49c724) — subvolume=home-hash, subvol= mount on the pool device, no per-user
+           kopen, quota=min(data,metadata-free). DONE. NEXT: claim/carve steps 5-7.
+           (5) RE-SEAT — [DESIGN FROZEN 2026-11-17, law re-seat.md 67202f5] the face = CONDUCTOR uid
+               (data-blind, never a user); re-seat re-mints the USER identity (public 1001 -> owner 1002),
+               face never dies. Owner PRE-PROVISIONED (uid 1002 = bee62e237cdd37a455eeafca, home-hash).
+               BUILD next: (5a) the entry slide + the socket convention (spec-first) — sign-in as a deck
+               slide that FREEZES the data tentacles (SIGSTOP; only {face,audio} survive) + holds the last
+               frame as a dimmed backdrop with the tap prompt overlaid; one shared socket dir + seat group +
+               absolute paths. (5b) key->home-hash resolution, (5c) kmount mount-point correction
+               (/home/<key-id> -> /home/<home-hash>), (5d) conductor account + bill.kush act. Then
+               claim/carve + Homes provisioning UI (step 6) + defaultHome skeleton.
+           NOTE (carried 2026-11-17): when a user holds >1 identity/account on a site, the tap
+           sign-in lists them all and lets the user pick which to use (kid-unlinkability).
+           Then the full platform is real and the SAME proof that admits input now admits DATA.
+
+60. [DEFERRED — waiting the remote] SLICE 5 + THE FLIP REMOTE (the Tier-2 production device + its hardware)
+    cue: ksd (fires when the remote hardware arrives — NOT 'next')
+    why: device-registry.draft.md slice 5 = "wire the remote (HID + kidulKey seed) as the Tier 2
+         production device." Back-burnered 2026-11-14: the remote does not exist yet, and the
+         per-device proof (slice 4) is already LIVE, so the CRYPTO is DONE — only the production
+         INPUT device is missing. The dongle stays the prototype proof primitive.
+         HARDWARE VISION (Barticus 2026-11-14, still designing in his head — captured so it is
+         not lost):
+           - ksound volume = an old-school RESISTANCE DIAL (non-negotiable — "I just want one"),
+             made modern: a clickable button in the CENTRE of the dial with the directional keys
+             incorporated into it.
+           - centre of the small remote = a FIDGET-SPINNER grab point (no bearing — a shiny,
+             metal, finger-sized circle on BOTH sides).
+           - either side of the spinner circle = 2 maximised dial/buttons.
+           - FLIP design: magnets hold it shut; pushed the right way it opens to a MINI KEYBOARD
+             (alphabet + numbers on the INSIDE) — kills the android-TV onscreen-keyboard walk
+             every time you type a search. Not for long typing, but perfect for finding a
+             song/film.
+           - MEMORABLE QUALITY: rebuildable, strong hinge + magnets; built today still works in
+             50 years.
+           - THE PACKAGE (Barticus 2026-11-17, LOCKED): the remote, the kweb mobile communicator
+             (a no-SIM phone) and the HD share ONE chamfered fidget-spinner-sized body and LOCK
+             TOGETHER; each carries its own SE050 (remote=PERSONAL, communicator=comms identity,
+             HD=wrap, key=ROOT/PERSONAL). The travel kit = 3 pieces + keyboard — no powerbank, no
+             laptop. Attestation at pairing (input-trust.md §pairing, LOCKED 2026-11-17): the
+             device measures its firmware, signs the hash on-die, the host verifies against the
+             ROOT-signed manifest, visible "remote verified" verdict.
+    klink: device-registry.draft.md (slice 5), kidulkey firmware (the HID + seed transport — the
+           remote carries the kidulKey seed, kidulkey.md "personal shell"), ksound (the volume
+           governor the dial drives — sound.md: ksound is the SOLE loudness governor, Granny
+           never touches the mixer), kidul-remote (clamshell TV remote + Planck 48), input-trust
+           law (Tier-2 admission)
+    done: the remote enumerates as a HID input device carrying the kidulKey seed, presents a
+          proof identity at enumeration, is challenged against the roster, and on a verified tap
+          its seat is admitted Tier-2 (INTERNAL) — closing slice 3's seat-admission and
+          device-registry slice 5. It also ATTESTs at pairing: measures its firmware, signs the
+          hash with the on-die key, the TV verifies against the ROOT-signed manifest and shows a
+          visible "remote verified — genuine" verdict (input-trust.md §pairing, LOCKED 2026-11-17).
+    state: DEFERRED — waiting the arrival of a remote. The crypto (slice 4) is DONE + live-proven;
+           nothing here blocks #59. LOCKED 2026-11-17 (Barticus): attestation at pairing + the
+           PACKAGE (remote + no-SIM communicator + HD, one chamfered body, SE050 per piece) are
+           folded into the build order — secure boot + measured boot on the SE050 silicon, built
+           WITH the remote from day one, never retrofitted.
+
+61. kgames — the first Kidul game (space invaders, Kidul style)
+    cue: kgames (fires when the GPB Games button needs a real app)
+    why: the public GPB carries a Games button (AI / Browser / Games / Library / People); it needs a
+         first real app. First AI/Cairo game, nothing grand: a SPACE INVADERS clone — Bob's special
+         balls as the bullets, an ocean Kidul theme. Strategic face: the GPB openly shows we are
+         coming for Steam/Sony/Xbox with kgames (and Netflix/iTunes/Spotify/AmazonBooks with the
+         media library; office suite in v2).
+    klink: kidulwm-ui (compositor Cairo rendering), environment (kgames = just another app pill),
+           landing (CFC + title above bar)
+    done: kgames runs as a pill on the GPB — playable space-invaders, Bob's balls as bullets, ocean
+          Kidul theme, selectable from the Games button, glow-coded like any app.
+    state: NOT STARTED — future slice, no hurry (Barticus 2026-11-14: "nothing grand, just the first
+           AI/Cairo game").
+
+62. Bob's balls everywhere — slide indicators, chamfered margins, nav dots (LATER JOB)
+    cue: ksd (later — NOT now)
+    why: Barticus 2026-11-14 ("THIS IS A LATER JOB"): the kfiles/scrollbar Bob's balls become a house
+         indicator everywhere. Captured so it is not lost:
+         - SLIDE INDICATORS: how many slides up/down/left-right = a row of Bob's balls around the
+           OUTSIDE of the chamfered slides; the focused one is biggest, the rest either side.
+         - CHAMFERED SLIDES, not quite fullscreen: just enough gap around the edges to show the balls —
+           EXCEPT fullscreen for media playback / a GNOME VM (VM toggleable if the user wants a slide).
+         - GPB NAV DOT: a dot at the bottom (Bob's ball shows + fades, as the terminal already does)
+           while moving through the GPB, to show there is somewhere to go "down into the app".
+         - BROWSER DOWNLOADS: a downward-appearing glow of 3 dots while a download runs.
+    klink: kidulwm-chrome (chamfered slide margins), bobs-dot (the ball + scrollbar), kidulwm-layout
+           (slide deck), kidul-browser (download dots)
+    done: slides carry the ball indicators + chamfered margins; GPB shows the nav dot; browser shows
+          the download dots.
+    state: NOT STARTED — later job.
+
+63. kID UNLINKABILITY — the ENVELOPE layer (blind signatures + ephemeral addresses) (BORN 2026-11-17)
+    cue: ksd (fires AFTER the OMEMO substrate + roster enforcement land — NOT 'next' yet)
+    why: the kID is zero-PII by construction (kid.md), but zero-PII is NOT unlinkable — the hash
+         is a stable pseudonym, so any surface that sees it repeatedly (the shop, the kweb, a
+         foreign network) can correlate "same key, here again." Barticus 2026-11-17 (GSI) locked
+         the fix: a THIRD axis — ENVELOPE — between WHO (stable identity) and WHAT (ratchet
+         content). Blind signatures YES; the OMEMO double ratchet rides the kWeb ("a tailscale we
+         control") — that part PARKED (its own docket later). The law is kid-unlinkability.md
+         (LOCKED 2026-11-17).
+    klink: kid-unlinkability.md (the law), kid.md (the kID umbrella), crypto.md (WHO/WHAT +
+           ratchet), kidulkey.md (ROOT = the blind-signer, never a seed), roster-format.md (kpax
+           resolves the WHO), #53 kidulkey (the ROOT hardware), #57 (person key exchange), #59
+           (user partitions)
+    done: a verifier (shop / kweb / gov) checks a kID's claim (role, product-owner) WITHOUT
+          learning which kID presented — and cannot link two visits to the same kID. Verify
+          everything everywhere, reveal nothing, correlate nothing.
+    state: NOT STARTED — design FROZEN, mechanism not built. Build order (LOCKED 2026-11-17):
+           (1) OMEMO substrate — the WHAT (crypto.md, existing).
+           (2) roster enforcement — kpax verify/resolve (kid.md, existing).
+           (3) ENVELOPE (a) — ephemeral per-session address off the kID (keyed derivation,
+               stealth-address style).
+           (4) ENVELOPE (b) — blind-signature credential from the ROOT (single-show).
+           (5) upgrade — BBS+ / anonymous credentials (multi-show unlinkable + selective
+               disclosure). The diamond.
+           PARKED: the kWeb double-ratchet mesh ("a tailscale we control").
+
+64. TRACKPAD DEFAULT-ON FOR LAPTOPS (class=pc) — ELAN i2c-hid over the designware controller
+    cue: ksd
+    why: REAL ROOT CAUSE PINNED (bobdotrix 2026-11-23, hardware + host probe). The laptop
+         trackpad is NOT PS/2 (the "i8042 AUX port disabled" line is a red herring — the AUX
+         port was never the touchpad). Host /proc/bus/input identifies it: ELAN0521:01 04F3:31B1
+         Touchpad, i2c-hid, hanging off the DESIGNWARE i2c controller (PCI 00:15.1,
+         i2c_designware.1/i2c-4). KSD emits pointers:0 because kmodd's pc class loads i2c-i801
+         (the SMBus controller at 00:1f.4 — the WRONG bus) + i2c-hid but NEVER the designware
+         controller, so the touchpad's bus never comes up and hid-multitouch has no ELAN device
+         to bind. The designware .ko is not even in the KSD module tree, so this is
+         ship-the-module + add-to-kmodd-list — a class=pc (laptops-only) change, exactly the
+         "laptops ONLY by default, safely" scope Barticus asked for. TVs (class=tv, baked
+         drivers) and brig (fixed virtio set) are untouched.
+    klink: kboot/src/kmodd.zig (the pc-class module list), KSD kernel config / module tree
+           (designware controller is not shipped — bake or ship it), kidulwm (pointers:0 ->
+           no focus-follows-cursor across the dual-screen deck — the "stuck on laptop without a
+           wired mouse" half of the NAV jank), ksd-input-claim-law (the now-stale "EC-park"
+           theory — superseded by the i2c-hid/designware finding)
+    done: on any class=pc boot, the laptop's ELAN i2c-hid touchpad enumerates and seats as a
+          pointer with zero USB mouse plugged — laptops get a trackpad by default, TVs/brig
+          never ship the designware driver.
+    state: NOT STARTED — root cause pinned, build not authorized. Spec-first next: confirm the
+           designware controller's exact .ko names (i2c_designware_core + i2c_designware_pci)
+           and whether the KSD kernel needs CONFIG_I2C_DESIGNWARE re-baked (=m) vs shipped as a
+           module, then add the pair to kmodd.zig's pc list in topological order (designware
+           before i2c-hid). Laptop-only by the class=pc gate that already exists.
+
+
+65. HEADPHONE PLUG SILENCES THE INTERNAL SPEAKERS (Auto-Mute seed) — urgency LOW, Barticus-ruled
+    cue: ksd
+    why: Auto-Mute Mode is Disabled on the ALC295, so the headphone jack and the internal
+         speakers are driven at the SAME time off DAC 0x02. The 2026-11-27 sink drop-in made
+         the jack audible and deliberately did not touch the mixer (a mixer write is not a
+         sink). Two consequences Barticus named: (1) sound is never clean — a track heard
+         "through headphones" is also blaring out of the laptop speakers; (2) the laptop
+         speakers are the WEAR ITEM. They are small, thin-coned and continuously driven, so
+         they will crack and go sour long before any external speaker or the TV, and a
+         cracked speaker makes the whole system sound bad even when the good output is
+         fine. His ruling 2026-11-27: "if it sounds ok we'll leave it, but we will want it
+         at some stage" — so LOW urgency, not a bug, a longevity/quality item.
+    fix: ONE ALSA control write, and NO PipeWire change. Enabling Auto-Mute makes the
+         codec route the DAC to the jack on plug and mute the speaker pin (0x14), then
+         restore it on unplug. Jack detection itself is kernel-side (HDA unsolicited
+         events, hda_jack) so it needs NO udev — the mechanism is already in the kernel;
+         only the enable bit is missing. Today there is nothing on KSD that can write a
+         mixer control: no alsa-utils (no alsactl, no amixer) and no init to run a restore.
+         Options, spec-first, unranked:
+           (a) ksound writes it. ksound is the SOLE loudness governor (sound.md), so the
+               mixer seed belongs to that organ — not kmedia, not kplayd. One ioctl on
+               /dev/snd/controlC0 (SNDRV_CTL_IOCTL_ELEM_WRITE, enum 'Auto-Mute Mode' =
+               'Enabled') at start. No new package, no daemon, no new act.
+           (b) alsactl path. Ship alsa-utils + a stored /var/lib/alsa/asound.state and run
+               'alsactl restore' as a kushd boot act. Bigger (new rootfs package, new act)
+               but it also gives Master/PCM volume and every future mixer need for free.
+         Prefer (a) if ksound already opens the control device; (b) only if we end up
+         wanting general mixer state anyway.
+    klink: ksound (sound.md — sole loudness governor; the write belongs there), kmedia
+           references known-traps (the sink drop-in left the mixer alone on purpose),
+           KidulWM/docs/ksd-rootfs/README.md ("the headphone jack is not a separate sink" +
+           the Auto-Mute note), ALC295 codec page for the two pins (0x14 speaker, 0x21 HP)
+    done: with headphones in the laptop jack, ONLY the jack sounds; unplugging restores the
+          internal speakers on the next jack-detect event, with no daemon restart and no
+          user action. class=tv bodies (HDMI only) are unaffected — nothing changes there.
+    state: NOT STARTED BY DESIGN (LOW, Barticus 2026-11-27: leave it while it sounds OK; the
+           speakers will crack before the external one, so it WILL be wanted). Pick up after
+           the daily driver is live, or the moment the laptop speakers start to sour.
+           Confirm first, one boot: (1) does Auto-Mute actually take effect on KSD with no
+           udev (kernel jack-detect — expected yes, unproven); (2) whether alc269's automute
+           needs the 'Speaker' switch left on for the unplug case. If both hold, this is a
+           ~20-line ksound change and a boot-test.
+
+61. [READY — one boot decides] PARITY BOOT — does udev alone give us what the host has?
+    cue: next
+    why: host-parity.md census. The image kept libudev and dropped the daemon; udev events are
+         delivered on the "udev" netlink group BY udevd, and /run/udev (ID_PATH, ALSA_CARD,
+         per-device profile — what wireplumber RANKS by) is written by udevd. Rig deployed
+         2026-11-27: /usr/bin/udevadm 262 + libsystemd-shared + 149 rules,
+         /usr/local/bin/kudev-session (udevd bg -> coldplug -> DB dump -> wait, 10s floor
+         between respawns), bill line `kudev body service` FIRST, 10-ksd-alsa.conf ->
+         .parity-off so wireplumber alone builds the graph.
+    klink: kushd (bill + service class), pipewire/wireplumber graph, kmedia (kplayd stream),
+           kidulwm (DP-3 render loop), ksound (default-sink claim), knetd (DNS is a SEPARATE
+           row — TV channels need it and it was failing at 03:02)
+    done: one boot, read in order: /var/log/kushd-kudev.log, kushd-udevd-db.log (grep
+          sound/card/drm), kushd-streamwatch.log, kushd-audio-census.log, kushd-ksound.log,
+          kushd-kidulwm.log; then UNPLUG AND REPLUG the TV's HDMI and a node appears and
+          disappears with no restart of anything. Silent boot or no hotplug -> mv
+          10-ksd-alsa.conf.parity-off back (rollback, one rename) and the census row moves one
+          layer deeper (wireplumber's device plumbing, not the daemon).
+
+62. [TODO — after 61 proves the target] KDEVD — our own device events, no systemd
+    cue: ksd
+    why: if parity holds we walk away from shipping systemd-udevd forever: a Zig netlink
+         daemon that reads kernel uevents, runs the small rule subset wireplumber actually
+         needs (ID_PATH, ALSA_CARD, DEVPATH, form factor), maintains the property store and
+         emits add/change/remove to subscribers (the "udev" multicast equivalent). Law first,
+         then code — the rig is the proven target.
+    klink: wireplumber ranking/profiles, pipewire graph, ksound default sink, kboot (start
+           order), kushd (service act), input-trust (seat device admission also reads udev
+           props — 60-persistent-input is a real consumer)
+    done: HDMI, USB audio and keyboard hotplug all re-profile with systemd-udevd REMOVED from
+          the image; wireplumber's device properties match the rig's dump (diff the two).
+
+63. [IN TEST — one boot decides] VIDEO VISION — is it order (fixed) or the sampler?
+    cue: kmedia
+    why: 2026-11-27 16:20 the WM learned deck-level video mode (sha 86acfc2a): a kplay toplevel
+         mapping over the focused kmedia CLIENT is the play handoff. Before it, since C2/R2 the
+         card is the client, the client opens kplayd itself, so the WM never got media_play ->
+         fullscreen never engaged -> placeKplayWindow() DISABLED the surface. Audio perfect,
+         picture impossible, and the client's own fullscreen black window owned the screen
+         (Barticus's read: "the black background is showing over the top" — correct in effect).
+         The second half was real too: a client card is an .app window, so applyLayout raises
+         that black window over the video on every pass; fullscreenZOrder() is now re-asserted
+         at the end of applyLayout (the host never saw this — its card is a COMPOSITOR slide,
+         and its binary is still the fossil pre-R2 build).
+    klink: kidulwm (server.zig handleMap/applyLayout/videoFullscreenEnter, window.zig handleUnmap),
+           kplayd (surface + parent handshake), kmedia client (player_active black body)
+    done: boot, play a movie. Log MUST show `fullscreen enter — curtain fading deck to black`
+          then `scanout candidate` at reveal, and FRAMETRACE kplay= climbing WITH commit.
+          kplay climbing + still black -> order exonerated, the sampler is next: P010 external
+          sampler draws black, so play an 8-bit NV12 film and compare. Rollback one cp:
+          kidulwm.bak-pre-videofullscreen.

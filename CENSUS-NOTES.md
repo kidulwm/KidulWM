@@ -1,5 +1,49 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
+# ============ CURRENT STATE — READ THIS FIRST (2026-11-27 21:20) ============
+# WHAT IS LOCKED (docs/law/):
+#   seat-table.md  the pipes. SEAT (screen+sound, a movie) / EAR (sound only, music) / NOTHING (silent app
+#                  holds neither). Latest USER press wins; the seat is a pair; a blink DIPS, a take PAUSES;
+#                  holders hold only while using; the holder owns the remote transport keys. Four-verb
+#                  fence: request/grant/revoke/release — no volume, no route, ever. CODE PARKED on the boot.
+#   columns.md     the navigation. FLOW vs DECK. One column per open instance, grouped by app; the bar is
+#                  the index (one pill per app + count + on-demand +N + PAGING); cold apps are cold pills;
+#                  moving never closes; QUIT on a flow goes HOME, on a deck as today; THE SEND is user-only
+#                  and takes focus+cursor with it; roles per output BY NAME. CODE NOT STARTED.
+#   app-node.md    screens sovereign, apps are nodes, RETIRE = pause + park (unproven until the boot).
+#   fullscreen.md · host-parity.md · kidul-flow.md (now scoped: the FLOW's law) · back-home.md (the DECK's
+#   law) · screens.md · kplay.md · sound.md · ownership.md · the rest as listed in KSD-INDEX.
+# WHAT IS BUILT AND PUSHED: kmedia @ 3161a19 — player read-error EOF fix, sink caps (EDID), library wall
+#   re-cut, music backgrounds, TV ordering, kplayd close reasons. `zig build sinkcaps` GREEN.
+#   ALL REPOS CLEAN AND 0 AHEAD at close (codeberg). Deployed to the drive, NOT boot-verified.
+# WHAT IS UNPROVEN: the TV half of audio-sink.md; app-node §5 park/resume; the entire seat table; the entire
+#   columns model.
+# THE NEXT ACTION, IN ORDER: 1. THE BOOT TEST (docket #1 — five checks, in the docket). 2. COLUMNS first cut
+#   (ktty multiples + bar counts + paging). 3. SEAT TABLE code (parked on the same boot proof).
+# WHERE THE BRAIN LIVES NOW: SYSTEM.md, GLOSSARY.md, CARD-CENSUS.md, CLONE-ROAD-BACKUP.md, DOCKETS.draft.md
+#   and KSD-INDEX.md have MOVED into KidulWM/docs/ledger/ and are VERSIONED ON CODEBERG. Symlinks remain at
+#   ~/dev so every cue word and old habit still works. Non-git dev trees are tarred to
+#   /mnt/sda_backup/ksd-dev/2026-11-27/dev-nongit-trees.tar.gz (29M).
+# ============ END CURRENT STATE ============
+#
+# SESSION 2026-11-27 21:20 (bobdotrix) — CLOSE-OUT: EVERYTHING PUSHED, THE BRAIN IN GIT, ORDER LOCKED.
+#   kmedia was the only dirty repo and it was 7 commits ahead: pushed 90aa00d..3161a19 (8 commits) — sink
+#   caps (SinkCaps.zig + two harnesses + audio-sink.md), the read-error-is-not-EOF player fix, kplayd close
+#   reasons, the library wall re-cut + music backgrounds + TV pill ordering, and the post-App wall bind.
+#   `zig build sinkcaps` run before the commit — green. zig-out-rs/ (60MB of bench binaries) now gitignored.
+#   PII SCAN before pushing: unpushed diffs + new files swept for emails, phone numbers, passwords, keys,
+#   tokens, Authorization headers. Clean — the only address present is the house identity B&B
+#   <bnb@ratukidultech.com>, which is the signer, not a leak.
+#   THE BRAIN IS NOW VERSIONED: the six docs that lived outside every repo (SYSTEM.md, GLOSSARY.md,
+#   CARD-CENSUS.md, CLONE-ROAD-BACKUP.md, DOCKETS.draft.md, KSD-INDEX.md) moved to KidulWM/docs/ledger/
+#   with symlinks left at ~/dev. A disk loss no longer takes the constitution with it.
+#   DOCKET ORDER LOCKED (the cue line says it, the dockets obey it): 1. THE BOOT TEST (renamed from the
+#   AUDIO SINK docket, with the five checks written in it: fullscreen enter, TV sound, TV hotplug, DP-3
+#   rendered, kplayd close reason). 2. COLUMNS first cut. 3. SEAT TABLE. Docket 62 KDEVD rides after.
+#   CLOSED: SINK CAPS (landed 3161a19) and DECK vs KIDULFLOW (absorbed by columns.md).
+#   Deliberately NOT backed up: ksd-kernel (6.1G kernel tree) and tools/ (461M tarballs) — both
+#   reproducible, neither is work of ours.
+#
 # SESSION 2026-11-27 19:20 (bobdotrix) — COLUMNS LOCKED AS LAW (docs/law/columns.md). FLOW vs DECK.
 #   NAMING SETTLED BY BARTICUS: "instead of 'strip' we use what it is — a SD or just deck … as all is
 #   Kidul, just 'flow or deck'". So: a screen has a ROLE, .flow or .deck. The words "strip" and "primary"
