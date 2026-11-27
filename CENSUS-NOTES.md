@@ -34,6 +34,39 @@
 #   /mnt/sda_backup/ksd-dev/2026-11-27/dev-nongit-trees.tar.gz (29M).
 # ============ END CURRENT STATE ============
 #
+# SESSION 2026-11-28 08:23 (bobdotrix) — RUNG 1 LANDS: A BREATH NOW COSTS ONE CELL. ktty fd6b8c0, DRIVE ktty = 89ff4c0a.
+#   Barticus: "yes everything is sweet ... we dont mind paying for the candy when it is there, as long as its not making anything
+#   else work too hard because of it." That is the acceptance line for this whole class of work: the animation is HOUSE, the tax on
+#   everything around it is the bug.
+#   MEASURED, same host, same terminal, same focus: 24.6% -> 0.83% of a core at idle. Commit rate deliberately unchanged in kind
+#   (60 sendmsg/4s = 15/s; the breath still ticks) — what collapsed is the COST per commit, from 8.3MB copy + full-surface damage
+#   back down to one cell. Post-output spike after typing a line: 0.33%. Visual check by Barticus: full screen, crisp text, cursor
+#   breathes. GSI.
+#   WHAT LANDED (all in ktty, commit fd6b8c0):
+#     renderer/Rect.zig (new) — Rect + Damage (.none/.rect/.full), cover()/inflate() conservative so no stale pixel escapes the box.
+#     renderer/Cairo.zig — Device gets swap_mutex (held across a whole draw AND across the apprt snapshot, so a buffer is never
+#       copied mid-draw), clip, damage. drawFrameStart applies the clip (cairo_save/rectangle/clip), drawFrameEnd records what it
+#       actually painted. stepCellBg/stepCellText/glyph blit reject cells outside the clip by AABB — clipping alone would still
+#       iterate ~10k cells of no-op fills; culling is what makes one cell cost one cell.
+#     renderer/generic.zig — frame_clean == true ONLY when terminal_state.dirty == .false, i.e. the only thing that moved is the
+#       cursor opacity; addCursor remembers the cursor grid cell; a clean frame clips to that cell +1px. EVERY other path (output,
+#       scroll, resize, focus, sync output, hidden cursor) stays full-surface — frame_clean is cleared at the TOP of updateFrame so
+#       any early return can never inherit a stale true.
+#     apprt/kidul/Surface.zig — presentNow takes the damage instead of copying blind: copies only the damaged rows back->present,
+#       composites the dot clipped to its own box (the old push_group built a 1920x1080 group for an 18px crumb), erases the
+#       previous dot by re-copying ITS box from the back buffer (the dot lives on the present buffer only), commits the union of
+#       {damage, old dot, new dot}. Nothing changed anywhere -> no snapshot, no commit, no compositor wakeup.
+#     apprt/kidul/Window.zig — commit() damages the given rect instead of (0,0,w,h).
+#   PITFALL FOUND BY BARTICUS'S EYES, NOT BY ME (his report: "2/3rds full screen, top left"): allocateBuffers runs WITH swap_mutex
+#   held (Surface.resize holds it across freeBuffers/allocateBuffers), and my first cut called device.invalidate() there — which
+#   locks again. Non-recursive mutex -> the resize path wedges -> the window never applies its configure: stuck at the initial size,
+#   buffer never drawn, 0.0% CPU, no error, no crash. Fixed by making it a LOCAL needs_full_present flag. See the new PROCESS LAW.
+#   DELETED, not parked: Device.invalidate() (dead once the local flag landed) and RUNG 2 (cursor-as-overlay). Rung 1 already puts
+#   the breath at 0.83%; an overlay would buy ~0.5% and cost a second compositing path for the cursor. Not worth the surface.
+#   STILL OPEN (not this session): the compositor side. kidulwm read 18% with two kttys open during the test (one of them the OLD
+#   burning build) — the 4K composite per commit is the remaining amplifier, and with damage rects now carried on the wire it can
+#   stop re-rendering the whole output for a cell. That is a KidulWM-side job, and it is the next rung that actually pays.
+#
 # SESSION 2026-11-28 01:55 (bobdotrix) — THE 1-vs-2 KTTY BURN, MEASURED: THE CURSOR FADE PAYS WITH A FULL-SURFACE REPAINT.
 #   Barticus's field report on the DRIVE build (fefa62b, confirmed 0a92c6b4 on /mnt/ksd): 1 ktty ~10%, 2 kttys 2-3%; dot revealed
 #   8-13%, dragging 20%, straight back to 2% on release.
@@ -4896,6 +4929,15 @@ is retired — those verdicts live in git history and their laws survive in the
 #   (same file, no interface change), fix immediately — don't wait for approval.
 #   Still: repro closes the symptom; early fix != skip verification.
 # CENSUS-FIRST, NO PATCHES ON THEORY. Name the boundary, THEN fix.
+# LOCK-REENTRY LAW (Barticus 2026-11-28, found the hard way): before calling
+#   into a newly-locked API, grep WHO ALREADY HOLDS that lock on every path that
+#   reaches it. allocateBuffers() runs under swap_mutex (Surface.resize holds it
+#   across free/alloc), so calling device.invalidate() there re-locked a
+#   non-recursive mutex and wedged resize: window stuck at its first configure
+#   size (2/3 of the screen), nothing ever drawn, 0.0% CPU, NO error, NO crash.
+#   A hang with no log line is a LOCK, not a render bug — check mutex owners
+#   before you go hunting pixels. Prefer a local flag over reaching into Device
+#   state from a path whose lock discipline you do not own.
 # ONE CHANGE PER DEPLOY. Commit immediately when something works.
 # SESSION HANDOFF (Barticus 2026-09-19): bobdotrix dies on an sddm login —
 #   do all host-prep that needs no login cycle, record exact next commands,
