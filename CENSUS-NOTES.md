@@ -1,5 +1,41 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
+# SESSION 2026-11-27 PARITY RIG (bobdotrix; Barticus: "your read sound solid >>> go for it"):
+#   THE EXPERIMENT ON THE DRIVE NOW is udevd restored to the image, nothing else. Purpose: prove
+#   the census row "device events: MISSING" is the whole story for TV sound, hotplug and the
+#   default sink, BEFORE anyone writes kdevd against a guess. Host parity, per
+#   docs/law/host-parity.md, means wireplumber gets what systemd gives it on this laptop.
+#   WHY UDEV IS THE ROW THAT MATTERS: udev events travel on the kernel's "udev" netlink group and
+#     are DELIVERED BY udevd (libudev's monitor connects to the daemon, not the kernel), and the
+#     uevent database at /run/udev — the source of ID_PATH, ALSA_CARD, form-factor and per-device
+#     profile, and therefore of wireplumber's device RANKING — is written by udevd. No daemon, no
+#     ranking, no hotplug: exactly what we saw.
+#   DEPLOYED (drive back to ro; rollback below):
+#     /usr/bin/udevadm 1466ca4f… (systemd 262) + /usr/lib/systemd/systemd-udevd -> ../../bin/udevadm
+#     /usr/lib/systemd/libsystemd-shared-262-1.so 6,285,192B + its missing-only closure (~6.0M total)
+#     /usr/lib/udev/rules.d 149 rules (820K, incl. 60-persistent-alsa, 78-sound-card, 60-drm)
+#     /etc/udev/udev.conf, /run/udev
+#     /usr/local/bin/kudev-session — udevd in the background, coldplug (`udevadm trigger` subsystems
+#       then devices, `settle`), dump the DB to /var/log/kushd-udevd-db.log, then `wait` so the act
+#       lives exactly as long as udevd (death -> kushd respawns the pair). Bash builtins only.
+#     bill.kush: `kudev body service /usr/local/bin/kudev-session` FIRST, before pipewire (kushd
+#       seats in bill order; `service` = root, drops CAP_SYS_MODULE/CAP_SYS_RAWIO only — udevd fits).
+#     /etc/pipewire/pipewire.conf.d/10-ksd-alsa.conf -> .parity-off  THIS IS THE TEST: the host has
+#       no such drop-in, so with udev present wireplumber alone must build the graph. If it can't,
+#       the census is incomplete and the drop-in goes back (one rename) — that is the answer too.
+#   ALSO LEARNED: kushd passes its OWN envp to every act (`execve(argv, std.c.environ)`), so a
+#     session bus later is kushd's env plus a dbus act — no per-act env plumbing needed.
+#   BOOT READ ORDER: kushd-udevd-db.log (did the DB populate — grep sound/card/DRM), then
+#     kushd-streamwatch.log (sink census now built by WP, not the drop-in), kushd-audio-census.log
+#     (graph 8s in), kushd-ksound.log, kushd-kidulwm.log (DP-3 rendered count), kushd-kplayd.log.
+#   ROLLBACK (silence or garbage): mount rw; mv 10-ksd-alsa.conf.parity-off 10-ksd-alsa.conf;
+#     mount ro. Leave the udev files in place — they are additive and harmless on their own.
+#   EXPECTED IF THE CENSUS IS COMPLETE: alsa_output...analog-stereo unchanged as default WITH the TV
+#     unplugged, and the hdmi-stereo node RANKED (it may or may not become default depending on WP's
+#     policy: analog on the laptop is default on the host too — so the real test is ksound routing,
+#     not WP's default). Hotplug: unplug/replug the TV and watch a node appear/disappear with no
+#     restart of anything.
+
 # CORRECTION, SAME DAY (Barticus in the room): "why are we playin the same games?? it should be
 #   copy & paste of what we have here. the only thing is the systemd/kushd change over." He is
 #   right and the entry below was written the wrong way round. THE CACHYOS HOST RUNS THE SAME

@@ -1,0 +1,27 @@
+#!/bin/sh
+# kudev-session — PARITY RIG (throwaway, see docs/law/host-parity.md).
+#
+# Why this exists: udev's events are delivered on the kernel's "udev" netlink
+# group BY udevd, not by the kernel itself, and the udev database (/run/udev)
+# that wireplumber reads device ranking, form-factor and per-device profile
+# from is written by udevd too. The image shipped libudev and no daemon, so:
+#   no device add/change  -> no hotplug re-profile (TV plugged in after boot)
+#   no udev DB            -> no ranked default device (hdmi never selected)
+#   no udev rules         -> no ID_PATH / ALSA_CARD properties at all
+#
+# kushd seats one exe per act, so this wrapper IS the act: it starts udevd in
+# the background, coldplugs the devices that already exist at boot, dumps the
+# database for the record, then waits so the act lives exactly as long as
+# udevd does (death -> kushd respawns the pair).
+#
+# Bash builtins only — the image has no coreutils.
+
+/usr/lib/systemd/systemd-udevd --resolve-names=never &
+udevd_pid=$!
+
+/usr/bin/udevadm trigger --type=subsystems --action=add 2>/dev/null
+/usr/bin/udevadm trigger --type=devices --action=add 2>/dev/null
+/usr/bin/udevadm settle --timeout=20 2>/dev/null
+/usr/bin/udevadm info --export-db > /var/log/kushd-udevd-db.log 2>&1
+
+wait "$udevd_pid"
