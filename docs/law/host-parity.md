@@ -31,7 +31,25 @@ Therefore, three rules:
    while the same constant plays clean on the host. Change the environment, or
    prove the host wrong first — in that order.
 
+## THE TARGET (Barticus, 2026-11-27, later the same afternoon)
+
+  "this kogan is NEVER going to be perfect as the refresh rates are not good.
+   its the laptop you should be working towards — it can give us clean playback
+   and it is hardwired 'just like our production TV's'. forget the kogan exists."
+
+Hence, and this overrides every earlier note that treated the dev TV as a target:
+
+- THE PLAYBACK TARGET IS eDP-1, the laptop panel. Hardwired, production-TV
+  class, and it is where a correct picture is defined.
+- The Kogan (EDID KGN, DP-3, 4K, second output, scale 2) is NOT a target and
+  NOT a test surface. Nothing — player, compositor chrome, layout, scale law,
+  curtain — is to be tuned against it, and a defect measured only on DP-3 is
+  not a defect. Do not spend a line of work on it.
+- A second output still must not perturb eDP-1 (layout, scale, commit). That
+  is the only sense in which DP-3 remains interesting, and it is panel work.
+
 ## The census (2026-11-27, evidence in-line)
+
 
   facility            host (reference)                    KSD image                                  status
   ------------------  ----------------------------------  -----------------------------------------  -----------
