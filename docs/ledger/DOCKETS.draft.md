@@ -26,7 +26,7 @@ Cue words (the aliases — Layer 1, kept small):
   gr       GREAT RESET — read order: SYSTEM.md -> KSD-INDEX -> CENSUS-NOTES
   ksd      KidulWM / compositor / system dockets
   kmedia   kmedia / kplayd dockets
-  next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read — amendment awaiting Barticus's word): 1. KTTY IDLE BURN — fix landed (ktty fefa62b), DEPLOY pending to host + drive. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
+  next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read — amendment awaiting Barticus's word): 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
 SEAT TABLE — ONE PIPE, ONE HOLDER, PAUSE NEVER KILL. LAW LOCKED 2026-11-27, CODE PARKED.
   cue:   ksd
@@ -182,9 +182,10 @@ KTTY IDLE BURN — THE DOT'S HOVER REVEAL COMMITTED A FULL FRAME FOREVER. (top d
   done:  DONE on the host: same window, same cursor, ~4% vs 21%. Build: zig build -Dapp-runtime=kidul
          -Drenderer=cairo -Doptimize=safe (debug env alone is not enough — the default renderer fails with
          `no field named 'surface' in renderer.opengl.Device.Options`).
-  next:  Deploy to /usr/local/bin/ktty on the host and on the drive (keep .bak-<date>), then confirm a fresh
-         terminal idles at 3-4%. RESIDUAL (separate item): ~17 commits/s survives at rest in BOTH builds — both
-         unhovered binaries read 3-4%, so it predates this fix; suspect cursor blink + full-surface damage.
+  next:  Deployed to the DRIVE 01:10 on 28th (sha 0a92c6b4…, rollback ktty.bak-20261128 = ea40153f…); waiting on
+         Barticus's KSD boot to read ~3-4% with the pointer parked in the band. Then the HOST deploy, same sha.
+         RESIDUAL (separate item): ~17 commits/s survives at rest in BOTH builds — both unhovered binaries read
+         3-4%, so it predates this fix; suspect cursor blink + full-surface damage.
   klink: ktty (src/apprt/kidul/Surface.zig bobs-dot), skills: bobs-dot.
 
 THE TEARDOWN SEGV — CLOSED, IT WAS THE SCRUB BUILD (2026-11-28).

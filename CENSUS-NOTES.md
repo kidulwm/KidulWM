@@ -21,12 +21,13 @@
 #   zero-copy present. WHAT IS UNPROVEN: the TV half of audio-sink.md (the HDMI drop-in is STILL parity-off, so no
 #   HDMI sink existed in the graph — sound came out the analog sink); app-node §5 park/resume; the entire seat
 #   table; the entire columns model.
-# THE NEXT ACTION, IN ORDER (proposed, awaiting Barticus's lock): 1. DEPLOY THE KTTY HOVER FIX (ktty fefa62b, host
-#   + drive, keep .bak). 2. HDMI SINK BACK ON (10-ksd-alsa.conf is named .parity-off) + re-read
-#   `audio out ... (sink ... via ...)` on a Kogan boot. 3. kernel.log drain (stops at 181s / 6.8s — blind to HPD).
-#   4. ktty residual idle redraw (~17 commits/s at rest, both builds). THEN: COLUMNS first cut (ktty multiples + bar
-#   counts + paging), then SEAT TABLE code (parked on the same boot proof). NOTE: the teardown SEGV is NOT a task —
-#   it was the scrub build, deleted in 66a35f1, and the newest boot proves the fix in the field.
+# THE NEXT ACTION, IN ORDER (proposed, awaiting Barticus's lock): 1. KTTY HOVER FIX — on the DRIVE since 01:10 on
+#   28th (sha 0a92c6b4…), waiting on Barticus's boot test; HOST DEPLOY on his word. 2. HDMI SINK BACK ON
+#   (10-ksd-alsa.conf is named .parity-off) + re-read `audio out ... (sink ... via ...)` on a Kogan boot.
+#   3. kernel.log drain (stops at 181s / 6.8s — blind to HPD). 4. ktty residual idle redraw (~17 commits/s at rest,
+#   both builds). THEN: COLUMNS first cut (ktty multiples + bar counts + paging), then SEAT TABLE code (parked on the
+#   same boot proof). NOTE: the teardown SEGV is NOT a task — it was the scrub build, deleted in 66a35f1, and the
+#   newest boot proves the fix in the field.
 # WHERE THE BRAIN LIVES NOW: SYSTEM.md, GLOSSARY.md, CARD-CENSUS.md, CLONE-ROAD-BACKUP.md, DOCKETS.draft.md
 #   and KSD-INDEX.md have MOVED into KidulWM/docs/ledger/ and are VERSIONED ON CODEBERG. Symlinks remain at
 #   ~/dev so every cue word and old habit still works. Non-git dev trees are tarred to
@@ -86,18 +87,24 @@
 #     zero pty traffic) with the pointer in the right-edge 72px activation band, 3% the moment it leaves, 21% the
 #     moment it returns — the trigger is the hover reveal, not the terminal. FIXED in ktty fefa62b
 #     (dotFadeInFlight: animate only inside DOT_HOLD_MS+DOT_FADE_MS and only when not hovered/grabbed); the same
-#     window under the same cursor now sits at ~4%. NOT DEPLOYED — the ~/dev/ktty zig-out build
-#     (-Dapp-runtime=kidul -Drenderer=cairo -Doptimize=safe) replaces /usr/local/bin/ktty on host + drive on
-#     Barticus's word. RESIDUAL, separate and smaller: ~17 commits/s at idle survives in BOTH builds (both
+#     window under the same cursor now sits at ~4%. DEPLOYED TO THE DRIVE 01:10 on 28th (Barticus's call: drive
+#     first, host only after he has seen it on KSD) — /mnt/ksd/usr/local/bin/ktty sha256 0a92c6b4e086…0e9c09f,
+#     127,904,176 B, mode 755, == the local zig-out build byte for byte; rollback kept at
+#     /mnt/ksd/usr/local/bin/ktty.bak-20261128 (sha ea40153f…, the Nov 11 build); drive remounted ro afterwards.
+#     No ldd in the KSD root, so every NEEDED soname was resolved against the drive's own fs instead (wayland-client,
+#     cairo, xkbcommon, libm, libc, loader all under /mnt/ksd/usr/lib). HOST DEPLOY PENDING HIS VERDICT.
+#     Build flags: -Dapp-runtime=kidul -Drenderer=cairo -Doptimize=safe (plain `zig build` builds GTK and dies;
+#     kidul WITHOUT -Drenderer=cairo fails with `no field named 'surface' in renderer.opengl.Device.Options`).
+#     RESIDUAL, separate and smaller: ~17 commits/s at idle survives in BOTH builds (both
 #     unhovered binaries read ~3-4%) — next ktty item, likely cursor blink + full-surface damage.
 #   ALSO FOUND: kernel.log drain stops early — boot A's segment ends at 181s (session ran 433s), the newest boot's
 #     at 6.8s. We are blind to i915 HPD exactly where hotplug lives; the drain needs fixing before the next HPD
 #     question. And libinput refuses 9 devices at every compositor start (`Failed to add input device
 #     /dev/input/event6..14`) while others attach — a kudev perms/order gap, not a wlroots bug.
-#   NEXT (proposed, awaiting Barticus): 1. DEPLOY THE KTTY FIX (host + drive, keep .bak) and verify a fresh
-#     terminal idles at ~3-4%. 2. HDMI SINK BACK ON (restore the drop-in, or let kudev+wireplumber build it
-#     dynamically) and re-read `audio out ... (sink ... via ...)` on a Kogan boot. 3. kernel.log drain.
-#     4. ktty residual redraw. Then COLUMNS as planned, then SEAT TABLE.
+#   NEXT (proposed, awaiting Barticus): 1. KTTY FIX IS ON THE DRIVE — Barticus boots, parks the pointer in the
+#     right band and reads ~3-4% (was ~20%); HOST DEPLOY ON HIS WORD, same sha. 2. HDMI SINK BACK ON (restore the
+#     drop-in, or let kudev+wireplumber build it dynamically) and re-read `audio out ... (sink ... via ...)` on a
+#     Kogan boot. 3. kernel.log drain. 4. ktty residual redraw. Then COLUMNS as planned, then SEAT TABLE.
 #
 # SESSION 2026-11-27 21:20 (bobdotrix) — CLOSE-OUT: EVERYTHING PUSHED, THE BRAIN IN GIT, ORDER LOCKED.
 #   kmedia was the only dirty repo and it was 7 commits ahead: pushed 90aa00d..3161a19 (8 commits) — sink
