@@ -1,6 +1,21 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CURRENT STATE — READ THIS FIRST (2026-11-28 00:45) ============
+# ---- SESSION WRAP 2026-11-28 09:55 (bobdotrix) — KTTY CURSOR BREATH (host) ----
+#   /home/dad/dev/ktty f7bda88 + 3a95719 + dbecebf, all signed B&B, tree clean, 0 ahead.
+#   WHAT WAS WRONG: cursor "breathed" free-running — .reset_cursor_blink was defined in message.zig, handled in
+#     Thread.zig, IGNORED in Termio.zig, and NOTHING pushed it. The beat faded out mid-sentence for 7h. Fixed:
+#     Surface.bumpCursorActivity() pushes .reset_cursor_blink (.instant) on key press / mouse press / scroll.
+#   THE ENVELOPE (now LOCKED law, ktty docs/law/cursor.md): 3s solid after input, then 0.9s hold FULL,
+#     1.8s fade out, 0.9s dim rest, 1.8s fade in — cycle 5.4s. Idle hold is OUTSIDE the modulo (b = elapsed - idle).
+#     Fade is an alpha fade of the cursor's own tint over the cell bg — never an overlay, correct on white themes.
+#   Barticus LOCKED the feel: "what we have now is good". Do NOT zero HOLD to make the fade start at exactly 3s.
+#   HOST DEPLOYED: /usr/local/bin/ktty = 1.4.0-main+3a95719 (sha c942c95a...). Wire-verified (first tick t+3.92,
+#     flat spans 0.88-0.94s, runs 1.75s, cycle 5.4s). Live-confirmed by his own typing.
+#   DRIVE NOT UPDATED — KSD still carries the 01:10 ktty (hover fix only), so the cursor work is HOST-ONLY.
+#   NOTE for whoever hunts "ktty residual idle redraw (~17 commits/s at rest, item 4 below)": THAT IS THE BREATH.
+#     90 ticks per 5.4s cycle = 16.7/s, by law, not a leak. During the 3s input hold it is 0 frames. Don't "fix" it.
+#   OPEN: (a) deploy this ktty build to the drive + boot test — his word; (b) the 01:10 hover fix boot test still stands.
 # WHAT IS LOCKED (docs/law/):
 #   seat-table.md  the pipes. SEAT (screen+sound, a movie) / EAR (sound only, music) / NOTHING (silent app
 #                  holds neither). Latest USER press wins; the seat is a pair; a blink DIPS, a take PAUSES;
