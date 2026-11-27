@@ -1,6 +1,7 @@
-# DRAFT — THE COLUMNS: one row, one column per instance, the bar as the index
+# DRAFT — THE COLUMNS: one row, one column per instance, the bar is the index
 
-Status: DRAFT, for Barticus. NO code. Companion to deck-vs-flow.draft.md. 2026-11-27, GSI.
+Status: DRAFT v2, 2026-11-27. D1-D3 DECIDED by Barticus; D4 model proposed (the Home Screen
+and the Workbenches); D5-D7 open. NO code. Companion to deck-vs-flow.draft.md. GSI.
 
 ## What Barticus proposed
 
@@ -17,111 +18,143 @@ Status: DRAFT, for Barticus. NO code. Companion to deck-vs-flow.draft.md. 2026-1
    along the top marked by the buttons, and all apps fall in their column … so if you're down
    in a browser and you moved left you are in the library, not back up in UserHome."
 
-## The model (recommended)
+  Browser/Search may also need more than 1 — so assume EVERY app may, and let each app declare
+  it (R8). Nothing in the model depends on the answer for a particular app.
 
-THE DECK LOSES ITS ENDLESSNESS. That is the whole change, and it is a simplification.
+## The model
 
-  THE ROW      one row of COLUMNS, per screen.
-  A COLUMN     one open app INSTANCE (a browser, a second browser, a terminal).
-  THE BAR      the top pills = the ROW'S INDEX. Always shows the whole row at once.
-  DOWN         drop into the focused column's app (↓ / Enter / the pill).
-  SIDEWAYS     walks columns — same motion as the deck today, one axis, no rows.
-  UP           AppHome → UserHome. The home button = UserHome from any depth.
+  THE HOME SCREEN  the one output that holds the usersHome — see "Home Screen vs Workbenches"
+  THE ROW          one row of COLUMNS (the home screen only)
+  A COLUMN         one open app INSTANCE — a browser, a second browser, a terminal
+  THE BAR          the top pills = the ROW'S INDEX, always showing the whole row
+  DOWN             drop into the app (the pill, ↓ / Enter)
+  SIDEWAYS         walks columns — today's motion, one axis, no rows
+  UP               AppHome → UserHome; the home button does it in one press
 
-So the answer to "is it still a slide deck": yes, exactly — the deck became ONE row, and
-the bar tells you where you are in it. What dies is the infinite strip where an app opened
-ten slides ago lives off-screen in limbo. Nothing hides in this model.
+The deck loses its ENDLESSNESS and keeps its one axis. The bar does the deck's old job —
+holding more than a screen's worth — out loud, where you can see it.
 
-## The rules to lock (proposed)
+## The rules
 
-  R1  NO HIDDEN APP, EVER. A column exists because an app instance is open, and every
+  R1  NO HIDDEN APP ON THE HOME SCREEN. A column exists because an instance is open and every
       column is reachable from the bar. If a column cannot be shown, it cannot exist. This
-      retires "minimise" as a concept — the honest version of the MEGA ROACH fence.
-  R2  ONE COLUMN PER INSTANCE, GROUPED BY APP. A new instance inserts immediately right of
-      its app's last instance, so a group is contiguous: Browser · Browser+1 · Media · Files.
+      retires "minimise" — the honest version of the MEGA ROACH fence. (A workbench strip is
+      endless by design; that is its nature, not a hidden app. See below.)
+
+  R2  ONE COLUMN PER INSTANCE, GROUPED BY APP. A new instance inserts immediately right of its
+      app's last instance, so a group is contiguous: Browser · Browser+1 · Media · Files.
       Sideways walks the group, then crosses to the next app. One axis, no nesting.
-  R3  COLD COLUMNS. A catalogue app with nothing open shows a COLD CARD — the pill and the
-      app's plain title, a still picture, NO PROCESS. Walking across it is free and starts
-      nothing. Dropping in spawns it, and the cold card stays until the app's first frame
-      (the curtain pattern we already have) so nobody ever sees a black column.
-  R4  MOVING NEVER CLOSES. Sideways is focus-only. State is kept BY CONSTRUCTION: you are
-      back on the same page you left, because nothing was torn down when you moved. Only
-      QUIT closes a column.
-  R5  THE BAR IS THE INDEX, ONE PILL PER APP. The bar is CFC'd and bounded by the catalogue
-      (Files, Browser, Media, Settings …), never by instance count. When an app has more
-      than one instance the pill gains a small count; pressing it lands on its last-used
-      instance, pressing it again cycles to the next. The count opens the small picker —
-      Barticus's Browser+1/+2 buttons, on demand instead of permanent.
-  R6  QUIT closes the focused column and lands on its LEFT SIBLING if the app still has one,
-      otherwise on UserHome. The pill does not disappear — it goes cold ("put away"), which
-      is honest: the app is not running, and one press brings it back.
-  R7  COLUMNS ARE PER SCREEN (screens.md). The row belongs to the output the app was opened
-      on; the catalogue is global; an instance never migrates screens on its own. Sideways
-      walks that screen's row only — no cross-screen traversal, ever.
-  R8  AN APP DECLARES WHETHER IT ALLOWS INSTANCES. kmedia does not (one player, one seat).
-      That is a fact in the app's namespace, never a guess by the compositor.
-  R9  THE REMOTE NEVER SEES COLUMNS. Pills + dive only. The row is the keyboard's and the
-      mouse's lens, exactly as kidul-flow.md locked it.
+      THE BAR'S ORDER IS THE GROUPS' ORDER, so "under its button" reads true without pixel
+      alignment — literal alignment is impossible once an app has three instances.
 
-## The three traps, with their answers
+  R3  COLD APPS LIVE IN THE BAR, NOT THE ROW. (Barticus, D2: "walk past/skip cold columns so
+      no empty slides … 1 tap moves to the next open app".) The row contains ONLY open
+      columns, so there is nothing empty to walk past and nothing to skip — that property
+      holds by construction, not by a rule. An app with nothing open is a COLD PILL: dropping
+      into it starts it, and the curtain holds until its first frame, so nobody ever sees a
+      black column. A cold pill is never a slide and never a sideways stop.
 
-  T1  THE PILL PROBLEM. Permanent +N pills grow the bar and break the CFC look at 5-6
-      instances, and Granny's "where is my browser" if the bar reshuffles under her.
-      ANSWER (R5): bar = apps only; instances live behind a count on the app's own pill and
-      walk sideways. The pop-up is Barticus's +N idea, shown on demand.
+  R4  MOVING NEVER CLOSES. Sideways is focus-only. State is kept BY CONSTRUCTION: you are back
+      on the same page you left because nothing was torn down when you moved. Only QUIT closes
+      a column.
 
-  T2  THE BLIND ROW. With N columns the screen shows the focus + two slivers; past that you
-      are walking blind. This is exactly why the bar must exist: you always know where you
-      are (the lit pill) and what is either side (the neighbours' pills). No navDots needed
-      for columns; the bar IS the map.
+  R5  THE BAR IS THE INDEX — ONE PERMANENT PILL PER APP. (Barticus, D1: "only the 1 permanent
+      pill & the +N's are removed when quit".) The bar is CFC'd and bounded by the catalogue,
+      never by instance count. An app with multiples carries a small count on its one pill;
+      the +N buttons appear on demand from that count and are REMOVED when the instance is
+      quit. Press = that app's last-used instance; press again = cycle to the next.
 
-  T3  COLD-CARD LATENCY. Dropping into a cold column spawns a process; a black column would
-      look broken. ANSWER (R3): the cold card holds until the first frame, the curtain
-      pattern, same as a movie taking the stage. If the app dies, the card comes back cold
-      with a "press to start" state — never an empty rectangle.
+  R6  QUIT closes the focused column. Focus lands on its LEFT SIBLING if the app still has one,
+      otherwise on UserHome. (Barticus, D3: "your rec is solid".) The pill never disappears —
+      it goes cold, which is honest: the app is not running, and one press brings it back.
 
-## Granny contract (the part that must survive every decision above)
+  R7  COLUMNS ARE PER SCREEN. An app opened on a screen lives on that screen's row; the
+      catalogue is global; an instance never migrates on its own. Sideways walks that screen's
+      row only — no cross-screen traversal, ever. The only crossing is a USER send.
+
+  R8  AN APP DECLARES WHETHER IT ALLOWS INSTANCES (kmedia: no — one player, one seat). A fact in
+      the app's namespace, never a guess by the compositor.
+
+  R9  THE REMOTE NEVER SEES COLUMNS. Pills + dive only — exactly as kidul-flow.md locked it.
+
+## Home Screen vs Workbenches (D4 — the proposal)
+
+Exactly one output holds the usersHome. That output is THE HOME SCREEN and it runs the model
+above. Every OTHER output is a WORKBENCH: a strip, endless, arrival order, no bar, no pills,
+no cold anything — i.e. it runs exactly the code that is on the drive TODAY, untouched.
+
+  DECLARATION   the primary is the output that HOLDS THE USERSHOME — the screen the user is
+                signed in on (landing.md). Never "output 0", never an index: outputs get
+                renumbered, roles do not.
+  SENDING       any app can be SENT to any other output by the USER (move_to_output_next
+                already exists). Send MOVES, never mirrors: an app is in exactly one column on
+                exactly one screen. It carries its app identity, so sending it home re-joins
+                its group.
+  DEFAULT       one output present → it is the home screen (the TV case).
+  DEGRADED      if the home screen disappears, there is no primary → every remaining output is
+                a workbench strip, which is today's behaviour. Nothing breaks; the flow simply
+                is not declared.
+  NO PRIMARY    Barticus: "if we give the user an option to have no kidulFlow / full slideDeck
+                we just don't declare a primary and they all continue to work as it does now."
+                That is a LEGAL state, not a failure mode: a workstation with no TV in it.
+
+WHY IT IS CLEAN AND NOT MESSIER: the difference reduces to ONE policy bit per output
+(.flow for the home screen, .strip for a workbench) over the SAME column list. The flow code is
+new and lives in one place; the strip code is today's code and does not move. Two things make it
+messy and they are forbidden: flow logic leaking into the strip path (no cold pills, no bar, no
+grouping on a workbench), and the bar trying to be an inventory of other screens.
+
+AND IT DISSOLVES THE CONTRADICTION I found between our own laws:
+
+  back-home.md (2026-10-13) is the STRIP'S law   — quit reveals the deck, lands on a neighbour
+  kidul-flow.md (2026-11-14) is the FLOW'S law   — home in one press, apps are siblings
+
+They never disagreed. They govern two different screens. Nothing is deleted; both babies live.
+The amendment needed is one sentence of scope on each, not a rewrite.
+
+## Granny contract (must survive every decision above)
 
   · She sees a row of buttons along the top of her home. Press one — she is in it.
-  · One browser and she never learns anything else exists.
+  · One browser, and she never learns anything else exists.
   · Two browsers: the button shows a little 2. Inside a browser, pressing the browser button
     again takes her to her other one. That is the entire lesson.
   · To leave: up, or the home button. She always lands on her pills.
   · Nothing opens behind her back. Nothing disappears on its own. Nothing she cannot see
     exists. Nothing she was doing is ever lost by moving.
 
-  Granny never needs to know "slide deck", "column", "kidul flow" or the word "instance".
-  She needs: along the top, drop in, up to leave, her work is where she left it.
+  She never hears the words deck, column, flow, instance, or workbench. She learns: along the
+  top, drop in, up to leave, my work is where I left it.
 
 ## Code cost — honest read (bobdotrix)
 
-  NOT MESSY, and it DELETES a class of bug rather than adding one. What is actually there
-  today already does most of it: an ordered list of slides per output, a focus index, the
-  slide-left animation, the pills drawn from the catalogue. The work is:
+  small          insert / remove a column, grouped order, quit-landing (R2/R6)
+  small          sideways movement — today's focusNext/focusPrev, unchanged
+  small-medium   the bar showing open / count / cycle (R5)
+  small          cold PILLS in the bar — a state, not a widget: the pill already draws from
+                 the catalogue; it needs open/cold/count and the curtain on spawn (R3)
+  small          one bit per app: allows instances (R8)
+  small          the .flow / .strip policy bit per output + the usersHome ownership check (R7)
+  zero           layout, geometry, chrome, fullscreen, seats, the tree — untouched
+  zero           the workbench path — it is today's code and stays exactly as it is
 
-  small         insert/remove a column + group ordering + the quit landing rule (R2/R6)
-  small         focus movement across columns is today's focusNext/focusPrev
-  small-medium  the bar reflecting open/count/cycle (R5) — the pill widget already draws
-                from the catalogue; it needs open + count + cycle state
-  medium        cold columns (R3): a static card with no client, reused curtain on spawn
-  small         the app's "allows instances" bit (R8)
-  zero          layout, geometry, chrome, fullscreen, seats, the tree — untouched
+The messiness risk is not volume, it is UNDECIDED RULES. R1 (nothing hidden on the home screen)
+and R4 (moving never closes) carry almost all the safety; with those two locked every other
+case falls out mechanically. D4 adds one policy bit and keeps the two behaviours from ever
+touching each other — the cheapest way to have both worlds, and the only way the second screen
+stays as good as it is today.
 
-  The messiness risk is not volume, it is UNDECIDED RULES — which is exactly what this memo
-  and the questions below exist to remove. Two rules carry almost all the safety: R1 (no
-  hidden app) and R4 (moving never closes). With those two locked, every other case falls
-  out mechanically.
+## Decided
 
-## Open questions for Barticus
+  D1  bar: ONE permanent pill per app; +N removed on quit                      [Barticus: yes]
+  D2  no empty slides: the row is open-only, so skipping is free              [Barticus: yes]
+  D3  quit lands on the left sibling else UserHome                            [Barticus: rec]
 
-  D1  the bar: one pill per app + a count chip, instances walked sideways [rec] — or
-      permanent Browser / Browser+1 / Browser+2 pills?
-  D2  moving across a cold column: free, spawns nothing; dropping in is what starts an app
-      [rec] — or auto-open as you slide onto it?
-  D3  quit lands on the left sibling if the app still has one, else UserHome [rec] — or
-      always UserHome?
-  D4  columns are per screen: an app opened on DP-3 lives on DP-3's row and never migrates
-      [rec] — confirm.
-  D5  no hidden apps, ever (R1) — confirm this is the fence, including retiring "minimise".
+## Open
 
-Until D1-D5 are answered nothing moves; the seat table and app-node work are independent.
+  D5  confirm the fence: no hidden app on the home screen, incl. retiring "minimise".
+  D6  confirm designation: the primary is the output that holds the usersHome (not an index);
+      single output = home screen; home screen gone = no primary.
+  D7  confirm "no primary declared" is a legal state (pure workbench workstation), not a
+      failure state.
+
+Until D5-D7 are answered nothing moves; the seat table and app-node work are independent.

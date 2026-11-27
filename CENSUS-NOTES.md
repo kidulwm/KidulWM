@@ -1,5 +1,28 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
+# SESSION 2026-11-27 18:35 (bobdotrix) — D1-D3 DECIDED; HOME SCREEN vs WORKBENCHES PROPOSED.
+#   D1 YES: ONE permanent pill per app; the +N instance buttons appear on demand and are REMOVED when
+#   the instance is quit. D2 YES, and it simplifies the model: "walk past/skip cold columns so no empty
+#   slides" is satisfied BY CONSTRUCTION — the ROW CONTAINS ONLY OPEN COLUMNS, so there is nothing empty
+#   to walk past and nothing to skip. Cold apps are COLD PILLS in the BAR, never slides; dropping into a
+#   cold pill starts the app and the curtain holds until its first frame. D3 YES: quit lands on the LEFT
+#   SIBLING if the app still has one, else UserHome; the pill goes cold ("put away"), never disappears.
+#   D4 (his idea, accepted as the proposal): THE HOME SCREEN vs THE WORKBENCHES. Exactly ONE output holds
+#   the usersHome and runs the flow (columns, bar, cold pills, grouped instances); every OTHER output is
+#   a WORKBENCH — an endless arrival-order strip with no bar and no pills, i.e. TODAY'S CODE, UNTOUCHED.
+#   Declaration = the output that HOLDS THE USERSHOME (never an index; outputs renumber, roles do not).
+#   Send MOVES an app, never mirrors (move_to_output_next already exists); the app carries its identity
+#   home and re-joins its group. Single output = home screen. Home screen gone, or never declared =
+#   ALL STRIPS = today's KSD: Barticus's "no kidulFlow" option is a LEGAL STATE, not a failure mode.
+#   WHY CLEAN: one policy bit per output (.flow / .strip) over the same column list; flow code is new and
+#   in one place, strip code does not move. Forbidden: flow logic leaking into the strip path (no cold
+#   pills/bar/grouping on a workbench) and the bar pretending to be an inventory of other screens.
+#   AND IT DISSOLVES THE LAW CONTRADICTION: back-home.md (13 Oct) is the STRIP'S law; kidul-flow.md
+#   (14 Nov) is the FLOW'S law. Two screens, two laws — nothing deleted, both babies live. The amendment
+#   is one sentence of scope on each.
+#   OPEN: D5 no-hidden-app fence incl. retiring minimise · D6 primary = the usersHome holder · D7 "no
+#   primary" is legal. Memo v2: docs/design/columns.draft.md. NO CODE.
+#
 # SESSION 2026-11-27 18:05 (bobdotrix) — THE COLUMNS: THE DECK LOSES ITS ENDLESSNESS.
 #   Barticus's new thought (the Q that follows from the bar-as-index): how do new slides work, and what
 #   about MULTIPLES of one app (many ktty, many browsers)? Model drafted, NOT locked:

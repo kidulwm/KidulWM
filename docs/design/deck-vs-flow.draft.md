@@ -37,8 +37,13 @@ docs/law/back-home.md, LOCKED 2026-10-13:
    … QUIT = XF86HomePage … Same verb as Mod4+Q."
 
 kidul-flow.md (LATER, 2026-11-14) splits that into TWO buttons with two destinations:
-TL/XF86HomePage-style HOME → UserHome; TR/ctrl+Q → KidulHome. The later law is the truth,
-but back-home.md was never amended and its key mapping still reads as law.
+TL/XF86HomePage-style HOME → UserHome; TR/ctrl+Q → KidulHome.
+The later law is the truth, but back-home.md was never amended and its key mapping still reads as law.
+
+  RESOLVED 2026-11-27 (columns.draft.md, D4): THEY ARE NOT IN CONTRADICTION. back-home.md is
+  the STRIP'S law and governs WORKBENCH screens; kidul-flow.md is the FLOW'S law and governs
+  THE HOME SCREEN (the one output that holds the usersHome). Two screens, two laws, no
+  deletion. The amendment is one sentence of scope on each, not a rewrite.
 
 ## Fact 3 — the code obeys the OLD law, and that is the confusion
 
