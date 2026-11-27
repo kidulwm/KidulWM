@@ -1,5 +1,30 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
+# CORRECTION, SAME DAY (Barticus in the room): "why are we playin the same games?? it should be
+#   copy & paste of what we have here. the only thing is the systemd/kushd change over." He is
+#   right and the entry below was written the wrong way round. THE CACHYOS HOST RUNS THE SAME
+#   kidulwm (pid 2224), the SAME kmedia tree, the SAME Player.zig, the SAME pipewire 1:1.6.9-1 and
+#   wireplumber 0.5.17-2.1, and plays music, films and TV with picture and sound. THE HOST IS THE
+#   REFERENCE IMPLEMENTATION; systemd -> kushd is the ONLY intended variable. Consequences, applied
+#   to the read below:
+#     * (3) "pacer targets 100ms against a 30ms sink" — WITHDRAWN as a root cause. Same constant,
+#       same binary on the host, which plays clean.
+#     * (4b) "the P010 sampler draws black" — WITHDRAWN. Same GL/VA-API code shows picture here.
+#     * (2) the streamwatch rewrite stands (the instrument really was dead), but the question it
+#       was pointed at was the wrong question.
+#     * (5)(6)(7) stand, and are PORT DEFECTS: DP-3 freezing is KMS bring-up on a second output;
+#       the default sink is missing wireplumber's udev-ranked policy; the CA store was simply never
+#       shipped.
+#   LAW CUT: KidulWM/docs/law/host-parity.md — the delta census, host mechanism vs kushd mechanism.
+#   First pass, from live checks: versions PARITY; compositor PARITY; session bus (dbus-broker on
+#   the host, unix:path=/run/user/1000/bus) MISSING in the image (libs present, no daemon); device
+#   events (systemd-udevd, /usr/lib/udev) MISSING (libudev present, no daemon, no rules); default
+#   sink = WORKAROUND (static 10-ksd-alsa.conf); hotplug re-profile MISSING; per-device mixer
+#   restore = the ksd-mixer-init WORKAROUND that actually gave us sound; XDG_RUNTIME_DIR/env
+#   EQUIVALENT; CA store PARITY as of tonight; network-at-boot UNKNOWN (knetd, DNS failing 03:02);
+#   GL/VA-API EQUIVALENT (kernel 7.2.14 + tgl firmware present) but unverified.
+#   RULE: locate a defect by which census row it belongs to. Row PARITY = our code. Row MISSING =
+#   the change-over, and no player work will ever fix it.
 # SESSION 2026-11-27 (bobdotrix, GSI — GR + next: "WE HAVE SOUND" — THE AMP FIX HELD; THREE
 #   SEPARATE FAULTS NAMED FROM THE 13:01 BOOT. Music crackles "like multiples of the same track";
 #   movies have sound and NO picture; the TV does nothing at all (and it IS attached)):

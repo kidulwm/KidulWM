@@ -1,0 +1,90 @@
+# LAW — Host Parity (the change-over is the only intended variable)
+
+CUT 2026-11-27, Barticus present, from his correction:
+
+  "all this playback stuff has been dealt with on this host. why are we playin
+   the same games??? it should be copy & paste of what we have here. the only
+   thing is the systemd/kushd change over. so why are we guessing the playback
+   theories when you are sitting on the blueprint of the perfect player???"
+
+## The ruling
+
+This laptop, running CachyOS, runs the SAME kidulwm, the SAME kmedia tree, the
+SAME Player.zig, the SAME pipewire 1:1.6.9-1 and wireplumber 0.5.17-2.1, and it
+plays music, films and TV — with picture and with sound. That host is the
+REFERENCE IMPLEMENTATION. It is the experiment already run. KSD must reproduce
+its behaviour, and the systemd -> kushd change-over is the ONLY intended
+variable between them.
+
+Therefore, three rules:
+
+1. A behaviour that differs on KSD is a PORT DEFECT. Locate it by DELTA CENSUS
+   (host mechanism -> kushd mechanism -> status), never by re-deriving player,
+   graph or shader theory. A theory that contradicts a working host behaviour is
+   refuted before it is tested, because the host is the proof of the other side.
+2. "Copy & paste" is literal for CODE, CONSTANTS, VERSIONS and CONFIG. It is
+   NOT literal for the SUBSTRATE: dbus, udev and logind are not in the image, so
+   every facility they hand the host for free needs a NAMED kushd-side
+   equivalent. An unlisted facility is a defect waiting to get blamed on the
+   player.
+3. FREEZE DISCIPLINE: no player constant may be changed to make KSD sound right
+   while the same constant plays clean on the host. Change the environment, or
+   prove the host wrong first — in that order.
+
+## The census (2026-11-27, evidence in-line)
+
+  facility            host (reference)                    KSD image                                  status
+  ------------------  ----------------------------------  -----------------------------------------  -----------
+  binaries/versions   pipewire 1:1.6.9-1, wp 0.5.17-2.1    libpipewire 0.3.so.0.1609.0 (=1.6.9)       PARITY
+                                                          libwireplumber 0.5.so.0.517.0 (=0.5.17)
+  compositor          /usr/local/bin/kidulwm pid 2224      kushd bill, class conductor                PARITY
+  the player          same kmedia tree, same Player.zig    same tree (kidulwm boots kmedia=a5b8add)   PARITY
+  supervision         systemd --user units, socket-act.    kushd bill body acts, respawn-on-death     EQUIVALENT
+                                                          (ordering = bill order only, no deps graph)
+  SESSION BUS         dbus-broker.service                  NOTHING — no dbus-daemon/dbus-broker in    MISSING
+                      unix:path=/run/user/1000/bus         the image (libdbus-1.so.3 present, daemon
+                                                          absent)
+  DEVICE EVENTS       systemd-udevd + /usr/lib/udev        NOTHING — no udevd, no /usr/lib/udev       MISSING
+                      add/change/remove -> wp devices      (libudev.so.1 present)                     (workaround)
+  default sink        wireplumber ranks by udev, moves the 10-ksd-alsa.conf enumerates sinks           WORKAROUND
+                      default when a device appears        statically; the default is whatever analog-
+                                                          stereo is; the TV's hdmi-stereo node appears
+                                                          but is never selected
+  hotplug re-profile  udev event -> wp re-applies profile  none — a sink that appears after boot is    MISSING
+                                                          never re-profiled
+  per-device mixer    udev + alsa-restore.service          ksd-mixer-init (one-shot at boot) — it     WORKAROUND
+  restore                                                 WORKS (that is what gave us sound)
+  XDG_RUNTIME_DIR     /run/user/1000 (logind, uid-owned)   kushd setenv XDG_RUNTIME_DIR               EQUIVALENT
+  session env         systemd user env                     kushd setenv PATH/HOME/WAYLAND_DISPLAY/    PARITY
+                                                          KIDULWM_WAYLAND_DISPLAY
+  CA trust            ca-certificates pkg -> /etc/ssl      shipped 2026-11-27 185,311B + ca_file       PARITY (new)
+  network/DNS         NetworkManager / networkd            knetd, forked by kboot                      UNKNOWN —
+                                                          DNS failed at 03:02
+  GL / VA-API         mesa+iHD, kernel 7.2.8-cachyos,      image kernel 7.2.14, i915 + tgl_dmc_ver2_12 EQUIVALENT
+                      i915 bound                           firmware present                           (unverified)
+  outputs             kidulwm drives both outputs fine     DP-3 3840x2160@30 reported enabled, then    PORT DEFECT
+                                                          FROZEN at rendered=126 while eDP-1 climbs
+  logs                journald                             per-act /var/log/kushd-*.log                EQUIVALENT
+
+## What "copy & paste" means, operationally
+
+1. Versions match on both sides — verify on every deploy (pacman -Q on host vs
+   the image's sonames), because a version skew silently invalidates everything
+   above.
+2. Every KSD drop-in must name the host file it replaces and why it exists. A
+   drop-in without that provenance is a guess wearing a config file.
+3. Every host facility with no equivalent gets a NAMED substitute BEFORE the
+   next playback verdict. Open list: session bus, device events + hotplug
+   re-profile, default-sink policy, network-at-boot.
+4. When a defect is found, ask which row of the census it belongs to. If the
+   row says PARITY, the bug is ours in code. If the row says MISSING, the bug
+   is the change-over, and no amount of player work will fix it.
+
+## Reversals
+
+- 2026-11-27: three theories from the same-day boot analysis — "pacer targets
+  100ms against a 30ms sink", "the P010 sampler draws black", "DP-3 is a layout
+  problem" — are WITHDRAWN as root causes. The host runs the same pacer constant
+  and the same P010 import path and shows picture and clean sound; the first two
+  are refuted by construction. The third survives only as a port defect in KMS
+  bring-up on a second output, which is a census row, not a player question.
