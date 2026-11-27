@@ -46,9 +46,14 @@ sessions with session_search). Live state lives in the ledger, not here.
      black picture and no `fullscreen enter` = the order is still wrong.
   2. TV SOUND — ksound's stream reaching state 4 (STREAMING) and AUDIBLE with
      the wall still up. Music must never take the screen.
-  3. TV HOTPLUG — unplug and replug HDMI. Does the graph re-profile? A static
-     pipewire.conf.d drop-in CANNOT; that is the point of the test. This is the
-     fact that decides kudevd (docket 62).
+  3. TV HOTPLUG — unplug and replug the USB-C Kogan (DP-3). NOT the HDMI port: that one is wired to
+     the dGPU (no MUX) and is not the product path; the USB-C DP-alt lane runs through the iGPU, which
+     is what we ship. Same Intel HDA codec, same pins, same ELD — only the DRM connector type differs,
+     which does not matter for audio. Verified on the host 2026-11-27: one ELD (eld#2.13, "HDMI") on
+     pin node 0x0a -> dev 1 -> converter 0x03 -> PCM hw:0,3 = the exact PCM 10-ksd-alsa.conf calls the
+     TV sink. Best read: boot with it UNPLUGGED, then plug it. Sink appears with no restart = hotplug
+     proven, kudevd likely unnecessary. Sink never appears = that is the finding. A static drop-in
+     CANNOT do this; that is the point of the test.
   4. DP-3 — renders climbing, not frozen (the freeze was rendered=126 while
      eDP-1 climbed).
   5. IF A MOVIE BAILS — `[kplayd] close: reason=...` names it: isDone pos/dur |

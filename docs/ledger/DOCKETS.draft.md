@@ -172,7 +172,13 @@ THE BOOT TEST — PRIORITY #1 (2026-11-27 close). ONE BOOT DECIDES SOUND, HOTPLU
   order: boot KSD from the drive (kboot -> kushd), then read the logs in THIS order:
            1. `fullscreen enter` present? — the video-fullscreen order fix (86acfc2a)
            2. TV sound: ksound stream reaching STREAMING(4), audible
-           3. TV hotplug: unplug/replug HDMI — does the graph re-profile? (a static drop-in cannot)
+           3. TV hotplug: unplug/replug the USB-C Kogan (DP-3) — NOT the HDMI port. That port is wired
+              to the dGPU (no MUX) and is not the product path; the USB-C DP-alt lane goes through the
+              iGPU, which is what we ship. Same Intel HDA codec, same pins, same ELD — only the DRM
+              connector type differs. Verified on the host 2026-11-27: one ELD (eld#2.13, monitor
+              "HDMI") on pin node 0x0a -> active dev 1 -> converter 0x03 -> PCM hw:0,3, which is exactly
+              the PCM 10-ksd-alsa.conf declares as the TV sink. Boot with it UNPLUGGED, plug it after —
+              a static drop-in cannot do that.
            4. DP-3: rendered count / freeze status
            5. kplayd `close: reason=` — if a movie bails, that line names the cause
          Rollback for each: one rename (10-ksd-alsa.conf -> .parity-off; kidulwm.bak-*).
