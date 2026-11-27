@@ -7,6 +7,8 @@
 #   toplevel logged `classified id=2 (no deck/chrome/focus)` -> `window mapped id=2 app_id='com.kidulworks.kplay'`
 #   -> `window unmapped`; kmedia CLIENT logged `client fullscreen -> FULL (window 1)` (it fullscreens ITSELF and
 #   paint()s black in player_active); FRAMETRACE `kplay=` climbed then froze while `commit`/`other` kept climbing.
+#   SAME TRACE: eDP-1 rendered 3209 -> 3248 (climbing, that is the eye) while DP-3 sat at 95 (the known DP-3 damage
+#   stall, NOT the vision fault and NOT a playback target — law 5bb0ec2: the eDP-1 panel is the only target).
 #   CHAIN: (1) media_play door fullscreens only when `deck.findKind(.media_player) != null and media_slide.isOpen()`
 #   — the RETIRED in-process card; since C2/R2 the card is the kmedia CLIENT (.app slide) so the gate is never true
 #   and videoFullscreenEnter is never called (the gap docs/law/play-handoff.md already names). (2) So
