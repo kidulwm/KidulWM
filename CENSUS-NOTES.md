@@ -34,6 +34,30 @@
 #   /mnt/sda_backup/ksd-dev/2026-11-27/dev-nongit-trees.tar.gz (29M).
 # ============ END CURRENT STATE ============
 #
+# SESSION 2026-11-28 01:55 (bobdotrix) — THE 1-vs-2 KTTY BURN, MEASURED: THE CURSOR FADE PAYS WITH A FULL-SURFACE REPAINT.
+#   Barticus's field report on the DRIVE build (fefa62b, confirmed 0a92c6b4 on /mnt/ksd): 1 ktty ~10%, 2 kttys 2-3%; dot revealed
+#   8-13%, dragging 20%, straight back to 2% on release.
+#   MEASURED, both machines agree: ~30 commits/s at idle with ONE window. Host ktty 3901 = 120 sendmsg in 4s; the drive's own
+#   FRAMETRACE (logs once per second) = commit 5131->5270 over 5 samples (25-31/s), FRAMETRACE-OUT DP-3 climbing 44-48/s while
+#   eDP-1 climbs ~2/s. Host CPU split at that moment: ktty 24.6% of a core, kidulwm 6.8% — the CLIENT is the bulk, the compositor
+#   is the amplifier (it re-uploads the whole 8.3MB shm buffer and re-renders the 4K output per commit).
+#   CAUSE: renderer/Thread.zig fade ticks every CURSOR_FADE_TICK_MS=40 (~25fps) through FADE_OUT 1200 + FADE_IN 2000 of the 4800ms
+#   breath cycle; every tick whose opacity changed wakes renderCallback -> updateFrame + FULL-GRID cairo draw, and
+#   apprt/kidul/Window.zig commit() ALWAYS damages everything: wl_surface_damage_buffer(0,0,w,h). presentNow also memcpy's the whole
+#   back->present buffer. Idle = 30 x (full redraw + 8.3MB memcpy + full-surface damage + 4K composite). That is the 10%.
+#   WHY TWO KTTYS LOOK CHEAPER: focus loss CANCELS the cursor timer (Thread.zig `.focus => false` -> cursor_h.cancel; it is re-armed
+#   only on focus GAIN). The unfocused ktty drops to ~2% because its animation stopped, not because the system got efficient. The
+#   confirmation test is Barticus's: 1 ktty, htop, pointer parked MID-SCREEN (out of the right band), read the ktty row; open a 2nd
+#   ktty, read BOTH rows — expect the focused one still burning, the other ~0. If BOTH read 2-3% instead, the fade timer is dying on
+#   the focus transition (cancel/re-arm path) — same bug family, worse symptom.
+#   DOT VERDICT: 8-13% on reveal and 20% while dragging is the same full-damage tax, not a new leak — hover pins the DOT but the
+#   CURSOR fade runs on beneath it, and each drag motion -> seekTo -> queueRender -> another full redraw. It drops to 2% the instant
+#   he stops, so no lingering loop: acceptable by his eye, and it shrinks for free once damage lands.
+#   THE FIX (spec first, house law): (1) DAMAGE RECTS — commit() takes a dirty rect, presentNow memcpys only it, damage only it; a
+#   cursor-only wake damages just the cursor cell union. (2) CURSOR AS OVERLAY — draw the breath on the present buffer like Bob's Dot
+#   (push_group + paint_with_alpha) with the renderer's cursor suppressed, so a breath costs one cell, not a screen. Rung 1 is the
+#   honest floor, rung 2 makes idle free. NO CODE YET; host deploy still pending his verdict.
+#
 # SESSION 2026-11-28 00:45 (bobdotrix) — THE BOOT TEST, READ FROM THE LOGS: HOTPLUG PASSES, FULLSCREEN PASSES,
 #   TV SOUND WAS STRUCTURALLY IMPOSSIBLE (HDMI drop-in still parity-off), THE TEARDOWN CRASH TURNED OUT TO BE THE
 #   SCRUB BUILD (already fixed and field-proven), AND KTTY WAS FOUND BURNING A CORE ON HOVER.
