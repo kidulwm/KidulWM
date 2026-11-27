@@ -1,5 +1,8 @@
 # DRAFT — THE COLUMNS: one row, one column per instance, the bar is the index
 
+SUPERSEDED 2026-11-27 by docs/law/columns.md (LOCKED, Barticus present). Kept unchanged as the
+record of HOW the decisions were reached — do not build from this file; build from the law.
+
 Status: DRAFT v3, 2026-11-27. D1-D7 DECIDED (D5 corrected by Barticus; D6 refined to ROLES).
 D8-D11 open: keyboard verbs on a flow screen, focus on transfer, user-only shuttle, mouse.
 NO code. Companion to deck-vs-flow.draft.md. GSI.

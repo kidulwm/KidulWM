@@ -1,5 +1,32 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
+# SESSION 2026-11-27 19:20 (bobdotrix) — COLUMNS LOCKED AS LAW (docs/law/columns.md). FLOW vs DECK.
+#   NAMING SETTLED BY BARTICUS: "instead of 'strip' we use what it is — a SD or just deck … as all is
+#   Kidul, just 'flow or deck'". So: a screen has a ROLE, .flow or .deck. The words "strip" and "primary"
+#   are RETIRED (primary lives on only as the colloquial name for a flow screen).
+#   HE OVERRULED TWO OF MY RECS, both improvements: (a) QUIT on a flow lands on USERHOME ALWAYS — "Quit
+#   takes you home" — killing the left-sibling landing on the flow (that stays the deck's behaviour;
+#   back-home.md unchanged). One instruction for Granny, zero exceptions. (b) On a SEND, FOCUS + THE
+#   CURSOR + THE ACTIVE OUTPUT all follow the app to the target screen — my "active never changes" was
+#   too clever; the user is moving, not the system. That is the ONE sanctioned crossing of app-node §1.
+#   ALSO NEW, HIS CATCH: BAR PAGING. If someone has 20 apps and only 5 fit, an edge button appears each
+#   side that has more; arrow/remote/keyboard/mouse all page it; the focused pill is always visible; CFC
+#   yields to the page, never to a scroll position (R5).
+#   D8 answered: on a flow a keycombo OPENS THE APP IN ITS ASSIGNED COLUMN (base pill or next +N), and UP
+#   returns focus to that app's own pill; on a deck, exactly as today. He expects 99% arrows on the TV and
+#   Granny never learns a chord but needs the keyboard to type her socials — so R12: ONE VERB SET, TWO
+#   BUTTON SETS (arrows/D-pad, Mod4+Q, XF86HomePage, Enter/↓, Esc = back inside).
+#   D10 clarified: "shuttle" was my jargon for moving an app between screens; his reading was right. The
+#   word is now THE SEND. User-only, always. He added: an app MAY have a user-set preferred screen
+#   (movies on the 4K screen, files on another) but that applies ONLY to where a NEW open lands, never
+#   moves a running app, and is never a system decision.
+#   LAW FILED: docs/law/columns.md (R1-R12, roles, Granny's five instructions, acceptance A-F, forbidden
+#   list). SCOPE SENTENCES ADDED to back-home.md (this is the DECK's law) and kidul-flow.md (this is the
+#   FLOW's law) — neither file lost a word; each is right about its own room, so the contradiction I found
+#   dissolves without a rewrite. columns.draft.md marked SUPERSEDED (kept as the record).
+#   ORDER OF WORK: boot pass first (parity boot is the top docket; the seat table is parked on the same
+#   proof), then the first code cut = ktty multiples + bar counts + paging on the flow screen.
+#
 # SESSION 2026-11-27 18:55 (bobdotrix) — D4-D7 DECIDED: ROLES PER OUTPUT + THE SHUTTLE.
 #   Barticus: a TV never wants a second screen; a workstation may have 10+. So the answer is a ROLE PER
 #   OUTPUT — .flow (a home screen: columns, bar, cold pills, grouped instances) or .strip (a workbench:

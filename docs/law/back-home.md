@@ -4,6 +4,10 @@ A TV remote has two buttons left of the crosspad: back-through-app (NW) and
 back-to-home (SW). They are different verbs and must never collapse into one
 key.
 
+SCOPE (2026-11-27, docs/law/columns.md §8): this is the DECK'S law. It governs
+screens whose role is .deck — the endless slide deck, exactly as it behaves
+today. A FLOW screen quits to UserHome instead; see columns.md R6.
+
 ## The two verbs
 
 - BACK (through app) — walk UP one level inside the current app. Hard stop at

@@ -3,6 +3,11 @@
 LOCKED 2026-11-14, Barticus present, GSI. The whole system is a TREE with one
 navigation law; no modes, no per-app exceptions to the direction meanings.
 
+SCOPE (2026-11-27, docs/law/columns.md §8): this is the FLOW'S law. It governs
+screens whose role is .flow — the row of columns, the bar, home in one press.
+Deck screens follow back-home.md unchanged. Neither law is deleted or rewritten;
+each is right about its own room.
+
 ## The three layers (Z-order)
 
   background   the bottom layer (wallpaper, ambient colour)
