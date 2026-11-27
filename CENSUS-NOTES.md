@@ -50,6 +50,10 @@
 #   confirmation test is Barticus's: 1 ktty, htop, pointer parked MID-SCREEN (out of the right band), read the ktty row; open a 2nd
 #   ktty, read BOTH rows — expect the focused one still burning, the other ~0. If BOTH read 2-3% instead, the fade timer is dying on
 #   the focus transition (cancel/re-arm path) — same bug family, worse symptom.
+#   LATE SAMPLE (same session, deferred thread probe): with the breath loop NOT running, ktty 3901 = 0.3% of a core
+#   (renderer thread 0.2%, main 0.1%) and kidulwm = 0.1%. So the whole burn is the animation loop, not the terminal:
+#   24.6% while it ran vs 0.3% while it sat. That also means the ~0.3% is the honest idle floor to hold after the fix,
+#   and Barticus's 2-3% on the drive is the SAME fade still cycling with a weaker CPU + a 4K composite per commit.
 #   DOT VERDICT: 8-13% on reveal and 20% while dragging is the same full-damage tax, not a new leak — hover pins the DOT but the
 #   CURSOR fade runs on beneath it, and each drag motion -> seekTo -> queueRender -> another full redraw. It drops to 2% the instant
 #   he stops, so no lingering loop: acceptable by his eye, and it shrinks for free once damage lands.
