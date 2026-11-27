@@ -1,5 +1,29 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
+# SESSION 2026-11-27 18:55 (bobdotrix) — D4-D7 DECIDED: ROLES PER OUTPUT + THE SHUTTLE.
+#   Barticus: a TV never wants a second screen; a workstation may have 10+. So the answer is a ROLE PER
+#   OUTPUT — .flow (a home screen: columns, bar, cold pills, grouped instances) or .strip (a workbench:
+#   endless arrival strip, no bar, no pills = TODAY'S CODE, UNTOUCHED). Default: ONE .flow (the single
+#   screen on a TV, else the sign-in screen); every other output a workbench. MULTIPLE .flow screens are
+#   ALLOWED AND FREE because the row and bar were already per-screen (R7) — same catalogue, same user, each
+#   flow screen with its own row. NO FLOW = all workbenches = today's KSD: a LEGAL state, his "slideDeck &
+#   no primary" option. Choose the role in the eventual settings app; until then a config latch BY OUTPUT
+#   NAME (outputs renumber, roles do not).
+#   D5 CORRECTED BY HIM: "hidden apps" = apps not shown on the usersHome — his reading is RIGHT and it is
+#   what R1 meant, tightened to: HIDDEN ACROSS SCREENS, NEVER HIDDEN WITHIN A SCREEN. On every screen every
+#   window is reachable from THAT screen's navigation (the bar on a flow screen, the strip on a workbench).
+#   A workbench's 99 off-screen slides are invisible from the primary BY DESIGN — the primary trying to
+#   inventory other screens is exactly the mess he named and it is FORBIDDEN.
+#   R10 THE SHUTTLE: the WM owns cross-screen movement (it already owns placement); USER-ONLY, never
+#   automatic. flow→strip: the column is removed, the app loses its place (count decrements, pill goes cold
+#   if last) and becomes the NEWEST slide of that workbench. strip→flow: it regains a place on its own pill
+#   — base instance if not open there, else the next +N right of its group. Focus follows onto the TARGET;
+#   the ACTIVE output never changes (a transfer must never yank attention). Identity travels, so it re-joins
+#   its group rather than arriving as a stranger.
+#   OPEN (last four): D8 keyboard verbs on a flow screen (one verb set, two button sets — D-pad = arrows,
+#   Mod4+Q = quit, XF86HomePage = home, Enter/↓ = drop in, Esc = back inside the app) · D9 focus on transfer ·
+#   D10 shuttle user-only · D11 mouse on a flow screen. Memo v3: docs/design/columns.draft.md. NO CODE.
+#
 # SESSION 2026-11-27 18:35 (bobdotrix) — D1-D3 DECIDED; HOME SCREEN vs WORKBENCHES PROPOSED.
 #   D1 YES: ONE permanent pill per app; the +N instance buttons appear on demand and are REMOVED when
 #   the instance is quit. D2 YES, and it simplifies the model: "walk past/skip cold columns so no empty
