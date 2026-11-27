@@ -1,5 +1,125 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
+# SESSION 2026-11-27 15:17 BOOT (bobdotrix, GSI) — "SOFT & ONLY ON THE LAPTOP / FANS SCREAMING / STILL NO VISION"
+#   FOUR FAULTS. THREE ARE NAMED BY THE LOGS AND ONE IS OURS TO INSTRUMENT. Read in this order:
+#   (1) THE HEADPHONE JACK: WE HAVE NO SWITCHER, AND THE HOST PROVES IT IS A MISSING CODEC DRIVER.
+#       KSD: `snd_hda_codec_generic hdaudioC0D0: autoconfig for Generic`  (kernel.log, every boot)
+#       HOST: `snd_hda_codec_alc269 hdaudioC0D0: ALC295: picked fixup for PCI SSID 1025:1534`
+#       Same laptop, same card, same ACP profile-set (alsa-card-profiles now deployed) — the host
+#       router picks the JACK and KSD's picks the SPEAKER. Live proof, same instant:
+#         host  : Speaker 0% [off], Headphone 100% [on], Master 78/87 (90%), Active Port
+#                 analog-output-headphones, Auto-Mute Mode Disabled
+#         last KSD boot (audiocensus, boot+1.31s): Speaker 87 [100%] [on], Headphone 0 [0%] [off]
+#       So "sound on the laptop speakers" is NOT the mixer, NOT ksound, NOT AC97-style auto-mute:
+#       ACP selected analog-output-speaker because the generic parser gives it no working jack.
+#       Also gone with the fixup: host lists `Headset Mic=0x19`, generic KSD lists only `Mic=0x12`.
+#       Nothing in our code decides this — jack switching = ACP route availability. To MAKE it standard
+#       we need the vendor codec: ship snd-hda-codec-realtek.ko (+lib) and add it to kmodd's load list
+#       (kmodd.log currently loads only i2c/hid/input: the image never carried the sound modules; the
+#       in-kernel generic parser is the fallback we've been hearing). No kernel rebuild needed IF the
+#       7.2.14 build emitted the .ko as =m — find the dad@bob build tree and copy; else rebuild with
+#       CONFIG_SND_HDA_CODEC_REALTEK=y. ksd-mixer-init's header already said "GENERIC patch on KSD" —
+#       it was parked as DOCKET #65 (Auto-Mute); it is really the JACK.
+#   (2) SOFT: the hardware Master was at -23.25dB (56/87 = 64%) in the same boot snapshot while
+#       ksd-mixer-init logged 87 [100%] at 1.27s. Host proves ACP MIRRORS the sink volume into the
+#       hardware Master (sink 75% -> Master 90% = -6.75dB), so a low Master means the SINK volume came
+#       up low, not the mixer. Owner unknown and un-instrumented: no wireplumber state dir on the
+#       drive (so not a restore), ksound sets stream volumes only (real_backend.zig has no sink/device
+#       write). NEXT INSTRUMENT: sample sink vol + route + Master at 1/5/10/30s into one boot log; and
+#       LOG LAW: hardware pinned at unity, software is the only loudness authority — a boot that starts
+#       at -23dB is a violation regardless of who wrote it.
+#   (3) THE FANS / 20% CPU: IT IS ksd-streamwatch, AND IT IS A BASH-SLEEP BUG — OUR NEW INSTRUMENT IS
+#       THE FAULT. `exec 9</dev/null; read -r -t 2 -u 9` returns EOF INSTANTLY on /dev/null, so the
+#       "2 second" tick is 0 and the loop spins at ~300 Hz. Each tick forks `out=$(pw-cli ls Node)`.
+#       Evidence: streamwatch ticks 3.3ms apart (170.04 -> 170.14 = 30 ticks); pipewire.log 62MB with
+#       ~41,700 client connect/disconnect cycles in one boot (~250/s), pids stepping +2 per cycle
+#       (11976, 11978, 11980 ...), 72,813 "security label not available" lines. That fork storm on the
+#       same cores as the realtime audio thread is the crackle/softness/skip source too. FIX: a sleep
+#       that actually blocks on a no-coreutils box (fifo with the write end held open, or ship
+#       /usr/bin/sleep — image has glibc, so a host copy is viable), and clamp the DAC trace to ~2Hz.
+#   (4) NO VISION = (a) THE FILM DIES AND DOES NOT COME BACK, (b) THE TV NEVER GETS A FRAME.
+#       (a) kushd-kplayd.log: `close: reason=isDone pos_us=41740377 dur_us=5741408000` — isDone fired
+#           at 41s of a 95-MINUTE film (second occurrence: 26.7s of 180min). That is the natural-EOF
+#           branch, which destroys the Player without dropShell() -> leaks renderD -> the new STANDBY
+#           assertion then does `exit(1) to respawn clean`, so kplayd restarts into STANDBY (kushd.log:
+#           died kplayd 98598 / 149450). kidulwm FRAMETRACE: kplay climbs 2399..2887 then freezes at
+#           kplay=2900 for the rest of the run while commit keeps climbing (3836 -> 5654). Fix is the
+#           documented teardown law (free shell in the isDone branch too) AND an isDone that cannot be
+#           true at 41/5741s of duration.
+#       (b) TV: FRAMETRACE-OUT DP-3 rendered=122, flat, every sample (eDP-1 climbs 3972 -> 4348). The
+#           Kogan is up (3840x2160@30, box=1920,0 scale=2) and idles on a stale frame: placement/focus
+#           + the DP-3 damage stall already in this ledger, NOT decode. Video fullscreens to eDP-1.
+#   INSTRUMENT BUG THAT COST TIME: kushd act logs are NOT opened O_APPEND — kushd-wireplumber.log,
+#   kushd-pipewire.log, kushd-kidulwm.log all carry NUL holes and out-of-order boots (05:17 block sits
+#   after 06:11), so "grep -c" and head/tail lie. Every one of them needed `tr -d '\000'` first. Fix the
+#   logger before trusting any future census. Also ksd-audio-census is dead on this image: it uses
+#   `<( ... )` and /dev/fd is not mounted ("line 36: /dev/fd/63: No such file or directory"), so three
+#   of its four runs dumped nothing but errors. Add /dev/fd -> /proc/self/fd in the image.
+#   ALSO SEEN, NOT FAULTED: ksound reseats 53x with `pw_context_connect failed (no pipewire?)` (34) —
+#   it starts before pipewire by bill order and gives up; libinput "Failed to add input device
+#   /dev/input/event10..14,6..9" is the HDA jack/HDMI switch devices libinput correctly refuses (noise).
+#   NO /etc/machine-id in the image (wireplumber support.dbus cannot spawn a bus: "Cannot spawn a
+#   message bus without a machine-id") — harmless today, blocks logind/bluetooth later.
+# SESSION 2026-11-27 13:41 BOOT — THE PARITY RIG ANSWERED, AND IT IS ONE MISSING PACKAGE
+#   (bobdotrix; Barticus: "we have lost the sound we just found ... still no vision").
+#   THE RIG DID ITS JOB. udevd + /run/udev is now PROVEN as the delivery half: kushd-udevd-db.log
+#   holds both cards with the ranking keys wireplumber needs —
+#     E: ID_PATH=pci-0000_00_1f_3 / ID_FOR_SEAT=sound-pci-0000_00_1f_3 / SOUND_INITIALIZED=1  (Intel)
+#     E: ID_PATH=pci-0000_01_00_1 / ID_FOR_SEAT=sound-pci-0000_01_00_1 / SOUND_INITIALIZED=1  (NVIDIA)
+#   — and spa.alsa then WALKED THE CARD for the first time ever (kushd-wireplumber.log 03:41:50).
+#   (1) THE MISSING LINK — NOT udev, NOT ksound, NOT the mixer, NOT kplayd:
+#       E 03:41:50.982969 spa.alsa acp/alsa-mixer.c:4941: pa_alsa_profile_set_new: profile-set
+#         '/usr/share/alsa-card-profile/mixer/profile-sets/default.conf' can't be accessed: No such file or directory
+#       (twice = card0 + card1). The image did NOT ship the alsa-card-profiles package. ACP cannot
+#       build ONE profile without its profile-set database, so the card never becomes a device,
+#       so there is NO Audio/Sink NODE AT ALL — and with no sink every pa_simple stream parks and
+#       dies ("[player] PulseAudio init failed: No such entity"; kmedia's FFT tap:
+#       pw_stream_connect rc=-112). That is ZERO PLAYBACK — a missing 368K data dir, nothing else.
+#       With the static 10-ksd-alsa.conf drop-in OFF (this rig) there was no fallback sink either,
+#       which is exactly why it read "worse than before". ksound's numbers were a red herring:
+#       the mixer was CORRECT all boot (kushd-mixer.log: Master 0% -> 87 [100%] [on] at 1.27s).
+#   FIX DEPLOYED (drive back to ro): /usr/share/alsa-card-profile/ = alsa-card-profiles 1:1.6.9-1
+#       copied from the host, 78 files / 384K, `diff -r` IDENTICAL. It is also the ONLY
+#       /usr/share path the image's libspa-alsa.so references. Udev files left in place,
+#       10-ksd-alsa.conf STAYS .parity-off — if the profile-sets work, wireplumber builds the
+#       sink itself and we get ranking + hotplug for free. ROLLBACK if silence: mount rw,
+#       mv 10-ksd-alsa.conf.parity-off 10-ksd-alsa.conf, mount ro.
+#   (2) NO VISION IS TWO FAULTS, and one of them is the same missing sink.
+#       (a) THE FREEZE IS THE CLOCK STARVING. kplayd opened the film, armed VA-API, activated
+#           hw decode (P010, whole-surface import), presented 1188 frames (FRAMETRACE kplay
+#           45->1188, ~24fps on eDP-1) and then kplay= FROZE at 1188 while commit kept climbing
+#           — a video-clock stall, not a decode failure. With `PulseAudio init failed` there is
+#           no DAC anchor, so the audio-master clock never advances and frames stop being due.
+#           Picture dies ~49s in, every time, for the same reason the sound is gone.
+#       (b) THE TV NEVER GETS A FRAME AT ALL. FRAMETRACE-OUT in the last session: eDP-1
+#           rendered max 2679, DP-3 (the Kogan, 3840x2160@30, box=1920,0 scale=2) rendered
+#           max 108 and flat from bring-up. The film's ~48 commits/tick are all eDP-1: the
+#           video is presenting on the LAPTOP output, the TV idles on a stale frame. So on the
+#           TV bench "no vision" is a PLACEMENT/focus question (which output video fullscreens
+#           to) on top of the DP-3 damage stall already in this ledger.
+#   (3) THE COMPOSITOR IS SIGABRT-ING, AND IT IS OURS. Six times in this boot, on the FIRST
+#       window's teardown (id=1, com.kidulworks.ktty):
+#         toplevel destroy fired id=1 -> detachListeners id=1 -> wlroots
+#         types/xdg_shell/wlr_xdg_toplevel.c:550: destroy_xdg_toplevel: Assertion
+#         `wl_list_empty(&toplevel->events.request_fullscreen.listener_list)' failed.
+#       -> SIGABRT -> "KidulWM boot" banner -> everything resets (kplay=0, reveal=2).
+#       The 7fed3a1 fix IS in the deployed binary (31fabfb) and detachListeners DOES run, yet the
+#       list is still non-empty: the removal is not taking effect on that toplevel. The host never
+#       sees it because the host's distro libwlroots is built with NDEBUG — the assert only exists
+#       on KSD's libwlroots. NEXT MOVE: instrument detachListeners to log request_fullscreen
+#       attached=true/false + the toplevel pointer, and check for a second Window on one toplevel
+#       (double add) vs a listener we never registered; then either fix the leak or match host
+#       parity and drop the assert from the KSD libwlroots build. This is also why a movie
+#       "resets" mid-flow: the reset is the WM restarting, not the player.
+#   ALSO STILL OPEN: live TV — `[tls] Peer certificate failed verification` on every m3u8 even
+#       with /etc/ssl/certs/ca-certificates.crt present (13:16). gnutls here needs ca_file passed
+#       in the live-open av_dict (both open sites), per the CA-store note in the kmedia skill.
+#   BOOT READ ORDER for the next KSD boot: kushd-wireplumber.log (expect the profile-set error
+#       GONE + an alsa_output.* card appearing), kushd-streamwatch.log (sink-inputs + the Node
+#       census now containing media.class Audio/Sink), kushd-audiocensus.log (pcm0p RUNNING),
+#       kushd-kplayd.log (no `PulseAudio init failed`, `audio out Nch`), kushd-kidulwm.log
+#       (Assertion count this boot + FRAMETRACE-OUT DP-3 climbing vs eDP-1).
+#
 # SESSION 2026-11-27 PARITY RIG (bobdotrix; Barticus: "your read sound solid >>> go for it"):
 #   THE EXPERIMENT ON THE DRIVE NOW is udevd restored to the image, nothing else. Purpose: prove
 #   the census row "device events: MISSING" is the whole story for TV sound, hotplug and the
