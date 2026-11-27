@@ -3079,6 +3079,24 @@ pub const Server = struct {
 
     // ── Fullscreen video — a MODE the card enters and leaves (fullscreen.md) ──
 
+    /// Output whose focused deck slot is the kmedia CLIENT — the media card
+    /// since C2/R2. The client plays by opening kplayd itself, so the WM never
+    /// hears a media_play verb; a kplay toplevel mapping over this output IS
+    /// the play handoff. Null when no client card owns a stage.
+    pub fn outputHostingKmedia(self: *Server) ?*Output {
+        var it = self.outputs.iterator(.forward);
+        while (it.next()) |output| {
+            const deck = &output.deck;
+            if (deck.empty_slot != .none) continue;
+            if (deck.focused_index >= deck.slides.items.len) continue;
+            const slide = deck.slides.items[deck.focused_index];
+            if (slide.kind != .app) continue;
+            const w = self.windowById(slide.window_id) orelse continue;
+            if (std.mem.startsWith(u8, w.app_id.asSlice(), "com.kidulworks.kmedia")) return output;
+        }
+        return null;
+    }
+
     /// Enter fullscreen mode (deferred via pending_video_spawn so the host
     /// surface + internal-client pump never re-enter readClient's parse loop).
     /// The card stays a normal focused slide and does NOT move; a black
@@ -3089,10 +3107,21 @@ pub const Server = struct {
         if (self.video_fullscreen) return;
         self.video_fullscreen = true;
         self.video_fullscreen_output = output;
-        self.videoHostSpawn(output);
+        // HOST SPAWN ONLY WHEN WE OWN THE HOST. In the client path (kmedia as
+        // the card) the CLIENT already exported its own toplevel and sent
+        // `parent <handle>` to kplayd — its surface is mapped and tracked as
+        // kplay_window. Spawning a second host would re-parent the surface to
+        // the WM's own host for no gain, so mirror only.
+        if (self.kplay_window == null) self.videoHostSpawn(output);
         self.curtainEnsure(output);
         self.curtain_anim.phase = .fade_to_black;
         self.curtain_anim.start_us = animation.nowUs();
+        // An already-mapped kplayd surface was DISABLED by the placeKplayWindow
+        // call on its map (video_fullscreen was still false then): enable,
+        // position and raise it now, or the reveal fades in an invisible node.
+        // Phase is already .fade_to_black, so the surface is held at opacity 0
+        // until the deck is black — no pop.
+        self.placeKplayWindow();
         output.wlr_output.scheduleFrame();
         std.log.info("KidulWM: fullscreen enter — curtain fading deck to black", .{});
     }
@@ -4546,6 +4575,11 @@ pub const Server = struct {
         self.last_focused_slide_id = current_focused_slide_id;
 
         // Card A (god code): fullscreen video revealed = kplayd scans out.
+        // Re-assert the fullscreen z-order FIRST: with the kmedia client as the
+        // media card the deck loop above raises that window (black, fullscreen)
+        // over kplayd's tree on every layout event, so a single applyLayout
+        // would bury a live video — audio fine, screen black.
+        self.fullscreenZOrder();
         self.syncScanoutOverlay();
     }
 

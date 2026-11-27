@@ -149,6 +149,18 @@ pub const Window = struct {
         toplevel.events.set_app_id.add(&window.set_app_id);
         toplevel.events.request_fullscreen.add(&window.request_fullscreen);
 
+        // BASELINE (2026-11-27): exactly one listener per signal we subscribe
+        // to must be linked right here. A count > 1 is a DOUBLE-ADD — the shape
+        // that leaves a residue past teardown and SIGABRTs the compositor on
+        // the wlroots destroy_xdg_toplevel assert.
+        {
+            const rf_n = signalCount(void, &toplevel.events.request_fullscreen);
+            const td_n = signalCount(void, &toplevel.events.destroy);
+            if (rf_n != 1 or td_n != 1) {
+                std.log.err("KidulWM: create id={d}: listener baseline WRONG (request_fullscreen={d}, destroy={d}, expected 1/1) toplevel={*}", .{ window.id, rf_n, td_n, toplevel });
+            }
+        }
+
         // Capture initial title/app_id if already provided.
         window.captureTitle();
         window.captureAppId();
@@ -575,6 +587,19 @@ pub const Window = struct {
         // CARD 2b slice 3: kplayd's video toplevel bypasses the deck entirely
         // (no slide, no focus) — it is pinned over the video slide's rect.
         if (window.is_kplay) {
+            // DECK-LEVEL VIDEO MODE (closes the play-handoff.md gap): since
+            // C2/R2 the media card is the kmedia CLIENT, not the in-process
+            // media slide, so the media_play door's media-slide gate never
+            // fires and placeKplayWindow() below would DISABLE this just-mapped
+            // surface — perfect audio over a black screen. A kplay toplevel
+            // mapping over a focused kmedia client IS the play handoff: enter
+            // fullscreen video mode for that output, deferred through the
+            // layout pipe exactly like the media_play door.
+            if (!window.server.video_fullscreen) {
+                if (window.server.outputHostingKmedia()) |o| {
+                    window.server.pending_video_spawn = o;
+                }
+            }
             window.server.placeKplayWindow();
             window.server.requestLayout();
             return;
@@ -598,9 +623,102 @@ pub const Window = struct {
     /// asserts the signal lists are empty; the assert fires at the END of the
     /// toplevel destroy emission, so the detach must happen inside a listener
     /// on toplevel.events.destroy — not base.events.destroy, which runs later.
+    ///
+    /// ── teardown audit helpers (2026-11-27) ──
+    ///
+    /// Count listeners linked on a signal without logging (cheap baseline probe).
+    fn signalCount(comptime T: type, sig: *wl.Signal(T)) usize {
+        const head: *wl.list.Link = &sig.listener_list.link;
+        var n: usize = 0;
+        var cur: ?*wl.list.Link = head.next;
+        while (cur) |node| {
+            if (node == head) break;
+            n += 1;
+            if (n > 16) break;
+            cur = node.next;
+        }
+        return n;
+    }
+
+    /// Audit one toplevel signal's listener list. Returns the number of
+    /// listeners still linked. Logs every entry with its address and whether it
+    /// is the one this Window owns, so a leak has a name instead of an abort.
+    fn auditSignal(comptime T: type, name: []const u8, sig: *wl.Signal(T), ours: ?*wl.Listener(T)) usize {
+        const head: *wl.list.Link = &sig.listener_list.link;
+        var n: usize = 0;
+        var guard: usize = 0;
+        var cur: ?*wl.list.Link = head.next;
+        while (cur) |node| {
+            if (node == head) break;
+            guard += 1;
+            if (guard > 16) {
+                std.log.err("KidulWM: AUDIT {s}: walk guard tripped (>16) — list corrupt", .{name});
+                break;
+            }
+            const l: *wl.Listener(T) = @fieldParentPtr("link", node);
+            const is_ours = if (ours) |o| (l == o) else false;
+            std.log.err("KidulWM: AUDIT {s}: entry #{d} addr={*} ours={} notify={*}", .{ name, n, l, is_ours, l.notify });
+            n += 1;
+            cur = node.next;
+        }
+        if (n > 0) std.log.err("KidulWM: AUDIT {s}: {d} listener(s) STILL LINKED at teardown", .{ name, n });
+        return n;
+    }
+
+    /// Last-resort unlink: walk the list and detach every node, bounded.
+    /// Only used when a residue would otherwise hit wlroots'
+    /// destroy_xdg_toplevel assert and SIGABRT the whole compositor.
+    fn scrubSignal(comptime T: type, name: []const u8, sig: *wl.Signal(T)) void {
+        const head: *wl.list.Link = &sig.listener_list.link;
+        var guard: usize = 0;
+        while (guard < 16) : (guard += 1) {
+            const first = head.next orelse return;
+            if (first == head) return;
+            const l: *wl.Listener(T) = @fieldParentPtr("link", first);
+            std.log.err("KidulWM: SCRUB {s}: unlinking leftover listener addr={*} notify={*}", .{ name, l, l.notify });
+            first.remove();
+        }
+    }
+
+    /// TEARDOWN AUDIT (2026-11-27). wlroots' destroy_xdg_toplevel asserts every
+    /// toplevel signal list is empty once events.destroy has been emitted; a
+    /// residue there SIGABRTs the entire compositor (seen 6x on KSD, kidulwm
+    /// 31fabfb, always the first window of the session). detachListeners DOES
+    /// remove our listeners, so a residue means something else is linked — this
+    /// names it (address + notify fn) before the assert can fire, then unlinks
+    /// it so one bad teardown cannot take the desktop down. Every residue is
+    /// logged at err level: it is a bug report, not routine noise.
+    fn auditToplevelTeardown(window: *Window) usize {
+        const t = window.toplevel;
+        var total: usize = 0;
+        total += auditSignal(void, "destroy", &t.events.destroy, &window.toplevel_destroy);
+        total += auditSignal(void, "request_maximize", &t.events.request_maximize, null);
+        total += auditSignal(void, "request_fullscreen", &t.events.request_fullscreen, &window.request_fullscreen);
+        total += auditSignal(void, "request_minimize", &t.events.request_minimize, null);
+        total += auditSignal(void, "set_parent", &t.events.set_parent, null);
+        total += auditSignal(void, "set_title", &t.events.set_title, &window.set_title);
+        total += auditSignal(void, "set_app_id", &t.events.set_app_id, &window.set_app_id);
+        if (total > 0) {
+            std.log.err("KidulWM: teardown id={d}: {d} residual toplevel listener(s) — scrubbing to survive the wlroots assert", .{ window.id, total });
+            scrubSignal(void, "destroy", &t.events.destroy);
+            scrubSignal(void, "request_maximize", &t.events.request_maximize);
+            scrubSignal(void, "request_fullscreen", &t.events.request_fullscreen);
+            scrubSignal(void, "request_minimize", &t.events.request_minimize);
+            scrubSignal(void, "set_parent", &t.events.set_parent);
+            scrubSignal(void, "set_title", &t.events.set_title);
+            scrubSignal(void, "set_app_id", &t.events.set_app_id);
+        }
+        return total;
+    }
+
+    /// Detach every listener this Window attached, then audit the toplevel's
+    /// signal lists (see auditToplevelTeardown). Must run inside the
+    /// toplevel.events.destroy listener — wlroots asserts emptiness after it.
     fn detachListeners(window: *Window) void {
         const st = window.set_title.link.prev != null;
         const sa = window.set_app_id.link.prev != null;
+        const srf = window.request_fullscreen.link.prev != null;
+        const sl = window.toplevel;
         if (window.set_title.link.prev != null) window.set_title.link.remove();
         if (window.set_app_id.link.prev != null) window.set_app_id.link.remove();
         if (window.request_fullscreen.link.prev != null) window.request_fullscreen.link.remove();
@@ -609,7 +727,8 @@ pub const Window = struct {
         if (window.commit.link.prev != null) window.commit.link.remove();
         if (window.destroy.link.prev != null) window.destroy.link.remove();
         if (window.toplevel_destroy.link.prev != null) window.toplevel_destroy.link.remove();
-        std.log.info("KidulWM: detachListeners id={d} set_title_attached={} app_id_attached={}", .{ window.id, st, sa });
+        std.log.info("KidulWM: detachListeners id={d} set_title_attached={} app_id_attached={} rf_attached={} toplevel={*}", .{ window.id, st, sa, srf, sl });
+        _ = auditToplevelTeardown(window);
     }
 
     /// wlroots 0.20 teardown order on client disconnect:
@@ -658,6 +777,13 @@ pub const Window = struct {
 
         if (window.server.focused_window == window) {
             window.server.clearFocus();
+        }
+        // CLOSE-DOOR INVARIANT (fullscreen.md / out-of-process-player.md):
+        // fullscreen is a MODE, not the surface's life. When the player surface
+        // goes away the mode must exit — otherwise the curtain stays at black
+        // with the overlay disabled and the deck is buried under a dead video.
+        if (window.is_kplay and window.server.video_fullscreen) {
+            window.server.videoFullscreenExit();
         }
         // Listener detach + Window free happen in handleToplevelDestroy, which
         // fires before wlroots' teardown asserts. Do NOT detach here — unmap

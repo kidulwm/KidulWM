@@ -32,13 +32,35 @@ If the title is already in the library, land the player on it (now-playing with
 its art); if not, just play. v1 = just play. Land-on-title needs kfiles + kmedia
 to share a library identity (a title id), which does not exist yet.
 
-## The video-fullscreen gap (WM slice, deferred)
+## The video-fullscreen gap — CLOSED 2026-11-27 (deck-level video mode)
 
-`media_play` fullscreens ONLY while the media slide is already open
-(server.zig: `o.media_slide.isOpen()`). From kfiles (media slide closed) a video
-would play audio-only until fullscreen becomes a deck-level video mode.
+The gap used to read: `media_play` fullscreens ONLY while the media slide is
+already open (`o.media_slide.isOpen()`), so from kfiles, or from the kmedia
+CLIENT card, a video played audio-only.
 
-"Play video in kfiles -> fullscreen -> back to kfiles" needs fullscreen to be a
-deck-level video mode, not media-slide-anchored. That is a KidulWM change, and it
-must be VM-proven before deploy — the playback seam has a long crash/wedge
-history (see the kmedia skill).
+Root cause of the black picture (not a z-order typo): since C2/R2 the media
+card is the kmedia CLIENT (an `.app` slide), the client opens kplayd itself and
+hosts it via xdg-foreign, so the WM never receives `media_play` at all →
+`video_fullscreen` stays false → `placeKplayWindow()` on map hits
+`if (!video_fullscreen) setEnabled(false)` and DISABLES the real surface. The
+client's own fullscreen black surface then owns the screen. Perfect audio,
+black picture.
+
+The law now: **a kplay toplevel mapping over a focused kmedia client IS the
+play handoff.** The WM enters video fullscreen mode on that output, deferred
+through the layout pipe (same re-entrancy rule as the media_play door), and:
+
+1. it does NOT spawn its own host surface when `kplay_window` already exists —
+   the client already exported and parented its host;
+2. it calls `placeKplayWindow()` after the phase is `.fade_to_black`, so the
+   already-mapped surface is enabled, positioned and raised, held at opacity 0
+   until the deck is black;
+3. `applyLayout` re-asserts `fullscreenZOrder()` before `syncScanoutOverlay()`
+   on every pass — with a client card the deck loop raises that (black)
+   window, so an unguarded layout pass buries a live video;
+4. a kplay unmap while fullscreen calls `videoFullscreenExit()` (close-door
+   invariant).
+
+One state machine, one curtain, one player. Nothing here is kmedia-side:
+the client keeps its fullscreen black surface as the slide BEHIND the video.
+

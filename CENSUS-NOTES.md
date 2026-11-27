@@ -1,5 +1,43 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
+# SESSION 2026-11-27 16:13 (bobdotrix) — "SOUND GOOD, STILL NO VISION": Z-ORDER WAS OUT, AND NOT ONLY AT THE TOP.
+#   Barticus's read was right: a black plane was over the video. It was NOT a raiseToTop typo — the video
+#   surface was never ENABLED and never ELEVATED, because fullscreen video mode never engaged at all.
+#   EVIDENCE (kushd-kidulwm.log, 16:03 boot, tr -d '\000' first): ZERO "fullscreen enter" lines; kplayd's
+#   toplevel logged `classified id=2 (no deck/chrome/focus)` -> `window mapped id=2 app_id='com.kidulworks.kplay'`
+#   -> `window unmapped`; kmedia CLIENT logged `client fullscreen -> FULL (window 1)` (it fullscreens ITSELF and
+#   paint()s black in player_active); FRAMETRACE `kplay=` climbed then froze while `commit`/`other` kept climbing.
+#   CHAIN: (1) media_play door fullscreens only when `deck.findKind(.media_player) != null and media_slide.isOpen()`
+#   — the RETIRED in-process card; since C2/R2 the card is the kmedia CLIENT (.app slide) so the gate is never true
+#   and videoFullscreenEnter is never called (the gap docs/law/play-handoff.md already names). (2) So
+#   placeKplayWindow() on map hit `if (!video_fullscreen) setEnabled(false)` -> the real surface was DISABLED;
+#   audio plays, picture cannot. (3) Second, latent order fault: the deck loop in applyLayout raises the FOCUSED
+#   .app card (the client's fullscreen black window) to top — on the host the card is a COMPOSITOR slide (the
+#   window loop skips it, active_compositor -> clearFocus), which is exactly why the host never showed this.
+#   HOST REFERENCE CHECK (asked for): host kidulwm pid 2252 sha 6ffcdb0e, `strings | grep -c mediaCardToggle` = 0
+#   -> the host is the FOSSIL pre-R2 binary (in-process MediaWidget card). Its fullscreenZOrder/placeKplayWindow
+#   source == current source (diffed against 0cd0d0b~1); the host is correct by ARCHITECTURE (no raised client
+#   window), not by different z-order code. `kidulwm-control scene_dump` on the host: wallpaper -> deck trees ->
+#   overlay peeks, no curtain/kplay at idle (nothing playing) — order law confirmed deck < overlay < curtain < kplay.
+#   FIX (KidulWM only; kmedia client untouched) — deck-level video mode, one state machine:
+#     1. server.zig outputHostingKmedia(): output whose focused slot is an .app window with app_id com.kidulworks.kmedia.
+#     2. window.zig handleMap: a kplay toplevel mapping while !video_fullscreen over that output arms
+#        pending_video_spawn (deferred via the layout pipe, same re-entrancy rule as the media_play door).
+#     3. server.zig videoFullscreenEnter: skip videoHostSpawn when kplay_window already exists (the client already
+#        exported/parented its host — a second parent is pointless), and call placeKplayWindow() AFTER phase is
+#        set to .fade_to_black so the already-mapped surface is enabled/positioned/raised and held at opacity 0.
+#     4. server.zig applyLayout: fullscreenZOrder() immediately before syncScanoutOverlay() — every layout pass
+#        re-asserts deck < overlay < curtain < kplay, so the client window can never bury the video.
+#     5. window.zig handleUnmap: kplay unmap while video_fullscreen -> videoFullscreenExit() (close-door invariant;
+#        otherwise the curtain stays black with the overlay disabled = "quit looks like a dead screen").
+#   DEPLOYED 16:20, drive back on ro: /mnt/ksd/usr/local/bin/kidulwm sha256 86acfc2a7a3a…68be80, 8,612,104 B
+#   (ReleaseSafe). ROLLBACK = kidulwm.bak-pre-videofullscreen (sha 8a030754…, the 08:24 build).
+#   NOT YET BOOT-VERIFIED. Next boot eyeball: log MUST show `fullscreen enter — curtain fading deck to black`
+#   then (tick) no scanout line until reveal; kplay= must keep climbing with commit. If kplay climbs but the
+#   screen is still black -> the remaining suspect is the P010/NV12 sampler, not order.
+#   kplayd on the drive is byte-identical to a fresh ReleaseSafe HEAD build (f4c91840…) => the 41s isDone fix
+#   (de5564e) IS aboard; the 41s close line in the log is an OLD boot (logs are not O_APPEND — never trust tail).
+#
 # SESSION 2026-11-27 15:17 BOOT (bobdotrix, GSI) — "SOFT & ONLY ON THE LAPTOP / FANS SCREAMING / STILL NO VISION"
 #   >>> DEPLOYED 15:58, DRIVE BACK ON ro — PLANNER RUN SO THE CODE IS FIXED, NOT THE SYMPTOM:
 #   (1) LOOP KILLED. ksd-streamwatch tick = `read -r -t 2 -u 9 </dev/null` = EOF at once
