@@ -1,5 +1,49 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
+# SESSION 2026-11-27 17:06 (bobdotrix) — "WE HAVE VISION, THEN THE WM KILLED IT": THE SCRUB WAS THE CRASH.
+#   The 16:20 deck-level fullscreen fix WORKED — first confirmed VISION: kushd-kidulwm.log shows "fullscreen enter —
+#   curtain fading deck to black" -> "fullscreen video revealed", movie played perfectly on eDP-1. Then Barticus opened
+#   ktty on the other screen: movie went black, and quitting ktty took the whole desktop down ("black screen full of
+#   text, kernel-panic style"). It was NOT a kernel panic: the image kernel.log has no panic/oops/hung-task/OOM/i915
+#   reset and simply ends on atkbd key spam — the text was fbcon after DRM-master release; the death is userspace.
+#   (The host journal covers a DIFFERENT boot and exonerates the kernel too: clean to poweroff.)
+#   EVIDENCE, crash boot in /mnt/ksd/var/log/kushd-kidulwm.log (kidulwm=cb643e7):
+#     "fullscreen exit — fading video to black" -> new toplevel ktty -> "fullscreen video torn down" -> ktty unmap
+#     -> "AUDIT destroy: 2 listener(s) STILL LINKED" -> "scrubbing to survive the wlroots assert" x2
+#     -> "Segmentation fault at address 0x8" in libwayland-server (that trace is the last line before the reseat).
+#     /mnt/ksd/var/log/kushd.log: "died kidulwm pid=232 status=6" -> reseat -> "died kidulwm pid=1639 status=6" 48s
+#     later (kplayd died status=256 between them) = the crash loop behind the 100% CPU and the fans.
+#   TWO SEPARATE WM FAULTS. Neither is the player; nothing in kmedia/kplayd was touched.
+#   (1) BLACK MOVIE — by design, and the design is wrong for a second stage. src/input/keyboard.zig retire switch:
+#       `.spawn, .close_focused, .overview_toggle, ... => if (video_fullscreen) videoFullscreenExit()`. It fires in the
+#       KEY handler BEFORE the fork, which is exactly why the log shows exit before ktty's toplevel. On KSD the
+#       BUILT-IN keybind set is live (no HOME -> "22 loaded (source=built-in)"; Mod4+Return = spawn), so the ktty key is
+#       a spawn. RULING NEEDED (fullscreen.md §navigation): (A) drop `.spawn` from the retire set and let a spawn while
+#       fullscreen map BEHIND the curtain without stealing focus (video keeps the stage, ESC still reaches the media
+#       slide) — RECOMMENDED; (B) keep retire for same-deck navigation but gate it on
+#       focused_output == video_fullscreen_output so the other screen cannot black the movie.
+#   (2) FATAL CRASH — our own guard. window.zig auditToplevelTeardown/scrubSignal unlinked every listener left on
+#       xdg_toplevel.events.destroy from INSIDE that signal's own emission. Those entries are listeners NOT YET CALLED
+#       (wlroots' scene surface + xdg-decoration; both unlink themselves on their own notify), and libwayland 1.24
+#       wl_signal_emit_mutable() moves listeners onto a STACK-local list — unlinking them poisons the emit cursor and
+#       the next iteration dies at 0x8. So the "survive the wlroots assert" guard guaranteed a segfault on EVERY window
+#       close. FIX 66a35f1 (signed B&B): deleted auditSignal/scrubSignal/auditToplevelTeardown; detachListeners now
+#       removes only ours and self-checks only our own link. 26+/79-.
+#   VERIFIED on the host, headless (WLR_BACKENDS=headless, private XDG_RUNTIME_DIR, no display/audio touched):
+#       HEAD-with-scrub = SIGSEGV on the FIRST window close, 1:1 with the image log (same 2 stack-address listeners,
+#       same no-op notify, same 0x8); HEAD-without-scrub = 3x weston-terminal open/close + ktty open/TERM, ReleaseSafe,
+#       compositor alive, zero AUDIT/SCRUB/segv lines. Transfer proof: host and image run the SAME libwayland-server
+#       (wl_signal_emit_mutable at 0x8b60 in both) and the same libwlroots assert inventory (274 listener_list strings,
+#       stock vs patched identical).
+#   DEPLOYED 17:06, drive back on ro: /mnt/ksd/usr/local/bin/kidulwm sha256 8d2cd1a36e65…98b816, 8,532,336 B
+#       (ReleaseSafe). ROLLBACK = kidulwm.bak-pre-teardownscrub-20261127 (8,612,104 B, the 16:16 build).
+#   NEXT BOOT MUST SHOW: zero "AUDIT/SCRUB" lines (they are gone from the binary), and closing ktty must NOT kill the
+#       desktop. If a real wlroots assert ever fires it is now a clean SIGABRT WITH ITS OWN MESSAGE in the log —
+#       capture that message; never re-add a scrub.
+#   OPEN INSTRUMENTATION GAP: the 100% CPU was never measured — kmedia-watchdog.service exists ONLY on the host, and
+#       its cpu column is `ps %cpu` (LIFETIME AVERAGE — blind to a spike). /var/log/kmedia-watchdog.log is also 616MB
+#       and never rotated. Docket: KSD-side heartbeat with /proc/<pid>/stat deltas + rotation.
+#
 # SESSION 2026-11-27 16:13 (bobdotrix) — "SOUND GOOD, STILL NO VISION": Z-ORDER WAS OUT, AND NOT ONLY AT THE TOP.
 #   Barticus's read was right: a black plane was over the video. It was NOT a raiseToTop typo — the video
 #   surface was never ENABLED and never ELEVATED, because fullscreen video mode never engaged at all.
