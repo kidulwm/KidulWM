@@ -376,18 +376,19 @@ const KeyboardDevice = struct {
     }
 
     fn handleAction(server: *Server, action: @import("../config/keybinds.zig").Action) bool {
-        // fullscreen.md LAW (2026-10-24): fullscreen-video is a MODE, not a deck
-        // position. Any action that moves, opens, or closes the deck must retire
-        // the playing video FIRST (fade out + teardown + curtain lift), or the
-        // opaque curtain is left up with the card gone / focus moved and Escape
-        // has no surface left to reach — "videos won't quit, nothing actionable".
-        // One unguarded door is the whole bug (close_focused was it; spawn /
-        // overview / signals were the same class, latent). focus_next/focus_prev
-        // already guard inside focusNext()/focusPrev(); volume, screen-off, and
-        // animation are NOT deck-mutating and stay put while the video plays.
+        // app-node.md §1/§5 (Barticus ruling 2026-11-27). A deck-mutating action
+        // RETIRES the playing video to its card — pause at position, card slides
+        // left, one press resumes — but ONLY when the action belongs to the stage
+        // that OWNS the video (`retireVideoOnFocus`). Anything done on another
+        // screen leaves the laptop's movie playing, untouched. It never closes
+        // the stream: quit is the card's door, not navigation's.
+        //
+        // focus_output_next is deliberately NOT in this set: it moves the stage
+        // AWAY from the video, it does not touch the deck the video lives in.
+        // Volume, screen-off and animation are not deck-mutating and stay put.
         switch (action) {
-            .spawn, .close_focused, .overview_toggle, .signals_card_toggle, .tray_toggle, .signin_toggle, .tray_activate, .focus_output_next, .move_to_output_next, .park_toggle => {
-                if (server.video_fullscreen) server.videoFullscreenExit();
+            .spawn, .close_focused, .overview_toggle, .signals_card_toggle, .tray_toggle, .signin_toggle, .tray_activate, .move_to_output_next, .park_toggle => {
+                server.retireVideoOnFocus();
             },
             else => {},
         }

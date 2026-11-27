@@ -729,8 +729,14 @@ pub const Window = struct {
         // fullscreen is a MODE, not the surface's life. When the player surface
         // goes away the mode must exit — otherwise the curtain stays at black
         // with the overlay disabled and the deck is buried under a dead video.
-        if (window.is_kplay and window.server.video_fullscreen) {
-            window.server.videoFullscreenExit();
+        if (window.is_kplay) {
+            if (window.server.video_fullscreen) {
+                window.server.videoFullscreenExit();
+            } else if (window.server.video_parked) {
+                // Parked and its surface is gone: no resume is possible, so the
+                // park becomes a quit instead of a zombie hold (app-node.md §4).
+                window.server.videoParkedSurfaceLost();
+            }
         }
         // Listener detach + Window free happen in handleToplevelDestroy, which
         // fires before wlroots' teardown asserts. Do NOT detach here — unmap

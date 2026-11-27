@@ -352,6 +352,11 @@ pub const Output = struct {
     }
 };
 
+/// How a fullscreen exit ends (app-node.md §5): QUIT closes the stream, RETIRE
+/// pauses at position and parks the session so a press resumes like nothing
+/// happened. Declared before Server because Server holds one.
+pub const VideoExitMode = enum { quit, retire };
+
 pub const Server = struct {
     allocator: std.mem.Allocator,
     socket_path: []const u8,
@@ -500,6 +505,14 @@ pub const Server = struct {
     video_fullscreen: bool = false,
     /// Output owning the fullscreen video (the card's row). Null while off.
     video_fullscreen_output: ?*Output = null,
+    /// RETIRE ≠ QUIT (app-node.md §5, fullscreen.md §3). A retired video is
+    /// PAUSED and its kplayd session PARKED: daemon alive, position kept, the
+    /// surface node disabled. Re-entering fullscreen resumes from that position
+    /// — never autoplays; the press that re-enters IS the play press.
+    video_parked: bool = false,
+    /// How the fade-out in flight will end: .quit closes the stream, .retire
+    /// parks it paused. Set by videoFullscreenExit/Retire, consumed by tick.
+    video_exit_mode: VideoExitMode = .quit,
     /// Deferred fullscreen-enter. handleRequest runs INSIDE control.zig's
     /// readClient parse loop (a main-loop fd-source callback). Entering
     /// fullscreen -> videoHostSpawn -> InternalClient.create ->
@@ -1681,7 +1694,8 @@ pub const Server = struct {
         } else {
             // fullscreen.md LAW: navigation exits fullscreen — opening the
             // overview retires the playing video first (same as focusNext).
-            if (self.video_fullscreen) self.videoFullscreenExit();
+            // app-node.md §1: only if THIS stage owns it.
+            self.retireVideoOnFocus();
             // Siblings never both: if a home slide holds this row, destroy
             // it before the overview takes over the slot state.
             if (deck.findKind(.home) != null) {
@@ -3105,6 +3119,31 @@ pub const Server = struct {
     /// no-op (one player, one fullscreen).
     pub fn videoFullscreenEnter(self: *Server, output: *Output) void {
         if (self.video_fullscreen) return;
+        self.video_exit_mode = .quit;
+        // RESUME, NOT RESPAWN (app-node.md §5): a parked stream is unpaused where
+        // it stopped. No autoplay — the press that got here is the play press.
+        if (self.video_parked) {
+            if (output.video_kplay_client) |*kc| {
+                if (kc.unpause()) |_| {
+                    self.video_parked = false;
+                    self.video_fullscreen = true;
+                    self.video_fullscreen_output = output;
+                    self.curtainEnsure(output);
+                    self.curtain_anim.phase = .fade_to_black;
+                    self.curtain_anim.start_us = animation.nowUs();
+                    self.placeKplayWindow();
+                    output.wlr_output.scheduleFrame();
+                    std.log.info("KidulWM: fullscreen RESUME — parked stream unpaused from its position", .{});
+                    return;
+                } else |err| {
+                    std.log.warn("KidulWM: parked resume failed ({s}) — falling back to a fresh enter", .{@errorName(err)});
+                    self.videoTeardown(output);
+                }
+            } else {
+                // Parked flag with no daemon session: drop the lie and go fresh.
+                self.video_parked = false;
+            }
+        }
         self.video_fullscreen = true;
         self.video_fullscreen_output = output;
         // HOST SPAWN ONLY WHEN WE OWN THE HOST. In the client path (kmedia as
@@ -3126,21 +3165,82 @@ pub const Server = struct {
         std.log.info("KidulWM: fullscreen enter — curtain fading deck to black", .{});
     }
 
-    /// Exit fullscreen mode: fade the video out to black, teardown kplayd +
-    /// host, then fade the deck back in. Called on quit AND on navigation
-    /// (retire). The card persists throughout — it never moved.
+    /// TRUE when the stage the user is acting on is the video's OWNER output
+    /// (app-node.md §1). This is the screen-sovereignty gate: an action on any
+    /// other screen must never touch a playing video.
+    pub fn videoOwnsStage(self: *Server) bool {
+        const gate = @import("core/stage_gate.zig");
+        return gate.retireApplies(
+            self.video_fullscreen,
+            if (self.video_fullscreen_output) |o| @intFromPtr(o) else null,
+            if (self.focused_output) |o| @intFromPtr(o) else null,
+        );
+    }
+
+    /// RETIRE the video if — and only if — this stage owns it. Every
+    /// navigation/spawn/overview door calls THIS, never videoFullscreenExit:
+    /// working on the second screen leaves the laptop's movie playing.
+    pub fn retireVideoOnFocus(self: *Server) void {
+        if (self.videoOwnsStage()) self.videoFullscreenRetire();
+    }
+
+    /// Exit fullscreen as QUIT: the stream ends (card closed, stop, surface
+    /// died). The only exit that kills playback.
     pub fn videoFullscreenExit(self: *Server) void {
+        if (!self.video_fullscreen) {
+            // A PARKED stream still exists: quitting the card must close it, or
+            // the daemon keeps a paused hold on the pipe forever (app-node.md §4).
+            if (self.video_parked) self.closeParkedSession();
+            return;
+        }
+        self.videoBeginExit(.quit);
+    }
+
+    /// Close whichever output is holding a parked kplay session.
+    fn closeParkedSession(self: *Server) void {
+        var it = self.outputs.iterator(.forward);
+        while (it.next()) |o| {
+            if (o.video_kplay_client != null) {
+                self.videoTeardown(o);
+                return;
+            }
+        }
+        self.video_parked = false;
+    }
+
+    /// The parked player surface vanished (its client quit). A parked stream with
+    /// no surface cannot be resumed, so the park becomes a quit — never a zombie
+    /// hold on kplayd (app-node.md §4/§5).
+    pub fn videoParkedSurfaceLost(self: *Server) void {
+        if (!self.video_parked) return;
+        std.log.info("KidulWM: parked video surface lost — closing the session", .{});
+        self.closeParkedSession();
+    }
+
+    /// Exit fullscreen as RETIRE (app-node.md §5, fullscreen.md §3): pause at
+    /// the current position, park the session, fade the deck back in. The card
+    /// persists and one press resumes from exactly here.
+    pub fn videoFullscreenRetire(self: *Server) void {
+        self.videoBeginExit(.retire);
+    }
+
+    fn videoBeginExit(self: *Server, mode: VideoExitMode) void {
         if (!self.video_fullscreen) return;
         const output = self.video_fullscreen_output orelse {
             self.video_fullscreen = false;
             return;
         };
+        self.video_exit_mode = mode;
         switch (self.curtain_anim.phase) {
             .fade_from_black => return, // already exiting
             .fade_to_black, .wait_video => {
-                // Video never came up (kplayd still spawning): teardown now,
-                // then fade the deck back in from the black we already reached.
-                self.videoTeardown(output);
+                // Video never came up (kplayd still spawning): nothing on screen
+                // to pause, so park/teardown is moot — settle it now, then fade
+                // the deck back in from the black we already reached.
+                switch (mode) {
+                    .retire => self.videoPark(output),
+                    .quit => self.videoTeardown(output),
+                }
                 self.curtain_anim.phase = .fade_from_black;
                 self.curtain_anim.start_us = animation.nowUs();
                 output.wlr_output.scheduleFrame();
@@ -3151,7 +3251,28 @@ pub const Server = struct {
         self.curtain_anim.phase = .fade_video_out;
         self.curtain_anim.start_us = animation.nowUs();
         output.wlr_output.scheduleFrame();
-        std.log.info("KidulWM: fullscreen exit — fading video to black", .{});
+        if (mode == .retire) {
+            std.log.info("KidulWM: fullscreen exit — RETIRE (pause at position, session parked)", .{});
+        } else {
+            std.log.info("KidulWM: fullscreen exit — QUIT (stream ends)", .{});
+        }
+    }
+
+    /// Park the stream: PAUSE it in kplayd (idempotent verb), keep the session +
+    /// host alive, disable the surface node. Position is kplayd's truth, we never
+    /// copy it. If the daemon cannot pause, parking would be a lie — quit instead.
+    fn videoPark(self: *Server, output: *Output) void {
+        if (output.video_kplay_client) |*kc| {
+            if (kc.pause()) |_| {
+                if (self.kplay_window) |kw| kw.scene_tree.node.setEnabled(false);
+                self.video_parked = true;
+                std.log.info("KidulWM: fullscreen PARKED — paused at position, card persists, no autoplay", .{});
+                return;
+            } else |err| {
+                std.log.warn("KidulWM: park failed ({s}) — quitting the stream instead", .{@errorName(err)});
+            }
+        }
+        self.videoTeardown(output);
     }
 
     /// Create the black fade curtain: a 1x1 black buffer stretched fullscreen,
@@ -3267,7 +3388,11 @@ pub const Server = struct {
                 // Video 1->0, revealing the black curtain behind it.
                 self.kplaySetOpacity(@floatCast(1.0 - p));
                 if (p >= 1.0) {
-                    self.videoTeardown(output);
+                    // RETIRE parks the stream (paused, session alive); QUIT kills it.
+                    switch (self.video_exit_mode) {
+                        .retire => self.videoPark(output),
+                        .quit => self.videoTeardown(output),
+                    }
                     self.curtain_anim.phase = .fade_from_black;
                     self.curtain_anim.start_us = now_us;
                     // Re-enable overlay_tree so the peeks fade back in with
@@ -3283,6 +3408,7 @@ pub const Server = struct {
                     self.curtainDestroy();
                     self.video_fullscreen = false;
                     self.video_fullscreen_output = null;
+                    self.video_exit_mode = .quit;
                     self.curtain_anim.phase = .idle;
                     self.requestLayout();
                     std.log.info("KidulWM: fullscreen exited", .{});
@@ -3387,6 +3513,7 @@ pub const Server = struct {
     /// touched — it never moved. Clear the now-playing mirror (music close
     /// follows the same verb on its own path).
     fn videoTeardown(self: *Server, output: *Output) void {
+        self.video_parked = false;
         if (output.video_kplay_client) |*kc| {
             kc.unparent() catch {};
             kc.close() catch {};
@@ -3535,7 +3662,7 @@ pub const Server = struct {
                 // (XF86HomePage / Mod4+Q close_focused).
                 if (self.video_fullscreen) {
                     // fullscreen -> card (RETIRE, card persists — fullscreen.md §3).
-                    self.videoFullscreenExit();
+                    self.retireVideoOnFocus();
                 } else if (widget.subcategory_open) {
                     widget.closeSubcategory();
                     dirty = true;
@@ -3785,9 +3912,9 @@ pub const Server = struct {
     pub fn focusNext(self: *Server) void {
         // fullscreen.md LAW: fullscreen is a MODE, not a deck position. Any
         // deck-navigation input exits it — retire the playing video to its
-        // card FIRST (fade out + teardown, card persists), then move. Never
-        // navigate with the video still up.
-        if (self.video_fullscreen) self.videoFullscreenExit();
+        // card FIRST, then move. Never navigate with the video still up.
+        // app-node.md §1/§5: retire (pause + park) only on the OWNER output.
+        self.retireVideoOnFocus();
         const deck = self.currentDeck();
         if (deck.slides.items.len == 0) return;
         deck.focusNext();
@@ -3811,7 +3938,8 @@ pub const Server = struct {
     pub fn focusPrev(self: *Server) void {
         // fullscreen.md LAW: navigation exits fullscreen — retire the video
         // to its card first, then move (mirror of focusNext).
-        if (self.video_fullscreen) self.videoFullscreenExit();
+        // app-node.md §1/§5: retire only on the video's own stage.
+        self.retireVideoOnFocus();
         const deck = self.currentDeck();
         if (deck.slides.items.len == 0) return;
         deck.focusPrev();
