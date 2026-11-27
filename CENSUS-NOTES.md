@@ -1,5 +1,29 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
+# SESSION 2026-11-27 18:05 (bobdotrix) — THE COLUMNS: THE DECK LOSES ITS ENDLESSNESS.
+#   Barticus's new thought (the Q that follows from the bar-as-index): how do new slides work, and what
+#   about MULTIPLES of one app (many ktty, many browsers)? Model drafted, NOT locked:
+#     THE ROW = one row of COLUMNS per screen; A COLUMN = one open app INSTANCE; THE BAR = the row's index
+#     (always shows the whole row = no blind walking); DOWN = drop in; SIDEWAYS = walk columns (today's
+#     motion, one axis, no more rows); UP = AppHome → UserHome.
+#   Rules proposed: R1 NO HIDDEN APP EVER (if a column cannot be shown it cannot exist — retires minimise);
+#   R2 one column per instance GROUPED by app (Browser · Browser+1 · Media); R3 COLD COLUMNS (a still card,
+#   no process; walking past is free, dropping in spawns, cold card holds until first frame = curtain);
+#   R4 MOVING NEVER CLOSES, so per-app state survives BY CONSTRUCTION (his "same page you left" Q answers
+#   itself); R5 bar = ONE PILL PER APP + a small count, instances walked sideways — his Browser+1/+N becomes
+#   the on-demand pop-up, not permanent pills (permanent +N breaks the CFC bar at 5-6); R6 quit closes the
+#   column and lands on the LEFT SIBLING else UserHome, the pill goes cold ("put away"); R7 columns are PER
+#   SCREEN (screens.md, no migration); R8 an app declares whether it allows instances (kmedia: no);
+#   R9 the remote never sees columns (kidul-flow.md stands).
+#   GRANNY CONTRACT: along the top, drop in, up to leave, nothing opens behind her back, nothing disappears
+#   on its own, nothing she cannot see exists, her work is where she left it. She never hears the words
+#   "deck", "column", "flow" or "instance".
+#   CODE COST (bobdotrix's read): not messy and it DELETES a bug class — insert/group/quit-landing small,
+#   bar counts small-medium, cold columns medium, per-app instance bit small, layout/geometry/chrome/
+#   fullscreen/seats untouched. The risk is undecided RULES, not volume — hence D1-D5.
+#   OPEN (Barticus): D1 bar shape, D2 cold-column walk vs auto-open, D3 quit landing, D4 per-screen columns,
+#   D5 no-hidden-apps fence incl. retiring minimise. Memo: docs/design/columns.draft.md. NO CODE.
+#
 # SESSION 2026-11-27 17:45 (bobdotrix) — SEAT TABLE LOCKED; THE FORK IS CODE DRIFT, NOT A FORK.
 #   Barticus ruled the pipes: one Boss holds the truth and hands it to the LATEST REQUEST; the loser
 #   PAUSES and may ask again. Vocabulary he accepted: SEAT = screen + sound (a movie, exclusive);
