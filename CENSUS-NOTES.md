@@ -1,5 +1,38 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
+# SESSION 2026-11-27 17:45 (bobdotrix) — SEAT TABLE LOCKED; THE FORK IS CODE DRIFT, NOT A FORK.
+#   Barticus ruled the pipes: one Boss holds the truth and hands it to the LATEST REQUEST; the loser
+#   PAUSES and may ask again. Vocabulary he accepted: SEAT = screen + sound (a movie, exclusive);
+#   EAR = sound only, background (music); NOTHING = a silent app holds neither (opening ktty can never
+#   touch a movie — that is tonight's fix, now it has a name). Five decisions, all "spot on":
+#     (1) latest = latest USER-INITIATED (a press) — an app's own idea (autoplay/ad/jingle) can never
+#         steal the pipes from the user's press; (2) SEAT is a PAIR (screen+sound), EAR is single;
+#     (3) a SHORT blink DIPS the gain (chime), a LONG take PAUSES — a chime must never pause the movie,
+#         and ksound's own cues never request the table at all; (4) a holder holds only while USING it
+#         (no "just in case" hold — MEGA ROACH fence); (5) the holder owns the remote's transport keys.
+#   FROZEN: docs/law/seat-table.md — plus the four-verb fence (the WM's whole pipe surface is
+#   request/grant/revoke/release; a volume or a route in that protocol is the roach), three truths
+#   (WM=table, ksound=pipe, kplayd=position), epoch leases so a reseat never leaves a corked pipe, and
+#   "a foreign app that ignores the revoke gets corked+blanked, never killed".
+#   MUSIC HANDS THE SCREEN BACK (his ruling): a song is an EAR request; the library slides back into the
+#   deck (never vanishing, never an empty screen) and focus lands on UserHome/pills so he works with music
+#   behind him. Today's code dismisses the library to whichever slide OPENED it (server.zig mediaSlideKey
+#   space/Return → mediaSlideToggle) — not to UserHome. That is the one-line change, docketed.
+#   GROUNDED FACTS (checked, not assumed): ksound already has corkNode/corkStream/setStreamVolume/
+#   setStreamMute + enforcer/floor/ladder/chime — the cork mechanism exists; NO focus/grant/revoke notion
+#   exists anywhere. keybinds.zig parses XF86AudioPlay/Pause/Stop/Next/Prev but binds them to NOTHING.
+#   XF86HomePage is bound to NOTHING. Mod4+Q and Ctrl+Q both → close_focused (one verb).
+#   CODE PARKED ON PURPOSE: the table sits on the park/resume path, unproven until the boot. Sand castle rule.
+#   THE FORK HE FELT (KSD/SD vs KidulFlow) IS NOT A FORK: docs/law/kidul-flow.md LOCKED 2026-11-14 already
+#   says "the deck is keyboard/mouse only. The remote never walks the deck — it uses the flow (home+dive)",
+#   and retired the peeks in favour of navDots. What exists is CODE DRIFT: the deck still behaves like the
+#   October strip, XF86HomePage is decorative, peeks are still drawn. AND ONE REAL CONTRADICTION between two
+#   locked laws: back-home.md (2026-10-13) says HOME and QUIT are "the same verb"; kidul-flow.md
+#   (2026-11-14, later) splits them — TL HOME → UserHome, TR QUIT → KidulHome. Later law wins; the
+#   amendment was never written. Memo: docs/design/deck-vs-flow.draft.md — one model, two lenses (motion
+#   stays KSD: slides move left, left peek = "the way back"; destination obeys the tree: home in ONE press).
+#   NO CODE on the deck until his Q1-Q4.
+#
 # SESSION 2026-11-27 17:26 (bobdotrix) — APP-NODE LAW: SCREENS SOVEREIGN, APPS ARE NODES, MEDIA PAUSES.
 #   Barticus ruled (his words in docs/law/app-node.md): anything on another screen must have ZERO impact
 #   here; all state/pipes per screen, never a generalised pool; on the SAME screen video moves left like a
