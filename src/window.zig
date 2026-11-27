@@ -627,6 +627,7 @@ pub const Window = struct {
     /// ── teardown audit helpers (2026-11-27) ──
     ///
     /// Count listeners linked on a signal without logging (cheap baseline probe).
+    /// Create-time only — safe there, because nothing is emitting.
     fn signalCount(comptime T: type, sig: *wl.Signal(T)) usize {
         const head: *wl.list.Link = &sig.listener_list.link;
         var n: usize = 0;
@@ -640,84 +641,26 @@ pub const Window = struct {
         return n;
     }
 
-    /// Audit one toplevel signal's listener list. Returns the number of
-    /// listeners still linked. Logs every entry with its address and whether it
-    /// is the one this Window owns, so a leak has a name instead of an abort.
-    fn auditSignal(comptime T: type, name: []const u8, sig: *wl.Signal(T), ours: ?*wl.Listener(T)) usize {
-        const head: *wl.list.Link = &sig.listener_list.link;
-        var n: usize = 0;
-        var guard: usize = 0;
-        var cur: ?*wl.list.Link = head.next;
-        while (cur) |node| {
-            if (node == head) break;
-            guard += 1;
-            if (guard > 16) {
-                std.log.err("KidulWM: AUDIT {s}: walk guard tripped (>16) — list corrupt", .{name});
-                break;
-            }
-            const l: *wl.Listener(T) = @fieldParentPtr("link", node);
-            const is_ours = if (ours) |o| (l == o) else false;
-            std.log.err("KidulWM: AUDIT {s}: entry #{d} addr={*} ours={} notify={*}", .{ name, n, l, is_ours, l.notify });
-            n += 1;
-            cur = node.next;
-        }
-        if (n > 0) std.log.err("KidulWM: AUDIT {s}: {d} listener(s) STILL LINKED at teardown", .{ name, n });
-        return n;
-    }
-
-    /// Last-resort unlink: walk the list and detach every node, bounded.
-    /// Only used when a residue would otherwise hit wlroots'
-    /// destroy_xdg_toplevel assert and SIGABRT the whole compositor.
-    fn scrubSignal(comptime T: type, name: []const u8, sig: *wl.Signal(T)) void {
-        const head: *wl.list.Link = &sig.listener_list.link;
-        var guard: usize = 0;
-        while (guard < 16) : (guard += 1) {
-            const first = head.next orelse return;
-            if (first == head) return;
-            const l: *wl.Listener(T) = @fieldParentPtr("link", first);
-            std.log.err("KidulWM: SCRUB {s}: unlinking leftover listener addr={*} notify={*}", .{ name, l, l.notify });
-            first.remove();
-        }
-    }
-
-    /// TEARDOWN AUDIT (2026-11-27). wlroots' destroy_xdg_toplevel asserts every
-    /// toplevel signal list is empty once events.destroy has been emitted; a
-    /// residue there SIGABRTs the entire compositor (seen 6x on KSD, kidulwm
-    /// 31fabfb, always the first window of the session). detachListeners DOES
-    /// remove our listeners, so a residue means something else is linked — this
-    /// names it (address + notify fn) before the assert can fire, then unlinks
-    /// it so one bad teardown cannot take the desktop down. Every residue is
-    /// logged at err level: it is a bug report, not routine noise.
-    fn auditToplevelTeardown(window: *Window) usize {
-        const t = window.toplevel;
-        var total: usize = 0;
-        total += auditSignal(void, "destroy", &t.events.destroy, &window.toplevel_destroy);
-        total += auditSignal(void, "request_maximize", &t.events.request_maximize, null);
-        total += auditSignal(void, "request_fullscreen", &t.events.request_fullscreen, &window.request_fullscreen);
-        total += auditSignal(void, "request_minimize", &t.events.request_minimize, null);
-        total += auditSignal(void, "set_parent", &t.events.set_parent, null);
-        total += auditSignal(void, "set_title", &t.events.set_title, &window.set_title);
-        total += auditSignal(void, "set_app_id", &t.events.set_app_id, &window.set_app_id);
-        if (total > 0) {
-            std.log.err("KidulWM: teardown id={d}: {d} residual toplevel listener(s) — scrubbing to survive the wlroots assert", .{ window.id, total });
-            scrubSignal(void, "destroy", &t.events.destroy);
-            scrubSignal(void, "request_maximize", &t.events.request_maximize);
-            scrubSignal(void, "request_fullscreen", &t.events.request_fullscreen);
-            scrubSignal(void, "request_minimize", &t.events.request_minimize);
-            scrubSignal(void, "set_parent", &t.events.set_parent);
-            scrubSignal(void, "set_title", &t.events.set_title);
-            scrubSignal(void, "set_app_id", &t.events.set_app_id);
-        }
-        return total;
-    }
-
-    /// Detach every listener this Window attached, then audit the toplevel's
-    /// signal lists (see auditToplevelTeardown). Must run inside the
-    /// toplevel.events.destroy listener — wlroots asserts emptiness after it.
+    /// TEARDOWN (2026-11-27, CORRECTED). Two earlier assumptions were wrong and
+    /// together they were fatal on every window close:
+    ///
+    /// 1. "A listener left on toplevel.events.destroy is a leak." FALSE. This
+    ///    runs from INSIDE that signal's emission, so the list still holds every
+    ///    listener that has not been called yet — wlroots' scene surface and the
+    ///    xdg-decoration object both listen there and both unlink themselves
+    ///    when their own notify runs. Seeing 2 entries here is the normal
+    ///    ordering, not a residue.
+    /// 2. "Unlink them to survive the wlroots assert." FALSE and lethal.
+    ///    libwayland >= 1.23 wl_signal_emit_mutable() MOVES the listeners onto a
+    ///    stack-local list and iterates that; unlinking a not-yet-called node
+    ///    poisons the emit's own cursor and the next iteration dies at
+    ///    "Segmentation fault at address 0x8" inside libwayland-server.
+    ///    Verified: with the scrub, ANY window close SIGSEGVs; without it the
+    ///    same teardown completes and the compositor keeps rendering.
+    ///
+    /// So: detach only what we attached, and verify only OUR OWN state. Never
+    /// walk or mutate a foreign/global signal list from inside its emission.
     fn detachListeners(window: *Window) void {
-        const st = window.set_title.link.prev != null;
-        const sa = window.set_app_id.link.prev != null;
-        const srf = window.request_fullscreen.link.prev != null;
         const sl = window.toplevel;
         if (window.set_title.link.prev != null) window.set_title.link.remove();
         if (window.set_app_id.link.prev != null) window.set_app_id.link.remove();
@@ -727,8 +670,12 @@ pub const Window = struct {
         if (window.commit.link.prev != null) window.commit.link.remove();
         if (window.destroy.link.prev != null) window.destroy.link.remove();
         if (window.toplevel_destroy.link.prev != null) window.toplevel_destroy.link.remove();
-        std.log.info("KidulWM: detachListeners id={d} set_title_attached={} app_id_attached={} rf_attached={} toplevel={*}", .{ window.id, st, sa, srf, sl });
-        _ = auditToplevelTeardown(window);
+        // Self-check only: our own listener MUST be unlinked before wlroots
+        // asserts. Anything else still linked on the signal belongs to another
+        // component and will unlink on its own notify — not our business.
+        if (window.toplevel_destroy.link.prev != null) {
+            std.log.err("KidulWM: teardown id={d}: OUR toplevel_destroy listener still linked (toplevel={*})", .{ window.id, sl });
+        }
     }
 
     /// wlroots 0.20 teardown order on client disconnect:
