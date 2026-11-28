@@ -8,7 +8,12 @@
 #      above = go >>> if not = don't go" — SlideDeck.removeWindow lands on the UserHome when one sits above,
 #      decks unchanged. kidulwm on the drive = 30586a65 (was c0f22509, archived). THE SAME UP, APP SIDE: at an
 #      app's very top spot Up is QUIT — browser done (address bar = top spot, drive sha 122689fa), so the two
-#      halves now meet: app quits, compositor lands on the pillsBar.
+#      halves now meet: app quits, compositor lands on the pillsBar. THE DECLARATION IS BUILT (9d3aa24b /
+#      9eac7fc0): the app sends {"at_home":{app_id,value}} over kidulwm-control.sock (lazy, only on change, once
+#      per event-loop turn), the compositor matches by app_id and turns Up at a declared top into the flow leave.
+#      PROVEN HEADLESS on the host: the real socket answered {"ok":false,"message":"no window with that app_id"}
+#      and logged "at_home com.kidulworks.browser <- true (0 window(s))" — the verb dispatches. The browser's
+#      interim Up->quit handler is GONE (one source of truth, law §5). His no-warm-leave ruling: law §7.
 # DOCKET: from ~/dev/DOCKETS.draft.md 'next' line — never guess it. If that line and this card
 #            disagree, the CARD wins and you fix the DOCKETS line in the same breath.
 # LANE: BUILD on the host under /home/dad/dev; RUN on the KSD drive (/mnt/ksd, LABEL=KSD-root) or the VM.

@@ -728,6 +728,25 @@ pub const Server = struct {
         switch (req) {
             .quit => self.requestQuit(),
             .get_layout => return self.getLayoutResponse(),
+            .at_home => |p| {
+                // FLOW LEAVE (docs/law/flow-leave.md): the app declares where it is,
+                // the composer owns the verb. Matched by app_id — never "whoever is
+                // focused" — so an unfocused app updating its own state cannot move
+                // someone else's bit.
+                var n: usize = 0;
+                var it = self.windows.iterator(.forward);
+                while (it.next()) |win| {
+                    const raw = win.toplevel.app_id orelse continue;
+                    if (!std.mem.eql(u8, std.mem.sliceTo(raw, 0), p.app_id)) continue;
+                    win.at_home = p.value;
+                    n += 1;
+                }
+                std.log.info("KidulWM: at_home {s} <- {s} ({d} window(s))", .{
+                    p.app_id, if (p.value) "true" else "false", n,
+                });
+                if (n == 0) return .{ .ok = false, .message = "no window with that app_id" };
+                return .{ .ok = true };
+            },
             .set_focus => |p| {
                 self.focusWindowByIndex(p.window_id);
                 return .{ .ok = true };
@@ -876,6 +895,11 @@ pub const Server = struct {
         switch (req) {
             .ping => return .{ .ok = true, .message = "pong" },
             .get_layout => return self.getLayoutResponse(),
+            .at_home => |p| {
+                // One implementation only: the state path delegates to
+                // handleRequest so the verb cannot fork (flow-leave.md).
+                return self.handleRequest(.{ .at_home = p });
+            },
             .set_gap => |p| {
                 self.state.gap = p.gap;
             },
@@ -5273,6 +5297,23 @@ pub const Server = struct {
     }
 
     /// Resolve the copying app's app_id from the focused surface (v0.4): the
+    /// FLOW LEAVE (docs/law/flow-leave.md; Barticus 2026-11-29: "nothing warm that
+    /// could become hidden — back up to the bar = quit — clean cuts and hard
+    /// stops"). Up at an app's DECLARED TOP SPOT is the system's verb, not the
+    /// app's: the column CLOSES — never parked, never left warm — and the landing
+    /// is the deck's own rule (SlideDeck.removeWindow: a UserHome above takes
+    /// focus; a deck keeps back-home.md's neighbour). Returns false when the app
+    /// has not declared its top, and then the key belongs to the app.
+    pub fn flowClaimUp(self: *Server) bool {
+        const win = self.focused_window orelse return false;
+        if (!win.at_home) return false;
+        win.at_home = false;
+        std.log.info("KidulWM: flow leave — Up at the top of {s}", .{self.focusedAppId()});
+        win.toplevel.sendClose();
+        return true;
+    }
+
+    /// The app_id of the focused surface's window. The relay to klipd assumes the
     /// client that just set a selection is ~always the focused window.
     /// zig-wlroots doesn't expose wlr_data_source.resource, so the source's
     /// client isn't reachable from the event — the focused surface is the route.

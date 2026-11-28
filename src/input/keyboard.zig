@@ -310,6 +310,11 @@ const KeyboardDevice = struct {
                 return;
             }
         }
+        // FLOW LEAVE (docs/law/flow-leave.md): the app declared its top spot, so
+        // Up here is the system's verb, not the app's. Clean cut — the column
+        // closes and the deck lands on the UserHome when one sits above
+        // (columns.md R6), otherwise back-home.md's neighbour stands.
+        if (sym == xkb.Keysym.Up and server.flowClaimUp()) return;
         server.seat.keyboardNotifyKey(event.time_msec, event.keycode, event.state);
     }
 

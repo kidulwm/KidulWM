@@ -61,6 +61,15 @@ pub const Window = struct {
     /// layout (Server.placeKplayWindow).
     is_kplay: bool = false,
 
+    /// FLOW LEAVE (docs/law/flow-leave.md, Barticus 2026-11-29). The app's own
+    /// declaration that it is at its TOP SPOT (its AppHome) — the place above
+    /// which there is nothing. Default false: an app that never declares keeps
+    /// every key it had, including Up. Only the SYSTEM acts on it: Up at a
+    /// declared top is the flow leave, and the column CLOSES ("nothing warm that
+    /// could become hidden — back up to the bar = quit — clean cuts and hard
+    /// stops").
+    at_home: bool = false,
+
     animation: animation.WindowAnimation,
 
     chrome_tree: ?*wlr.SceneTree,

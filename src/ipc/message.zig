@@ -29,6 +29,7 @@ pub const RequestTag = enum {
     arrange_outputs,
     kadence,
     kfiles_navigate,
+    at_home,
     get_windows,
     debug_status,
     scene_dump,
@@ -93,6 +94,13 @@ pub const Request = union(RequestTag) {
     },
     kfiles_navigate: struct {
         path: []const u8,
+    },
+    /// FLOW LEAVE (docs/law/flow-leave.md): the app declares its own TOP SPOT.
+    /// A STATE, not an action — the app never spells "quit"; the compositor owns
+    /// the verb. Matched by app_id, so an unfocused app can only move its own bit.
+    at_home: struct {
+        app_id: []const u8,
+        value: bool,
     },
     get_windows: void,
     debug_status: void,

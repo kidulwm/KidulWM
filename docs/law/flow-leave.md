@@ -68,7 +68,17 @@ the default is safe, so apps are not obliged to participate to keep working.
   left, focus goes UP to it and the pills bar re-renders (the column goes cold). A deck with
   no UserHome above keeps back-home.md unchanged — the neighbour is revealed.
 
-## 7. Not in scope
+## 7. Clean cuts and hard stops — no warm leaves
+
+  "nothing warm that could become hidden >>>>> back up to the bar = quit >>> otherwise we will
+   creat orphans if i am correct ???  clean cuts and hard stops"  — Barticus, 2026-11-29
+
+  Leaving the flow CLOSES the column. It is never parked, never left warm, never kept "just in
+  case": a warm slide that is no longer on screen is an orphan with a hidden cost, and an
+  orphan is worse than a cold start. Quit means quit. If a peek should one day stay warm, that
+  is a different verb (park), named and designed as such — never a side effect of Up.
+
+## 8. Not in scope
 
   Scroll position inside a page. WebKit owns that offset and the compositor never sees it; a
   page scrolled to its very top is CONTENT, not a top position. Esc/Back returns to the
