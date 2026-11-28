@@ -20,7 +20,8 @@ sessions with session_search). Live state lives in the ledger, not here.
     81d8eba  THE DOOR — Down on the AI pill in usersHome spawns `ktty -e hermes`.
              Until this the pill was decoration: the only route to Bob was to
              already own a terminal. Keypress UNTESTED (input is not provable
-             headlessly).
+             headlessly). SUPERSEDED 2026-11-28 22:45: the door is plain ktty;
+             hermes was removed from the drive (CENSUS 22:20-22:50).
     1d4cb9f  eyes.zig vendored from kbrain (gold almonds), strip harness added.
     3a21572  THE GAZE — Activity = attend|listen|read|think|speak read as the
              attend/listen split; `read` follows the printed text (text_x 0..1),
@@ -31,9 +32,13 @@ sessions with session_search). Live state lives in the ledger, not here.
              100ms self-extinguishing timer with a monotonic-DERIVED phase.
 
   S0 ON THE DRIVE (earlier today): /usr/bin 10 -> 368 entries ("less is best"
-  prune applied). ktty on the drive is the cursor-breath build. S1 (reach Bob:
-  python + hermes on /dev/sda1, bind-mounted) is the NEXT DRIVE CUT and is not
-  started — the plan is written in the census.
+  prune applied). ktty on the drive is the cursor-breath build.
+  S1 IS RETIRED UNBUILT (2026-11-28, Barticus): "reach Bob" by putting python +
+  hermes on sda1 and bind-mounting it onto the drive was the plan, and the plan
+  was wrong — a TV is not a computer that holds someone's brain. The agent stays
+  on the workstation; the door is a plain ktty that ssh's back to it. The bind
+  mount was removed from kboot's source and the rebuilt binary deployed. Never
+  re-add a brain store to this drive without a law change.
 
 ## NEXT — the relog test (Barticus boots, I read)
 
@@ -50,7 +55,7 @@ sessions with session_search). Live state lives in the ledger, not here.
     2. Library focused -> cell follows the focus, eyes GONE — no orphaned face.
     3. bar closed / other slide -> FRAMETRACE ft_eyes FROZEN, `top` flat. If the
        tick costs anything when idle it is lying and the fix is in eyeTick.
-    4. Down on AI -> ktty opens with hermes.
+    4. Down on AI -> plain ktty opens a shell (no hermes on this drive, by law).
 
   Then: docs/law/assistant-eyes.md so #55 (overlay Bob) inherits a law, not an
   opinion. Barticus's destination for the face is ABOVE the bar; today it sits in

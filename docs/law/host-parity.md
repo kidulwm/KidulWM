@@ -31,6 +31,14 @@ Therefore, three rules:
    while the same constant plays clean on the host. Change the environment, or
    prove the host wrong first — in that order.
 
+## Read with scope.md (added 2026-11-28, same night the host session died)
+
+"THE EXPERIMENT ALREADY RUN" GRANTS OBSERVATION, NEVER OCCUPATION. This host is the
+reference to READ — /sys, /run/udev, logs, and the user-space apps that already work
+here. A KSD organ is built on the host and executed on the KSD drive or the VM; seating
+one here is forbidden (scope.md L2). Parity is measured by reading this machine, not by
+running our daemon on it — that is the exact inch that killed a session at 20:46:45.
+
 ## THE TARGET (Barticus, 2026-11-27, later the same afternoon)
 
   "this kogan is NEVER going to be perfect as the refresh rates are not good.
@@ -62,8 +70,13 @@ Hence, and this overrides every earlier note that treated the dev TV as a target
   SESSION BUS         dbus-broker.service                  NOTHING — no dbus-daemon/dbus-broker in    MISSING
                       unix:path=/run/user/1000/bus         the image (libdbus-1.so.3 present, daemon
                                                           absent)
-  DEVICE EVENTS       systemd-udevd + /usr/lib/udev        NOTHING — no udevd, no /usr/lib/udev       MISSING
-                      add/change/remove -> wp devices      (libudev.so.1 present)                     (workaround)
+  DEVICE EVENTS       systemd-udevd + /usr/lib/udev        RIG PRESENT, NOT PARITY: systemd-udevd 262   RIG
+                      add/change/remove -> wp devices      + libsystemd-shared + udevadm + 149 rules  (systemd binary
+                                                          deployed 2026-11-27 13:36 (3afafaa) and      in the image)
+                                                          seated as bill act `kudev` (first body act).
+                                                          This puts a SYSTEMD-PROJECT BINARY in the
+                                                          image and running on KSD — a premise breach,
+                                                          not a parity win. Exit = docket 62 (kdevd).
   default sink        wireplumber ranks by udev, moves the 10-ksd-alsa.conf enumerates sinks           WORKAROUND
                       default when a device appears        statically; the default is whatever analog-
                                                           stereo is; the TV's hdmi-stereo node appears

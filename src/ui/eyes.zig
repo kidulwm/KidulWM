@@ -10,8 +10,13 @@
 // own cairo namespace, so this file has ZERO cross-repo coupling and one copy per
 // app. The constants below are NOT ours to improve — they match kbrain to the
 // pixel so the two faces agree until docket #55 (overlay Bob) replaces one with
-// the other. That duplication is scheduled death, not drift: record the hand-off
-// in docs/law/assistant-eyes.md when the overlay lands.
+// the other.
+//
+// FIRST DELIBERATE DIVERGENCE (2026-11-28, Barticus): EYE_SHRINK (the pair 10%
+// smaller) and the NOSE. kbrain's copy still has neither, so the two faces now
+// differ on purpose until docket #55 unifies them — record the hand-off in
+// docs/law/assistant-eyes.md when the overlay lands. Do not "resync" this file
+// to kbrain and quietly delete the nose.
 
 const std = @import("std");
 
@@ -60,6 +65,23 @@ pub const READ_GAZE_DOWN: f64 = 3.5;
 pub const EYE_W: f64 = 90.0;
 pub const EYE_H: f64 = 52.0;
 pub const PUPIL_R: f64 = 12.0;
+
+/// THE FACE IS A LITTLE SMALLER (Barticus, 2026-11-28: "make the eyes a little
+/// smaller than they are now, ATM they are a little too big"). The pair was
+/// drawing into its whole fit box and read as too big in the band. 0.90 draws the
+/// same face 10% inside the box — PAIR_W/PAIR_H stay the LAYOUT footprint (the
+/// fit's guard), so the reserved space and the clipping bound are unchanged, and
+/// the constants above keep their pupil-inside-lid meaning.
+pub const EYE_SHRINK: f64 = 0.90;
+
+/// THE NOSE ("where is your nose???" — Barticus, 2026-11-28). One soft stroke
+/// under the midline between the eyes, same gold at lower alpha so it reads as
+/// secondary: a nose is drawn, not stared with. Unscaled px, multiplied by
+/// EYE_SHRINK*scale like everything else. It does not blink.
+pub const NOSE_RISE: f64 = 4.5;
+pub const NOSE_DROP: f64 = 15.0;
+pub const NOSE_HOOK: f64 = 7.0;
+pub const NOSE_ALPHA: f64 = 0.62;
 /// Where the gaze goes while thinking: up and away, but inside a squinted lid.
 pub const THINK_GAZE_X: f64 = -10.0;
 pub const THINK_GAZE_Y: f64 = -2.0;
@@ -152,9 +174,12 @@ pub fn drawEyes(
     const p = poseWith(phase, activity, text_x, typing);
     const open_f = p.open;
 
-    const eye_sep: f64 = 105.0 * scale;
-    const eye_w: f64 = 90.0 * scale;
-    const eye_h: f64 = 52.0 * scale * open_f;
+    // EYE_SHRINK rides on the DRAW scale, never on the constants: the fit divides
+    // by PAIR_W/PAIR_H, so shrinking the constants would draw the face BIGGER.
+    const s: f64 = EYE_SHRINK * scale;
+    const eye_sep: f64 = 105.0 * s;
+    const eye_w: f64 = 90.0 * s;
+    const eye_h: f64 = 52.0 * s * open_f;
 
     var side_i: usize = 0;
     while (side_i < 2) : (side_i += 1) {
@@ -167,7 +192,7 @@ pub fn drawEyes(
         c.cairo_scale(cr, 1.0, @max(0.08, open_f));
         c.cairo_translate(cr, -ex, -cy);
         c.cairo_set_source_rgba(cr, gold[0], gold[1], gold[2], 0.85);
-        c.cairo_set_line_width(cr, 2.0 * scale);
+        c.cairo_set_line_width(cr, 2.0 * s);
         c.cairo_new_path(cr);
         c.cairo_move_to(cr, ex - eye_w * 0.5, cy);
         c.cairo_curve_to(cr, ex - eye_w * 0.25, cy - eye_h, ex + eye_w * 0.25, cy - eye_h, ex + eye_w * 0.5, cy);
@@ -180,11 +205,24 @@ pub fn drawEyes(
         // would push the pupil 52.8px out of a lid that only allows 33.
         if (open_f > 0.3) {
             c.cairo_new_path(cr);
-            c.cairo_arc(cr, ex + p.gaze_x * scale, cy + p.gaze_y * scale, 12.0 * scale, 0, 2.0 * std.math.pi);
+            c.cairo_arc(cr, ex + p.gaze_x * s, cy + p.gaze_y * s, 12.0 * s, 0, 2.0 * std.math.pi);
             c.cairo_set_source_rgba(cr, gold[0], gold[1], gold[2], 0.85 * open_f);
             c.cairo_fill(cr);
         }
     }
+
+    // THE NOSE — one stroke in the gap between the eyes, under the midline, bowing
+    // very slightly right before the hook left. Drawn outside the per-eye squash so
+    // a blink cannot flatten it: a nose does not blink. Dimmer than the lids on
+    // purpose, so the eyes still lead the face.
+    c.cairo_save(cr);
+    c.cairo_set_source_rgba(cr, gold[0], gold[1], gold[2], NOSE_ALPHA);
+    c.cairo_set_line_width(cr, 2.0 * s);
+    c.cairo_new_path(cr);
+    c.cairo_move_to(cr, cx + 1.5 * s, cy + NOSE_RISE * s);
+    c.cairo_curve_to(cr, cx + 2.5 * s, cy + 9.0 * s, cx - 2.0 * s, cy + NOSE_DROP * s, cx - NOSE_HOOK * s, cy + NOSE_DROP * s);
+    c.cairo_stroke(cr);
+    c.cairo_restore(cr);
 }
 
 /// House cairo gold — #948e7b, the same value as PILL_GOLD in users_bar.zig and

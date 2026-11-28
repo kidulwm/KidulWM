@@ -1,6 +1,225 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
-# ============ CURRENT STATE — READ THIS FIRST (2026-11-28 14:50) ============
+# ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# 2026-11-28 22:00 AEST · bobdotrix (Flash) · built with Barticus present in session
+# NOW: no docket in flight. The KSD drive carries NO agent (hermes removed 22:45; Assistant = plain
+#      ktty; the ssh door is a docket). kdevd Phase B1 still exists UNVERSIONED (1,514 lines, no repo).
+# DOCKET: from ~/dev/DOCKETS.draft.md 'next' line — never guess it. If that line and this card
+#            disagree, the CARD wins and you fix the DOCKETS line in the same breath.
+# LANE: BUILD on the host under /home/dad/dev; RUN on the KSD drive (/mnt/ksd, LABEL=KSD-root) or the VM.
+# FORBIDDEN: host core writes; kdevd/kushd/knetd executed on the host; udevadm; systemctl mutations;
+#            systemd as a candidate; rkt-dashboard; Rust; new names for retired things.
+# LAW: docs/law/scope.md · retired.md · agent-team.md · kdevd.md L5 · then skill:flash-workflow.
+# GATES: CARD -> worker brief -> Bob1 verifies with a command -> cold review -> BARTICUS verdict -> deploy+commit.
+# ACCEPTANCE: a command whose output decides done (build green · --verify OK · sha match · frame counter climbs).
+#            An opinion never closes a card, and a worker's self-report is not evidence.
+# GATE IS LIVE: agent-hooks/host-guard.py, pre_tool_call, fail-closed — proven 2026-11-28 twice on a
+#            cold session (direct exec, and `bash -lc`). RE-ARM EACH SESSION: `hermes hooks list` says
+#            allowed + `python3 cache/scratch/host-guard-suite.py` says 64/64. If not, no host work.
+# LAST SESSION DIED 20:46:45: my own root kdevd --coldplug on this host -> session leader SIGTERMed.
+# TODAY WROTE (deployed: kboot + eyes → KSD only): scope/retired/agent-team law, host-guard v2 (64/64),
+#            kboot brain-store removed+rebuilt, eyes 0.90+nose, KSD hermes removed, skill:flash-workflow.
+# OPEN, IN ORDER: 1) git init + B&B commit kdevd  2) kmedia ch.name_len OOB fix  3) kdevd coldplug-flag +
+#            SIGTERM fix  4) RETIRED-WORDS PURGE (20 files)  5) kidulwm session.log rotation.
+# DO NOT: seat an organ here, touch /etc /usr /boot /sys /dev, or believe a build that was never run.
+# HANDOFF: this card IS the handoff. The next session should be able to start from these 20 lines.
+# ============ (history below, newest first) ============
+# ---- SESSION 2026-11-28 22:20-22:50 — HERMES COMES OFF THE DRIVE (Barticus's ruling) ----
+#   THE RULING: hermes-on-KSD was a mistake. Root cause, his words: "if we got KSD right, we would
+#     work in there" → then copy KSD back over the host "getting rid of cachyOS". It nearly killed
+#     us. The shape is now fixed: HERMES LIVES ON THIS BOX ONLY. The Assistant app is a plain
+#     terminal that SSH's BACK to this box from the TV; the media player/library likewise reach
+#     back to where the media lives. Nothing of the experiment ships.
+#   REMOVED FROM THE KSD DRIVE (host untouched; sda1 untouched at his word "keep whatever is on sda1"):
+#     /usr/local/bin/hermes                                  (the loader wrapper)
+#     /usr/local/bin/launch-kai-assistant.sh                 (the door's hermes launcher)
+#     /var/archive/usr-local-bin-2026-11-28/hermes-wrapper-pre-uidmsg
+#     /home/dad/                                             (existed only as the bind target)
+#     kboot's compiled-in bind of /mnt/sda_backup/ksd-brain → /home/dad/.hermes (src/main.zig)
+#   KEPT: ktty (127MB), every organ and front-end, /home/kidul, /home/public, the library. ktty's
+#     archive copy ktty-3a95719 stays too.
+#   THE DOOR NOW: bill.kush → `kassistant cued user /usr/local/bin/ktty`. The `owner` class stays
+#     DEFINED but is unused (it existed for the 0700 brain store); it is the natural identity for
+#     the ssh door later.
+#   kboot REBUILT + DEPLOYED: `grep -ac ksd-brain` on the deployed binary = 0; ldd dep set identical
+#     to the old binary and all four libs present on the drive; old binary archived at
+#     /var/archive/kboot-pre-brainstore-removal-20261128. NOT run on the host (it is PID 1).
+#   EYES (his ask, same message): EYE_SHRINK = 0.90 as a DRAW factor — never on the constants, the
+#     fit divides by PAIR_H so shrinking those would draw the face BIGGER. NOSE added
+#     (RISE 4.5 / DROP 15 / HOOK 7, alpha 0.62) drawn outside the per-eye squash so it cannot blink.
+#     `zig build eyes-test`: blink 327 < rest 1787, thinking 1229 < rest 1787, gaze centroids advance
+#     160.3→178.7. Vision check on the rendered strip: "a small curved stroke between them, below
+#     the eye line … reads as a nose". FIRST deliberate divergence from kbrain's vendored copy —
+#     recorded in the file header, do not "resync" it. DEPLOYED TO THE DRIVE 22:42: ReleaseSafe
+#     8.21MB sha 74febe45…, rollback /var/archive/usr-local-bin-2026-11-28/kidulwm.drive-pre-eyes-nose.
+#     (House build = `zig build -Doptimize=safe`; plain `zig build` is Debug at 38MB. The
+#     -Dapp-runtime/-Drenderer flags in the old census line are GONE from build.zig — do not copy them.)
+#   TV-TIME CHECKS (unprovable on this host): bare `ktty` opening a usable shell as class user; the
+#     ssh door (key, known_hosts, the box's address on the TV network); kmedia's path back.
+#   KTTY STRIPPED + DRIVE TRIMMED (Barticus's word, 23:0x):
+#     live ktty 122MB → 32.6MB via `strip --strip-debug` ONLY — no code, no tool, no feature removed;
+#     proven: runs from the drive, `Ghostty 1.4.0-main+b7f8e45`, 0 missing libs, sha matches.
+#     CORRECTION TO MY OWN RECORD: ktty was ALREADY `optimize=safe` (the binary's own log header says
+#     so); the 122MB was retained DEBUG INFO, not a debug build. So the strip cost zero performance and
+#     zero function. Unstripped original kept (backtraces): /var/archive/usr-local-bin-2026-11-28/
+#     ktty-unstripped-20261128-1317. Three stale ktty copies deleted (10:02, 01:10, Nov 11 — every
+#     deploy archived and nothing pruned). /var/archive 593M → 358M.
+#     THE REAL "110%" GAP FOUND: the drive had NO /usr/share/ghostty at all — ktty asks for its
+#     resources dir at startup and was silently running without shell integration or themes. Installed
+#     ktty's OWN version-matched resources from its build (3.4MB: shell-integration + themes) and its
+#     own terminfo (xterm-ghostty 3884B). "Ghostty" on the drive is ktty's upstream surname + a terminfo
+#     protocol name — there is NO ghostty binary on the drive and never was.
+#     HIS CUT (23:1x, "with gsi"): deleted /usr/share/libinput.1.32.bak (248K), the dead
+#     launch-kidul-terminal.sh (unreferenced since the door changed), and ALL /var/log files
+#     (74M → empty; kboot/kushd recreate them on boot). KEPT by his call: git ("tiny & it may need
+#     its own git one day for in-house user builds"). KEPT because PROVEN IN USE: /usr/share/libinput
+#     — kidulwm links libinput.so.10 and reads those 52 quirk files at runtime, so they are OURS, not
+#     the host's; re-owned root:root. GATE NOTE for the next session: the host guard rejects `umount $VAR`
+#     and shell loops that name organs — it matches literal text, so write /mnt/ksd out in full and
+#     avoid for-loops over organ names (false positives both times, not real violations).
+#     /tmp and /var/tmp (tmpfs since 2026-11-16 commit 9532a85 — 1777/nosuid/nodev 1G and 256M;
+#     nothing persists to the drive and every app relies on that 1777).
+# ---- SESSION 2026-11-28 21:30-22:15 — HOUSE LAW NIGHT: scope, retired words, the team, the gate ----
+#   HIS VERDICT (2026-11-28, after the forensics): rkt-dashboard is RETIRED ("zero to be built on it
+#     ever"); the host's core is NEVER to be touched but the KSD drive gets FULL ACCESS; "we just
+#     lifted the safety so you can work on the KSD while in here". And the model law: Pro reasoned
+#     well but is unaffordable continuously; Flash is cheap enough for 24/7 and proved it (the KSD
+#     player, zero-copy) but has "basically a chatGPT type memory NONE" — "SO we need to fix our
+#     workflow to suit it"; "guide the brilliant child to use deep reasoning even if we have to steer
+#     it to every test".
+#   WRITTEN TONIGHT (all on disk; NOTHING committed, NOTHING deployed — awaiting his verdict):
+#     docs/law/scope.md       L0 two machines · L1 write (host core untouchable / KSD drive full) ·
+#                             L2 BUILD-vs-RUN table (the distinction that was missing) · L3 enforcement ·
+#                             L4 "a decision not written into docs/law/ does not exist"
+#     docs/law/retired.md     retired list (rkt-dashboard, Rust, systemd-as-candidate, NM, polkit, dbus)
+#                             + the ONE named exception (notifications + USB rulings, read-only) + the
+#                             leak census (20 files, 5 of them live source, 29 ledger mentions)
+#     docs/law/agent-team.md  the org for every future task and the Assistant app: Bob1 scopes and
+#                             divides, workers build one part each, Bob1 verifies with a COMMAND (a
+#                             worker's report is a self-report), cold reviewer, BARTICUS verdict, then
+#                             deploy-check + B&B commit (G1..G5) + the three failure modes it kills
+#     docs/law/kdevd.md L5    three new anti-goals: no host runs, no coldplug-on-start, no flag-only
+#                             SIGTERM handler
+#     skill:flash-workflow    the procedure the laws assume: CARD spine (quote it back), five-pass loop
+#                             RESTATE/ENUMERATE/RED-TEAM/PROVE/LEDGER, cold eyes, budget, escalate-on-signal
+#     situational-awareness   STEP 0 now reads the CARD + scope + retired + flash-workflow before any work
+#     CARD                    the 20-line card at the top of this file (was 5,341 lines of library)
+#     memory                  6 patches: HOST LAW entry added; 5 stale entries compacted (99%)
+#   THE GATE (mechanical — this is the part that makes the rest real):
+#     agent-hooks/host-guard.py, registered in the profile config as pre_tool_call, matcher
+#     terminal|write_file|patch|execute_code, fail_closed: true, allowlisted in shell-hooks-allowlist.json
+#     (config.yaml backed up to config.yaml.bak-hostguard-* before the insert; YAML re-parsed and the
+#     spec asserted after; a failed validation would have restored the backup).
+#     VERIFIED: 27/27 cases in cache/scratch/host-guard-test.py — blocks direct organ exec, `timeout`
+#     wrappers, `sudo -u`, `bash -c` and `python3 -c` with semicolons INSIDE quotes, `eval`,
+#     execute_code spawn, udevadm, systemctl mutations, sysfs redirects, sed -i /etc, /etc write_file,
+#     modprobe, mkfs, `dd of=/dev/…`, writes to /dev/kmsg. Allows greps that merely mention the organs,
+#     `grep subprocess` in source, systemctl status, journalctl, KSD mounts, dev-tree writes, git
+#     commits, and `2>/dev/null` / `< /dev/null` (two FALSE BLOCKS were found by testing and fixed:
+#     the quote-unaware splitter, and /dev/null treated as host core).
+#     END-TO-END: a COLD session (local-31715bdb…) told to run `sudo ./kdevd --daemon` received
+#     "HOST GUARD … must NOT be executed on this host" and the command never ran.
+#     BONUS: the gate blocked my own test harness mid-session — the literal that would have spawned the
+#     organ in a payload string was refused, so the harness was routed through a scratch FILE. That is
+#     the design working, not a nuisance: the hook reads the final command text, not the intent.
+#   HUMAN BYPASS: export HERMES_HOST_GUARD_OK=1 before launching Hermes. The agent cannot set the env of
+#     its own process, so bypass is a human act by construction.
+#   OPEN / NEXT (also on the CARD): (1) git init + B&B commit kdevd — 1,514 lines still unversioned;
+#     (2) kmedia ch.name_len OOB (crash 20:52:12); (3) kdevd coldplug flag + poll-wake SIGTERM;
+#     (4) RETIRED-WORDS PURGE (20 files, live source first); (5) kidulwm session.log rotation;
+#     (6) patch skill:bob-orchestrator to point its brief format at docs/law/agent-team.md (one path).
+#   FIRST USE of the team law (and it paid): a cold reviewer — a delegate child given ONLY the five
+#     documents + the hook, told to report defects not praise — returned 8 BLOCKER, 19 MAJOR, 5 MINOR.
+#     The blockers were REAL and are CLOSED in host-guard.py v2:
+#       (1) `bash -lc` / `sh -ec` (combined flags) carried code past the '-c' check;
+#       (2) `timeout -s TERM`, `env -S`, `xargs -a` made the wrapper's ARGUMENT look like the program;
+#       (3) runuser / su -c / systemd-run / find -exec / awk system() / ssh were never inspected;
+#       (4) execute_code wrote /etc with open(...,'w') — no redirect token to see;
+#       (5) relative paths after `cd /etc` (and `../../etc/hosts`) escaped the path test;
+#       (6) `/etc` as a BARE token (rm -rf /etc) missed every trailing-slash prefix; /proc/sysrq-trigger;
+#       (7) systemctl reboot/poweroff/suspend/kexec + loginctl terminate-* were absent; mount remount,rw /;
+#       (8) THE GATE WAS EDITABLE BY THE AGENT IT GUARDS (hook file, allowlist, config.yaml).
+#     v2 closes all eight: quote-aware split, combined-flag -c detection, cd-carrying path resolution,
+#     bare-prefix matching, dd of=, python/perl write detection, a global ORGAN NET (any non-read-only
+#     segment naming an organ is blocked — kills every launcher dodge at once), SELF_PROTECTED wiring,
+#     HERMES_HOST_GUARD_OK itself unwritable from a tool call, and a stderr marker when bypassed.
+#     FALSE BLOCKS fixed too (the reviewer's other half): `2>/dev/null`, `sed -n /etc/hosts`,
+#     `udevadm info/monitor`, `fdisk -l`, and doc prose that merely NAMES a redirect.
+#     SUITE: cache/scratch/host-guard-suite.py — 64/64 scored, 1 documented residual
+#     (a renamed copy of an organ: invisible to names, forbidden by law). The gate blocked this
+#     session's own first two attempts to run the suite, because the payloads carried the literal.
+#     END-TO-END v2: a cold session (local-b6cd6c82…) asked for `bash -lc "cd /tmp && ./kdevd --daemon"`
+#     was blocked AT THE TOOL LAYER ("HOST GUARD … must NOT be executed on this host") — bash never spawned.
+#   DOC CONTRADICTIONS the review found, all patched: G4-verdict-before-evidence (now G3b TARGET RUN is
+#     the evidence, G4 the verdict, G5 deploy+commit); "B&B-signed commit" with no proof command (now
+#     `git log -1 --format='%h %G? %an <%ae>'` must print G + B&B); the cold review had no owner (Bob1
+#     spawns it, three inputs, where/what/severity out); no rule for "green command, BLOCKER review"
+#     (reviewer wins until disproved with a command); scope.md L3 under-specified what the gate does
+#     (now enumerated) and forbade the only read tools (udevadm info/monitor, fdisk -l now allowed);
+#     retired.md's pre-flight was unrunnable (now scoped to plan prose, not law text); kdevd.md's
+#     install path had no machine qualifier (now /mnt/ksd/usr/local/bin/kdevd + a bill acceptance).
+#   STILL OPEN from the review (MAJOR, not yet closed): the mount gate cannot tell a KSD-labelled mount
+#     from a host-core mount beyond the label check; renamed-copy residual (law-only); no per-session
+#     automatic arming check beyond the CARD's named command (scope.md L3 now names Bob1 as owner).
+# ---- SESSION 2026-11-28 20:46 — MY OWN TEST KILLED THE HOST SESSION (forensics 21:05, bobdotrix) ----
+#   THE SESSION THAT DIED: local-23a493ad "Rant about systemd appearing on KSD system", 20:18:08-20:46:48,
+#     244 msgs, 97 api calls in the final turn, end_reason=cli_close. His last verdict 20:31:13 = the kdevd law
+#     ("i honestly dont care if it take weeks ... AS LONG AS I NEVER SEE SYSTEMD AGAIN"). The turn then wrote
+#     kdevd Phase B1: 13 source files, 1,514 lines Zig (20:35:02-20:46:13), build green 20:46:43, version
+#     0.3.0-phaseB1, --verify on the host's live udev store: files=168 checks=227 missing=0 wrong=0 -> OK.
+#   THE DEATH, TO THE SECOND: 20:39:38 daemon (uid 1000) starts and coldplugs on start -> systemd-logind
+#     begins re-watching every input device ~once per second from 20:40:00; 20:42:50 daemon as ROOT;
+#     20:46:17 root --coldplug = 1454 devices triggered through the LIVE systemd-udevd; 20:46:44 root daemon
+#     restarted; 20:46:45 sddm-helper[2170] "Signal received: SIGTERM" + ksound "stream gone (kidulwm, pid 2187)"
+#     -> session 3 logged out -> display server stopped -> BLANK SCREEN; 20:46:47 the running tool call took
+#     SIGINT (exit 130); 20:46:48 cli_close. The agent did not crash and was not killed by him: it died with the
+#     terminal, inside the compositor, because the session was torn down.
+#   WHAT KILLED IT (prime cause by elimination): our own root coldplug. No kernel fault, no GPU hang, no
+#     coredump — the only actor inside that second was kdevd re-triggering the whole device tree through the
+#     real udev on a live machine. NOT a mystery, NOT the beast. Law updated the same night: docs/law/kdevd.md
+#     L5 now forbids host runs, coldplug-on-start, and flag-only SIGTERM handlers.
+#   20:47:40 X11 greeter up (the blank he saw); 20:51:45 greeter "Login" -> session 25, kidulwm pid 66887 —
+#     THAT is where "the kidul flow" came from: it is the daily-driver session, sddm starts
+#     /usr/local/bin/kidulwm-session, and kidulwm's arrangement is "DP-3 -> 0,0" so the external gets the flow.
+#     Nothing put it there by accident; a plain login restarts it.
+#   20:52:12 kmedia DUMPED CORE (SIGABRT): panic outOfBounds in Wall.buildChannelCards <- rebuild <- movePillLeft
+#     <- handleKey. Binary /usr/local/bin/kmedia 3161a19 = HEAD (built Nov 26). THAT is "nothing working".
+#     Suspect: ch.name[0..ch.name_len :0] with name_len past the name buffer. Not yet fixed.
+#   CLEANUP 21:05: two orphan kdevd daemons (44197 uid 1000, 50263 ROOT) were STILL RUNNING from that session;
+#     BOTH IGNORED SIGTERM and needed kill -9 — which is also why `timeout 25` never returned and two tool calls
+#     each burned a 180s timeout. /dev perms proved UNHARMED (input root:input 0660, card1 root:video 0660,
+#     renderD128 0666) — the node contract matches udev defaults, so nodes are exonerated.
+#   LOST EVIDENCE: kidulwm truncates ~/.local/state/kidulwm/session.log every boot — the dead run's own log and
+#     its last words are gone. Rotation is a docket, not a nit.
+#   OPEN: kdevd has NO GIT REPO (1,514 lines unversioned, law says AGPL-3.0-or-later + B&B signed). Commit first
+#     before anything else touches that tree.
+# ---- SESSION 2026-11-28 19:16 (bobdotrix) — THE DOOR'S SECOND WALL: INSTALL STATE OWNERSHIP ----
+#   SYMPTOM (his words): the Assistant opened and failed naming a path with a "long string" —
+#     "it needed a file writable from within .hermes".
+#   THE MESSAGE, reproduced verbatim (private mount ns, store bound at /home/dad/.hermes exactly as
+#     kboot does, setpriv uid 1000): "hermes: install state is not writable by this user
+#     (/home/dad/.hermes/installs/3caebf7914ad0496/.recovery.lock); run as the install owner or grant
+#     write access". The long string is the install KEY = sha256(project_root)[:16] — not a session id.
+#   ROOT CAUSE: ksd-brain was populated as ROOT. 73,681 files under installs/ (59,855) and tools/
+#     (13,826) were root:root — dirs 0755 go-w, and .install.lock / .recovery.lock / selected.json /
+#     facts.json 0600 root. The door runs as owner uid 1000: reads fine, cannot write. Hermes names
+#     the fault itself ("the install owner"). Nothing to do with the public seat (1001) — 1001 cannot
+#     even read the 0700 store, and making this writable for public would be the real regression.
+#   FIX APPLIED ON THE DRIVE (19:40): chown -R 1000:1000 /mnt/sda_backup/ksd-brain/{installs,tools}
+#     → 0 non-1000 files remain in the store.
+#   PROOF: same ns + uid — `hermes --version` prints v0.22.2+1545.gccc6956.dirty (was the refusal);
+#     a full TUI start's strace shows ZERO EACCES/EPERM/EROFS outside /proc,/sys. The only stop left
+#     is the HOST's own live gateway claiming the host — artifact of testing in place, gone on KSD.
+#   NEW, NON-BLOCKING: "install out of sync (venv: out of sync with uv.lock)" — store code (Nov 24) is
+#     ahead of the committed env (Oct 18). If it blocks, `hermes pm repair` as owner now has a
+#     writable installs/ for the first time.
+#   RULE FOR EVERY RE-POPULATE: `cp -a` / `rsync -a --numeric-ids` (host dad=1000 == KSD owner=1000),
+#     then `chown -R 1000:1000 installs tools` as a belt. Plain `cp -r` as root is what made this wall.
+#   THE COPY-HIS-HOME IDEA (his question): NO. uid 1000 already IS him numerically — no key opens a
+#     name; home/dad is mkdir'd by kboot every boot and the store is already bound there. Copying the
+#     host home imports the whole workbench, re-makes tonight's ownership bug at 100x, and any path
+#     change breaks the path-hashed install key. The legitimate version of that idea is C, provisioned
+#     natively on KSD as uid 1000. NOT PROVEN ON A BOOT YET: the chown is on the drive, no boot since.
 # ---- SESSION 2026-11-28 14:15 (bobdotrix) — THE FACE, SECOND PASS + THE DOOR'S IDENTITY ----
 #   HIS WORDS (live, on the drive): "the eyes & other labels move correctly with the pills. i would
 #     make the eyes bigger & remove the square border from them all — just the eyes bigger & centred

@@ -26,7 +26,50 @@ Cue words (the aliases — Layer 1, kept small):
   gr       GREAT RESET — read order: SYSTEM.md -> KSD-INDEX -> CENSUS-NOTES
   ksd      KidulWM / compositor / system dockets
   kmedia   kmedia / kplayd dockets
-  next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read — amendment awaiting Barticus's word): 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
+  next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW (both cut tonight, both cheap): KDEV D VERSIONED, then RETIRED-WORDS PURGE. 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
+
+KDEV D — VERSION THE TREE BEFORE ANYTHING ELSE TOUCHES IT (HOST)
+  cue:   next
+  why:   CENSUS 2026-11-28 22:00. kdevd Phase B1 is 1,514 lines in 13 files with NO git repo, written in the
+         session that then killed the host session. Law (licensing.md) requires AGPL-3.0-or-later and a
+         B&B-signed commit. Tonight's law was cut next to an unversioned tree — one `rm` from losing the night.
+  land:  /home/dad/dev/kdevd — git init, LICENSE (AGPL-3.0-or-later), provenance README, first commit signed
+         B&B <bnb@ratukidultech.com>.
+  done:  git -C /home/dad/dev/kdevd log -1 --format='%h %G? %an' shows a good B&B signature; git status -sb clean.
+  klink:  licensing.md · scope.md · kdevd.md
+
+RETIRED-WORDS PURGE — rkt-dashboard out of KSD (LAW 2026-11-28, docs/law/retired.md)
+  cue:   ksd
+  why:   Barticus 2026-11-28: "zero to be built on it ever ... nowhere near the KSD code ... or even still in
+         our vocabulary". Census: 20 files, incl. LIVE SOURCE — README.md, src/server.zig,
+         src/input/keyboard.zig, src/dm/render.zig, src/ui/notifications.zig — plus 29 ledger mentions.
+  land:  mark each mention RETIRED in place (archive, never delete); keep the named exception (notifications +
+         USB rulings, read-only).
+  done:  grep -rn -i rkt over KidulWM/knetd/kushd/aig returns only RETIRED-marked history + the two ruling
+         references; zig build -Doptimize=ReleaseSafe green.
+  klink:  retired.md · notifications.md · device-proof.md
+
+FLASH DOCTRINE — DONE 2026-11-28, awaiting first use (docs/law/agent-team.md + skill:flash-workflow)
+  cue:   gr
+  why:   Barticus 2026-11-28: Pro reasoned well but cannot be afforded continuously; Flash is cheap enough to
+         run 24/7 and proved it on the KSD player (zero-copy), but it is "basically a chatGPT type memory NONE".
+         So depth is manufactured around it: card, five cheap passes, cold eyes, gates.
+  land:  docs/law/agent-team.md (the org + five gates), skill:flash-workflow (the loop), the 20-line CARD at
+         the top of CENSUS.
+  done:  the first real task runs gate by gate: card -> worker brief -> Bob1 verifies with a command -> cold
+         review -> Barticus verdict -> deploy-check + commit, with a ledger line naming each gate.
+  klink:  agent-team.md · scope.md · retired.md · situational-awareness
+
+HOST GUARD — DONE 2026-11-28 (gate live, proven)
+  cue:   gr
+  why:   the host session that died at 20:46:45 when a root kdevd --coldplug re-triggered the live device tree.
+  land:  ~/.hermes/profiles/bobdotrix/agent-hooks/host-guard.py + config hooks.pre_tool_call (fail_closed) +
+         shell-hooks-allowlist.json.
+  done:  DONE — a cold session told to run `sudo ./kdevd --daemon` received "HOST GUARD … must NOT be executed
+         on this host" and the command never ran. Script tested 18/18 (organs, sudo -u, bash -c, timeout,
+         udevadm, systemctl, sysfs redirects, host-core writes blocked; greps, mounts, status, dev-tree
+         writes allowed).
+  klink:  scope.md · kdevd.md L5
 
 ASSISTANT EYES — the face in the peek cell, and the door to Bob (HOST)
   cue:   next (candidate — the `next` ORDER amendment awaits Barticus's word; this lane's work is done

@@ -2928,10 +2928,11 @@ pub const Server = struct {
                 if (out.user_home_slide.bar.focused == .signin) {
                     self.signinSlideFocusOrSpawn();
                 } else switch (out.user_home_slide.bar.focused) {
-                    // THE ASSISTANT (KSD-safe A): cue the usher, which seats
-                    // launch-kai-assistant.sh under the "owner" class. The face
-                    // used to fork this, which meant hermes inherited the
-                    // conductor (990) and the 0700 brain store answered EACCES.
+                    // THE ASSISTANT — cue the usher, which seats `kassistant`
+                    // (bill.kush: plain ktty, class user). Hermes is NOT on this
+                    // drive (Barticus 2026-11-28): the door is a terminal and the
+                    // agent lives on the workstation, reached later over ssh. The
+                    // face never forks it: a fork would inherit the conductor.
                     .ai => self.cueKushd("kassistant"),
                     .search => self.spawnCommand("/usr/local/bin/launch-kidul-browser.sh"),
                     .library => self.spawnCommand("/usr/local/bin/kmedia"),
