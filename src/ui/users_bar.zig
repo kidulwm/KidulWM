@@ -31,7 +31,7 @@ pub fn appLabel(app: UsersBarApp) [:0]const u8 {
     };
 }
 
-fn displayIndex(app: UsersBarApp) usize {
+pub fn displayIndex(app: UsersBarApp) usize {
     return switch (app) {
         .ai => 0,
         .games => 1,
@@ -133,6 +133,13 @@ pub const UsersBar = struct {
     pub const PeekRect = struct { x: f64, y: f64, w: f64, h: f64 };
 
     pub fn peekRect(self: *UsersBar, w_d: f64, h_d: f64, scale_f: f64) PeekRect {
+        // THE ONE PLACE (ruled 2026-11-28, Barticus): every app's peek sits in
+        // the SAME centred cell under the pillsBar. Focus does not move the
+        // cell — it changes what lives inside it (the glide in the server
+        // slides the CONTENT, never the frame). Aligning the cell to the
+        // focused segment made the peek read as "under that button"; the bar
+        // is one object, so its peek is one place.
+        _ = self;
         const pad_x: f64 = 22.0 * scale_f;
         const content_w = w_d - 2.0 * pad_x;
         const pb_seg_w = PILL_SEG_W * scale_f;
@@ -141,11 +148,11 @@ pub const UsersBar = struct {
         const pb_track_x = pad_x + @max(0.0, (content_w - pb_track_w) * 0.5);
         const pb_inset = PILL_INSET * scale_f;
         const track_y = (h_d - pb_track_h) * 0.5;
-        const i = displayIndex(self.focused);
+        const pw = pb_seg_w - 2.0 * pb_inset;
         return .{
-            .x = pb_track_x + @as(f64, @floatFromInt(i)) * pb_seg_w + pb_inset,
+            .x = pb_track_x + (pb_track_w - pw) * 0.5,
             .y = track_y + pb_track_h + PEEK_GAP * scale_f,
-            .w = pb_seg_w - 2.0 * pb_inset,
+            .w = pw,
             .h = PEEK_H * scale_f,
         };
     }
@@ -232,14 +239,11 @@ pub const UsersBar = struct {
         }
 
         // ---- Below the track: THE PEEK CELL (Q1 ruling — it replaced the name).
-        // The frame only. What lives inside is the app's own peek: for AI that is
-        // the face NODE (server.userHomePlaceEyes), which must animate, and so
-        // cannot live in this buffer — this card re-renders only on state change.
-        // For every other app the peek is still unwritten (docket: the other
-        // pills' peek contents), so the cell carries the app's NAME meanwhile —
-        // the name did not vanish with the old label, it MOVED IN HERE, which is
-        // what makes "the buttons move what is below" legible while the peeks
-        // are still empty. An empty rounded box would read as a bug.
+        // The cell is ONE centred frame, drawn here and never moved (peekRect
+        // is focus-independent). What lives INSIDE is the app's own peek: the
+        // face for AI, the app's name for the rest — rendered into its own
+        // transparent node by `renderPeekToBuffer`, because the content has to
+        // GLIDE between apps and this card re-renders only on state change.
         {
             const peek = self.peekRect(w_d, h_d, scale_f);
             if (peek.y + peek.h <= h_d) {
@@ -247,21 +251,6 @@ pub const UsersBar = struct {
                 c.cairo_set_source_rgba(cr, PILL_TRACK_BORDER.r, PILL_TRACK_BORDER.g, PILL_TRACK_BORDER.b, 90.0 / 255.0);
                 c.cairo_set_line_width(cr, 1.5 * scale_f);
                 c.cairo_stroke(cr);
-
-                if (self.focused != .ai) {
-                    const label = appLabel(self.focused);
-                    const name_font: f64 = @as(f64, style_.font_size_l) * 0.78 * scale_f;
-                    c.cairo_save(cr);
-                    roundedRect(cr, peek.x, peek.y, peek.w, peek.h, 10.0 * scale_f);
-                    c.cairo_clip(cr);
-                    c.cairo_set_font_size(cr, name_font);
-                    var ext2: c.cairo_text_extents_t = undefined;
-                    c.cairo_text_extents(cr, label.ptr, &ext2);
-                    c.cairo_set_source_rgba(cr, PILL_TEXT_DIM.r, PILL_TEXT_DIM.g, PILL_TEXT_DIM.b, 1.0);
-                    c.cairo_move_to(cr, peek.x + (peek.w - ext2.width) * 0.5, peek.y + peek.h * 0.5 + name_font * 0.30);
-                    c.cairo_show_text(cr, label.ptr);
-                    c.cairo_restore(cr);
-                }
             }
         }
     }
@@ -273,11 +262,18 @@ pub const UserHomeSlide = struct {
     tree: ?*wlr.SceneTree = null,
     card_buffer: ?*wlr.SceneBuffer = null,
     bar: UsersBar = .{},
-    /// The face — its OWN node so the card above keeps its static re-render law.
-    /// Barticus's destination for it is ABOVE the bar; today it lives in the
-    /// peek cell, and moving it later is a change of position, not of structure.
-    eyes_buffer: ?*wlr.SceneBuffer = null,
-    eyes_last_phase: f64 = 0,
+    /// The peek CONTENT — its OWN node so the card above keeps its static
+    /// re-render law. The card draws the centred frame; this node draws what
+    /// lives inside it (face for AI, name for the rest) and is the only thing
+    /// that moves between apps.
+    peek_buffer: ?*wlr.SceneBuffer = null,
+    /// Last app whose content is on screen; a change starts the glide.
+    peek_placed: UsersBarApp = .library,
+    /// Non-null while the glide runs: the app sliding OUT.
+    peek_glide_from: ?UsersBarApp = null,
+    peek_glide_start_ns: u64 = 0,
+    /// +1 = content travels right (focus moved right), -1 = left.
+    peek_glide_dir: f64 = 0.0,
     card_last_w: i32 = 0,
     card_last_h: i32 = 0,
     card_last_gen: u32 = std.math.maxInt(u32),
@@ -325,11 +321,106 @@ pub fn renderToBuffer(
     return buf;
 }
 
+/// One layer of the peek content. `alpha` and `dx` exist for the GLIDE: when
+/// focus moves, the outgoing app slides out while the incoming one slides in
+/// (the server drives both from one 16ms tick). At rest there is exactly one
+/// layer, alpha 1, dx 0.
+pub const PeekLayer = struct {
+    app: UsersBarApp,
+    alpha: f64 = 1.0,
+    /// Layout px, positive = right.
+    dx: f64 = 0.0,
+};
+
+/// The peek content, drawn onto ANY cairo context — the real node's transparent
+/// buffer and the test harness use the same strokes, so a proof of one is a
+/// proof of the other.
+pub fn drawPeekContent(
+    cr: *c.cairo_t,
+    layers: []const PeekLayer,
+    phase: f64,
+    style_: Style,
+    w_d: f64,
+    h_d: f64,
+    scale_f: f64,
+) void {
+    for (layers) |layer| {
+        if (layer.alpha <= 0.004) continue;
+        // Group per layer: the alpha is applied to the finished layer, so a
+        // half-faded face and a half-faded name never double-darken their own
+        // strokes (painting the eyes line-by-line at low alpha loses them).
+        c.cairo_push_group(cr);
+        c.cairo_translate(cr, layer.dx * scale_f, 0.0);
+        if (layer.app == .ai) {
+            const cell_w_layout = w_d / scale_f;
+            const fit_layout = @min(EYE_SCALE_MAX, @max(0.2, (cell_w_layout - 20.0) / eyes.PAIR_W));
+            eyes.drawEyes(c, cr, w_d * 0.5, h_d * 0.5, eyes.GOLD, phase, .attend, 0.0, false, fit_layout * scale_f);
+        } else {
+            const label = appLabel(layer.app);
+            const name_font: f64 = @as(f64, style_.font_size_l) * 0.78 * scale_f;
+            c.cairo_select_font_face(cr, @ptrCast("Fantasque Sans Mono"), c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_NORMAL);
+            c.cairo_set_font_size(cr, name_font);
+            var ext: c.cairo_text_extents_t = undefined;
+            c.cairo_text_extents(cr, label.ptr, &ext);
+            c.cairo_set_source_rgba(cr, PILL_TEXT_DIM.r, PILL_TEXT_DIM.g, PILL_TEXT_DIM.b, 1.0);
+            c.cairo_move_to(cr, (w_d - ext.width) * 0.5, h_d * 0.5 + name_font * 0.30);
+            c.cairo_show_text(cr, label.ptr);
+        }
+        c.cairo_pop_group_to_source(cr);
+        c.cairo_paint_with_alpha(cr, layer.alpha);
+    }
+}
+
+/// Render the peek CONTENT into its own transparent buffer, on top of the
+/// card's centred frame. AI draws the face (the same eyes.zig the peek cell
+/// showed before); every other app draws its name. The surface starts fully
+/// transparent, so the card's frame and background show through untouched.
+pub fn renderPeekToBuffer(
+    layers: []const PeekLayer,
+    phase: f64,
+    style_: Style,
+    width: i32,
+    height: i32,
+    scale: u32,
+) ?*wlr.Buffer {
+    const scale_f: f64 = @floatFromInt(scale);
+    const w_d: f64 = @floatFromInt(width * @as(i32, @intCast(scale)));
+    const h_d: f64 = @floatFromInt(height * @as(i32, @intCast(scale)));
+    if (w_d < 8.0 or h_d < 8.0) return null;
+    const stride = c.cairo_format_stride_for_width(c.CAIRO_FORMAT_ARGB32, @intFromFloat(w_d));
+    const surface = c.cairo_image_surface_create(c.CAIRO_FORMAT_ARGB32, @intFromFloat(w_d), @intFromFloat(h_d)) orelse return null;
+    if (c.cairo_surface_status(surface) != c.CAIRO_STATUS_SUCCESS) {
+        c.cairo_surface_destroy(surface);
+        return null;
+    }
+    const cr = c.cairo_create(surface) orelse {
+        c.cairo_surface_destroy(surface);
+        return null;
+    };
+    defer c.cairo_destroy(cr);
+
+    drawPeekContent(cr, layers, phase, style_, w_d, h_d, scale_f);
+
+    c.cairo_surface_flush(surface);
+    const data = c.cairo_image_surface_get_data(surface) orelse {
+        c.cairo_surface_destroy(surface);
+        return null;
+    };
+    const buf_size = @as(usize, @intCast(stride)) * @as(usize, @intFromFloat(h_d));
+    const buf = DataBuffer.create(data[0..buf_size], @intFromFloat(w_d), @intFromFloat(h_d), stride) catch {
+        c.cairo_surface_destroy(surface);
+        return null;
+    };
+    c.cairo_surface_destroy(surface);
+    return buf;
+}
+
 // Force compile-time analysis of the render path so a typo in renderCard /
 // renderToBuffer fails the build, not the first runtime frame. Remove once the
 // bar is wired into the render loop (they get called there anyway).
 comptime {
     _ = renderToBuffer;
+    _ = renderPeekToBuffer;
     _ = renderEyesToBuffer;
     _ = UsersBar.moveFocus;
     _ = UsersBar.peekRect;

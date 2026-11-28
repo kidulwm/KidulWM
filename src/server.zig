@@ -38,6 +38,33 @@ pub const FullscreenPhase = enum {
     fade_from_black, // curtain 1->0: deck fades back in
 };
 
+/// THE PEEK GLIDE (2026-11-28, Barticus: "the movement is not smooth like the
+/// sacred butterfly of old" / "stationary then flicks to the new position").
+/// The cell is fixed and centred; the CONTENT travels between apps. 200ms at
+/// ~60fps on one derived clock — the butterfly law (archive 2026-09): all
+/// motion rides ONE clock, never a stepped state.
+///
+/// Ease-OUT cubic, not smoothstep: smoothstep sits still for the first third
+/// of the run, which is the very hesitance he called out. Ease-out leaves on
+/// the first frame and lands gently, so the eye reads TRAVEL, not a dissolve.
+const PEEK_GLIDE_MS: f64 = 200.0;
+/// How far the content travels, in layout px. Wide enough that the movement is
+/// legible at peek size, and still well inside the 270px cell.
+const PEEK_GLIDE_DX: f64 = 40.0;
+
+fn easeOutCubic(t: f64) f64 {
+    const x = 1.0 - std.math.clamp(t, 0.0, 1.0);
+    return 1.0 - x * x * x;
+}
+
+/// Monotonic nanoseconds — the ONE clock the glide measures against. Derived at
+/// the moment of use, never accumulated, so a suspend cannot bank time.
+fn nowNs() u64 {
+    var ts: linux.timespec = undefined;
+    _ = linux.clock_gettime(.MONOTONIC, &ts);
+    return @as(u64, @intCast(ts.sec)) * 1_000_000_000 + @as(u64, @intCast(ts.nsec));
+}
+
 /// Entry-slide dim (re-seat slice 3): the house-lights fade state.
 pub const DimPhase = enum {
     off, // no dim on screen
@@ -473,6 +500,10 @@ pub const Server = struct {
     /// focused pill. Never a per-frame re-arm, never a permanent tick — the eyes
     /// must cost nothing when the bar is closed or the focus is elsewhere.
     eye_timer: ?*wl.EventSource = null,
+    /// The peek glide's clock: 16ms, armed ONLY while the content is travelling
+    /// between apps (PEEK_GLIDE_MS), and it falls silent by itself when it
+    /// lands. Same law as the eye timer — never a permanent tick.
+    peek_glide_timer: ?*wl.EventSource = null,
     ft_eyes: u64 = 0,
     ft_notify: u64 = 0,
     ft_commit: u64 = 0,
@@ -2077,6 +2108,10 @@ pub const Server = struct {
         if (output.user_home_slide.isOpen()) return;
         const tree = self.scene.tree.createSceneTree() catch return;
         output.user_home_slide.tree = tree;
+        // Fresh slide: nothing is gliding, and the content starts AT the
+        // focused app — a stale peek_placed would fire a glide on open.
+        output.user_home_slide.peek_placed = output.user_home_slide.bar.focused;
+        output.user_home_slide.peek_glide_from = null;
         tree.node.raiseToTop();
         self.overlay_tree.node.raiseToTop();
         self.userHomeRefresh(output);
@@ -2109,6 +2144,8 @@ pub const Server = struct {
                 output.user_home_slide.tree.?.node.setPosition(pos_x, pos_y);
                 card.node.raiseToTop();
             }
+            // The card is above the peek after a raise — put the content back.
+            if (output.user_home_slide.peek_buffer) |peek_node| peek_node.node.raiseToTop();
             self.overlay_tree.node.raiseToTop();
             return;
         }
@@ -2127,40 +2164,72 @@ pub const Server = struct {
         card.setDestSize(buf_w, buf_h);
         tree.node.setPosition(pos_x, pos_y);
         card.node.raiseToTop();
-        self.userHomePlaceEyes(output, buf_w, buf_h, scale);
+
+        // THE GLIDE: focus moves the CONTENT, never the cell. One 16ms tick
+        // while it runs, then silence — same law as the eyes timer.
+        const focused_now = output.user_home_slide.bar.focused;
+        if (focused_now != output.user_home_slide.peek_placed) {
+            const from_i: f64 = @floatFromInt(users_bar_mod.displayIndex(output.user_home_slide.peek_placed));
+            const to_i: f64 = @floatFromInt(users_bar_mod.displayIndex(focused_now));
+            output.user_home_slide.peek_glide_from = output.user_home_slide.peek_placed;
+            output.user_home_slide.peek_glide_start_ns = nowNs();
+            output.user_home_slide.peek_glide_dir = if (to_i >= from_i) 1.0 else -1.0;
+            output.user_home_slide.peek_placed = focused_now;
+            self.peekGlideArm();
+        }
+        self.userHomePlacePeek(output, buf_w, buf_h, scale);
         if (output.user_home_slide.bar.focused == .ai) self.eyeTimerArm();
         self.overlay_tree.node.raiseToTop();
     }
 
-    /// The face's buffer in the peek cell. Shown only while AI is the focused
-    /// pill (ruling 2026-11-28: the eyes ARE the Assistant's peek). Re-uses the
-    /// node when one exists — setBuffer, not destroy-and-recreate, so a 10fps
-    /// tick does not churn scene nodes.
-    fn userHomePlaceEyes(self: *Server, output: *Output, buf_w: i32, buf_h: i32, scale: u32) void {
-        _ = self;
-        const tree = output.user_home_slide.tree orelse return;
-        if (output.user_home_slide.bar.focused != .ai) {
-            if (output.user_home_slide.eyes_buffer) |old| {
-                old.node.destroy();
-                output.user_home_slide.eyes_buffer = null;
-            }
-            return;
-        }
-        const peek = output.user_home_slide.bar.peekRect(@floatFromInt(buf_w), @floatFromInt(buf_h), @floatFromInt(scale));
-        const ew: i32 = @intFromFloat(@max(8.0, peek.w));
-        const eh: i32 = @intFromFloat(@max(8.0, peek.h));
-        const px: i32 = @intFromFloat(peek.x);
-        const py: i32 = @intFromFloat(peek.y);
+    /// The peek's CONTENT in the one centred cell. Always drawn: the app's name
+    /// for every pill, the face for AI (ruling 2026-11-28: the eyes ARE the
+    /// Assistant's peek). While the glide runs, the outgoing app and the
+    /// incoming one are drawn as two layers in ONE buffer — a crossfade that
+    /// also travels — so there is never a frame where the cell is empty.
+    /// Re-uses the node when one exists — setBuffer, not destroy-and-recreate,
+    /// so a 16ms tick does not churn scene nodes.
+    fn userHomePlacePeek(self: *Server, output: *Output, buf_w: i32, buf_h: i32, scale: u32) void {
+        const s = &output.user_home_slide;
+        const tree = s.tree orelse return;
+        const scale_f: f64 = @floatFromInt(scale);
+        // peekRect speaks DEVICE px (the card's cairo surface); the scene node
+        // speaks LAYOUT px. Convert once, here — the old eyes path mixed the two
+        // units, which put the face in the wrong place on a scale-2 output.
+        const peek = s.bar.peekRect(@as(f64, @floatFromInt(buf_w)) * scale_f, @as(f64, @floatFromInt(buf_h)) * scale_f, scale_f);
+        const pw_log: i32 = @intFromFloat(@max(8.0, peek.w / scale_f));
+        const ph_log: i32 = @intFromFloat(@max(8.0, peek.h / scale_f));
+        const px: i32 = @intFromFloat(peek.x / scale_f);
+        const py: i32 = @intFromFloat(peek.y / scale_f);
         const phase = eyePhaseNow();
-        const buffer = users_bar_mod.renderEyesToBuffer(phase, .attend, 0.0, ew, eh, scale) orelse return;
 
-        if (output.user_home_slide.eyes_buffer) |node| {
+        const now_focused = s.bar.focused;
+        var layers: [2]users_bar_mod.PeekLayer = undefined;
+        var n: usize = 0;
+        if (s.peek_glide_from) |outgoing| {
+            const elapsed_ms = @as(f64, @floatFromInt(nowNs() -| s.peek_glide_start_ns)) / 1_000_000.0;
+            const t = easeOutCubic(elapsed_ms / PEEK_GLIDE_MS);
+            if (t >= 1.0) {
+                s.peek_glide_from = null; // settle: the single-layer path below draws the rest state
+            } else {
+                layers[0] = .{ .app = outgoing, .alpha = (1.0 - t) * (1.0 - t), .dx = -s.peek_glide_dir * PEEK_GLIDE_DX * t };
+                layers[1] = .{ .app = now_focused, .alpha = t, .dx = s.peek_glide_dir * PEEK_GLIDE_DX * (1.0 - t) };
+                n = 2;
+            }
+        }
+        if (n == 0) {
+            layers[0] = .{ .app = now_focused, .alpha = 1.0, .dx = 0.0 };
+            n = 1;
+        }
+
+        const buffer = users_bar_mod.renderPeekToBuffer(layers[0..n], phase, self.theme, pw_log, ph_log, scale) orelse return;
+
+        if (s.peek_buffer) |node| {
             node.setBuffer(buffer);
             wlr.Buffer.drop(buffer);
-            node.setDestSize(ew, eh);
+            node.setDestSize(pw_log, ph_log);
             node.node.setPosition(px, py);
             node.node.raiseToTop();
-            output.user_home_slide.eyes_last_phase = phase;
             return;
         }
         const node = tree.createSceneBuffer(buffer) catch {
@@ -2168,9 +2237,8 @@ pub const Server = struct {
             return;
         };
         wlr.Buffer.drop(buffer);
-        output.user_home_slide.eyes_buffer = node;
-        output.user_home_slide.eyes_last_phase = phase;
-        node.setDestSize(ew, eh);
+        s.peek_buffer = node;
+        node.setDestSize(pw_log, ph_log);
         node.node.setPosition(px, py);
         node.node.raiseToTop();
     }
@@ -2199,11 +2267,14 @@ pub const Server = struct {
         while (it.next()) |output| {
             if (!output.user_home_slide.isOpen()) continue;
             if (output.user_home_slide.bar.focused != .ai) continue;
+            // The glide owns the peek buffer while it runs (it draws both
+            // layers); a 10fps face painted over it would kill the crossfade.
+            if (output.user_home_slide.peek_glide_from != null) continue;
             const idx = output.deck.findKind(.user_home) orelse continue;
             const target = output.deck.targetForSlide(idx);
             if (target.width <= 0 or target.height <= 0) continue;
             const scale: u32 = @intFromFloat(@max(1.0, output.wlr_output.scale));
-            self.userHomePlaceEyes(output, @intCast(target.width), @intCast(target.height), scale);
+            self.userHomePlacePeek(output, @intCast(target.width), @intCast(target.height), scale);
             self.ft_eyes += 1;
             output.wlr_output.scheduleFrame();
             did_work = true;
@@ -2222,13 +2293,59 @@ pub const Server = struct {
         self.eye_timer.?.timerUpdate(100) catch |err| std.log.err("KidulWM: eyes timer arm: {}", .{err});
     }
 
+    fn handlePeekGlideTimer(server: *@This()) c_int {
+        server.peekGlideTick();
+        return 0;
+    }
+
+    /// One tick of the peek glide at ~60fps. Draws both layers (outgoing and
+    /// incoming) through userHomePlacePeek, which settles the state itself when
+    /// the clock passes PEEK_GLIDE_MS. When nothing is gliding no output does
+    /// work and the timer is NOT re-armed — a tick that never stops is how a
+    /// desktop loses a core.
+    fn peekGlideTick(self: *Server) void {
+        var did_work = false;
+        var it = self.outputs.iterator(.forward);
+        while (it.next()) |output| {
+            if (!output.user_home_slide.isOpen()) continue;
+            if (output.user_home_slide.peek_glide_from == null) continue;
+            const idx = output.deck.findKind(.user_home) orelse continue;
+            const target = output.deck.targetForSlide(idx);
+            if (target.width <= 0 or target.height <= 0) continue;
+            const scale: u32 = @intFromFloat(@max(1.0, output.wlr_output.scale));
+            self.userHomePlacePeek(output, @intCast(target.width), @intCast(target.height), scale);
+            output.wlr_output.scheduleFrame();
+            did_work = true;
+        }
+        // Re-arm only while the glide is still running on some output.
+        var still = false;
+        var it2 = self.outputs.iterator(.forward);
+        while (it2.next()) |output| {
+            if (output.user_home_slide.peek_glide_from != null) still = true;
+        }
+        if (did_work and still) self.peekGlideArm();
+    }
+
+    fn peekGlideArm(self: *Server) void {
+        if (self.peek_glide_timer == null) {
+            const event_loop = self.wl_server.getEventLoop();
+            self.peek_glide_timer = event_loop.addTimer(*@This(), handlePeekGlideTimer, self) catch |err| {
+                std.log.err("KidulWM: peek glide timer: {}", .{err});
+                return;
+            };
+        }
+        self.peek_glide_timer.?.timerUpdate(16) catch |err| std.log.err("KidulWM: peek glide arm: {}", .{err});
+    }
+
     fn userHomeCloseOn(self: *Server, output: *Output) void {
         _ = self;
         if (!output.user_home_slide.isOpen()) return;
         output.user_home_slide.tree.?.node.destroy();
         output.user_home_slide.tree = null;
         output.user_home_slide.card_buffer = null;
-        output.user_home_slide.eyes_buffer = null;
+        output.user_home_slide.peek_buffer = null;
+        output.user_home_slide.peek_glide_from = null;
+        output.user_home_slide.peek_placed = output.user_home_slide.bar.focused;
         output.user_home_slide.card_last_w = 0;
         output.user_home_slide.card_last_h = 0;
         output.user_home_slide.card_last_gen = std.math.maxInt(u32);
