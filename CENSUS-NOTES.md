@@ -6,7 +6,9 @@
 #      failed (typing works, Enter does nothing, no page). The launcher now logs to /var/log/kidul-browser.log
 #      (sha c6649348) so THE NEXT BOOT ANSWERS IT. FLOW LEAVE IS BUILT AND ON THE DRIVE: his rule "if userHome
 #      above = go >>> if not = don't go" — SlideDeck.removeWindow lands on the UserHome when one sits above,
-#      decks unchanged. kidulwm on the drive = 30586a65 (was c0f22509, archived).
+#      decks unchanged. kidulwm on the drive = 30586a65 (was c0f22509, archived). THE SAME UP, APP SIDE: at an
+#      app's very top spot Up is QUIT — browser done (address bar = top spot, drive sha 122689fa), so the two
+#      halves now meet: app quits, compositor lands on the pillsBar.
 # DOCKET: from ~/dev/DOCKETS.draft.md 'next' line — never guess it. If that line and this card
 #            disagree, the CARD wins and you fix the DOCKETS line in the same breath.
 # LANE: BUILD on the host under /home/dad/dev; RUN on the KSD drive (/mnt/ksd, LABEL=KSD-root) or the VM.
@@ -57,19 +59,29 @@
 #     pushed. The host twin keeps WebKit's sandbox; only the drive disables it.
 #   VERIFIED STRINGS IN THE DRIVE'S SHELL BINARY (so the next boot WILL speak): 'submitAddress called',
 #     'return_key focused', 'renderer not ready yet' all present (count 3).
-#   THE FLOW'S LEAVE — HIS QUESTION ("is that possible?") ANSWERED: YES, AND IT IS ALREADY LAW, NOT A NEW IDEA.
-#     kidul-flow.md verbs: ↑ shallower, TL = the HOME button = UserHome "in one press, from any depth".
+#   THE FLOW'S LEAVE — BUILT BOTH HALVES, BOTH ON THE DRIVE (07:25 / 07:32). His rule, twice refined:
+#     "if userHome above = go >>> if not = don't go" and "IT HAS TO BE THE SAME 'UP' BUTTON ... for each app the
+#     very top spot has different command set than the rest of the app & it is only the UP that needs to be
+#     changed". COMPOSITOR (d565db0, drive 30586a65): SlideDeck.removeWindow lands focus on the UserHome when one
+#     sits at a lower index; a deck keeps back-home.md's neighbour. Server.flowLeaveRefresh re-renders the pills
+#     bar on landing. APP (kidul-browser f648bc9, drive 122689fa): UP with the address bar focused and no
+#     autocomplete/history card up = flow quit (running=false -> window closes); deeper in the app UP is the
+#     app's own. Every other app gets the same one-branch change at its own top spot when it is touched.
+#     EVIDENCE: zig test src/core/slidedeck.zig 12/12 (new flow-leave test included), both builds green.
+#     NOTE THE DRIFT FOUND: the drive's browser shell was 6e9a6246, not the 3ec3a57e this ledger claimed —
+#     drive-only binaries are how that happens, which is why the launcher is versioned too.
+#   THE FLOW'S LEAVE — THE LAW IT RESTS ON: kidul-flow.md verbs (↑ shallower, TL = HOME = UserHome in one press)
 #     columns.md §2 "UP = AppHome -> UserHome"; §3 R6 "QUIT on a FLOW closes the focused column and lands on
-#     USERHOME. Always. 'Quit takes you home.' on a DECK exactly as today." WHAT IS MISSING IS ONLY CODE:
-#     grep shows no deck role (.flow/.deck) anywhere in src, and close_focused today does one thing on every
-#     slide — `win.toplevel.sendClose()` — so the deck reveals the neighbour (back-home.md) and a flow entry is
-#     stranded. The build is small and has no new protocol: a per-deck ROLE + the provenance of the pill that
-#     opened the app + a branch in close_focused that lands on UserHome with that pill focused.
-#   THE ONE THING THAT CANNOT BE DONE THE CHEAP WAY: ↑ INSIDE a foreign app is the app's key (a browser scrolls).
-#     The compositor never sees it (handleKey falls through to seat.keyboardNotifyKey). So the flow's leave must
-#     be a key the app does not own — the HOME button (already XF86HomePage -> close_focused) — or an app must
-#     declare "I am at my AppHome" before ↑ can be claimed. HOME-button-first is the law's own answer.
-#     AWAITING HIS LOCK on which key owns the leave before any code.
+#     USERHOME. Always. 'Quit takes you home.' on a DECK exactly as today." STILL OPEN: (a) ↑ with a page
+#     LOADED and scrolled to its very top — WebKit owns that scroll offset, so the renderer would have to report
+#     position; today the browser's top spot is the address bar, which is reachable with Esc/Back from a page.
+#     (b) the pill provenance — R6's "with that pill focused": the landing focuses the UserHome slide, not yet
+#     the pill that opened the app.
+#   THE CEILING ON THE CHEAP WAY, NOW AGREED (his call): ↑ INSIDE a foreign app belongs to the app — a browser
+#     scrolls with it and the compositor never sees it (handleKey falls through to seat.keyboardNotifyKey). So the
+#     leave is implemented INSIDE each app at its top spot, as he ruled ("for each app the very top spot has a
+#     different command set ... only the UP needs to be changed"), and the compositor's landing rule does the
+#     rest. Apps that were not taught simply keep their old Up; nothing breaks.
 
 # ---- SESSION 2026-11-28 22:20-22:50 — HERMES COMES OFF THE DRIVE (Barticus's ruling) ----
 #   THE RULING: hermes-on-KSD was a mistake. Root cause, his words: "if we got KSD right, we would
