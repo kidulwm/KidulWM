@@ -37,6 +37,29 @@
 #     sessions/caches: share, never copy. Do NOT ship node_modules/apps/tests/website (5.1G total tree).
 #   STILL OPEN: WM stability is ABSENCE OF EVIDENCE — kushd forks kidulwm with no child-exit/respawn record and
 #     no tty fallback. Before daily use: log exit code + respawn count + drop to the tty0 getty after N deaths.
+# ---- S0 PRUNED TO BARE MINIMUM 2026-11-28 10:40 (bobdotrix) — "less is best" ----
+#   LAW (Barticus): absent costs nothing, present is a promise. Anything on the drive that never gets typed is
+#     something we have signed up to maintain. So the slice is now exactly what gets called.
+#   CUT: vim 52.5M (4 duplicated aliases + runtime; nano only, kfiles opens micro-or-nano); file (+8M magic);
+#     jq curl bzip2 which; sshd gitk git-cvsserver; ~90 util-linux never-use names (agetty login su sulogin
+#     runuser wall write mesg last* utmpdump vipw/vigr setterm script* pivot_root switch_root fsck* mkfs* swap*
+#     blk* partx chcpu/chmem/choom setarch i386/linux32 col*/expand/fold/fmt/pr/ptx uuidd mcookie namei look
+#     zramctl rtcwake hwclock ...). KEPT: coreutils, grep/sed/gawk/find/xargs, tar gzip xz zstd, diff patch,
+#     less, nano, git, ssh client+keygen+agent, rsync, procps, strace, and util-linux {blkid chrt dmesg
+#     fallocate fdisk findfs findmnt flock getopt hexdump lscpu losetup lsblk mount mountpoint prlimit renice
+#     setsid taskset umount wipefs} — what the brain store, deploy-by-label and a hung-process hunt need.
+#   QUARTER-PITFALL FOUND: /usr/local/bin was 694M, of which 418M/33 files were .bak clutter — including TWO
+#     122M copies of ktty — all sitting in PATH. Archived to /var/archive/usr-local-bin-20261128/ (archive,
+#     never delete). /usr/local/bin 694M -> 268M, 39 live apps, no .bak by rule.
+#   RESULT: /usr/bin 364 -> 255 binaries, 52M. usr total 1.4G. Verified 0 failures over ~60 tools by chroot exec
+#     (git 2.55.0, OpenSSH 10.5p1, util-linux 2.42.4, ktty 1.4.0-main+3a95719). Recipe = scripts/ksd-toolbox-slice.sh,
+#     which now encodes the policy, archives stray .bak in step 0, and copies symlinks AS symlinks (the bug that
+#     turned vim into 4 x 6.7M).
+#   S1 NOTE (brain store): Barticus chose ONE LUKS container file on sda1 for the whole brain; host unlocks via a
+#     keyfile inside the encrypted root (no extra prompt), KSD asks once at boot. Sizes measured: ~/brain 284K,
+#     skills 12M, profiles 4.4G, hermes runtime ~2.7G, dev source 8.6G (34G with build caches) = ~16G vs 887G free.
+#     sda1 is an INTERNAL 2TB SATA SSD (not USB) and kboot already mounts it. Phase 1 (copy to drive, host untouched)
+#     was approved and is NOT yet done.
 # WHAT IS LOCKED (docs/law/):
 #   seat-table.md  the pipes. SEAT (screen+sound, a movie) / EAR (sound only, music) / NOTHING (silent app
 #                  holds neither). Latest USER press wins; the seat is a pair; a blink DIPS, a take PAUSES;
