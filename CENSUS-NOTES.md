@@ -16,6 +16,27 @@
 #   NOTE for whoever hunts "ktty residual idle redraw (~17 commits/s at rest, item 4 below)": THAT IS THE BREATH.
 #     90 ticks per 5.4s cycle = 16.7/s, by law, not a leak. During the 3s input hold it is 0 frames. Don't "fix" it.
 #   OPEN: (a) deploy this ktty build to the drive + boot test — his word; (b) the 01:10 hover fix boot test still stands.
+# ---- S0 LANDED ON THE DRIVE 2026-11-28 10:05 (bobdotrix) — KSD TOOLBOX ----
+#   THE FINDING: "ktty is not a full terminal / nothing works" was NEVER an emulator bug. KSD /usr/bin held TEN
+#     binaries (bash sh sleep htop ffprobe udevadm seatd pipewire pipewire-pulse wireplumber) and no pacman.
+#     No ls, cat, cp, grep, sed, tar, git, less, python. htop works because the VT path is fine; there was
+#     simply nothing on the filesystem to run. Recipe: scripts/ksd-toolbox-slice.sh (KidulWM repo).
+#   DEPLOYED (mounted rw -> cp -> remount ro, by label): /usr/bin 10 -> 368 entries, /usr/lib 346 libs,
+#     usr total 1.4G, 28G free. Set = coreutils diffutils patch grep sed gawk findutils tar gzip xz zstd bzip2
+#     less file procps-ng util-linux git vim nano jq curl rsync openssh strace which, each with its full ldd
+#     closure, plus /usr/share/{terminfo,vim,nano,git-core,awk}, /usr/lib/git-core. glibc is 2.44 on BOTH sides,
+#     so host binaries run as-is — that is how ktty/htop got there, it is now the documented slice method.
+#   VERIFIED by chroot runs (not by faith): ls cat cp mv rm mkdir chmod head tail wc sort cut tr tee du df date
+#     env id grep sed awk find xargs tar gzip xz zstd diff patch less file free dmesg lsblk vim nano jq curl
+#     rsync strace all print versions; git 2.55.0 runs `git init` + `git status` clean; ktty --version says
+#     1.4.0-main+3a95719. SSH/ps only fail OUTSIDE a boot (no /dev/null, no /proc — kboot creates both).
+#   KTTY ON THE DRIVE IS NOW 3a95719 (cursor breath). The 01:10 hover build is /usr/local/bin/ktty.bak-0a92c6b4.
+#   NEXT = S1 (reach Bob): standalone python 408M + hermes agent/hermes_cli/plugins/venv ~550M + a TRIMMED
+#     profile — and the plan is to put the install on /dev/sda1 (kboot ALREADY mounts it at /mnt/sda_backup)
+#     and bind it in, so host and KSD share ONE install and a KSD crash costs nothing. Profiles are 4.4G of
+#     sessions/caches: share, never copy. Do NOT ship node_modules/apps/tests/website (5.1G total tree).
+#   STILL OPEN: WM stability is ABSENCE OF EVIDENCE — kushd forks kidulwm with no child-exit/respawn record and
+#     no tty fallback. Before daily use: log exit code + respawn count + drop to the tty0 getty after N deaths.
 # WHAT IS LOCKED (docs/law/):
 #   seat-table.md  the pipes. SEAT (screen+sound, a movie) / EAR (sound only, music) / NOTHING (silent app
 #                  holds neither). Latest USER press wins; the seat is a pair; a blink DIPS, a take PAUSES;
