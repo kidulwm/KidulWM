@@ -109,6 +109,21 @@
 #     FRONTEND (his ask): users_bar.peekLabel — the band under Search now reads "Browser", the pill
 #     still says Search, and Down/Return on Search already spawned the launcher (server.userHomeKey).
 #     Drive 1.3G → 1.5G. CEF stays the fallback: same shell, different renderer binary.
+#   HIS CORRECTION (2026-11-28, on the browser): "The front end was never black — it always showed
+#     correctly. It was when you tried to open a page, the front end would switch to the backend and
+#     be completely black." So the failing surface is the PAGE VIEW, never the chrome. The 154MB
+#     renderer ship targets exactly that surface. Test order unchanged: chrome shows, band says
+#     Browser, Down opens the shell, then a PAGE is the actual test.
+#   NAMING NOTE (his, to swap later): the peek label "Browser" is for THIS run only. The name should
+#     stay Search — two names for one thing is silly. peekLabel() has one switch arm to revert.
+#   ENGINE PILL — THE ORIGINAL PILLS BAR FINDS ITS JOB (his ruling, 2026-11-28): the first pills bar
+#     (the one that started the whole look, now moved to the bottom of the landing and off screen)
+#     "hasn't done a single thing yet — we should find it a job, and this sounds as good as any",
+#     the job being the browser ENGINE switch (WebKit | Chromium, same frontend, user thinks nothing
+#     of it). The zone separation (cell/brig/plank) no longer lives on the browser: it moves to
+#     Settings, or to app creation ("what pen do they want it to open in"). So those pills are FREE
+#     of their old duty — no law conflict, which was the only objection to the idea.
+#     Do NOT build it until webkit is flawless. Order: webkit → CEF renderer → live swap → pill.
 # ---- SESSION 2026-11-28 21:30-22:15 — HOUSE LAW NIGHT: scope, retired words, the team, the gate ----
 #   HIS VERDICT (2026-11-28, after the forensics): rkt-dashboard is RETIRED ("zero to be built on it
 #     ever"); the host's core is NEVER to be touched but the KSD drive gets FULL ACCESS; "we just
