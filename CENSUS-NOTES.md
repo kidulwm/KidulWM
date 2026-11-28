@@ -1,6 +1,41 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CURRENT STATE — READ THIS FIRST (2026-11-28 00:45) ============
+# ---- SESSION 2026-11-28 13:25 (bobdotrix) — THE 12:49 BOOT READ, AND THE CURSOR ----
+#   READ THE DRIVE BOOT FROM THE LOGS (no relog needed): four failures, one of them live in HIS terminal.
+#   1. CURSOR DOUBLING/TRIPLING while typing (host, live). The damage-driven clean-frame clip repainted
+#      only the cell the cursor moved TO. A cursor MOVE that changes no cell CONTENT (space over blanks,
+#      arrows at a prompt, any TUI emitting CSI C) leaves terminal_state.dirty == .false, so that one-cell
+#      clip is the frame's ONLY repaint and the vacated cell is never erased; the next real character
+#      dirties the terminal, forces a full repaint and wipes them — "old ones stick around until I add a
+#      character", exactly. FIXED ffa519a: prev_cursor_cell + Rect.cover(prev, cur). Still two cells.
+#      WIRE PROOF (spawn with ENV rc: 'abc' then three CSI C, WAYLAND_DEBUG=client): before 4x 18-wide at
+#      x=65/81/97/113; after 65(34)/81(34)/97(34). ktty b7f8e45 on HOST + DRIVE.
+#   2. THE ASSISTANT DOOR, three layers. (a) the drive's kidulwm was the 2026-11-27 build — NO EYES
+#      (renderEyesToBuffer/eyePhaseNow/ft_eyes absent from the binary) and no door, so "no eyes visible"
+#      was a stale binary, not a render bug. (b) the door's own cut spawns /usr/local/bin/launch-kai-
+#      assistant.sh, which was committed in scripts/ but NEVER DEPLOYED — the spawn was ENOENT.
+#      (c) ktty's kidul apprt never read config.command, so the launcher's `-e hermes` was dropped and a
+#      login shell opened (the spawn log's `started subcommand path=/bin/sh` is that). FIXED b7f8e45:
+#      -e/--command -> config.command, one token = shell string, 2+ = direct argv; both forms proved by
+#      a file written from inside the window. Launcher 3593175 now HOLDS the window on a non-zero exit
+#      (a flash-and-vanish reads as a broken key route, the thing that launcher exists to prevent).
+#   3. THE BRAIN STORE — NOT MOUNTED, and kboot has no step for it. /usr/local/bin/hermes (wrapper)
+#      requires /home/dad/.hermes/hermes-agent + tools/python-*/bin/python3; that dir is EMPTY (root-owned,
+#      10:23). grep 'brain' in kboot/src yields only the media comment: kboot mounts sda1 -> /mnt/sda_backup
+#      only. The host store is 23G on LUKS btrfs = unreadable from KSD at boot. DECISION OPEN (his): a copy
+#      on sda1 bind-mounted at /home/dad/.hermes (kboot step; MVP ~7G agent+python+one profile) vs a
+#      dedicated KSD profile vs no hermes on KSD yet. Numbers: sda1 887G free, KSD root 28G free.
+#   4. NANO: the image had NO /etc/nanorc AT ALL, so nothing included /usr/share/nano/*.nanorc (39 files
+#      shipped and unused) and every file opened plain. nano 9.2 in a chroot starts CLEAN without it — the
+#      error he saw did NOT reproduce (asked him for the exact wording). Shipped a minimal /etc/nanorc
+#      (one include line, parses clean).
+#   DEPLOYED TO DRIVE 13:18 (remount rw -> cp -> remount ro, by label): ktty b7f8e45, kidulwm (the host's
+#     52c0218 cut: eyes + door), launch-kai-assistant.sh, /etc/nanorc. Rollbacks kept at
+#     /mnt/ksd/var/archive/usr-local-bin-2026-11-28/. Host ktty rollback: /var/archive/usr-local-bin-2026-11-28/.
+#   BOOT TEST NEXT: eyes in the AI peek cell; Down on AI = hermes (or its reason held on screen); space in
+#     ktty no longer leaves cursor blocks; nano highlights. NOTE his LIVE ktty (pid in his window) still runs
+#     the pre-fix binary in memory — a NEW terminal gets the fix, the old one keeps doubling until closed.
 # ---- SESSION 2026-11-28 12:00 (bobdotrix) — THE ASSISTANT'S EYES (host, KidulWM) ----
 #   /home/dad/dev/KidulWM 81d8eba + 1d4cb9f + 3a21572 + 72a0532, all signed B&B, pushed, tree clean.
 #   THE DOOR: Down on the AI pill in usersHome spawns ktty running `hermes` (81d8eba). Before this the
