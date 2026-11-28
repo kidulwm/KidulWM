@@ -29,6 +29,19 @@
 #     thinking 1478 < rest 2130) and the gaze strip was SEEN. Runtime wiring is NOT provable headlessly.
 #   RUNTIME UNVERIFIED, needs the relog: node placement under the AI segment, one blink/min, wander, and
 #     SILENCE (no frames) with the bar closed or focus off AI. Witnesses: top + FRAMETRACE ft_eyes.
+#   DEPLOYED 2026-11-28 12:35: /usr/local/bin/kidulwm = ReleaseSafe build of this cut (8.58MB), rollback
+#     kept as kidulwm.bak-e4754da (the Nov-18 daily driver). The host binary had been 136 COMMITS BEHIND
+#     (e4754da, 18 Nov) — the recent KidulWM work was all drive-side, so the daily driver had none of it.
+#     This install is therefore not "see the eyes", it is a 136-commit jump; the eyes are additive and
+#     drawn last, but the first relog is a jump test. State that plainly to Barticus, do not sell it as
+#     one feature.
+#   CELL NAME, not empty (same cut, after 72a0532): the peek cell drew only its FRAME, so every pill but
+#     AI showed an empty rounded box — which reads as a bug, and made "the buttons move what is below"
+#     illegible. The focused app's name now sits INSIDE the cell (clipped, dim), so the Q1 ruling holds
+#     — the name did not vanish, it moved in — until the real peeks are written (docket).
+#   STAMP NOTE: the installed binary reports 9d918e5 (the ledger commit), one behind the deployed code,
+#     because of the freeze mechanism above. The code delta is the cell-name change. Mtime 12:35 is the
+#     witness, and the size grew 8,579,504 -> 8,580,360.
 #   PROVENANCE STAMP FREEZES — real trap, mechanism known (verified 2026-11-28 12:11, not guessed):
 #     build.zig bakes `git rev-parse --short HEAD` into an options module, but Zig CACHES that generated
 #     file and does not re-run b.run(), so the stamp keeps whatever HEAD was when the module was first

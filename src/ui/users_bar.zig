@@ -235,6 +235,11 @@ pub const UsersBar = struct {
         // The frame only. What lives inside is the app's own peek: for AI that is
         // the face NODE (server.userHomePlaceEyes), which must animate, and so
         // cannot live in this buffer — this card re-renders only on state change.
+        // For every other app the peek is still unwritten (docket: the other
+        // pills' peek contents), so the cell carries the app's NAME meanwhile —
+        // the name did not vanish with the old label, it MOVED IN HERE, which is
+        // what makes "the buttons move what is below" legible while the peeks
+        // are still empty. An empty rounded box would read as a bug.
         {
             const peek = self.peekRect(w_d, h_d, scale_f);
             if (peek.y + peek.h <= h_d) {
@@ -242,6 +247,21 @@ pub const UsersBar = struct {
                 c.cairo_set_source_rgba(cr, PILL_TRACK_BORDER.r, PILL_TRACK_BORDER.g, PILL_TRACK_BORDER.b, 90.0 / 255.0);
                 c.cairo_set_line_width(cr, 1.5 * scale_f);
                 c.cairo_stroke(cr);
+
+                if (self.focused != .ai) {
+                    const label = appLabel(self.focused);
+                    const name_font: f64 = @as(f64, style_.font_size_l) * 0.78 * scale_f;
+                    c.cairo_save(cr);
+                    roundedRect(cr, peek.x, peek.y, peek.w, peek.h, 10.0 * scale_f);
+                    c.cairo_clip(cr);
+                    c.cairo_set_font_size(cr, name_font);
+                    var ext2: c.cairo_text_extents_t = undefined;
+                    c.cairo_text_extents(cr, label.ptr, &ext2);
+                    c.cairo_set_source_rgba(cr, PILL_TEXT_DIM.r, PILL_TEXT_DIM.g, PILL_TEXT_DIM.b, 1.0);
+                    c.cairo_move_to(cr, peek.x + (peek.w - ext2.width) * 0.5, peek.y + peek.h * 0.5 + name_font * 0.30);
+                    c.cairo_show_text(cr, label.ptr);
+                    c.cairo_restore(cr);
+                }
             }
         }
     }
