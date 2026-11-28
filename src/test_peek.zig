@@ -83,6 +83,29 @@ fn inkCentroidX(px: Pixels, y0: usize, y1: usize, floor: f64) f64 {
     return acc / n;
 }
 
+/// Ink centroid (y only) of a column band around x_centre, weighted by
+/// luminance above the floor. The vertical twin of inkCentroidX: "centred in the
+/// band" is only proven if the ink's own centre of mass is measured in both axes.
+fn inkCentroidY(px: Pixels, x_centre: f64, y_lo: usize, y_hi: usize, floor: f64) f64 {
+    const half: f64 = 140.0;
+    const x0: usize = @intFromFloat(@max(0.0, x_centre - half));
+    const x1: usize = @intFromFloat(@min(@as(f64, @floatFromInt(px.w)), x_centre + half));
+    var acc: f64 = 0.0;
+    var n: f64 = 0.0;
+    var y: usize = y_lo;
+    while (y < y_hi) : (y += 1) {
+        var x = x0;
+        while (x < x1) : (x += 1) {
+            const l = px.lum(x, y);
+            if (l <= floor) continue;
+            acc += @as(f64, @floatFromInt(y)) * (l - floor);
+            n += l - floor;
+        }
+    }
+    if (n <= 0.0) return -1.0;
+    return acc / n;
+}
+
 fn meanAbsDiff(a: []const f32, b: []const f32) f64 {
     var acc: f64 = 0.0;
     for (a, b) |x, y| acc += @abs(@as(f64, x) - @as(f64, y));
@@ -120,7 +143,26 @@ pub fn main() !void {
         std.debug.print("CENTRE OK  scale {d}: every app at cell centre {d:.2} device (bar centre {d:.2})\n", .{ scale, first.?, bar_cx_dev });
     }
 
-    // ---------- 2. CENTRING: pixels, from the drawn card ----------
+    // ---------- 2. THE BAND: the cell spans track-bottom -> screen-bottom ----------
+    // Ruled 2026-11-28 (second pass): no frame, and the face centres between the
+    // pillsBar and the bottom of the screen. The band IS that space, so it is
+    // asserted here rather than eyeballed on a television.
+    for ([_]f64{ 1.0, 2.0 }) |scale| {
+        const h_dev = CARD_H * scale;
+        const r = bar.peekRect(CARD_W * scale, h_dev, scale);
+        const track_bottom = (h_dev - 56.0 * scale) * 0.5 + 56.0 * scale;
+        if (@abs(r.y - track_bottom) > 0.001) {
+            std.debug.print("FAIL: scale {d} band top {d:.3} != track bottom {d:.3}\n", .{ scale, r.y, track_bottom });
+            return error.BandNotUnderBar;
+        }
+        if (@abs((r.y + r.h) - h_dev) > 0.001) {
+            std.debug.print("FAIL: scale {d} band bottom {d:.3} != screen bottom {d:.3}\n", .{ scale, r.y + r.h, h_dev });
+            return error.BandNotToScreenBottom;
+        }
+        std.debug.print("BAND OK  scale {d}: {d:.1}..{d:.1} (track bottom {d:.1}, screen bottom {d:.1}, centre {d:.1})\n", .{ scale, r.y, r.y + r.h, track_bottom, h_dev, r.y + r.h * 0.5 });
+    }
+
+    // ---------- 3. PIXELS: the frame is GONE, content centred in the band ----------
     // Focus = Library (boot default), scale 1.
     bar.focused = .library;
     const sur = try surfaceOf(@intFromFloat(CARD_W), @intFromFloat(CARD_H));
@@ -131,28 +173,39 @@ pub fn main() !void {
     c.cairo_surface_flush(sur);
     const px = try pixelsOf(sur);
 
-    // Track edges, measured on the drawn pixels at the track's vertical middle.
-    const track_y = (CARD_H - 56.0) * 0.5;
-    const track_mid_y: usize = @intFromFloat(track_y + 56.0 * 0.5);
-    var t_lo: usize = 0;
-    var t_hi: usize = px.w - 1;
-    while (t_lo < px.w and px.alpha(t_lo, track_mid_y) == 0) : (t_lo += 1) {}
-    while (t_hi > 0 and px.alpha(t_hi, track_mid_y) == 0) : (t_hi -= 1) {}
-    const track_cx = (@as(f64, @floatFromInt(t_lo)) + @as(f64, @floatFromInt(t_hi))) * 0.5;
-
-    // Peek cell edges, measured on the drawn frame at the cell's vertical middle.
     const cell = bar.peekRect(CARD_W, CARD_H, 1.0);
     const cell_mid_y: usize = @intFromFloat(cell.y + cell.h * 0.5);
-    var c_lo: usize = 0;
-    var c_hi: usize = px.w - 1;
-    while (c_lo < px.w and px.alpha(c_lo, cell_mid_y) == 0) : (c_lo += 1) {}
-    while (c_hi > 0 and px.alpha(c_hi, cell_mid_y) == 0) : (c_hi -= 1) {}
-    const cell_cx = (@as(f64, @floatFromInt(c_lo)) + @as(f64, @floatFromInt(c_hi))) * 0.5;
+    const cell_cx_f: f64 = cell.x + cell.w * 0.5;
+    const cell_cy_f: f64 = cell.y + cell.h * 0.5;
 
-    std.debug.print("PIXELS: track drawn {d}..{d} (centre {d:.2}); cell drawn {d}..{d} (centre {d:.2}); delta {d:.2}\n", .{ t_lo, t_hi, track_cx, c_lo, c_hi, cell_cx, @abs(cell_cx - track_cx) });
-    if (@abs(cell_cx - track_cx) > 1.5) return error.PeekNotCentredPixelProof;
+    // THE FRAME PROOF: the band's four edge lines must be EMPTY. The old cell
+    // drew a rounded box exactly there, so any ink on the edge is the border he
+    // told us to remove. (The content is centred; nothing legitimate reaches the
+    // edge of a 1400px band.)
+    {
+        var edge_ink: usize = 0;
+        // Inset 3px: the track's own 1.5px stroke hovers over the band's top
+        // row, and antialiasing there is not a frame — the old cell's stroke sat
+        // on the edge itself, so 3px still catches it.
+        const x0: usize = @as(usize, @intFromFloat(cell.x)) + 3;
+        const x1: usize = @as(usize, @intFromFloat(cell.x + cell.w)) - 4;
+        const y0: usize = @as(usize, @intFromFloat(cell.y)) + 3;
+        const y1: usize = @as(usize, @intFromFloat(cell.y + cell.h)) - 4;
+        var x = x0;
+        while (x <= x1) : (x += 1) {
+            if (px.alpha(x, y0) != 0) edge_ink += 1;
+            if (px.alpha(x, y1) != 0) edge_ink += 1;
+        }
+        var y = y0;
+        while (y <= y1) : (y += 1) {
+            if (px.alpha(x0 + 1, y) != 0) edge_ink += 1;
+            if (px.alpha(x1 - 1, y) != 0) edge_ink += 1;
+        }
+        std.debug.print("FRAME PROOF: {d} lit pixels on the band's edge lines (must be 0)\n", .{edge_ink});
+        if (edge_ink != 0) return error.FrameStillDrawn;
+    }
 
-    // Content sits centred in the cell too.
+    // Content sits centred in the band — horizontally AND vertically.
     c.cairo_save(cr);
     c.cairo_translate(cr, cell.x, cell.y);
     ub.drawPeekContent(cr, &.{.{ .app = .library }}, 0.0, Style{}, cell.w, cell.h, 1.0);
@@ -160,25 +213,11 @@ pub fn main() !void {
     c.cairo_surface_flush(sur);
     const px2 = try pixelsOf(sur);
     const name_cx = inkCentroidX(px2, cell_mid_y - 20, cell_mid_y + 20, 60.0);
-    {
-        var mx: f64 = 0;
-        var cnt: usize = 0;
-        var yy: usize = cell_mid_y - 20;
-        while (yy < cell_mid_y + 20) : (yy += 1) {
-            var xx: usize = 0;
-            while (xx < px2.w) : (xx += 1) {
-                const l = px2.lum(xx, yy);
-                if (l > mx) mx = l;
-                if (l > 60.0) cnt += 1;
-            }
-        }
-        std.debug.print("DEBUG band {d}..{d} maxlum {d:.1} ink px {d}\n", .{ cell_mid_y - 20, cell_mid_y + 20, mx, cnt });
-        std.debug.print("DEBUG cairo status {d}, cell y {d:.1}..{d:.1}, cell w {d:.1}\n", .{ c.cairo_status(cr), cell.y, cell.y + cell.h, cell.w });
-        _ = c.cairo_surface_write_to_png(sur, "/tmp/peek_centre.png");
-    }
-    std.debug.print("PIXELS: content centroid {d:.2} vs cell centre {d:.2}\n", .{ name_cx, cell_cx });
-    if (@abs(name_cx - cell_cx) > 12.0) return error.ContentNotCentred;
+    const name_cy = inkCentroidY(px2, cell_cx_f, @as(usize, @intFromFloat(cell.y)), @as(usize, @intFromFloat(cell.y + cell.h)), 60.0);
     _ = c.cairo_surface_write_to_png(sur, "/tmp/peek_centre.png");
+    std.debug.print("PIXELS: cell {d:.1}..{d:.1} x, {d:.1}..{d:.1} y; content centroid ({d:.2}, {d:.2}) vs band centre ({d:.2}, {d:.2})\n", .{ cell.x, cell.x + cell.w, cell.y, cell.y + cell.h, name_cx, name_cy, cell_cx_f, cell_cy_f });
+    if (@abs(name_cx - cell_cx_f) > 12.0) return error.ContentNotCentred;
+    if (@abs(name_cy - cell_cy_f) > 12.0) return error.ContentNotCentredVertically;
 
     // ---------- 3. GLIDE: monotone travel in small steps ----------
     const cell_w: usize = @intFromFloat(cell.w);
@@ -227,7 +266,9 @@ pub fn main() !void {
     }
     _ = c.cairo_surface_write_to_png(strip, "/tmp/peek_glide.png");
 
-    // The AI peek is the face, through the SAME content path — prove it inks.
+    // The AI peek is the face, through the SAME content path — prove it inks,
+    // that it is BIGGER than the old under-the-bar cell, and that it is centred
+    // in the band in both axes (his ruling: "just the eyes bigger & centred").
     {
         const one = try surfaceOf(cell_w, cell_h);
         defer c.cairo_surface_destroy(one);
@@ -237,11 +278,40 @@ pub fn main() !void {
         ub.drawPeekContent(ocr, &.{.{ .app = .ai }}, 0.0, Style{}, cell.w, cell.h, 1.0);
         c.cairo_surface_flush(one);
         const ap = try pixelsOf(one);
-        const aicx = inkCentroidX(ap, 0, cell_h, 60.0);
-        const cell_cx_f: f64 = @as(f64, @floatFromInt(cell_w)) * 0.5;
-        std.debug.print("AI PEEK: face centroid {d:.2} vs cell centre {d:.2}\n", .{ aicx, cell_cx_f });
-        if (aicx < 0.0) return error.NoFaceDrawn;
-        if (@abs(aicx - cell_cx_f) > 6.0) return error.FaceOffCentre;
+        const cx_f: f64 = @as(f64, @floatFromInt(cell_w)) * 0.5;
+        const cy_f: f64 = @as(f64, @floatFromInt(cell_h)) * 0.5;
+
+        var bx0: usize = cell_w;
+        var bx1: usize = 0;
+        var by0: usize = cell_h;
+        var by1: usize = 0;
+        var ink: usize = 0;
+        var y: usize = 0;
+        while (y < cell_h) : (y += 1) {
+            var x: usize = 0;
+            while (x < cell_w) : (x += 1) {
+                if (ap.lum(x, y) <= 60.0) continue;
+                ink += 1;
+                if (x < bx0) bx0 = x;
+                if (x > bx1) bx1 = x;
+                if (y < by0) by0 = y;
+                if (y > by1) by1 = y;
+            }
+        }
+        if (ink == 0) return error.NoFaceDrawn;
+        const bw: f64 = @floatFromInt(bx1 - bx0 + 1);
+        const bh: f64 = @floatFromInt(by1 - by0 + 1);
+        const fcx = (@as(f64, @floatFromInt(bx0)) + @as(f64, @floatFromInt(bx1))) * 0.5;
+        const fcy = (@as(f64, @floatFromInt(by0)) + @as(f64, @floatFromInt(by1))) * 0.5;
+        const fit = ub.peekFitScale(@floatFromInt(cell_w), @floatFromInt(cell_h));
+        std.debug.print("AI PEEK: fit {d:.2}x -> face bbox {d:.0}x{d:.0} ({d} ink px), centre ({d:.2}, {d:.2}) vs band centre ({d:.2}, {d:.2})\n", .{ fit, bw, bh, ink, fcx, fcy, cx_f, cy_f });
+        // The face is drawn at the cap, so its size is the PAIR geometry, not a
+        // guess: 600 wide at scale 2. The old cell could only reach 0.83 (250).
+        if (fit < 1.99) return error.FaceNotAtCap;
+        if (bw < 585.0 or bw > 620.0) return error.FaceWidthWrong;
+        if (bh < 140.0) return error.FaceNotBiggerThanTheOldCell;
+        if (@abs(fcx - cx_f) > 6.0) return error.FaceOffCentre;
+        if (@abs(fcy - cy_f) > 6.0) return error.FaceOffCentreVertically;
         c.cairo_destroy(ocr);
     }
 
@@ -265,6 +335,24 @@ pub fn main() !void {
     }
 
     const total = meanAbsDiff(frames[0..frame_px], frames[(SAMPLES - 1) * frame_px ..][0..frame_px]);
+    // THE TRAVEL PROOF, cell-size independent. A whole-frame mean diff shrinks
+    // as the cell grows (the same 40px of travel across a 1400px band moves a
+    // smaller FRACTION of the pixels), so the old absolute 0.30 was a property
+    // of the 270px cell, not of the glide. What must be true at any size: the
+    // pixels the word OCCUPIES are almost all different by the end — the content
+    // left and the other arrived.
+    var ink0: usize = 0;
+    var changed: usize = 0;
+    {
+        const a = frames[0..frame_px];
+        const b = frames[(SAMPLES - 1) * frame_px ..][0..frame_px];
+        for (a, b) |x, y| {
+            if (x > 60.0) ink0 += 1;
+            if (x > 60.0 and @abs(x - y) > 25.0) changed += 1;
+        }
+    }
+    const changed_of_ink = if (ink0 == 0) 0.0 else @as(f64, @floatFromInt(changed)) / @as(f64, @floatFromInt(ink0));
+    std.debug.print("GLIDE travel: {d} of {d} first-frame ink px changed by >25 lum ({d:.2} of the content)\n", .{ changed, ink0, changed_of_ink });
     var max_step: f64 = 0.0;
     var min_step: f64 = 1e9;
     var i: usize = 1;
@@ -299,11 +387,35 @@ pub fn main() !void {
         if (d > 0.01) moving += 1;
     }
     std.debug.print("GLIDE {d} of {d} steps move the picture\n", .{ moving, SAMPLES - 1 });
-    if (total < 0.30) return error.GlideDoesNotTravel;
+    if (changed_of_ink < 0.60) return error.GlideDoesNotTravel;
     // Ease-out lands on the last frame within the final sample or two; every
     // other step must move the picture, and the median must carry real work.
     if (moving < SAMPLES - 3) return error.GlideStalls;
     if (median < max_step * 0.30) return error.GlideFlicks;
 
     std.debug.print("PEEK HARNESS OK\n", .{});
+
+    // ---------- LOOK: the whole bar with AI focused, at the real panel size ----------
+    // Not an assertion — a picture for a human. Painted on the house track colour
+    // so the gold reads as it will on the panel.
+    {
+        const W: f64 = 1920.0;
+        const H: f64 = 1080.0;
+        const look = try surfaceOf(@intFromFloat(W), @intFromFloat(H));
+        defer c.cairo_surface_destroy(look);
+        const lcr = c.cairo_create(look) orelse return error.NoCairo;
+        defer c.cairo_destroy(lcr);
+        c.cairo_set_source_rgb(lcr, 10.0 / 255.0, 10.0 / 255.0, 10.0 / 255.0);
+        c.cairo_paint(lcr);
+        bar.focused = .ai;
+        bar.renderCard(lcr, W, H, Style{}, 1.0);
+        const bc = bar.peekRect(W, H, 1.0);
+        c.cairo_save(lcr);
+        c.cairo_translate(lcr, bc.x, bc.y);
+        ub.drawPeekContent(lcr, &.{.{ .app = .ai }}, 0.0, Style{}, bc.w, bc.h, 1.0);
+        c.cairo_restore(lcr);
+        c.cairo_surface_flush(look);
+        _ = c.cairo_surface_write_to_png(look, "/tmp/peek_ai_1080.png");
+        std.debug.print("wrote /tmp/peek_ai_1080.png (1920x1080, AI focused)\n", .{});
+    }
 }

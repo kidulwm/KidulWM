@@ -61,14 +61,32 @@ const PILL_COUNT: usize = 5;
 
 /// THE PEEK (ruled 2026-11-28, Barticus: "we want to have a peek of each app
 /// under the CFC'd pillsBar" — and, same day, "the peek REPLACES the focused
-/// app's name"). One cell under the track, aligned to the FOCUSED segment, so
-/// moving along the pills moves the peek with you. AI's peek is Bob's face.
+/// app's name"). One cell under the track; moving along the pills moves what
+/// lives in it. AI's peek is Bob's face.
+///
+/// RULED 2026-11-28 (second pass, Barticus): "remove the square border from them
+/// all — just the eyes bigger, centred between the CFC'd pillsBar and the bottom
+/// of the screen". So the cell is now INVISIBLE: no frame is drawn, and the cell
+/// spans the whole band from the track's bottom edge to the screen's bottom edge.
+/// Nothing is pinned under the bar any more; the CONTENT is what centres.
 pub const PEEK_H: f64 = 120.0;
 pub const PEEK_GAP: f64 = 22.0;
-/// The face must fit the cell's width: eyes.PAIR_W is 300 at scale 1.0 and the
-/// cell's inner width is 270, so 0.85 (255) is the largest honest fit. Same law
-/// as eyes.PAIR_W; if the cell ever narrows, this is the constant that must fall.
-pub const EYE_SCALE_MAX: f64 = 0.85;
+/// Breathing margin (layout px) kept between the face and the edges of the band.
+pub const EYE_EDGE: f64 = 24.0;
+/// The face's ceiling. With the cell spanning the whole band the raw fit would
+/// draw a ~1300px face on a 1080p panel; this cap is the DESIGN, the fit is the
+/// guard (a short band, or a 4K output, still cannot clip an eye). 2.0 = a 600px
+/// pair, 2.4x the old 0.83 under-the-bar cell.
+pub const EYE_SCALE_MAX: f64 = 2.0;
+
+/// The one fit law for the face: take the SMALLER of the two axes, then cap it.
+/// Both the real node and the harness call this, so a proof of one is a proof of
+/// the other.
+pub fn peekFitScale(w_layout: f64, h_layout: f64) f64 {
+    const fit_w = (w_layout - 2.0 * EYE_EDGE) / eyes.PAIR_W;
+    const fit_h = (h_layout - 2.0 * EYE_EDGE) / eyes.PAIR_H;
+    return @min(EYE_SCALE_MAX, @max(0.2, @min(fit_w, fit_h)));
+}
 
 const PillColor = struct { r: f64, g: f64, b: f64 };
 
@@ -139,6 +157,13 @@ pub const UsersBar = struct {
         // slides the CONTENT, never the frame). Aligning the cell to the
         // focused segment made the peek read as "under that button"; the bar
         // is one object, so its peek is one place.
+        //
+        // SECOND RULING, same day: the band is the whole space between the
+        // track's bottom edge and the screen's bottom edge, and the cell fills
+        // it — so a face centred in the cell is centred in the band, which is
+        // what he asked for ("centred between the CFC'd pillsBar and the bottom
+        // of the screen"). No gap constant, no pinned height: if the display
+        // changes, the band changes with it.
         _ = self;
         const pad_x: f64 = 22.0 * scale_f;
         const content_w = w_d - 2.0 * pad_x;
@@ -146,14 +171,13 @@ pub const UsersBar = struct {
         const pb_track_h = PILL_TRACK_H * scale_f;
         const pb_track_w = pb_seg_w * @as(f64, @floatFromInt(PILL_COUNT));
         const pb_track_x = pad_x + @max(0.0, (content_w - pb_track_w) * 0.5);
-        const pb_inset = PILL_INSET * scale_f;
         const track_y = (h_d - pb_track_h) * 0.5;
-        const pw = pb_seg_w - 2.0 * pb_inset;
+        const band_y = track_y + pb_track_h;
         return .{
-            .x = pb_track_x + (pb_track_w - pw) * 0.5,
-            .y = track_y + pb_track_h + PEEK_GAP * scale_f,
-            .w = pw,
-            .h = PEEK_H * scale_f,
+            .x = pb_track_x,
+            .y = band_y,
+            .w = pb_track_w,
+            .h = @max(1.0, h_d - band_y),
         };
     }
 
@@ -238,21 +262,13 @@ pub const UsersBar = struct {
             c.cairo_show_text(cr, label.ptr);
         }
 
-        // ---- Below the track: THE PEEK CELL (Q1 ruling — it replaced the name).
-        // The cell is ONE centred frame, drawn here and never moved (peekRect
-        // is focus-independent). What lives INSIDE is the app's own peek: the
-        // face for AI, the app's name for the rest — rendered into its own
-        // transparent node by `renderPeekToBuffer`, because the content has to
-        // GLIDE between apps and this card re-renders only on state change.
-        {
-            const peek = self.peekRect(w_d, h_d, scale_f);
-            if (peek.y + peek.h <= h_d) {
-                roundedRect(cr, peek.x, peek.y, peek.w, peek.h, 10.0 * scale_f);
-                c.cairo_set_source_rgba(cr, PILL_TRACK_BORDER.r, PILL_TRACK_BORDER.g, PILL_TRACK_BORDER.b, 90.0 / 255.0);
-                c.cairo_set_line_width(cr, 1.5 * scale_f);
-                c.cairo_stroke(cr);
-            }
-        }
+        // ---- Below the track: THE PEEK BAND (ruled 2026-11-28, second pass).
+        // NO FRAME IS DRAWN. There used to be a centred rounded box here; he
+        // ruled it out ("remove the square border from them all"). The peek is
+        // now just content floating in the band under the bar — the cell is a
+        // geometry contract between peekRect() and the content node, never a
+        // thing you can see. Draw nothing: the bar's card ends at the track.
+        _ = self.peekRect(w_d, h_d, scale_f);
     }
 };
 
@@ -353,7 +369,8 @@ pub fn drawPeekContent(
         c.cairo_translate(cr, layer.dx * scale_f, 0.0);
         if (layer.app == .ai) {
             const cell_w_layout = w_d / scale_f;
-            const fit_layout = @min(EYE_SCALE_MAX, @max(0.2, (cell_w_layout - 20.0) / eyes.PAIR_W));
+            const cell_h_layout = h_d / scale_f;
+            const fit_layout = peekFitScale(cell_w_layout, cell_h_layout);
             eyes.drawEyes(c, cr, w_d * 0.5, h_d * 0.5, eyes.GOLD, phase, .attend, 0.0, false, fit_layout * scale_f);
         } else {
             const label = appLabel(layer.app);
@@ -454,10 +471,11 @@ pub fn renderEyesToBuffer(
     };
     defer c.cairo_destroy(cr);
 
-    // Fit the pair to the cell: PAIR_W at scale 1.0 is 300, the cell's inner
-    // width is 270 — scale down rather than clip the outer wing of an eye.
+    // Fit the pair to the band: the smaller of the two axes, then the cap. The
+    // band is wide now, so PAIR_H is normally the binding axis.
     const cell_w_layout = w_d / scale_f;
-    const fit_layout = @min(EYE_SCALE_MAX, @max(0.2, (cell_w_layout - 20.0) / eyes.PAIR_W));
+    const cell_h_layout = h_d / scale_f;
+    const fit_layout = peekFitScale(cell_w_layout, cell_h_layout);
     eyes.drawEyes(c, cr, w_d * 0.5, h_d * 0.5, eyes.GOLD, phase, activity, text_x, false, fit_layout * scale_f);
 
     c.cairo_surface_flush(surface);

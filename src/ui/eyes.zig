@@ -79,10 +79,14 @@ comptime {
 
 /// Full width of the pair at scale 1.0: (2 * eye_sep) + eye_w. THE SIZING LAW —
 /// a peek cell narrower than this clips the outer wing of each eye, and a peek
-/// cell that clips an eye looks broken, not tight. The AI segment's inner width
-/// is 270 (280 - 2*5 inset), so scale must stay <= 0.9; 0.85 gives 255 and a
-/// clean 7px margin each side.
+/// cell that clips an eye looks broken, not tight. (Until 2026-11-28 this bound
+/// the face to a 270px cell; the peek cell is now the whole band under the bar,
+/// so this is no longer the tight axis — PAIR_H usually is.)
 pub const PAIR_W: f64 = 2.0 * 105.0 + 90.0;
+/// Full height of the pair at scale 1.0 (the almond's ±EYE_H, plus the stroke).
+/// The vertical twin of PAIR_W: the fit that sizes the face takes the smaller
+/// of the two axes, so a wide short band cannot draw an eye taller than it.
+pub const PAIR_H: f64 = 2.0 * EYE_H + 2.0;
 
 /// The face's whole expression at one instant. Still a PURE function of its
 /// inputs — the only thing added for gaze-following is an input, never stored
