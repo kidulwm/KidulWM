@@ -110,6 +110,14 @@ for d in /usr/share/terminfo /usr/share/nano /usr/share/git-core /usr/lib/git-co
   cp -a "$d/." "$K$d/" && echo "  + $d ($(du -sh "$d" | cut -f1))"
 done
 
+echo "== glibc stub libs python needs =="
+# librt/libutil were merged into libc, but the .so.1 stubs still exist on Arch
+# and dynamic loaders ask for them by name. Without these, ANY python from the
+# brain store dies with "libutil.so.1: cannot open shared object file".
+for l in /usr/lib/librt.so.1 /usr/lib/libutil.so.1; do
+  [ -e "$l" ] && [ ! -e "$K$l" ] && install -Dm755 "$l" "$K$l" && echo "  + $(basename "$l")"
+done
+
 echo "== verify: run each tool inside the chroot =="
 echo "   (ps/ssh only complain outside a boot: no /proc, no /dev/null)"
 fail=0

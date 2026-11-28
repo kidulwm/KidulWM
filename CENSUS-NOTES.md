@@ -58,6 +58,30 @@
 #   RE-CUT THROUGH THE RECIPE (proof it reproduces, not asserts): 223 real binaries + 37 aliases = 260 entries,
 #     33M — 19M more fell away once aliases stopped being full copies (git-upload-pack/git-receive-pack were
 #     5.7M each). 0 dangling symlinks, 0 absent tools. NEVER hand-edit /usr/bin again: change the script, run it.
+# ---- THE BIG Q ANSWERED 2026-11-28 11:20 (bobdotrix) — "can i type hermes in KSD?" ----
+#   ANSWER: yes, and it is no longer a theory. Hermes was RUN inside KSD's own rootfs (chroot, /dev+/proc+/sys
+#     bound, store bind-mounted), as uid 1000: `hermes --version` -> v0.22.2+1546.g6f17968, `--help` clean,
+#     saw all five profiles (bobdotrix coder-bob artist-bob marketing-bob sales-bob) and 18 skills, and a live
+#     `-z` round-trip returned the word "alive" back through the gateway.
+#   TWO OBJECTS WERE ALL THAT STOPPED IT: (1) glibc stubs librt.so.1 + libutil.so.1 — python dies with
+#     "libutil.so.1: cannot open shared object file"; both are now on the drive and encoded in the slice script.
+#     (2) a launcher: /usr/local/bin/hermes is installed on the drive
+#     (source of truth = scripts/ksd-hermes-wrapper.sh), 40 lines that set HERMES_HOME=/home/dad/.hermes
+#     (= the store mount point) and exec the entry point hermes_cli.main:main directly.
+#   WHY BYPASS THE INSTALLER SHIM: the real shim (/home/dad/.hermes/bin/hermes) hardcodes absolute paths AND can
+#     run an update/repair pass against the store. A terminal window must never trigger a git repair on the brain.
+#   NOTHING ELSE IS NEEDED: hermes is STDLIB-ONLY on this install — httpx is absent on the HOST too, the 485M venv
+#     is an empty stub, tools/python site-packages holds only pip + git_filter_repo. So no venv, no node, no deps.
+#   UID LAW (found the hard way): the gateway refuses to start when the profile owner != running uid
+#     ("unsafe_control_path"). Host profiles are 1000:1000; KSD user kidul is 1000:1000. It matches — do not
+#     chroot/first-run as root.
+#   REMAINING GATES, in order: (a) the brain store must exist on sda1 and be mounted at /home/dad/.hermes at boot
+#     (approved phase 1, NOT started); (b) kboot must mount it — kboot already forks knetd (pid 225) and mounts
+#     sda1 at /mnt/sda_backup, so this is a mount line, not new machinery; (c) PROVE KSD'S OWN NETWORK at boot —
+#     the round-trip used the HOST's net namespace inside the chroot, so wifi association + DNS under knetd is the
+#     one link still unproven; (d) terminfo is already in the slice (ktty sets TERM).
+#   Store must be mounted at /home/dad/.hermes on BOTH systems (a path that does not otherwise exist in KSD) so
+#     every hardcoded path in the install stays true and we patch nothing upstream.
 #   S1 NOTE (brain store): Barticus chose ONE LUKS container file on sda1 for the whole brain; host unlocks via a
 #     keyfile inside the encrypted root (no extra prompt), KSD asks once at boot. Sizes measured: ~/brain 284K,
 #     skills 12M, profiles 4.4G, hermes runtime ~2.7G, dev source 8.6G (34G with build caches) = ~16G vs 887G free.
