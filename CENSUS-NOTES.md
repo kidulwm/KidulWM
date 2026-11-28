@@ -14,7 +14,7 @@
 # LANE: BUILD on the host under /home/dad/dev; RUN on the KSD drive (/mnt/ksd, LABEL=KSD-root) or the VM.
 # FORBIDDEN: host core writes; kdevd/kushd/knetd executed on the host; udevadm; systemctl mutations;
 #            systemd as a candidate; rkt-dashboard; Rust; new names for retired things.
-# LAW: docs/law/scope.md · retired.md · agent-team.md · kdevd.md L5 · then skill:flash-workflow.
+# LAW: docs/law/scope.md · retired.md · agent-team.md · kdevd.md L5 · flow-leave.md (2026-11-29) · then skill:flash-workflow.
 # GATES: CARD -> worker brief -> Bob1 verifies with a command -> cold review -> BARTICUS verdict -> deploy+commit.
 # ACCEPTANCE: a command whose output decides done (build green · --verify OK · sha match · frame counter climbs).
 #            An opinion never closes a card, and a worker's self-report is not evidence.
