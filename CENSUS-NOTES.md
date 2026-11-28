@@ -3,10 +3,10 @@
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
 # 2026-11-29 07:20 AEST · bobdotrix (Flash) · built with Barticus present in session
 # NOW: HIS BOOT VERDICT IS IN — everything idles 0.2-0.7% CPU (the old >10% burn is gone); only the browser
-#      failed (typing works, Enter does nothing, no page). The backend is PROVEN on the host; the drive's
-#      witness was in tmpfs and died with the power-off — the launcher now logs to /var/log/kidul-browser.log
-#      (sha c6649348), so THE NEXT BOOT ANSWERS IT. The Flow's leave is already LAW (columns.md §2/R6) with no
-#      code: awaiting his lock on which key owns the leave.
+#      failed (typing works, Enter does nothing, no page). The launcher now logs to /var/log/kidul-browser.log
+#      (sha c6649348) so THE NEXT BOOT ANSWERS IT. FLOW LEAVE IS BUILT AND ON THE DRIVE: his rule "if userHome
+#      above = go >>> if not = don't go" — SlideDeck.removeWindow lands on the UserHome when one sits above,
+#      decks unchanged. kidulwm on the drive = 30586a65 (was c0f22509, archived).
 # DOCKET: from ~/dev/DOCKETS.draft.md 'next' line — never guess it. If that line and this card
 #            disagree, the CARD wins and you fix the DOCKETS line in the same breath.
 # LANE: BUILD on the host under /home/dad/dev; RUN on the KSD drive (/mnt/ksd, LABEL=KSD-root) or the VM.
@@ -22,10 +22,10 @@
 # LAST SESSION DIED 20:46:45: my own root kdevd --coldplug on this host -> session leader SIGTERMed.
 # TODAY WROTE (deployed: kboot + eyes → KSD only): scope/retired/agent-team law, host-guard v2 (64/64),
 #            kboot brain-store removed+rebuilt, eyes 0.90+nose, KSD hermes removed, skill:flash-workflow.
-# OPEN, IN ORDER: 1) BROWSER — read /var/log/kidul-browser.log after the next boot (were ready/submitUrl/raw-key
-#            lines there? `renderer_ready=false` = the drive's renderer never spoke) 2) FLOW LEAVE — his key lock,
-#            then the docket 3) git init + B&B commit kdevd  4) kmedia ch.name_len OOB fix  5) kdevd coldplug-flag
-#            + SIGTERM fix  6) RETIRED-WORDS PURGE (20 files)  7) kidulwm session.log rotation.
+# OPEN, IN ORDER: 1) ONE BOOT TESTS BOTH — read /var/log/kidul-browser.log (did the renderer speak? a raw key
+#            for Return?) and watch a flow quit land on the pillsBar  2) pill provenance: R6's "land on USERHOME
+#            with that pill focused"  3) version the device daemon tree  4) kmedia ch.name_len OOB fix
+#            5) coldplug-flag + SIGTERM fix  6) RETIRED-WORDS PURGE (20 files)  7) session.log rotation.
 # DO NOT: seat an organ here, touch /etc /usr /boot /sys /dev, or believe a build that was never run.
 # HANDOFF: this card IS the handoff. The next session should be able to start from these 20 lines.
 # ============ (history below, newest first) ============
