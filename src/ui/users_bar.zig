@@ -31,6 +31,19 @@ pub fn appLabel(app: UsersBarApp) [:0]const u8 {
     };
 }
 
+/// THE PEEK LABEL (ruled 2026-11-28, Barticus): "adding the Browser under the
+/// Search button of the usersHome to open on a down from the button". The pill
+/// keeps saying Search because the bar is the apps list; the BAND under it
+/// advertises what Search actually does — the browser. Down/Return already
+/// spawns /usr/local/bin/launch-kidul-browser.sh (server.userHomeKey), so this
+/// is the visible half of a door that was already cut.
+pub fn peekLabel(app: UsersBarApp) [:0]const u8 {
+    return switch (app) {
+        .search => "Browser",
+        else => appLabel(app),
+    };
+}
+
 pub fn displayIndex(app: UsersBarApp) usize {
     return switch (app) {
         .ai => 0,
@@ -373,7 +386,7 @@ pub fn drawPeekContent(
             const fit_layout = peekFitScale(cell_w_layout, cell_h_layout);
             eyes.drawEyes(c, cr, w_d * 0.5, h_d * 0.5, eyes.GOLD, phase, .attend, 0.0, false, fit_layout * scale_f);
         } else {
-            const label = appLabel(layer.app);
+            const label = peekLabel(layer.app);
             const name_font: f64 = @as(f64, style_.font_size_l) * 0.78 * scale_f;
             c.cairo_select_font_face(cr, @ptrCast("Fantasque Sans Mono"), c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_NORMAL);
             c.cairo_set_font_size(cr, name_font);
@@ -441,6 +454,7 @@ comptime {
     _ = renderEyesToBuffer;
     _ = UsersBar.moveFocus;
     _ = UsersBar.peekRect;
+    _ = peekLabel;
 }
 
 /// Render the FACE into its own transparent buffer. Sized to the peek cell and

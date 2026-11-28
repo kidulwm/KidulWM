@@ -94,6 +94,21 @@
 #     to. It stopped the careless three times tonight; it will not stop a determined process.
 #     The real fix is not more patterns: a path-resolving check (realpath against the organ list) plus
 #     an allowlist of genuinely executing verbs (exec/spawn/systemctl/./binary), not text matching.
+#   BROWSER BACKEND VERDICT (his tack-change, 23:4x): the TV's browser blackscreen is NOT the
+#     playback z-order burial. PROOF: the drive's kidul-browser is the SHELL only (NEEDED =
+#     libcairo / libwayland-client / libxkbcommon / libsqlite3 / libc — no GTK, no WebKit) and it
+#     execs /usr/local/bin/kidul-browser-webkitgtk-renderer, which was ABSENT, as were all 51 libs
+#     of webkit2gtk-4.1 + javascriptcoregtk. The page area never received a buffer: black.
+#     Two diseases, one symptom. The playback fix (z-order, "black placeholder over kplayd") does
+#     NOT apply here.
+#     SHIPPED: 51 libs (154MB — webkit2gtk 89MB, javascriptcore 36MB, gtk-3 7.5MB) + webkit2gtk-4.1
+#     data dir + gio modules + glib schemas + gstreamer plugins + the renderer (4.6MB) + a DRIVE-ONLY
+#     launcher with sandbox / dmabuf / compositing OFF (the minimal rootfs has no bwrap; same class
+#     of buffer fight as the video plane). VERIFIED: ld.so --list against the drive's own libs gives
+#     0 missing for BOTH shell and renderer.
+#     FRONTEND (his ask): users_bar.peekLabel — the band under Search now reads "Browser", the pill
+#     still says Search, and Down/Return on Search already spawned the launcher (server.userHomeKey).
+#     Drive 1.3G → 1.5G. CEF stays the fallback: same shell, different renderer binary.
 # ---- SESSION 2026-11-28 21:30-22:15 — HOUSE LAW NIGHT: scope, retired words, the team, the gate ----
 #   HIS VERDICT (2026-11-28, after the forensics): rkt-dashboard is RETIRED ("zero to be built on it
 #     ever"); the host's core is NEVER to be touched but the KSD drive gets FULL ACCESS; "we just
