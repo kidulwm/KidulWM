@@ -2707,11 +2707,13 @@ pub const Server = struct {
             },
             xkb.Keysym.Down, xkb.Keysym.Return, xkb.Keysym.KP_Enter => {
                 // LAZY-OPEN: Sign In is a compositor slide (open it); the rest
-                // spawn an external app. AI / Games are not built yet — no-op.
+                // spawn an external app. AI opens ktty running hermes (the
+                // Assistant door); Games is not built yet — no-op.
                 if (out.user_home_slide.bar.focused == .signin) {
                     self.signinSlideFocusOrSpawn();
                 } else {
                     const cmd: ?[]const u8 = switch (out.user_home_slide.bar.focused) {
+                        .ai => "/usr/local/bin/launch-kai-assistant.sh",
                         .search => "/usr/local/bin/launch-kidul-browser.sh",
                         .library => "/usr/local/bin/kmedia",
                         else => null,
