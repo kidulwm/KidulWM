@@ -28,6 +28,38 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW (both cut tonight, both cheap): KDEV D VERSIONED, then RETIRED-WORDS PURGE. 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
+FLOW LEAVE — THE DECK GETS A ROLE, AND A FLOW ENTRY LEAVES UP (KSD)   [PROPOSED 2026-11-29, awaiting his lock]
+  cue:   next
+  why:   Barticus 2026-11-29: "when the user is at the top of any app that has been entered from the pillsBar it
+         needs to flow back up to the pillsBar … we dont want that on the Deck side as there is no pillsBar to
+         return to … ATM we have it entering perfectly BUT all leave the user stuck inside the app & has to quit
+         which is the correct behaviour for the SlideDeck BUT NOT for the FlowDeck." The law already says it —
+         kidul-flow.md verbs (↑ shallower; TL = HOME = UserHome in one press from any depth) and columns.md §2
+         (UP = AppHome -> UserHome) + §3 R6 (QUIT on a FLOW closes the column and lands on USERHOME; on a DECK
+         exactly as today). NO CODE EXISTS: grep finds no .flow/.deck role in src, and close_focused in
+         keyboard.zig does one thing on every slide — win.toplevel.sendClose() — so a flow entry is stranded.
+  land:  (1) a deck ROLE (.flow/.deck, columns.md §1); (2) provenance — a pill-opened app remembers the pill;
+         (3) close_focused branches: FLOW = sendClose + land on UserHome with that pill focused; DECK = today.
+         No new protocol, no app change.
+  done:  on a flow, Home/quit inside a browser lands on UserHome with the Search pill focused; walking the same
+         browser on a deck still reveals the neighbour. Both provable only on hardware (input is not headless).
+  klink: columns.md · kidul-flow.md · back-home.md · kidulwm-input · app-node.md
+  note:  ↑ INSIDE a foreign app belongs to the app (a browser scrolls) — the compositor never sees it. The
+         leave must be a key the app does not own (HOME/XF86HomePage, already close_focused), or the app must
+         declare "I am at my AppHome". HOME-first is the law's own answer; HIS LOCK decides.
+
+BROWSER — READ THE WITNESS BEFORE TOUCHING THE BROWSER (KSD)   [2026-11-29]
+  cue:   next
+  why:   his 00:09 boot: typing works, Enter does nothing, no page. The backend is proven on the host (renderer
+         probe: ready -> loading -> loaded 0.95s) and the drive's closure resolves clean, so the prime suspect is
+         renderer_ready never arriving ON THE DRIVE (submitUrl clears the address and returns, changing nothing).
+         The 00:09 witness was lost: the launcher teed to /tmp (tmpfs). Fixed + deployed 07:16 (sha c6649348) —
+         the log is now /var/log/kidul-browser.log, append-only, one header per launch.
+  land:  boot KSD, Search pill, type, Enter; then read /mnt/ksd/var/log/kidul-browser.log from the host.
+  done:  the log names the failure in one of three lines — no raw-key line for Return (input), return_key with
+         ready=false (renderer never spoke), or ready=true + a renderer load + a WebKit error (page/rootfs).
+  klink: kidul-browser skill (§build & deploy) · CENSUS 2026-11-29 · kidulwm-input
+
 KDEV D — VERSION THE TREE BEFORE ANYTHING ELSE TOUCHES IT (HOST)
   cue:   next
   why:   CENSUS 2026-11-28 22:00. kdevd Phase B1 is 1,514 lines in 13 files with NO git repo, written in the

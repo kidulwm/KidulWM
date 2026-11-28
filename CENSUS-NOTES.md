@@ -1,9 +1,12 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# 2026-11-28 22:00 AEST · bobdotrix (Flash) · built with Barticus present in session
-# NOW: no docket in flight. The KSD drive carries NO agent (hermes removed 22:45; Assistant = plain
-#      ktty; the ssh door is a docket). kdevd Phase B1 still exists UNVERSIONED (1,514 lines, no repo).
+# 2026-11-29 07:20 AEST · bobdotrix (Flash) · built with Barticus present in session
+# NOW: HIS BOOT VERDICT IS IN — everything idles 0.2-0.7% CPU (the old >10% burn is gone); only the browser
+#      failed (typing works, Enter does nothing, no page). The backend is PROVEN on the host; the drive's
+#      witness was in tmpfs and died with the power-off — the launcher now logs to /var/log/kidul-browser.log
+#      (sha c6649348), so THE NEXT BOOT ANSWERS IT. The Flow's leave is already LAW (columns.md §2/R6) with no
+#      code: awaiting his lock on which key owns the leave.
 # DOCKET: from ~/dev/DOCKETS.draft.md 'next' line — never guess it. If that line and this card
 #            disagree, the CARD wins and you fix the DOCKETS line in the same breath.
 # LANE: BUILD on the host under /home/dad/dev; RUN on the KSD drive (/mnt/ksd, LABEL=KSD-root) or the VM.
@@ -19,11 +22,55 @@
 # LAST SESSION DIED 20:46:45: my own root kdevd --coldplug on this host -> session leader SIGTERMed.
 # TODAY WROTE (deployed: kboot + eyes → KSD only): scope/retired/agent-team law, host-guard v2 (64/64),
 #            kboot brain-store removed+rebuilt, eyes 0.90+nose, KSD hermes removed, skill:flash-workflow.
-# OPEN, IN ORDER: 1) git init + B&B commit kdevd  2) kmedia ch.name_len OOB fix  3) kdevd coldplug-flag +
-#            SIGTERM fix  4) RETIRED-WORDS PURGE (20 files)  5) kidulwm session.log rotation.
+# OPEN, IN ORDER: 1) BROWSER — read /var/log/kidul-browser.log after the next boot (were ready/submitUrl/raw-key
+#            lines there? `renderer_ready=false` = the drive's renderer never spoke) 2) FLOW LEAVE — his key lock,
+#            then the docket 3) git init + B&B commit kdevd  4) kmedia ch.name_len OOB fix  5) kdevd coldplug-flag
+#            + SIGTERM fix  6) RETIRED-WORDS PURGE (20 files)  7) kidulwm session.log rotation.
 # DO NOT: seat an organ here, touch /etc /usr /boot /sys /dev, or believe a build that was never run.
 # HANDOFF: this card IS the handoff. The next session should be able to start from these 20 lines.
 # ============ (history below, newest first) ============
+# ---- SESSION 2026-11-29 07:00-07:20 (bobdotrix) — HIS BOOT VERDICT, THE LOST WITNESS, AND THE FLOW'S LEAVE ----
+#   HIS BOOT VERDICT (his words, 07:0x): "everything sits around 0.7% cpu … the kidulwm that never went below
+#     10% cpu now sits @ around 0.2% -> 0.7% !!!!!! yes it has bursts BUT comes straight back down". The idle
+#     burn is GONE. THE DREAM SYSTEM IS THE DAILY DRIVER. Only the browser failed: "the results not the ones
+#     for the browser" — typing into the shell works, Enter does nothing, so he never reached a page.
+#   WHAT THE 00:09 BOOT ACTUALLY RECORDED: kushd-kidulwm.log has FOUR browser toplevels created+mapped
+#     (ids 7, 8, 10, 11, app_id='com.kidulworks.browser'), so the door and the drop-in work. It records NO key
+#     events for them — keys go straight to the client — and NO renderer line, because the shell's stdout went
+#     to /tmp/kidul-browser.log = tmpfs. THE WITNESS WAS THROWN AWAY BY THE POWER-OFF. That is the defect that
+#     turned a one-line answer into a session of guessing.
+#   BACKEND PROVEN, NOT ASSUMED (host, 07:14, `cache/scratch/renderer-probe2.py`): the DEPLOYED renderer driven
+#     over the real Ipc pipe (memfds + JSON on stdin) emits ready (0.16s) -> url -> load_state loading (0.83s)
+#     -> title -> load_state loaded (0.95s) for https://example.com/. So shell->renderer->WebKit load is sound on
+#     the host. The drive's renderer closure also resolves clean: drive loader --list = 0 "not found", and the
+#     WebKit helpers ARE on the drive (/usr/lib/webkit2gtk-4.1/{WebKitWebProcess,WebKitNetworkProcess,
+#     WebKitGPUProcess}). The prime suspect left is therefore `renderer_ready` never arriving ON THE DRIVE —
+#     submitUrl's `renderer != null and !renderer_ready` branch CLEARS the address and changes nothing else, which
+#     is exactly "I type, I press Enter, nothing moves". UNPROVEN until the next boot's log.
+#   FIXED + DEPLOYED (drive launcher; sha c6649348, deployed to BOTH launch-kidul-browser.sh and launch-kbrowser.sh):
+#     the log moved from /tmp to /var/log/kidul-browser.log, pre-created 0666 (unprivileged append proven as
+#     `nobody`), one header per launch carrying WAYLAND_DISPLAY / XDG_RUNTIME_DIR / uid / both binary hashes,
+#     and the previous run is no longer destroyed (append, not truncate). /var/log is root-owned on the drive, so
+#     rotation is impossible for the browser — append is the honest shape.
+#   THE LAUNCHER WAS DRIVE-ONLY (law violation, now closed): no repo copy existed for either machine. Both are
+#     versioned now — kidul-browser scripts/launch-kidul-browser.{drive,host}.sh, commit 1d8f119, signed B&B,
+#     pushed. The host twin keeps WebKit's sandbox; only the drive disables it.
+#   VERIFIED STRINGS IN THE DRIVE'S SHELL BINARY (so the next boot WILL speak): 'submitAddress called',
+#     'return_key focused', 'renderer not ready yet' all present (count 3).
+#   THE FLOW'S LEAVE — HIS QUESTION ("is that possible?") ANSWERED: YES, AND IT IS ALREADY LAW, NOT A NEW IDEA.
+#     kidul-flow.md verbs: ↑ shallower, TL = the HOME button = UserHome "in one press, from any depth".
+#     columns.md §2 "UP = AppHome -> UserHome"; §3 R6 "QUIT on a FLOW closes the focused column and lands on
+#     USERHOME. Always. 'Quit takes you home.' on a DECK exactly as today." WHAT IS MISSING IS ONLY CODE:
+#     grep shows no deck role (.flow/.deck) anywhere in src, and close_focused today does one thing on every
+#     slide — `win.toplevel.sendClose()` — so the deck reveals the neighbour (back-home.md) and a flow entry is
+#     stranded. The build is small and has no new protocol: a per-deck ROLE + the provenance of the pill that
+#     opened the app + a branch in close_focused that lands on UserHome with that pill focused.
+#   THE ONE THING THAT CANNOT BE DONE THE CHEAP WAY: ↑ INSIDE a foreign app is the app's key (a browser scrolls).
+#     The compositor never sees it (handleKey falls through to seat.keyboardNotifyKey). So the flow's leave must
+#     be a key the app does not own — the HOME button (already XF86HomePage -> close_focused) — or an app must
+#     declare "I am at my AppHome" before ↑ can be claimed. HOME-button-first is the law's own answer.
+#     AWAITING HIS LOCK on which key owns the leave before any code.
+
 # ---- SESSION 2026-11-28 22:20-22:50 — HERMES COMES OFF THE DRIVE (Barticus's ruling) ----
 #   THE RULING: hermes-on-KSD was a mistake. Root cause, his words: "if we got KSD right, we would
 #     work in there" → then copy KSD back over the host "getting rid of cachyOS". It nearly killed
