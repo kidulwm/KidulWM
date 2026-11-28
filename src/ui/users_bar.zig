@@ -11,6 +11,7 @@ const wlr = @import("wlroots");
 const c = @import("dm").c;
 const Style = @import("../core/style.zig").Style;
 const DataBuffer = @import("../render/buffer.zig").DataBuffer;
+const eyes = @import("eyes.zig");
 
 /// The five public apps on the usersBar (naming.md + environment.md). Library is
 /// centred (index 2) and is the fresh-boot default focus. The right-most pill
@@ -57,6 +58,17 @@ const PILL_SEG_W: f64 = 280.0;
 const PILL_TRACK_H: f64 = 56.0;
 const PILL_INSET: f64 = 5.0;
 const PILL_COUNT: usize = 5;
+
+/// THE PEEK (ruled 2026-11-28, Barticus: "we want to have a peek of each app
+/// under the CFC'd pillsBar" — and, same day, "the peek REPLACES the focused
+/// app's name"). One cell under the track, aligned to the FOCUSED segment, so
+/// moving along the pills moves the peek with you. AI's peek is Bob's face.
+pub const PEEK_H: f64 = 120.0;
+pub const PEEK_GAP: f64 = 22.0;
+/// The face must fit the cell's width: eyes.PAIR_W is 300 at scale 1.0 and the
+/// cell's inner width is 270, so 0.85 (255) is the largest honest fit. Same law
+/// as eyes.PAIR_W; if the cell ever narrows, this is the constant that must fall.
+pub const EYE_SCALE_MAX: f64 = 0.85;
 
 const PillColor = struct { r: f64, g: f64, b: f64 };
 
@@ -115,6 +127,29 @@ pub const UsersBar = struct {
         return true;
     }
 
+    /// Where the peek cell sits, in CARD-LOCAL layout px. The single source of
+    /// truth for both the cell frame (renderCard) and the face node
+    /// (server.userHomePlaceEyes): two copies of this arithmetic would drift.
+    pub const PeekRect = struct { x: f64, y: f64, w: f64, h: f64 };
+
+    pub fn peekRect(self: *UsersBar, w_d: f64, h_d: f64, scale_f: f64) PeekRect {
+        const pad_x: f64 = 22.0 * scale_f;
+        const content_w = w_d - 2.0 * pad_x;
+        const pb_seg_w = PILL_SEG_W * scale_f;
+        const pb_track_h = PILL_TRACK_H * scale_f;
+        const pb_track_w = pb_seg_w * @as(f64, @floatFromInt(PILL_COUNT));
+        const pb_track_x = pad_x + @max(0.0, (content_w - pb_track_w) * 0.5);
+        const pb_inset = PILL_INSET * scale_f;
+        const track_y = (h_d - pb_track_h) * 0.5;
+        const i = displayIndex(self.focused);
+        return .{
+            .x = pb_track_x + @as(f64, @floatFromInt(i)) * pb_seg_w + pb_inset,
+            .y = track_y + pb_track_h + PEEK_GAP * scale_f,
+            .w = pb_seg_w - 2.0 * pb_inset,
+            .h = PEEK_H * scale_f,
+        };
+    }
+
     pub fn renderCard(self: *UsersBar, cr: *c.cairo_t, w_d: f64, h_d: f64, style_: Style, scale_f: f64) void {
         const pad_x: f64 = 22.0 * scale_f;
         const content_w = w_d - 2.0 * pad_x;
@@ -134,7 +169,6 @@ pub const UsersBar = struct {
         // focused app's name below.
         const track_y = (h_d - pb_track_h) * 0.5;
         const title_font: f64 = @as(f64, style_.font_size_l) * 1.5 * scale_f;
-        const below_font: f64 = @as(f64, style_.font_size_l) * scale_f;
 
         c.cairo_select_font_face(cr, @ptrCast("Fantasque Sans Mono"), c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_NORMAL);
 
@@ -197,17 +231,18 @@ pub const UsersBar = struct {
             c.cairo_show_text(cr, label.ptr);
         }
 
-        // ---- Below-title: the focused app's generic name. ----
+        // ---- Below the track: THE PEEK CELL (Q1 ruling — it replaced the name).
+        // The frame only. What lives inside is the app's own peek: for AI that is
+        // the face NODE (server.userHomePlaceEyes), which must animate, and so
+        // cannot live in this buffer — this card re-renders only on state change.
         {
-            const below = appLabel(self.focused);
-            var ext: c.cairo_text_extents_t = undefined;
-            c.cairo_set_font_size(cr, below_font);
-            c.cairo_text_extents(cr, below.ptr, &ext);
-            const bx = pad_x + (content_w - ext.width) * 0.5;
-            const by = track_y + pb_track_h + 22.0 * scale_f + ext.height;
-            c.cairo_set_source_rgba(cr, PILL_TEXT_ACTIVE.r, PILL_TEXT_ACTIVE.g, PILL_TEXT_ACTIVE.b, 1.0);
-            c.cairo_move_to(cr, bx, by);
-            c.cairo_show_text(cr, below.ptr);
+            const peek = self.peekRect(w_d, h_d, scale_f);
+            if (peek.y + peek.h <= h_d) {
+                roundedRect(cr, peek.x, peek.y, peek.w, peek.h, 10.0 * scale_f);
+                c.cairo_set_source_rgba(cr, PILL_TRACK_BORDER.r, PILL_TRACK_BORDER.g, PILL_TRACK_BORDER.b, 90.0 / 255.0);
+                c.cairo_set_line_width(cr, 1.5 * scale_f);
+                c.cairo_stroke(cr);
+            }
         }
     }
 };
@@ -218,6 +253,11 @@ pub const UserHomeSlide = struct {
     tree: ?*wlr.SceneTree = null,
     card_buffer: ?*wlr.SceneBuffer = null,
     bar: UsersBar = .{},
+    /// The face — its OWN node so the card above keeps its static re-render law.
+    /// Barticus's destination for it is ABOVE the bar; today it lives in the
+    /// peek cell, and moving it later is a change of position, not of structure.
+    eyes_buffer: ?*wlr.SceneBuffer = null,
+    eyes_last_phase: f64 = 0,
     card_last_w: i32 = 0,
     card_last_h: i32 = 0,
     card_last_gen: u32 = std.math.maxInt(u32),
@@ -270,5 +310,55 @@ pub fn renderToBuffer(
 // bar is wired into the render loop (they get called there anyway).
 comptime {
     _ = renderToBuffer;
+    _ = renderEyesToBuffer;
     _ = UsersBar.moveFocus;
+    _ = UsersBar.peekRect;
+}
+
+/// Render the FACE into its own transparent buffer. Sized to the peek cell and
+/// re-rendered on a low-rate tick (server.eyeTick), never as part of the card.
+/// The surface starts fully transparent: the card underneath is the background,
+/// so the face must not paint a box of its own.
+pub fn renderEyesToBuffer(
+    phase: f64,
+    activity: eyes.Activity,
+    text_x: f64,
+    width: i32,
+    height: i32,
+    scale: u32,
+) ?*wlr.Buffer {
+    const scale_f: f64 = @floatFromInt(scale);
+    const w_d: f64 = @floatFromInt(width * @as(i32, @intCast(scale)));
+    const h_d: f64 = @floatFromInt(height * @as(i32, @intCast(scale)));
+    if (w_d < 8.0 or h_d < 8.0) return null;
+    const stride = c.cairo_format_stride_for_width(c.CAIRO_FORMAT_ARGB32, @intFromFloat(w_d));
+    const surface = c.cairo_image_surface_create(c.CAIRO_FORMAT_ARGB32, @intFromFloat(w_d), @intFromFloat(h_d)) orelse return null;
+    if (c.cairo_surface_status(surface) != c.CAIRO_STATUS_SUCCESS) {
+        c.cairo_surface_destroy(surface);
+        return null;
+    }
+    const cr = c.cairo_create(surface) orelse {
+        c.cairo_surface_destroy(surface);
+        return null;
+    };
+    defer c.cairo_destroy(cr);
+
+    // Fit the pair to the cell: PAIR_W at scale 1.0 is 300, the cell's inner
+    // width is 270 — scale down rather than clip the outer wing of an eye.
+    const cell_w_layout = w_d / scale_f;
+    const fit_layout = @min(EYE_SCALE_MAX, @max(0.2, (cell_w_layout - 20.0) / eyes.PAIR_W));
+    eyes.drawEyes(c, cr, w_d * 0.5, h_d * 0.5, eyes.GOLD, phase, activity, text_x, false, fit_layout * scale_f);
+
+    c.cairo_surface_flush(surface);
+    const data = c.cairo_image_surface_get_data(surface) orelse {
+        c.cairo_surface_destroy(surface);
+        return null;
+    };
+    const buf_size = @as(usize, @intCast(stride)) * @as(usize, @intFromFloat(h_d));
+    const buf = DataBuffer.create(data[0..buf_size], @intFromFloat(w_d), @intFromFloat(h_d), stride) catch {
+        c.cairo_surface_destroy(surface);
+        return null;
+    };
+    c.cairo_surface_destroy(surface);
+    return buf;
 }

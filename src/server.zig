@@ -469,6 +469,11 @@ pub const Server = struct {
     ft_peek: u64 = 0,
     ft_scale: u64 = 0,
     ft_reveal: u64 = 0,
+    /// The face's clock: ONE 100ms wl timer, armed only while the AI pill is the
+    /// focused pill. Never a per-frame re-arm, never a permanent tick — the eyes
+    /// must cost nothing when the bar is closed or the focus is elsewhere.
+    eye_timer: ?*wl.EventSource = null,
+    ft_eyes: u64 = 0,
     ft_notify: u64 = 0,
     ft_commit: u64 = 0,
     ft_commit_ghostty: u64 = 0,
@@ -2122,7 +2127,99 @@ pub const Server = struct {
         card.setDestSize(buf_w, buf_h);
         tree.node.setPosition(pos_x, pos_y);
         card.node.raiseToTop();
+        self.userHomePlaceEyes(output, buf_w, buf_h, scale);
+        if (output.user_home_slide.bar.focused == .ai) self.eyeTimerArm();
         self.overlay_tree.node.raiseToTop();
+    }
+
+    /// The face's buffer in the peek cell. Shown only while AI is the focused
+    /// pill (ruling 2026-11-28: the eyes ARE the Assistant's peek). Re-uses the
+    /// node when one exists — setBuffer, not destroy-and-recreate, so a 10fps
+    /// tick does not churn scene nodes.
+    fn userHomePlaceEyes(self: *Server, output: *Output, buf_w: i32, buf_h: i32, scale: u32) void {
+        _ = self;
+        const tree = output.user_home_slide.tree orelse return;
+        if (output.user_home_slide.bar.focused != .ai) {
+            if (output.user_home_slide.eyes_buffer) |old| {
+                old.node.destroy();
+                output.user_home_slide.eyes_buffer = null;
+            }
+            return;
+        }
+        const peek = output.user_home_slide.bar.peekRect(@floatFromInt(buf_w), @floatFromInt(buf_h), @floatFromInt(scale));
+        const ew: i32 = @intFromFloat(@max(8.0, peek.w));
+        const eh: i32 = @intFromFloat(@max(8.0, peek.h));
+        const px: i32 = @intFromFloat(peek.x);
+        const py: i32 = @intFromFloat(peek.y);
+        const phase = eyePhaseNow();
+        const buffer = users_bar_mod.renderEyesToBuffer(phase, .attend, 0.0, ew, eh, scale) orelse return;
+
+        if (output.user_home_slide.eyes_buffer) |node| {
+            node.setBuffer(buffer);
+            wlr.Buffer.drop(buffer);
+            node.setDestSize(ew, eh);
+            node.node.setPosition(px, py);
+            node.node.raiseToTop();
+            output.user_home_slide.eyes_last_phase = phase;
+            return;
+        }
+        const node = tree.createSceneBuffer(buffer) catch {
+            wlr.Buffer.drop(buffer);
+            return;
+        };
+        wlr.Buffer.drop(buffer);
+        output.user_home_slide.eyes_buffer = node;
+        output.user_home_slide.eyes_last_phase = phase;
+        node.setDestSize(ew, eh);
+        node.node.setPosition(px, py);
+        node.node.raiseToTop();
+    }
+
+    /// The butterfly clock: 2π per 60 seconds, DERIVED from CLOCK.MONOTONIC every
+    /// time. No accumulator — a remembered phase drifts and dies across a
+    /// suspend; a derived one cannot. Same cadence the old sacred butterfly used.
+    fn eyePhaseNow() f64 {
+        var ts: linux.timespec = undefined;
+        _ = linux.clock_gettime(.MONOTONIC, &ts);
+        const ns: u64 = @as(u64, @intCast(ts.sec)) * 1_000_000_000 + @as(u64, @intCast(ts.nsec));
+        return @as(f64, @floatFromInt(ns % 60_000_000_000)) / 60_000_000_000.0 * 2.0 * std.math.pi;
+    }
+
+    fn handleEyeTimer(server: *@This()) c_int {
+        server.eyeTick();
+        return 0;
+    }
+
+    /// 10 fps. Refreshes the face and asks for one frame per live output. When no
+    /// output has the bar open on AI it does NOT re-arm — the timer falls silent
+    /// by itself. A tick that never stops is how a desktop loses a core.
+    fn eyeTick(self: *Server) void {
+        var did_work = false;
+        var it = self.outputs.iterator(.forward);
+        while (it.next()) |output| {
+            if (!output.user_home_slide.isOpen()) continue;
+            if (output.user_home_slide.bar.focused != .ai) continue;
+            const idx = output.deck.findKind(.user_home) orelse continue;
+            const target = output.deck.targetForSlide(idx);
+            if (target.width <= 0 or target.height <= 0) continue;
+            const scale: u32 = @intFromFloat(@max(1.0, output.wlr_output.scale));
+            self.userHomePlaceEyes(output, @intCast(target.width), @intCast(target.height), scale);
+            self.ft_eyes += 1;
+            output.wlr_output.scheduleFrame();
+            did_work = true;
+        }
+        if (did_work) self.eyeTimerArm();
+    }
+
+    fn eyeTimerArm(self: *Server) void {
+        if (self.eye_timer == null) {
+            const event_loop = self.wl_server.getEventLoop();
+            self.eye_timer = event_loop.addTimer(*@This(), handleEyeTimer, self) catch |err| {
+                std.log.err("KidulWM: eyes timer: {}", .{err});
+                return;
+            };
+        }
+        self.eye_timer.?.timerUpdate(100) catch |err| std.log.err("KidulWM: eyes timer arm: {}", .{err});
     }
 
     fn userHomeCloseOn(self: *Server, output: *Output) void {
@@ -2131,6 +2228,7 @@ pub const Server = struct {
         output.user_home_slide.tree.?.node.destroy();
         output.user_home_slide.tree = null;
         output.user_home_slide.card_buffer = null;
+        output.user_home_slide.eyes_buffer = null;
         output.user_home_slide.card_last_w = 0;
         output.user_home_slide.card_last_h = 0;
         output.user_home_slide.card_last_gen = std.math.maxInt(u32);
