@@ -55,6 +55,9 @@
 #     (git 2.55.0, OpenSSH 10.5p1, util-linux 2.42.4, ktty 1.4.0-main+3a95719). Recipe = scripts/ksd-toolbox-slice.sh,
 #     which now encodes the policy, archives stray .bak in step 0, and copies symlinks AS symlinks (the bug that
 #     turned vim into 4 x 6.7M).
+#   RE-CUT THROUGH THE RECIPE (proof it reproduces, not asserts): 223 real binaries + 37 aliases = 260 entries,
+#     33M — 19M more fell away once aliases stopped being full copies (git-upload-pack/git-receive-pack were
+#     5.7M each). 0 dangling symlinks, 0 absent tools. NEVER hand-edit /usr/bin again: change the script, run it.
 #   S1 NOTE (brain store): Barticus chose ONE LUKS container file on sda1 for the whole brain; host unlocks via a
 #     keyfile inside the encrypted root (no extra prompt), KSD asks once at boot. Sizes measured: ~/brain 284K,
 #     skills 12M, profiles 4.4G, hermes runtime ~2.7G, dev source 8.6G (34G with build caches) = ~16G vs 887G free.
