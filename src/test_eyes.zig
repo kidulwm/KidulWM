@@ -6,4 +6,5 @@ const eyes = @import("ui/eyes.zig");
 
 pub fn main() !void {
     try eyes.renderTestStrip(c, "/tmp/eyes_test.png");
+    try eyes.renderGazeStrip(c, "/tmp/eyes_gaze.png");
 }

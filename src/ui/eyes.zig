@@ -40,6 +40,43 @@ pub const BLINK_CREST: f64 = 0.985;
 pub const THINK_SQUINT: f64 = 0.55;
 pub const TYPING_GAZE_DROP: f64 = 3.0;
 
+/// What the eyes are ON. The gaze is never decorative: it always answers the
+/// question "what is Bob attending to right now". One enum, five honest answers.
+///   attend — you arrived / the AI pill is focused: up and still, on you
+///   listen — nothing happening: slow wander (the kbrain idle)
+///   read   — text is printing: follow it left to right, sweep back at the wrap
+///   think  — retrieving: gaze up and away, eyes narrowed
+///   speak  — answering: straight at you, wide open
+pub const Activity = enum { attend, listen, read, think, speak };
+
+/// The furthest the pupil may wander from the eye's centre before it touches the
+/// lid: eye_w/2 - pupil_r = 45 - 12 = 33; 24 leaves a calm margin so the pupil
+/// never looks about to escape.
+pub const GAZE_X_MAX: f64 = 24.0;
+/// Reading bias: slightly down, the way you look at a line of text.
+pub const READ_GAZE_DOWN: f64 = 3.5;
+
+/// Lid geometry, in unscaled px — the numbers the pupil must stay inside.
+pub const EYE_W: f64 = 90.0;
+pub const EYE_H: f64 = 52.0;
+pub const PUPIL_R: f64 = 12.0;
+/// Where the gaze goes while thinking: up and away, but inside a squinted lid.
+pub const THINK_GAZE_X: f64 = -10.0;
+pub const THINK_GAZE_Y: f64 = -2.0;
+
+comptime {
+    // THE PUPIL MAY NOT ESCAPE THE LID. Both were violated once already (the 2.2x
+    // kbrain exaggerator pushed it out sideways; a -9 thinking gaze pushed it out
+    // through the top of a squint). Cheaper to refuse the build than to spot it
+    // on a television from the couch.
+    const lid_x = EYE_W * 0.5 - PUPIL_R; // 33
+    const lid_y_think = EYE_H * 0.5 * THINK_SQUINT - PUPIL_R; // 2.3
+    if (@abs(GAZE_X_MAX) > lid_x) @compileError("gaze x escapes the lid");
+    if (@abs(READ_GAZE_DOWN) > EYE_H * 0.5 - PUPIL_R) @compileError("read gaze escapes the lid");
+    if (@abs(THINK_GAZE_X) > lid_x or @abs(THINK_GAZE_Y) > lid_y_think)
+        @compileError("think gaze escapes the squinted lid");
+}
+
 /// Full width of the pair at scale 1.0: (2 * eye_sep) + eye_w. THE SIZING LAW —
 /// a peek cell narrower than this clips the outer wing of each eye, and a peek
 /// cell that clips an eye looks broken, not tight. The AI segment's inner width
@@ -47,16 +84,51 @@ pub const TYPING_GAZE_DROP: f64 = 3.0;
 /// clean 7px margin each side.
 pub const PAIR_W: f64 = 2.0 * 105.0 + 90.0;
 
-pub fn pose(phase: f64, thinking: bool, typing: bool) Pose {
+/// The face's whole expression at one instant. Still a PURE function of its
+/// inputs — the only thing added for gaze-following is an input, never stored
+/// animation state, so the face cannot drift and cannot die across a suspend.
+pub fn poseWith(phase: f64, activity: Activity, text_x: f64, typing: bool) Pose {
     const blink_wave = @sin(phase);
     const openness: f64 = if (blink_wave > BLINK_CREST) 0.15 else 1.0;
-    const squint: f64 = if (thinking) THINK_SQUINT else 1.0;
-    return .{
-        .open = openness * squint,
-        // Gaze drift — slow figure wander on a third of the phase.
-        .gaze_x = @sin(phase * 0.37) * 4.0,
-        .gaze_y = @cos(phase * 0.23) * 1.5 + (if (typing) TYPING_GAZE_DROP else 0.0),
+    const typing_drop: f64 = if (typing) TYPING_GAZE_DROP else 0.0;
+
+    return switch (activity) {
+        .attend => .{
+            .open = openness,
+            // Up and still, on you. A trace of the idle sine so it is alive, not frozen.
+            .gaze_x = @sin(phase * 0.37) * 4.0,
+            .gaze_y = -1.0 + typing_drop,
+        },
+        .listen => .{
+            .open = openness,
+            .gaze_x = @sin(phase * 0.37) * 8.0,
+            .gaze_y = @cos(phase * 0.23) * 3.0 + typing_drop,
+        },
+        .read => .{
+            .open = openness,
+            // text_x is 0..1 across the line — the caller measures the printed
+            // column and hands it over. Left of the line, left of the eye.
+            .gaze_x = (@max(0.0, @min(1.0, text_x)) * 2.0 - 1.0) * GAZE_X_MAX,
+            .gaze_y = READ_GAZE_DOWN + typing_drop,
+        },
+        .think => .{
+            .open = openness * THINK_SQUINT,
+            // Up and away, but TIGHT: a squinted lid is only 28.6px tall, so a
+            // big upward gaze would push the pupil through the lid. -2 keeps the
+            // pupil inside a 0.55 squint (2 + 12 <= 14.3).
+            .gaze_x = THINK_GAZE_X,
+            .gaze_y = THINK_GAZE_Y + typing_drop,
+        },
+        .speak => .{
+            .open = openness,
+            .gaze_x = 0.0,
+            .gaze_y = typing_drop,
+        },
     };
+}
+
+pub fn pose(phase: f64, thinking: bool, typing: bool) Pose {
+    return poseWith(phase, if (thinking) .think else .listen, 0.0, typing);
 }
 
 /// Draw the pair at (cx, cy). `scale` multiplies every geometric constant so the
@@ -68,11 +140,12 @@ pub fn drawEyes(
     cy: f64,
     gold: [4]f64,
     phase: f64,
-    thinking: bool,
+    activity: Activity,
+    text_x: f64,
     typing: bool,
     scale: f64,
 ) void {
-    const p = pose(phase, thinking, typing);
+    const p = poseWith(phase, activity, text_x, typing);
     const open_f = p.open;
 
     const eye_sep: f64 = 105.0 * scale;
@@ -98,10 +171,12 @@ pub fn drawEyes(
         c.cairo_stroke(cr);
         c.cairo_restore(cr);
 
-        // Pupil — scaled to the bigger eye.
+        // Pupil — p.gaze_* is already in final px (the multiplier lives in the
+        // POSE, not here): kbrain's 2.2x exaggerator predates gaze-following and
+        // would push the pupil 52.8px out of a lid that only allows 33.
         if (open_f > 0.3) {
             c.cairo_new_path(cr);
-            c.cairo_arc(cr, ex + p.gaze_x * 2.2 * scale, cy + p.gaze_y * 2.2 * scale, 12.0 * scale, 0, 2.0 * std.math.pi);
+            c.cairo_arc(cr, ex + p.gaze_x * scale, cy + p.gaze_y * scale, 12.0 * scale, 0, 2.0 * std.math.pi);
             c.cairo_set_source_rgba(cr, gold[0], gold[1], gold[2], 0.85 * open_f);
             c.cairo_fill(cr);
         }
@@ -153,7 +228,7 @@ pub fn renderTestStrip(comptime c: type, path: [*:0]const u8) !void {
     while (i < cells) : (i += 1) {
         const cx = @as(f64, @floatFromInt(@as(c_int, @intCast(i)) * cell_w)) + @as(f64, cell_w) * 0.5;
         const cy = @as(f64, cell_h) * 0.5;
-        drawEyes(c, cr, cx, cy, GOLD, phases[i], thinking[i], false, 1.0);
+        drawEyes(c, cr, cx, cy, GOLD, phases[i], if (thinking[i]) .think else .listen, 0.0, false, 1.0);
     }
 
     c.cairo_surface_flush(surface);
@@ -190,6 +265,79 @@ pub fn renderTestStrip(comptime c: type, path: [*:0]const u8) !void {
 
     if (!(blink < rest)) return error.BlinkNotClosed;
     if (!(squint < rest)) return error.SquintNotVisible;
+}
+
+/// Gaze sweep strip — Barticus's idea, made measurable. Six frames of `.read`
+/// with the printed column advancing 0 -> 1. The PUPIL CENTROID must march left
+/// to right, strictly, or the eyes are not following the text and the whole
+/// idea is decoration. Counted from the rendered pixels, not from the maths.
+pub fn renderGazeStrip(comptime c: type, path: [*:0]const u8) !void {
+    const cells = 6;
+    const cell_w: c_int = 340;
+    const cell_h: c_int = 200;
+    const w = cell_w * cells;
+    const h = cell_h;
+
+    const surface = c.cairo_image_surface_create(c.CAIRO_FORMAT_ARGB32, w, h) orelse return error.OutOfMemory;
+    if (c.cairo_surface_status(surface) != c.CAIRO_STATUS_SUCCESS) {
+        c.cairo_surface_destroy(surface);
+        return error.CairoSurface;
+    }
+    defer c.cairo_surface_destroy(surface);
+    const cr = c.cairo_create(surface) orelse return error.CairoContext;
+    defer c.cairo_destroy(cr);
+
+    c.cairo_set_source_rgb(cr, 10.0 / 255.0, 10.0 / 255.0, 10.0 / 255.0);
+    c.cairo_paint(cr);
+
+    var i: usize = 0;
+    while (i < cells) : (i += 1) {
+        const cx = @as(f64, @floatFromInt(@as(c_int, @intCast(i)) * cell_w)) + @as(f64, cell_w) * 0.5;
+        const cy = @as(f64, cell_h) * 0.5;
+        const text_x = @as(f64, @floatFromInt(i)) / @as(f64, @floatFromInt(cells - 1));
+        // phase 0.9: well away from the blink window, so every cell is an open
+        // frame and the centroid measures gaze alone.
+        drawEyes(c, cr, cx, cy, GOLD, 0.9, .read, text_x, false, 1.0);
+    }
+
+    c.cairo_surface_flush(surface);
+    const data = c.cairo_image_surface_get_data(surface) orelse return error.NoData;
+    const stride = c.cairo_image_surface_get_stride(surface);
+
+    std.debug.print("gaze sweep strip: {d} cells, text_x 0 -> 1\n", .{cells});
+    var prev: ?f64 = null;
+    i = 0;
+    while (i < cells) : (i += 1) {
+        const x0: usize = i * @as(usize, @intCast(cell_w));
+        const x1 = x0 + @as(usize, @intCast(cell_w));
+        var sum: f64 = 0;
+        var n: usize = 0;
+        var y: usize = 0;
+        while (y < @as(usize, @intCast(h))) : (y += 1) {
+            const row = data + y * @as(usize, @intCast(stride));
+            var x = x0;
+            while (x < x1) : (x += 1) {
+                const px = row + x * 4;
+                if (px[0] > 40 or px[1] > 40 or px[2] > 40) {
+                    sum += @as(f64, @floatFromInt(x - x0));
+                    n += 1;
+                }
+            }
+        }
+        if (n == 0) return error.EmptyCell;
+        const centroid = sum / @as(f64, @floatFromInt(n));
+        if (prev) |pv| {
+            if (!(centroid > pv)) {
+                std.debug.print("  cell {d} centroid {d:.1} did NOT advance past {d:.1}\n", .{ i, centroid, pv });
+                return error.GazeNotFollowing;
+            }
+        }
+        std.debug.print("  cell {d}  text_x {d:.1}  lit px {d}  centroid {d:.1}\n", .{ i, @as(f64, @floatFromInt(i)) / @as(f64, @floatFromInt(cells - 1)), n, centroid });
+        prev = centroid;
+    }
+
+    if (c.cairo_surface_write_to_png(surface, path) != c.CAIRO_STATUS_SUCCESS) return error.PngWrite;
+    std.debug.print("  wrote {s}\n", .{path});
 }
 
 comptime {
