@@ -45,9 +45,34 @@
 #      - DISPROVED along the way: a `--version` on the store from the host reported "no dependency
 #        environment is committed". ARTIFACT of testing at /mnt/sda_backup/ksd-brain (the key is a
 #        hash of the path, so it looked in installs/<other-key>). Not a drive fault. Do not re-chase.
-#   3. THE DECISION OPEN (his): WHO IS THE ASSISTANT? Options laid out in the session; the store is
-#      1000-owned on both machines, so "run the door as the seat uid" only works after the owner
-#      signs in. Nothing changed yet — the door is still forked by the face.
+#   4. DECIDED AND BUILT (his call, 14:55): **A now, C for production.** "safest as we don't want to
+#      mess with what we have on here until we know it works perfectly on KSD ... then for production
+#      we do C". A = the door is the OWNER's: new kushd class `owner`, the face CUES instead of forks.
+#      - kushd: ownerUid() (KUSH_OWNER_UID -> /etc/kushd/owner -> 1000); "owner" in isKnownClass;
+#        applyClass drops to ownerUid; seat() mints it a full session (audio included — it is a
+#        terminal, not the face); classUid() + the seat log line now print "class=X uid=N" so an
+#        identity fault is legible in one grep. Bill: `kassistant cued owner /usr/local/bin/
+#        launch-kai-assistant.sh`. Bill header documents the class.
+#      - KidulWM: cueKushd() (unix socket write, fire-and-forget, no reply) and userHomeKey .ai now
+#        CUES "kassistant" instead of spawnCommand. Doctrine in one function: the face ASKS, the
+#        usher SEATS, the class decides the identity. `else switch` keeps search/library as spawns.
+#      - A/B PROOF, real run (private bill + private socket on the host, nothing touched):
+#          class owner      -> uid=1000 gid=1000 HOME=/home/dad groups "dad tty seat video render
+#                              input audio" XDG=/run/user/1000   STORE=READABLE
+#          class conductor  -> uid=990  gid=990  HOME=/root      no audio group
+#                              STORE=DENIED, and its own /tmp droppings came out 0660 990:990 —
+#                              unreadable by the user, which is the data-blind law working.
+#        kushd log: "seated rigowner ... class=owner uid=1000" / "class=conductor uid=990".
+#      - The conductor's HOME is /root on the host only because uid 990 has no passwd entry and sudo
+#        exported HOME; kboot spawns kushd with an EMPTY env, so on KSD it is UNSET. That is the
+#        second way the old wrapper died ($HOME unbound) — both nulls are now handled.
+#      - Deploy note: /home/kidul has no .hermes, so on the drive $HOME/.hermes misses and the wrapper
+#        falls through to /home/dad/.hermes (the bind). When we do C, bind the store at
+#        /home/kidul/.hermes and the first candidate starts winning with no code change.
+#   5. STILL PARKED FOR PRODUCTION (agreed, not now): C = the Assistant gets an identity of its own
+#      (its own uid + /home/bob/.hermes), a true organ serving any seat. And later still: bobdotrix
+#      full hands-on incl. its own code, gated by written laws + Snappy snapshot rollback. He wants
+#      the push-back to continue until then. GSI.
 
 # ---- SESSION 2026-11-28 13:25 (bobdotrix) — THE 12:49 BOOT READ, AND THE CURSOR ----
 #   READ THE DRIVE BOOT FROM THE LOGS (no relog needed): four failures, one of them live in HIS terminal.

@@ -2922,18 +2922,20 @@ pub const Server = struct {
             },
             xkb.Keysym.Down, xkb.Keysym.Return, xkb.Keysym.KP_Enter => {
                 // LAZY-OPEN: Sign In is a compositor slide (open it); the rest
-                // spawn an external app. AI opens ktty running hermes (the
-                // Assistant door); Games is not built yet — no-op.
+                // cue an app. AI cues kushd (the door is the owner's, so the
+                // face must not fork it), Library cues kmedia, Search spawns
+                // the browser. Games is not built yet — no-op.
                 if (out.user_home_slide.bar.focused == .signin) {
                     self.signinSlideFocusOrSpawn();
-                } else {
-                    const cmd: ?[]const u8 = switch (out.user_home_slide.bar.focused) {
-                        .ai => "/usr/local/bin/launch-kai-assistant.sh",
-                        .search => "/usr/local/bin/launch-kidul-browser.sh",
-                        .library => "/usr/local/bin/kmedia",
-                        else => null,
-                    };
-                    if (cmd) |command| self.spawnCommand(command);
+                } else switch (out.user_home_slide.bar.focused) {
+                    // THE ASSISTANT (KSD-safe A): cue the usher, which seats
+                    // launch-kai-assistant.sh under the "owner" class. The face
+                    // used to fork this, which meant hermes inherited the
+                    // conductor (990) and the 0700 brain store answered EACCES.
+                    .ai => self.cueKushd("kassistant"),
+                    .search => self.spawnCommand("/usr/local/bin/launch-kidul-browser.sh"),
+                    .library => self.spawnCommand("/usr/local/bin/kmedia"),
+                    else => {},
                 }
             },
             xkb.Keysym.Up => {
@@ -5621,6 +5623,50 @@ pub const Server = struct {
             .ripple => .snap,
         };
         std.log.info("KidulWM: animation preset -> {s}", .{@tagName(self.current_transition_kind)});
+    }
+
+    /// CUE KUSHD (the usher) with a one-word verb — the door's way out.
+    /// A fork would be WRONG here: fork inherits the conductor's uid (990), and
+    /// the data that lives behind a cued act is not the face's to read. This is
+    /// the doctrine in one function: the face ASKS, the usher SEATS, and the
+    /// seat's class decides the identity. Fire-and-forget — kushd seats from its
+    /// own bill and logs the result; there is nothing to wait for.
+    pub fn cueKushd(self: *Server, verb: []const u8) void {
+        _ = self;
+        const path: []const u8 = blk: {
+            if (std.c.getenv("KUSH_SOCK")) |s| break :blk std.mem.span(s);
+            break :blk "/tmp/kushd.sock";
+        };
+        const fd: linux.fd_t = @intCast(linux.socket(linux.AF.UNIX, linux.SOCK.STREAM | linux.SOCK.CLOEXEC, 0));
+        if (fd < 0) {
+            std.log.warn("KidulWM: cue {s}: socket() failed", .{verb});
+            return;
+        }
+        var addr: linux.sockaddr.un = .{ .family = linux.AF.UNIX, .path = @splat(0) };
+        if (path.len >= addr.path.len) {
+            _ = linux.close(fd);
+            return;
+        }
+        @memcpy(addr.path[0..path.len], path);
+        if (linux.connect(fd, @ptrCast(&addr), @sizeOf(linux.sockaddr.un)) != 0) {
+            _ = linux.close(fd);
+            std.log.warn("KidulWM: cue {s}: kushd not reachable at {s}", .{ verb, path });
+            return;
+        }
+        var buf: [64]u8 = undefined;
+        if (verb.len + 1 > buf.len) {
+            _ = linux.close(fd);
+            return;
+        }
+        @memcpy(buf[0..verb.len], verb);
+        buf[verb.len] = '\n';
+        const wn = linux.write(fd, &buf, verb.len + 1);
+        _ = linux.close(fd);
+        if (@as(isize, @bitCast(wn)) <= 0) {
+            std.log.warn("KidulWM: cue {s}: write failed", .{verb});
+            return;
+        }
+        std.log.info("KidulWM: cued kushd \"{s}\"", .{verb});
     }
 
     pub fn spawnCommand(self: *Server, cmd: []const u8) void {
