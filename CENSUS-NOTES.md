@@ -79,6 +79,13 @@
 #     avoid for-loops over organ names (false positives both times, not real violations).
 #     /tmp and /var/tmp (tmpfs since 2026-11-16 commit 9532a85 — 1777/nosuid/nodev 1G and 256M;
 #     nothing persists to the drive and every app relies on that 1777).
+#   COMMITTED & PUSHED (Barticus's verdict, 23:2x): KidulWM d17efea (house law + eyes/nose + door
+#     cleanup + ledgers), kboot 2df7dbf (brain-store bind dropped), device-daemon ea11f85 (first commit,
+#     GPL-3.0-or-later, 16 files, 1,482 lines) — all GPG-signed B&B, all verified clean+ahead=0.
+#     Gate now VERSIONED: docs/law/gate/{host-guard.py,host-guard-suite.py,README.md} — live copy
+#     sha 98c73b05…, unchanged. Archive pruned to ONE PER ORGAN: 40 files → 9, 358M → 167M
+#     (kept: ktty unstripped, kidulwm.drive-pre-eyes-nose, kboot-pre-brainstore, kushd, kmedia,
+#     kplayd, kidulwm-control, kidulwm-session.orig, bill.kush.bak).
 # ---- SESSION 2026-11-28 21:30-22:15 — HOUSE LAW NIGHT: scope, retired words, the team, the gate ----
 #   HIS VERDICT (2026-11-28, after the forensics): rkt-dashboard is RETIRED ("zero to be built on it
 #     ever"); the host's core is NEVER to be touched but the KSD drive gets FULL ACCESS; "we just
