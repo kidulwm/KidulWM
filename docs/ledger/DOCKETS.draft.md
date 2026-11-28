@@ -28,7 +28,26 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW (both cut tonight, both cheap): KDEV D VERSIONED, then RETIRED-WORDS PURGE. 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
-FLOW LEAVE — THE DECK GETS A ROLE, AND A FLOW ENTRY LEAVES UP (KSD)   [PROPOSED 2026-11-29, awaiting his lock]
+FLOW LEAVE — THE DECLARATION IS BUILT (2026-11-29)   [LANDED IN PART — hardware verdict open]
+  cue:   next
+  landed: kidulwm 9d3aa24b + kidul-browser 9eac7fc0, both on the drive (old pair archived to
+         /mnt/ksd/var/archive/usr-local-bin-20261129/). The app DECLARES its top spot
+         ({"at_home":{app_id,value}} on kidulwm-control.sock, idempotent, per loop turn); the
+         compositor matches by app_id and Up at a declared top calls flowClaimUp() -> sendClose
+         -> the deck's own landing rule (UserHome above = land there, deck = neighbour). The
+         browser's interim Up->quit handler is DELETED (law §5: replaced, not kept). Proven
+         headless on the host against the real socket (ok:false "no window with that app_id",
+         log "at_home com.kidulworks.browser <- true (0 window(s))"). His ruling is law §7:
+         nothing warm that could become hidden — clean cuts and hard stops.
+  open:  (a) landing must land with THAT PILL FOCUSED (provenance/pill memory — not built: the
+         deck lands on the UserHome but does not re-focus the pill it was entered from);
+         (b) the pill->app provenance list itself; (c) the other apps' two-line declarations
+         (kfiles root, kmedia WALL, ktty empty prompt, kbrain-ui home); (d) hardware verdict.
+  done:  boot KSD: Search pill -> browser -> Enter (page loads) -> Esc/Back to the address bar
+         -> Up leaves to the pillsBar. A deck browser still reveals the neighbour.
+  klink: flow-leave.md · columns.md · kidul-flow.md · back-home.md · kidulwm-layout
+
+DECK ROLE + HOME VERB — the remainder of kidul-flow's verbs   [PROPOSED, awaiting his lock]
   cue:   next
   why:   Barticus 2026-11-29: "when the user is at the top of any app that has been entered from the pillsBar it
          needs to flow back up to the pillsBar … we dont want that on the Deck side as there is no pillsBar to
@@ -36,17 +55,15 @@ FLOW LEAVE — THE DECK GETS A ROLE, AND A FLOW ENTRY LEAVES UP (KSD)   [PROPOSE
          which is the correct behaviour for the SlideDeck BUT NOT for the FlowDeck." The law already says it —
          kidul-flow.md verbs (↑ shallower; TL = HOME = UserHome in one press from any depth) and columns.md §2
          (UP = AppHome -> UserHome) + §3 R6 (QUIT on a FLOW closes the column and lands on USERHOME; on a DECK
-         exactly as today). NO CODE EXISTS: grep finds no .flow/.deck role in src, and close_focused in
-         keyboard.zig does one thing on every slide — win.toplevel.sendClose() — so a flow entry is stranded.
-  land:  (1) a deck ROLE (.flow/.deck, columns.md §1); (2) provenance — a pill-opened app remembers the pill;
-         (3) close_focused branches: FLOW = sendClose + land on UserHome with that pill focused; DECK = today.
-         No new protocol, no app change.
-  done:  on a flow, Home/quit inside a browser lands on UserHome with the Search pill focused; walking the same
-         browser on a deck still reveals the neighbour. Both provable only on hardware (input is not headless).
-  klink: columns.md · kidul-flow.md · back-home.md · kidulwm-input · app-node.md
-  note:  ↑ INSIDE a foreign app belongs to the app (a browser scrolls) — the compositor never sees it. The
-         leave must be a key the app does not own (HOME/XF86HomePage, already close_focused), or the app must
-         declare "I am at my AppHome". HOME-first is the law's own answer; HIS LOCK decides.
+         exactly as today). The DECLARATION half is now built (at_home, 9d3aa24b) — what remains is where it
+         LANDS: the deck has no pill memory, so it lands on the UserHome without knowing which pill opened the app.
+  land:  (1) the pill->app PROVENANCE (a pill-opened app remembers the pill; borrowed flow links
+         in landing.md already carry pill-of-origin metadata); (2) landing FOCUSES that pill;
+         (3) deck-vs-flow branch in flowClaimUp's landing (a deck keeps the neighbour — the
+         derived role, no enum). The protocol half is DONE (at_home, 9d3aa24b): the app no
+         longer needs a new key, it declares its top spot.
+  done:  on a flow, Up at the browser's address bar leaves and lands on UserHome with the SEARCH
+         pill focused; walking the same browser on a deck still reveals the neighbour.
 
 BROWSER — READ THE WITNESS BEFORE TOUCHING THE BROWSER (KSD)   [2026-11-29]
   cue:   next

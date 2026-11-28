@@ -91,7 +91,16 @@ lives, its LAYER says WHEN it loads.
     render-path.md                        archived  (folded into godcodemode.md)
     TASKCARD-phaseA1-knet-settings.md     archived  (a taskcard misplaced in law/, not a law)
 
-  LIVE LAWS (docs/law/, 11 files — no duplicates)
+  LIVE LAWS (docs/law/, 69 files at 2026-11-29 — the DIRECTORY is truth; this list keeps only
+  the newest cut. The old "11 files" header was stale by 58 files: fix the dir, not the count.)
+    flow-leave.md                         LAW   THE TOP SPOT — an app declares at_home over the
+                                                control socket; ↑ there is the system's leave verb
+                                                (BUILT 2026-11-29: kidulwm 9d3aa24b /
+                                                kidul-browser 9eac7fc0). §7 clean cuts, no warm leaves.
+    columns.md                            LAW   flow vs deck, the 5 rules, UP = AppHome -> UserHome
+    back-home.md                          LAW   where a column lands when it is removed
+    landing.md                            LAW   the pillsBar, borrowed flow links
+    kidul-flow.md                         LAW   the flow verbs (↑ shallower, TL = HOME)
     brain.md                              law   THE BRAIN — 5-layer knowledge architecture (Index/Orchestrator/Sense/Landscape/Resource); the spine
     media-is-a-slide.md                   live  slide semantics (media = normal slide, not a sentinel)
     playback.md                           live  audio authority (music survives / video quits) — DISTINCT, do not merge
