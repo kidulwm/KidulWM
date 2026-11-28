@@ -1,6 +1,40 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CURRENT STATE — READ THIS FIRST (2026-11-28 00:45) ============
+# ---- SESSION 2026-11-28 12:00 (bobdotrix) — THE ASSISTANT'S EYES (host, KidulWM) ----
+#   /home/dad/dev/KidulWM 81d8eba + 1d4cb9f + 3a21572 + 72a0532, all signed B&B, pushed, tree clean.
+#   THE DOOR: Down on the AI pill in usersHome spawns ktty running `hermes` (81d8eba). Before this the
+#     pill was decoration — the only way to Bob was to already own a terminal. The keypress itself is
+#     UNTESTED: input is not provable headlessly.
+#   THE FACE: src/ui/eyes.zig vendored from kbrain (1d4cb9f) — gold almonds, call site unmodified:
+#     drawEyes(c, cr, cx, cy, colour, phase, activity, text_x, typing, scale).
+#   THE GAZE (3a21572) — Barticus's idea, and the reason the eyes are not decoration: Activity =
+#     attend|listen|read|think|speak; poseWith() takes gaze as an INPUT, never stored animation state.
+#     read follows the printed text (text_x 0..1) — "the gaze IS the progress indicator". Measured:
+#     pupil centroid 159.0 -> 163.2 -> 167.4 -> 171.7 -> 175.9 -> 180.1, and the build FAILS if it
+#     stops advancing. Two escapes closed by the numbers: kbrain's 2.2x gaze exaggerator put the pupil
+#     52.8px outside a 33px lid at text_x=1.0 (REMOVED — activity poses now carry final px); a -9
+#     thinking gaze drove it through the top of the 0.55 squint (now -10,-2). Both are comptime guards:
+#     "the pupil may not escape the lid" refuses to build.
+#   THE PEEK + THE NODE (72a0532): the peek cell REPLACES the focused app's name under the track
+#     (Q1 ruling) and follows focus; AI's peek IS the face (Q2 ruling). UsersBar.peekRect() is the ONE
+#     source of that geometry (card draws the frame, server places the face). The face is its own
+#     transparent 270x120 scene node (renderEyesToBuffer), re-used via setBuffer — the card keeps its
+#     static re-render law. Clock: eyePhaseNow() = monotonic_ns mod 60s, DERIVED (no accumulator — a
+#     stored phase drifts and dies across suspend). One 100ms wl timer, armed only while AI is focused,
+#     NEVER re-armed when nothing needs it: the tick goes silent by itself. FRAMETRACE ft_eyes counts it.
+#   BLINK stays calm by ruling: sin(phase) > 0.985 = the 3.3s lid-close, once a minute. "smooth, calm,
+#     relaxed" — the gaze does the talking. Do not speed it up.
+#   PROOF: zig build EXIT=0 after every commit; eyes proven by pixels (blink crest 344 < rest 2130,
+#     thinking 1478 < rest 2130) and the gaze strip was SEEN. Runtime wiring is NOT provable headlessly.
+#   RUNTIME UNVERIFIED, needs the relog: node placement under the AI segment, one blink/min, wander, and
+#     SILENCE (no frames) with the bar closed or focus off AI. Witnesses: top + FRAMETRACE ft_eyes.
+#   STAMP LIES: .zig-cache holds an older build_stamp — rm -rf .zig-cache zig-out && zig build before
+#     installing, or the binary reports a stale commit.
+#   NEXT after the relog: (a) the other pills' peek contents — Q3 ("items as peeks") still open, now low
+#     urgency; (b) docs/law/assistant-eyes.md so #55 (overlay Bob) inherits a law, not an opinion;
+#     (c) Barticus's destination for the face is ABOVE the bar, today it is in the peek cell — that move
+#     is a change of position, not of structure.
 # ---- SESSION WRAP 2026-11-28 09:55 (bobdotrix) — KTTY CURSOR BREATH (host) ----
 #   /home/dad/dev/ktty f7bda88 + 3a95719 + dbecebf, all signed B&B, tree clean, 0 ahead.
 #   WHAT WAS WRONG: cursor "breathed" free-running — .reset_cursor_blink was defined in message.zig, handled in

@@ -28,6 +28,23 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read — amendment awaiting Barticus's word): 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
+ASSISTANT EYES — the face in the peek cell, and the door to Bob (HOST)
+  cue:   next (candidate — the `next` ORDER amendment awaits Barticus's word; this lane's work is done
+         in code and blocked only on HIS relog)
+  why:   CENSUS 2026-11-28 12:00. Barticus: "we want to have a peek of each app under the CFC'd
+         pillsBar" / "the peek replaces the name" / and of the gaze, "the gaze IS the progress
+         indicator". Before this the AI pill was decoration — the only route to Bob was to already
+         own a terminal.
+  land:  KidulWM 81d8eba (door: Down on AI -> ktty -e hermes), 1d4cb9f + 3a21572 (eyes.zig vendored +
+         the Activity/gaze model, pixel- and centroid-asserted), 72a0532 (peek cell replaces the name,
+         face as its own transparent node, 100ms self-extinguishing clock derived from monotonic).
+         Build green; the runtime wiring is UNPROVEN (input + scene placement cannot be proven
+         headlessly).
+  done:  relog, then on hardware: AI focused -> one blink per minute, gaze wandering, peek cell under the
+         AI segment; Library focused -> cell follows, eyes GONE (no orphan face); bar closed -> ft_eyes
+         frozen and top flat; Down on AI -> ktty with hermes. THEN docs/law/assistant-eyes.md so #55
+         (overlay Bob) inherits a law, not an opinion.
+
 SEAT TABLE — ONE PIPE, ONE HOLDER, PAUSE NEVER KILL. LAW LOCKED 2026-11-27, CODE PARKED.
   cue:   ksd
   why:   CENSUS 2026-11-27 17:40. Barticus: the Boss holds the truth of the pipes and hands

@@ -1,7 +1,7 @@
 # KidulWM HANDOFF — the session bridge
 
 ROLE: handoff. RECYCLED each relog, never appended. The previous bridge is
-docs/archive/HANDOFF-diary-2026-11-27.md (git history = the record; find past
+docs/archive/HANDOFF-diary-2026-11-27b.md (git history = the record; find past
 sessions with session_search). Live state lives in the ledger, not here.
 
 ## Read order on relog
@@ -11,83 +11,54 @@ sessions with session_search). Live state lives in the ledger, not here.
   3. CENSUS-NOTES.md              the ledger — READ THE "CURRENT STATE" BLOCK FIRST
   4. DOCKETS.draft.md             open work — top non-DONE docket = next action
 
-## Where we are (2026-11-27 21:20, close-out session)
+## Where we are (2026-11-28 12:00, host · KidulWM)
 
-  EVERYTHING IS SAFE. All repos clean and pushed to Codeberg; kmedia @ 3161a19
-  (player + library + sink caps + plumbing). KidulWM @ this commit. The brain
-  itself is versioned now: SYSTEM.md, GLOSSARY.md, CARD-CENSUS.md,
-  CLONE-ROAD-BACKUP.md, DOCKETS.draft.md and KSD-INDEX.md live in
-  KidulWM/docs/ledger/ with symlinks at ~/dev. Non-git dev trees are tarred to
-  /mnt/sda_backup/ksd-dev/2026-11-27/dev-nongit-trees.tar.gz.
+  ALL REPOS CLEAN AND PUSHED. KidulWM @ 72a0532 + this ledger commit. ktty @
+  f7bda88..dbecebf (cursor breath, host-deployed, drive carries 3a95719).
 
-  THE OLD HOLD IS LIFTED. "Do not commit the kmedia tree until we have a working
-  player" was Barticus's instruction and he lifted it tonight: the tree IS
-  committed (minus PII, scanned clean — the only address is the house identity
-  B&B <bnb@ratukidultech.com>). Nothing was lost; nothing needs re-finding.
+  LANDED THIS SESSION (all signed B&B, all pushed):
+    81d8eba  THE DOOR — Down on the AI pill in usersHome spawns `ktty -e hermes`.
+             Until this the pill was decoration: the only route to Bob was to
+             already own a terminal. Keypress UNTESTED (input is not provable
+             headlessly).
+    1d4cb9f  eyes.zig vendored from kbrain (gold almonds), strip harness added.
+    3a21572  THE GAZE — Activity = attend|listen|read|think|speak read as the
+             attend/listen split; `read` follows the printed text (text_x 0..1),
+             "the gaze IS the progress indicator". poseWith() stays pure.
+             Two pupil-escape bugs found and closed by comptime guards.
+    72a0532  THE PEEK CELL — replaces the focused app's name under the track,
+             follows focus; AI's peek is the face, its own transparent node on a
+             100ms self-extinguishing timer with a monotonic-DERIVED phase.
 
-  LOCKED TODAY, code not started (docs/law/):
-    columns.md     FLOW vs DECK — one column per open instance, the bar is the
-                   index, QUIT on a flow goes HOME, THE SEND is user-only.
-    seat-table.md  one pipe, one holder, pause never kill (SEAT/EAR/NOTHING).
-    kidul-flow.md and back-home.md are now scoped: the flow screen's law, the
-    deck screen's law. Two rooms, two laws, nothing deleted.
+  S0 ON THE DRIVE (earlier today): /usr/bin 10 -> 368 entries ("less is best"
+  prune applied). ktty on the drive is the cursor-breath build. S1 (reach Bob:
+  python + hermes on /dev/sda1, bind-mounted) is the NEXT DRIVE CUT and is not
+  started — the plan is written in the census.
 
-  DEPLOYED BUT UNVERIFIED: kplayd 514a7ed5 (sink caps, EDID), kmedia f9d989ed,
-  kidulwm 86acfc2a (video fullscreen order), 10-ksd-alsa.conf. Drive is back to
-  ro. Every rollback is one rename.
+## NEXT — the relog test (Barticus boots, I read)
 
-## NEXT ATTACK — THE BOOT TEST (docket #1, Barticus boots, I read)
+  KidulWM's eyes work is code-green and runtime-UNPROVEN. One relog settles it:
 
-  ONE boot decides five things. Read in THIS order and write each answer in the
-  census before touching code:
+    rm -rf .zig-cache zig-out && zig build      (the cached build_stamp LIES)
+    install the binary                          (he relogs; never restart his WM)
 
-  1. FULLSCREEN ORDER — `fullscreen enter` present in kushd-kidulwm.log's
-     FRAMETRACE? Present = the video-fullscreen fix holds. kplay climbing with a
-     black picture and no `fullscreen enter` = the order is still wrong.
-  2. TV SOUND — ksound's stream reaching state 4 (STREAMING) and AUDIBLE with
-     the wall still up. Music must never take the screen.
-  3. TV HOTPLUG — unplug and replug the USB-C Kogan (DP-3). NOT the HDMI port: that one is wired to
-     the dGPU (no MUX) and is not the product path; the USB-C DP-alt lane runs through the iGPU, which
-     is what we ship. Same Intel HDA codec, same pins, same ELD — only the DRM connector type differs,
-     which does not matter for audio. Verified on the host 2026-11-27: one ELD (eld#2.13, "HDMI") on
-     pin node 0x0a -> dev 1 -> converter 0x03 -> PCM hw:0,3 = the exact PCM 10-ksd-alsa.conf calls the
-     TV sink. Best read: boot with it UNPLUGGED, then plug it. Sink appears with no restart = hotplug
-     proven, kudevd likely unnecessary. Sink never appears = that is the finding. A static drop-in
-     CANNOT do this; that is the point of the test.
-  4. DP-3 — renders climbing, not frozen (the freeze was rendered=126 while
-     eDP-1 climbed).
-  5. IF A MOVIE BAILS — `[kplayd] close: reason=...` names it: isDone pos/dur |
-     client_close | client_stop | new_open | shell_closed.
+  Then on hardware, in this order:
+    1. AI pill focused -> peek cell under that segment, two gold almonds, gaze
+       wandering, ONE slow blink a minute (3.3s lid-close).
+    2. Library focused -> cell follows the focus, eyes GONE — no orphaned face.
+    3. bar closed / other slide -> FRAMETRACE ft_eyes FROZEN, `top` flat. If the
+       tick costs anything when idle it is lying and the fix is in eyeTick.
+    4. Down on AI -> ktty opens with hermes.
 
-  Logs: /mnt/ksd/var/log/{kushd-kidulwm.log, kushd-kplayd.log,
-  kushd-wireplumber.log}. Time barometer before reading anything:
-    mount | grep /mnt/ksd   -> ro?
-    find /mnt/ksd -newermt "YYYY-MM-DD HH:MM"   -> empty = these ARE the last boot.
+  Then: docs/law/assistant-eyes.md so #55 (overlay Bob) inherits a law, not an
+  opinion. Barticus's destination for the face is ABOVE the bar; today it sits in
+  the peek cell, and that move is a change of position, not of structure.
 
-## THEN — COLUMNS first cut (docket #2, after the boot result is in)
+## Then — the drive
 
-  Build from docs/law/columns.md, never from the draft. Smallest honest slice
-  that proves the model:
-
-    the bar        src/ui/users_bar.zig      one pill per app, count, paging edge
-                                             buttons, cold vs open state
-    the row        src/core/slidedeck.zig    grouping, insert right of the group,
-                                             focusNext/focusPrev = sideways
-    the verbs      src/server.zig            focusNext/focusPrev (3912/3938),
-                                             quit -> UserHome on a flow
-                   src/input/keyboard.zig    arrows/Enter/Esc/QUIT mapping
-                   src/config/keybinds.zig   XF86HomePage currently UNBOUND — bind it
-    the role bit   per OUTPUT NAME, never an index (config latch until settings)
-
-  First test app: ktty multiples (open a second terminal, watch the count, walk
-  the group, quit and land on the pills). That one run exercises R2, R5, R6, R11.
-
-## THEN — SEAT TABLE (docket #3)
-
-  Parked deliberately until the boot proves park/resume (app-node.md §5).
-  Arbitration built on an unproven pause is a sand castle. When it opens, the
-  first slice is: transport keys -> the holder (they parse today, bound to
-  nothing), then the table with ksound's existing cork/uncork.
+  HOST-ONLY work is now AHEAD of drive work: ktty cursor breath and the eyes are
+  both deployed on the host and neither is on the drive. Deploy both, then S1.
+  The ktty hover-fix boot test still stands as an open ask.
 
 ## Trip wires
 
@@ -103,6 +74,7 @@ sessions with session_search). Live state lives in the ledger, not here.
 
 ## Carried, not blocking
 
-  CLAIM/CARVE (subvolume, re-seat, privacy guard, kidulKey lanes) stays parked
-  behind the boot. #59 PARTITIONS parked [LATER]. ksd-kernel (6.1G) and tools/
-  (461M) deliberately not backed up — reproducible.
+  COLUMNS first cut (docs/law/columns.md) — after the eyes are proven.
+  SEAT TABLE code — parked on park/resume proof (app-node.md §5).
+  CLAIM/CARVE, #59 PARTITIONS [LATER], ksd-kernel (6.1G) and tools/ (461M)
+  deliberately not backed up — reproducible.
