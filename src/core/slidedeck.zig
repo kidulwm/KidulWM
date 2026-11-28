@@ -212,6 +212,19 @@ pub const SlideDeck = struct {
                 if (i < self.focused_index) {
                     self.focused_index -|= 1;
                 } else if (i == self.focused_index) {
+                    // FLOW LEAVE (Barticus 2026-11-29, columns.md §2 + §3 R6):
+                    // "if userHome above = go; if not = don't go." When the
+                    // slide that just quit has a UserHome above it, focus goes
+                    // UP to that UserHome. When it has none above — a deck —
+                    // nothing changes: the neighbour is revealed (back-home).
+                    if (self.findKind(.user_home)) |u| {
+                        if (u < i) {
+                            self.focused_index = u;
+                            self.empty_slot = .none;
+                            std.log.info("SlideDeck: flow quit lands on UserHome (index {d})", .{u});
+                            return;
+                        }
+                    }
                     self.clampFocus();
                 }
                 return;
@@ -970,4 +983,33 @@ test "miniAtPoint hit-tests the grid" {
 
 fn expectApproxEq(a: f32, b: f32) !void {
     return std.testing.expectApproxEqAbs(a, b, 1.0);
+}
+
+test "flow leave: UserHome above = go; a deck with none above = neighbour" {
+    const allocator = std.testing.allocator;
+    const split = Split{ .left_peek = 0.06, .focus = 0.88, .right_peek = 0.06 };
+
+    // FLOW: UserHome at 0, a column after it. The column quits -> focus goes
+    // UP to the UserHome, not to a neighbour.
+    var flow = SlideDeck.init(allocator);
+    defer flow.deinit();
+    flow.sync(800, 600, 0, split, .horizontal);
+    _ = flow.addCompositorSlide(.user_home, 0, false);
+    flow.addWindow(1);
+    try std.testing.expectEqual(@as(usize, 1), flow.focused_index);
+    flow.removeWindow(1);
+    try std.testing.expectEqual(@as(usize, 0), flow.focused_index);
+    try std.testing.expectEqual(SlideKind.user_home, flow.slides.items[0].kind);
+    try std.testing.expectEqual(EmptySlot.none, flow.empty_slot);
+
+    // DECK: no UserHome anywhere -> today's behaviour, the neighbour stands.
+    var deck = SlideDeck.init(allocator);
+    defer deck.deinit();
+    deck.sync(800, 600, 0, split, .horizontal);
+    deck.addWindow(10);
+    deck.addWindow(11);
+    deck.addWindow(12);
+    try std.testing.expectEqual(@as(usize, 2), deck.focused_index);
+    deck.removeWindow(12);
+    try std.testing.expectEqual(@as(u32, 11), deck.slides.items[deck.focused_index].window_id);
 }

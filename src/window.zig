@@ -705,7 +705,11 @@ pub const Window = struct {
         // node rendering its last buffer (the "ghost" seen on unpark).
         window.scene_tree.node.destroy();
         window.detachListeners();
-        window.server.deckForWindow(window).removeWindow(window.id);
+        const deck = window.server.deckForWindow(window);
+        deck.removeWindow(window.id);
+        // FLOW LEAVE: if the deck landed on its UserHome, re-render the pills
+        // bar (the closed column goes cold). No UserHome above = no-op.
+        window.server.flowLeaveRefresh(deck);
         // Guarded: classifyKplay already unlinked a kplay window from the
         // windows list; a second remove() would null-deref.
         if (window.link.prev != null) window.link.remove();

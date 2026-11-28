@@ -2104,6 +2104,18 @@ pub const Server = struct {
         }
     }
 
+    /// FLOW LEAVE (columns.md §2 + §3 R6; Barticus 2026-11-29: "if userHome
+    /// above = go >>> if not = don't go"). Called after a window leaves a deck:
+    /// when the deck settled on its UserHome slide, the pills bar re-renders so
+    /// the closed column goes cold. A deck with no UserHome above is a no-op.
+    pub fn flowLeaveRefresh(self: *Server, deck: *slidedeck.SlideDeck) void {
+        if (deck.focused_index >= deck.slides.items.len) return;
+        if (deck.slides.items[deck.focused_index].kind != .user_home) return;
+        const out = self.outputForDeck(deck) orelse return;
+        self.userHomeRefresh(out);
+        std.log.info("KidulWM: flow leave landed on UserHome (pills bar re-rendered)", .{});
+    }
+
     fn userHomeOpen(self: *Server, output: *Output) void {
         if (output.user_home_slide.isOpen()) return;
         const tree = self.scene.tree.createSceneTree() catch return;
