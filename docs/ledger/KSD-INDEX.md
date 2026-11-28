@@ -93,7 +93,7 @@ lives, its LAYER says WHEN it loads.
 
   LIVE LAWS (docs/law/, 69 files at 2026-11-29 — the DIRECTORY is truth; this list keeps only
   the newest cut. The old "11 files" header was stale by 58 files: fix the dir, not the count.)
-    users-home.md                         DRAFT the UserHome composed — face ABOVE the bar on the
+    users-home.md                         LOCKED the UserHome composed — face ABOVE the bar on the
                                                 FILTER LAYER (bobPI geometry, nose between the eyes),
                                                 7-slot pill window paged in 5s, one ball per 5, the
                                                 "dunt dunt dahh" depth balls, and the MIRROR bar:

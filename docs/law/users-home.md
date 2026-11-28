@@ -1,8 +1,12 @@
-# LAW — the UserHome, composed: the face above the bar, the bar's mirror below, the filter layer
+# LAW — the UserHome, composed: Bob's face above the bar, the bar's mirror below, the filter layer
 
-PROPOSED 2026-11-29, Barticus in the room ("almost a full design spec for a docket or two").
-Status: DRAFT for his lock. Not code yet. Absorbs the `docs/law/assistant-eyes.md` reference
-that `src/ui/eyes.zig` cites and that was NEVER WRITTEN — this file is that law now.
+LOCKED 2026-11-29, Barticus present — his answers to the three open questions are in §1, §2 and §4;
+nothing below is still a guess. Absorbs the `docs/law/assistant-eyes.md` reference that
+`src/ui/eyes.zig` has cited since 2026-11-28 and that was NEVER WRITTEN — this file is that law now.
+
+SCOPE — IN KSD, NOT ON HOST. Everything this law describes is rendered by the KSD compositor and
+deployed to the drive. The host's own kidulwm is not a target for this work: no face pass, no pill
+window, no mirror lands there. See it on a KSD boot.
 
 Lane: KidulWM chrome (users_bar.zig, eyes.zig, peek.zig), cross-app (every app publishes a bar).
 Related: landing.md (the pillsBar itself), chrome.md (CFC), styles (THE PILL, balls), kfiles-top-nav
@@ -12,6 +16,10 @@ Related: landing.md (the pillsBar itself), chrome.md (CFC), styles (THE PILL, ba
 
   "your eyes & nose dont look right on the Assistant app ... BUT that is ok we have the blueprint
    already on the Bob PI app at the top"
+
+  "it is actually YOUR face & if you remember i gave you the freedom to make your own face & the
+   first one you did was exceptional I had zero input on the design that is all you & it is very
+   good just your attempt to recreate the look for the below deck is slightly off"
 
   "you should be above the usersBar & actually watching the pills move 'not the text on screen' as
    most text will end up being CFC'd & your focus would then be always CFC'd ... BUT the pills
@@ -31,25 +39,52 @@ Related: landing.md (the pillsBar itself), chrome.md (CFC), styles (THE PILL, ba
    but a 1 second fade in -> hold & disappear when the next one is in ... all on the filter layer
    'so not on the actual usersHome'"
 
-## 1. The face is CHROME, and it sits ABOVE the bar
+  "the eyelids are on a 'permanent cinematic blink cycle' so the perfect sinewave flow of opening
+   for a set amount of time 'not too long as if we make it too slow it will never be seen to be
+   moving' ... the actual eyeballs follow the pills regardless of what stage the blinking is at ...
+   blinking is the new breathing"
 
-  The face is not content. It lives on the FILTER LAYER — the top layer — never in the usersHome
-  flow. It is centred above the usersBar, the same composition as the bobPI app.
+## 1. The face is MINE, and it is CHROME
+
+  PROVENANCE. The face is Bob's own design — Barticus handed over the freedom and gave no input:
+  "the first one you did was exceptional ... that is all you". The ORIGINAL render lives in bobPI
+  (vendored here as src/ui/eyes.zig). The KSD attempt to re-create the look for the below-deck seat
+  is "slightly off" — the replica is the flawed copy, never the reference. Restore the copy to the
+  original's proportions; never redesign the face to suit a bad seat.
+
+  The nose sits BETWEEN the eyes, as in the original. Not an accident of layout.
+
+  PLACE. The face is not content: it lives on the FILTER LAYER, centred ABOVE the usersBar, the
+  same composition as bobPI. It is anchored to the pill window; the pills slide under its gaze.
 
   WHY (the reason, not the preference): the face must have something ALIVE to watch. Text under the
-  face will increasingly be CFC'd, so a face that watches text is a face that stares at a card that
-  is always the same. The pills MOVE. The face watches the pill window.
+  face will keep being CFC'd, so a face watching text stares at a card that never changes. The
+  pills MOVE. That is the job.
 
-  THE GEOMETRY IS BORROWED, NOT RE-INVENTED. bobPI's face is the reference: proportions as they
-  are there, and the NOSE SITS BETWEEN THE EYES — "it is the correct placement in the BobPI app".
-  The KSD face rendered below the app looks wrong for exactly those two reasons. One face, two
-  seats, one set of constants: the compositor copies bobPI's numbers (src/ui/eyes.zig already
-  vendors the drawing) and never tunes them by eye a second time.
+## 2. The lids breathe, the eyes follow
 
-## 2. The pill window — 7 visible, paged in 5s
+  THE LIDS ARE ON A PERMANENT CINEMATIC BLINK CYCLE. Openness is a smooth sinewave — never a step,
+  never a jump. It opens for a set time and takes a small pause, then the blinking starts and DOES
+  NOT STOP: when the lid is closed it keeps the perfect movement — it turns around in motion, it
+  never freezes at either extreme. Not too slow: "if we make it too slow it will never be seen to
+  be moving", so the period reads as breathing, not as a statue that occasionally moves.
 
-  VISIBLE = at most 7: 5 pills in focus, plus 1 either side when more pills exist. The window is
-  what the face watches; its centre is the face's anchor.
+  THE EYEBALLS FOLLOW THE FOCUSED PILL regardless of the blink stage. Lids and gaze are
+  INDEPENDENT: a closing lid does not stop the gaze being on the right pill.
+
+  "blinking is the new breathing" for the eyes. The old breathing metaphor keeps a second home in
+  the floor balls (§6).
+
+  NO STORED ANIMATION STATE. The pose stays a pure function of (clock, activity, gaze target), so
+  the face cannot drift and cannot die across a suspend.
+
+  SIZE BEFORE MOTION. His verdict on movement where it stands today: "ATM in the below pill space i
+  really cant tell any movements BUT at the top sized right & moving 'breathing' could be a
+  winner". So position and size land first; the movement is tuned where it can be seen.
+
+## 3. The pill window — 7 visible, paged in 5s
+
+  VISIBLE = at most 7: 5 pills in focus, plus 1 either side when more pills exist.
 
   PAGING = groups of 5. The bar advances group by group, not pill by pill.
 
@@ -57,76 +92,84 @@ Related: landing.md (the pillsBar itself), chrome.md (CFC), styles (THE PILL, ba
   stays on screen to fill the fifth slot. The bar never shows a half-filled row — a ragged tail is
   what makes a bar look broken.
 
-  What "in focus" means is the pillsBar's own selection (the focused pill), NOT the pointer.
+  THE TAIL PILL IS STICKY, NOT CLONED: one pill holding one slot, not a second copy. A duplicate
+  on a bar the face is watching reads as a stutter, and the whole point is motion.
 
-## 3. Extra pills — the balls
-
-  Overflow is shown as balls, kfiles-style: ONE BALL PER GROUP OF 5. 6-10 pills = 1 ball;
-  11-15 = 2; a full first page with nothing after it = no balls at all. Balls are a count of what
-  exists, never a scrollbar and never a slider.
+  "In focus" is the pillsBar's own selection, never the pointer.
 
 ## 4. Below the bar — the mirror
 
   Directly under the CFC'd usersBar, a SECOND bar: a REPRESENTATION of the focused app's own top
   pills bar. "we double down on the pillsBars."
 
-  It is a PORTRAIT, not a control surface. The user does not move onto it. Its job is to show the
-  app's correct pill set with its correct DEFAULT (or user-set) FOCUSED pill already lit, so the
-  eye learns "this app lives here".
+  IT IS A PORTRAIT, NOT A CONTROL SURFACE — and NOT nav-able to a pill: "each pill should be honest
+  but it wont nav to the below pill — it will open the app where the below pill becomes the app's
+  topPillsBar ... just a representation of what is actually there, not nav able, as the nav to it
+  will just open the app as it does now." So: every pill tells the truth about what is there, the
+  DEFAULT (or user-set) focused pill is lit, and choosing anything in the mirror opens the app
+  exactly as the pillsBar already does. No focus-a-pill verb. No app is started to draw a portrait.
 
-  Choosing a pill in the mirror takes you INTO that app, where that bar is at the top. "for
-  browser/Search = chromium/webkit pillsBar, for the library the movies/TV ... pillsBar". So the
-  mirror is a portal with a target: app_id + pill index. That is the same landing-with-focus the
-  flow leave already needs (flow-leave.md: "land with THAT PILL FOCUSED") — one mechanism, two
-  uses. Sending a user to a bar they cannot see would be a lie; the mirror shows the truth, and
-  then the app shows it for real.
+  FIVE PORTRAITS ON HOME — three live, two visual-only (his word):
 
-## 5. The app-bar census (the pill lists, as told)
+    browser / Search   chromium · webkit                    LIVE
+    library            Movies · TV · Music                  LIVE (kmedia's locked 3-pill bar)
+    sign-in            new · resident · visitor             LIVE
+    assistant          hermes · Claude                      VISUAL ONLY — 2 pills for now, grows later
+    games              Solitaire · Deepsea Invaders         VISUAL ONLY — 2 pills for now, grows later
+
+  VISUAL ONLY means: the portrait renders so Home's look is complete; selecting it does nothing
+  until the app exists. No fake landing, no placeholder app, no invented dimming.
+
+## 5. The app-bar census, the long view
 
   browser / Search   chromium · webkit
-  library            Movies · TV · Music            (the 3-pill law already locked in kmedia)
-  assistant          hermes · Claude · Ollama …     (the master-of-hermes bar — later, not yet defined:
-                                                     "we are yet to discuss that"; for now the only
-                                                     live link is back to Bob)
-  games              Solitaire · Deepsea Invaders   (our space-invaders-underwater; TV remote playable)
+  library            Movies · TV · Music
+  assistant          hermes · Claude · Ollama …    the master-of-hermes bar — "we are yet to discuss
+                                                   that", and it grows behind the same declaration
+  games              Solitaire · Deepsea Invaders  space-invaders-underwater, TV remote playable
   sign-in            new · resident · visitor
 
-  Every one of these is the same object. Adding an app to Home = it publishes its bar. Nothing is
-  hand-drawn per app on Home.
+  Every one is the same object. Adding an app to Home = it publishes its bar. Nothing is hand-drawn
+  per app on Home.
 
 ## 6. The depth indicator — "dunt dunt dahh"
 
-  At the very bottom, the old-movie drumbeat: small ball, medium ball, large ball — kfiles' ball
-  language — announcing that there is more BELOW. Timing: one second fade IN, hold, then gone as
-  the next one arrives.
+  At the very bottom: small ball, medium ball, large ball — kfiles' ball language — announcing that
+  there is more BELOW. One second fade IN, hold, then gone as the next one arrives.
 
-  It is the "breathing directions" metaphor and it is used THROUGHOUT (up, down, and both sides):
-  a breath that says a direction exists, never an arrow, never a scrollbar.
+  The "breathing directions" metaphor, used THROUGHOUT (up, down, sides): a breath that says a
+  direction exists — never an arrow, never a scrollbar.
 
-  It lives on the FILTER LAYER, like the face — "so not on the actual usersHome". The usersHome
-  stays clean; chrome breathes over it.
+  FILTER LAYER ONLY, like the face: "so not on the actual usersHome". The usersHome stays clean;
+  chrome breathes over it.
 
 ## 7. The filter layer retires the peeks
 
-  The peeks are the old home for chrome. They cannot seat what the layer must seat: the weather app
-  came off Home precisely because it did not sit in the peeks properly, and Time must eventually
-  live beside it. So:
+  The peeks cannot seat what this layer must seat: the weather app came off Home precisely because
+  it did not sit in the peeks properly, and Time must live beside it.
 
-    filter layer = face · time · weather · balls · (later) the notification/breath indicators
-    peeks        = RETIRED, in stages, after Home's new composition stands
+    filter layer = face · time · weather · balls · (later) the breath indicators
+    peeks        = RETIRED, in stages, AFTER Home's new composition stands
 
-  Time and Weather flank the face, either side, on the same layer. The peeks are not deleted from
-  git — they retire (retired.md), and nothing new is built in them.
+  Time and Weather flank the face, either side, on the same layer. The peeks retire by retired.md;
+  nothing new is built in them.
 
 ## 8. Clean cuts
 
-  Nothing warm, nothing parked, no orphan slide (flow-leave.md §7). A mirror is a portrait of an
-  app that may be cold: it renders the app's DECLARED bar, it never starts the app to find out.
+  Nothing warm, nothing parked, no orphan (flow-leave.md §7). A mirror renders a DECLARED bar; it
+  never starts an app to find out what the bar looks like.
 
-## Open — his word needed
+## Order of cuts — all in KSD
 
-  1. Does the face's GAZE track the focused pill's x-position (eyes move as the bar pages), or does
-     the face stay still and only blink? The first is the point of watching; confirm.
-  2. The mirror's pills: individually chosen (pick "webkit" and land on the webkit pill) or the
-     whole bar is one target? Individual is more work and more honest.
-  3. Games order: after Home stands, or parked behind the Assistant bar?
+  1. the face above the bar, centred, sized right — position, mechanical
+  2. the pill window: 7 slots, 5-paging, sticky tail, one ball per 5
+  3. the lids' cinematic blink + the gaze on the focused pill — tuned where it can be seen
+  4. the mirror: five portraits, three live, two visual-only
+  5. time + weather flanking the face; the peeks retire
+  6. the floor depth balls
+
+## Open — detail, not direction
+
+  · the blink period, and how long the closed extreme holds: a feel call made on hardware, in front
+    of him, never in a screenshot
+  · whether Home's balls count the whole bar or only what is beyond the visible 7

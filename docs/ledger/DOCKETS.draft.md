@@ -28,39 +28,45 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW (both cut tonight, both cheap): KDEV D VERSIONED, then RETIRED-WORDS PURGE. 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
-USERS HOME — THE FACE ABOVE THE BAR + THE 7-SLOT PILL WINDOW (KSD)   [PROPOSED 2026-11-29, awaiting his lock]
+USERS HOME — THE FACE ABOVE THE BAR + THE 7-SLOT PILL WINDOW (KSD)   [LOCKED 2026-11-29 — his answers, KSD ONLY]
   cue:   next
-  law:   docs/law/users-home.md §1-§3, §5-§7 (draft, his words inside)
+  law:   docs/law/users-home.md §1-§3, §6-§8 (locked, his words inside). KSD ONLY — no host deploy.
   why:   his read: the KSD face looks wrong BELOW the app (proportions; the nose belongs BETWEEN the
-         eyes, as in bobPI) and the face is in the wrong PLACE: it must sit above the usersBar and
-         watch the pills MOVE, because text under it will keep being CFC'd. bobPI is the blueprint.
-  land:  (1) the face moves to the FILTER LAYER, centred above the usersBar, geometry copied from
-         bobPI's constants once (src/ui/eyes.zig already vendors the drawing — do not re-tune by eye);
+         eyes) and the face is in the wrong PLACE. And the face is BOB's own design — "the first one
+         you did was exceptional ... that is all you"; the below-deck attempt is the flawed replica, so
+         the cut RESTORES the original's proportions rather than inventing a new look.
+  land:  (1) the face moves above the usersBar onto the FILTER LAYER, centred, sized right — proportions
+         restored from the original render (src/ui/eyes.zig is the copy; do not re-tune by eye);
          (2) the pill window: max 7 visible = 5 in focus + 1 either side, paging in groups of 5, the
-         short tail padded by the last pill of the previous group; (3) kfiles-style balls, one per 5
-         pills (6-10 = 1, 11-15 = 2, a clean first page = none); (4) the "dunt dunt dahh" depth balls
-         (small/medium/large, 1s fade in, hold, gone as the next arrives) on the filter layer;
-         (5) time + weather flank the face on the same layer; (6) peeks retire AFTER this stands.
+         short tail padded by a STICKY pill (one pill holding one slot, never a clone); (3) kfiles-style
+         balls, one per 5 pills (6-10 = 1, 11-15 = 2, a clean first page = none); (4) time + weather
+         flank the face on the same layer; (5) peeks retire AFTER this stands; (6) THEN the movement:
+         the permanent cinematic blink (smooth sine, small pause, never freezes at either extreme) and
+         the gaze on the focused pill — tuned on KSD where it can be seen, because "ATM in the below
+         pill space i really cant tell any movements".
   done:  KSD boot: Home shows the face centred above the bar; the bar pages in fives with the tail
          rule; one ball per five; the floor balls breathe downward once per arrival; weather is back
          on Home beside Time; the usersHome underneath is untouched (all chrome above it).
   klink: users-home.md · landing.md · chrome.md · styles · flow-leave.md
 
-USERS HOME — THE MIRROR BAR: every app publishes its top bar (KSD)   [PROPOSED 2026-11-29, awaiting his lock]
+USERS HOME — THE MIRROR BAR: every app publishes its top bar (KSD)   [LOCKED 2026-11-29 — his answers, KSD ONLY]
   cue:   next
   why:   "below the Bar we double down on the pillsBars" — show the focused app's own top bar as a
          portrait under the CFC'd usersBar, with its correct default/user-set FOCUSED pill lit, so the
-         eye learns where that app lives. It is not a control surface you move onto: choosing a pill
-         opens the app at that pill. Same landing-with-focus the flow leave needs.
+         eye learns where that app lives. Each pill is honest about what is there, but the mirror is
+         NOT nav-able to a pill: choosing anything opens the app exactly as the pillsBar does now —
+         "the nav to it will just open the app".
   land:  (1) a `topbar` declaration in the at_home protocol family: app_id -> {pills[], focused}
          (a portrait, never a start: a cold app still renders its declared bar); (2) a static fallback
-         table per app_id in boot config so Home is never blank; (3) the mirror bar renders under the
-         usersBar, read-only, correct pill lit; (4) choosing a pill = open app_id + land with that pill
-         focused; (5) the census wired: browser chromium/webkit · library Movies/TV/Music ·
-         sign-in new/resident/visitor · games Solitaire/Deepsea Invaders · assistant hermes/Claude/
-         Ollama (later; today the only live link is back to Bob).
-  done:  Home under the bar shows five portraits, each with the right pill lit; picking "webkit" lands
-         in the browser with webkit focused; a never-opened app still shows its portrait.
+         table per app_id so Home is never blank; (3) the mirror bar renders under the usersBar,
+         read-only, the right pill lit, and selecting it opens the app as today — NO focus-a-pill verb;
+         (4) FIVE portraits, three live and two visual-only: browser chromium/webkit · library
+         Movies/TV/Music · sign-in new/resident/visitor LIVE; assistant hermes/Claude · games
+         Solitaire/Deepsea Invaders VISUAL ONLY (2 pills each for now, grows later) — they render for
+         the look and select nothing until the app exists.
+  done:  Home under the bar shows five portraits, each with the right pill lit; choosing the browser
+         portrait opens the browser exactly as the pillsBar does; the assistant and games portraits are
+         there and do nothing yet; a never-opened app still shows its portrait.
   klink: users-home.md §4-§5 · landing.md · flow-leave.md · app-id-namespace.md
 
 FLOW LEAVE — THE DECLARATION IS BUILT (2026-11-29)   [LANDED IN PART — hardware verdict open]
