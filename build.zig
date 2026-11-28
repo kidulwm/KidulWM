@@ -294,6 +294,21 @@ pub fn build(b: *std.Build) void {
     const gauge_test_step = b.step("gauge-test", "Render gauge test strip to /tmp/gauge_test.png");
     gauge_test_step.dependOn(&gauge_test_run.step);
 
+    // Eyes strip — checks the vendored eye primitive without booting anything.
+    const eyes_test_mod = b.createModule(.{
+        .root_source_file = b.path("src/test_eyes.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    });
+    eyes_test_mod.addImport("dm", dm_c_mod);
+    eyes_test_mod.linkSystemLibrary("cairo", .{});
+    const eyes_test_exe = b.addExecutable(.{ .name = "eyes-test", .root_module = eyes_test_mod });
+    const eyes_test_run = b.addRunArtifact(eyes_test_exe);
+    eyes_test_run.step.dependOn(b.getInstallStep());
+    const eyes_test_step = b.step("eyes-test", "Render the eyes phase strip to /tmp/eyes_test.png");
+    eyes_test_step.dependOn(&eyes_test_run.step);
+
     b.installFile("config/keybinds.conf", "share/kidulwm/keybinds.conf");
 
     const run_cmd = b.addRunArtifact(exe);
