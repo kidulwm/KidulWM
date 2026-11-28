@@ -29,8 +29,17 @@
 #     thinking 1478 < rest 2130) and the gaze strip was SEEN. Runtime wiring is NOT provable headlessly.
 #   RUNTIME UNVERIFIED, needs the relog: node placement under the AI segment, one blink/min, wander, and
 #     SILENCE (no frames) with the bar closed or focus off AI. Witnesses: top + FRAMETRACE ft_eyes.
-#   STAMP LIES: .zig-cache holds an older build_stamp — rm -rf .zig-cache zig-out && zig build before
-#     installing, or the binary reports a stale commit.
+#   PROVENANCE STAMP FREEZES — real trap, mechanism known (verified 2026-11-28 12:11, not guessed):
+#     build.zig bakes `git rev-parse --short HEAD` into an options module, but Zig CACHES that generated
+#     file and does not re-run b.run(), so the stamp keeps whatever HEAD was when the module was first
+#     cached. Observed: a binary built today 11:49 from 72a0532 reported kidulwm_rev "81d8eba" (three
+#     commits behind); the options.zig on disk still carried 81d8eba from 10:51. The CODE was current —
+#     strings showed 'eyes timer' x12, 'peekRect' x4, 'hermes' x2 — only the PROVENANCE lied, which is
+#     worse, because session.log is how a census proves which player ran (the exact failure the stamp
+#     was added for on 2026-09-09). kmedia_rev 3161a19 is NOT stale: that IS kmedia's HEAD.
+#     FIX: rm -rf .zig-cache zig-out before a deploy build, then grep the binary for the rev you expect.
+#     Done for this session's binary (cold rebuild; stamp now true). Durable fix is a docket — see
+#     PROVENANCE STAMP in the dockets: make the stamp depend on .git/HEAD so it cannot freeze.
 #   NEXT after the relog: (a) the other pills' peek contents — Q3 ("items as peeks") still open, now low
 #     urgency; (b) docs/law/assistant-eyes.md so #55 (overlay Bob) inherits a law, not an opinion;
 #     (c) Barticus's destination for the face is ABOVE the bar, today it is in the peek cell — that move

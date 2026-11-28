@@ -39,7 +39,9 @@ sessions with session_search). Live state lives in the ledger, not here.
 
   KidulWM's eyes work is code-green and runtime-UNPROVEN. One relog settles it:
 
-    rm -rf .zig-cache zig-out && zig build      (the cached build_stamp LIES)
+    rm -rf .zig-cache zig-out && zig build      (the provenance stamp freezes in .zig-cache — a
+                                                 binary built today from 72a0532 still reported
+                                                 81d8eba until the cache was wiped)
     install the binary                          (he relogs; never restart his WM)
 
   Then on hardware, in this order:

@@ -45,6 +45,20 @@ ASSISTANT EYES — the face in the peek cell, and the door to Bob (HOST)
          frozen and top flat; Down on AI -> ktty with hermes. THEN docs/law/assistant-eyes.md so #55
          (overlay Bob) inherits a law, not an opinion.
 
+PROVENANCE STAMP — build.zig bakes a HEAD that can freeze (HOST build system)
+  cue:   ksd
+  why:   CENSUS 2026-11-28 12:11. build.zig calls `git rev-parse --short HEAD` via b.run() and bakes it
+         into an options module. Zig CACHES that generated file and does not re-run b.run(), so the
+         stamp freezes at whatever HEAD was when the module was first cached. A binary built from
+         72a0532 reported kidulwm_rev "81d8eba" — the code was current, the provenance lied. The stamp
+         exists precisely so session.log can prove which player ran (2026-09-09: a morning lost to
+         "deployed" probes that weren't); a stamp that freezes silently restores that bug class.
+  land:  build.zig — make the stamp a real build dependency on .git/HEAD (addAnonymousDependency or a
+         generated file whose path changes with the rev), so a new commit invalidates it. Cheap
+         alternative until then: the census rule — cold rebuild + grep the binary for the expected rev.
+  done:  build at HEAD, `strings zig-out/bin/kidulwm | grep <rev>` present with NO cache wipe, twice,
+         across two commits in a row.
+
 SEAT TABLE — ONE PIPE, ONE HOLDER, PAUSE NEVER KILL. LAW LOCKED 2026-11-27, CODE PARKED.
   cue:   ksd
   why:   CENSUS 2026-11-27 17:40. Barticus: the Boss holds the truth of the pipes and hands
