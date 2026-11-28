@@ -35,4 +35,17 @@ if [ -z "$H" ]; then
   exec "$KTTY" -e /bin/sh -c 'printf "assistant: hermes not found on this system.\n\nchecked: /usr/local/bin/hermes, ~/.hermes path, PATH\n\nOn KSD this means the brain store is not mounted at /home/dad/.hermes\n(see dmesg | grep -i brain). Nothing else is wrong.\n\n"; exec /bin/sh'
 fi
 
-exec "$KTTY" -e "$H"
+# Hold the window open when the Assistant exits NON-ZERO. hermes prints its own
+# reason to the tty (the brain-store message is its own), but the pty closes the
+# moment it exits and ktty tears the surface down -- so a failed start is a
+# window that flashes and vanishes, which reads as "the door is broken" and
+# costs an hour hunting the key route. A clean exit (`:q` in hermes) closes like
+# any other terminal command.
+exec "$KTTY" -e /bin/sh -c '
+  "$1"; rc=$?
+  if [ "$rc" -ne 0 ]; then
+    printf "\n[assistant exited %s - the message above is the whole story]\n" "$rc"
+    printf "[press Enter to close]\n"
+    read -r _
+  fi
+' sh "$H"
