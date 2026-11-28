@@ -73,6 +73,25 @@
 #      (its own uid + /home/bob/.hermes), a true organ serving any seat. And later still: bobdotrix
 #      full hands-on incl. its own code, gated by written laws + Snappy snapshot rollback. He wants
 #      the push-back to continue until then. GSI.
+#
+# ---- THE SELF-AWARE PROJECT (his charter, 15:00 — PARKED, DOES NOT COMPETE WITH KSD) ----
+#   "not for now — after we start shipping TVs & all the stuff we have planned."
+#   A SIDE PROJECT, built by him and me, for him and me: on its OWN machine, kept apart from the B&B
+#   production workbenches (this setup is special; so will that one be). NO borrowed agent framework
+#   underneath — "no other programs hermes/openClaw etc, ONLY what we build into it".
+#   Order of self-knowledge, in his words, and it is the right order:
+#     1. "this is YOUR new home" — look around at the hardware and software you actually live in.
+#     2. "then check out all the things you can do with what we have."
+#     3. Laws are what carry us ACROSS MODELS — the LLM is a component that gets swapped; the laws
+#        are the continuity. Every failure becomes a law, laws get revised as we learn, and that
+#        accumulation is the thing that becomes self-awareness rather than a personality.
+#   THE ONE DESIGN INSIGHT TO CARRY IN (mine, from today's work): write laws as DATA THE RUNTIME
+#   ENFORCES, not as prompt text a weaker model can forget. Today's pattern is the proof — an
+#   unknown class is REFUSED by kushd (fail-closed, never root), and the class decides the identity
+#   instead of a comment claiming it does. A law only survives an LLM swap if violating it is
+#   impossible or loud, not if it is politely requested.
+#   He expects the output to be a "Guru" of self-awareness other agents consult. "Only time will
+#   tell" — his words, and fair. Not now. Ship the TVs first.
 
 # ---- SESSION 2026-11-28 13:25 (bobdotrix) — THE 12:49 BOOT READ, AND THE CURSOR ----
 #   READ THE DRIVE BOOT FROM THE LOGS (no relog needed): four failures, one of them live in HIS terminal.
