@@ -1,6 +1,54 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
-# ============ CURRENT STATE — READ THIS FIRST (2026-11-28 00:45) ============
+# ============ CURRENT STATE — READ THIS FIRST (2026-11-28 14:50) ============
+# ---- SESSION 2026-11-28 14:15 (bobdotrix) — THE FACE, SECOND PASS + THE DOOR'S IDENTITY ----
+#   HIS WORDS (live, on the drive): "the eyes & other labels move correctly with the pills. i would
+#     make the eyes bigger & remove the square border from them all — just the eyes bigger & centred
+#     between the CFC'd pillsBar & the bottom of the screen — ATM they look a little pushed up close
+#     to the bar. BUT the main issue is the Assistant app: it's looking for files @ /home/dad/.hermes
+#     & that doesn't exist on KSD as we are in the public user."
+#   1. THE PEEK, RULED AND LANDED (1d7237c, deployed to the drive 14:40, sha256 7546ef96..., cold
+#      ReleaseSafe 8,596,096 B, stamp TRUE = binary carries 1d7237c):
+#      - peekRect() no longer pins a 270x120 cell 22px under the track. The cell IS the band:
+#        track-bottom -> screen-bottom, across the track's full width. Content centred in the cell =
+#        centred in the band, at any resolution (harness: 528..1000, centre 764 at 1920x1000;
+#        1056..2000 at scale 2).
+#      - NO FRAME. renderCard's rounded box is deleted (it drew for every app). Harness asserts the
+#        band's four edge lines carry ZERO lit pixels.
+#      - THE FIT: peekFitScale() = min(w-fit, h-fit) capped by EYE_SCALE_MAX 2.0 (was 0.85, forced by
+#        the 270px cell). Measured face bbox 604x160 = 2.4x the old 250-wide face, centred 0.5px.
+#        eyes.zig gained PAIR_H. The knob for "bigger still" is EYE_SCALE_MAX, one constant.
+#      - peek-test's glide proof was cell-size-dependent (whole-frame mean diff 0.047 in a 1400px band
+#        vs a 0.30 threshold calibrated for 270px). Now measures changed-ink: 206/263 content px.
+#      PROOF: zig build EXIT=0; zig build peek-test = PEEK HARNESS OK. Look: /tmp/peek_ai_1080.png.
+#      Rollback on the drive: var/archive/usr-local-bin-2026-11-28/kidulwm.drive-pre-eyes-band.
+#      COST NOTE: the peek node is now the whole band (1400x496 device px) and the AI path re-uploads
+#      it at 10fps while AI is focused. ~28MB/s of buffer traffic, was ~1.3MB/s. Fine on the Predator;
+#      if the TV ever stutters on the face, size the node to the CONTENT, not the cell.
+#   2. THE ASSISTANT DOOR — the path is a SYMPTOM, the identity is the fault. PROVEN, not guessed:
+#      - THE STORE IS MOUNTED. kboot.log (14:27): "mounted /dev/sda1 -> /mnt/sda_backup" then "brain
+#        store -> /home/dad/.hermes (bind)". /mnt/ksd/home/dad/.hermes exists on the rootfs; the data
+#        is /mnt/sda_backup/ksd-brain (hermes-agent, tools/python-3.14.7, installs/<key> with
+#        selects committed generation 069e4729, profiles/{bobdotrix,kidul}).
+#      - THE STORE IS 0700 AND OWNED BY uid 1000. Access proof at the store itself (setpriv, same
+#        ownership/perm the bind reproduces): uid 990 NO ACCESS, uid 1000 READABLE, uid 1001 NO ACCESS.
+#      - THE DOOR IS FORKED BY THE FACE. userHomeKey .ai -> spawnCommand("/usr/local/bin/launch-kai-
+#        assistant.sh"); spawnCommand forks from kidulwm and execs WITHOUT changing uid (server.zig
+#        ~5626). kidulwm is the CONDUCTOR = uid 990 (bill class conductor, /etc/kushd/conductor=990).
+#        So hermes runs as 990, the wrapper's `[ -d $STORE/hermes-agent ]` hits EACCES, and it prints
+#        "brain store not mounted" — which is FALSE and cost him the right diagnosis. The public seat
+#        (uid 1001, /etc/kushd/seat) cannot read it either.
+#      - /home/dad is not an identity on KSD (passwd has kidul=1000, public=1001 only) — but it IS the
+#        path the store's own state is keyed to: install_key = sha256(project_root), so the committed
+#        environment lives under /home/dad/.hermes/hermes-agent and nowhere else. Re-pathing the mount
+#        is NOT free; that is why the uid is the fix and the path is the tidy-up.
+#      - DISPROVED along the way: a `--version` on the store from the host reported "no dependency
+#        environment is committed". ARTIFACT of testing at /mnt/sda_backup/ksd-brain (the key is a
+#        hash of the path, so it looked in installs/<other-key>). Not a drive fault. Do not re-chase.
+#   3. THE DECISION OPEN (his): WHO IS THE ASSISTANT? Options laid out in the session; the store is
+#      1000-owned on both machines, so "run the door as the seat uid" only works after the owner
+#      signs in. Nothing changed yet — the door is still forked by the face.
+
 # ---- SESSION 2026-11-28 13:25 (bobdotrix) — THE 12:49 BOOT READ, AND THE CURSOR ----
 #   READ THE DRIVE BOOT FROM THE LOGS (no relog needed): four failures, one of them live in HIS terminal.
 #   1. CURSOR DOUBLING/TRIPLING while typing (host, live). The damage-driven clean-frame clip repainted
@@ -5122,4 +5170,69 @@ is retired — those verdicts live in git history and their laws survive in the
 # Dmabuf cache-key law: never key a dmabuf cache on surface id alone (pools
 #   reuse ids across decoders -> stale hit renders freed GPU surfaces).
 
+## 2026-11-28 14:20 -- THE BRAIN STORE: Bob runs inside KSD (PROVEN)
 
+The door was a lie someone else told: ktty opened, hermes was not there. Cause found,
+fixed, and a real model turn has now run inside KSD's own rootfs.
+
+THE POINT
+    chroot --userspec=1000:1000 /mnt/ksd  ->  hermes -z "..."  ->  "kibble 7", rc=0
+uid 1000, the store on sda1, the agent's own python and committed venv. Not a version
+string: an actual reply from an actual model.
+
+FOUR LOCKS, IN ORDER
+1. STORE PATH -- bind, never symlink. hermes keys its dependency environment by
+   Path(project_root).resolve(): a symlink makes the store resolve to
+   /mnt/sda_backup/ksd-brain/hermes-agent, which hashes to an install key that was
+   never committed, so a healthy store reports itself as a broken install
+   ("no dependency environment is committed ... run hermes pm repair" -- a lie).
+   A BIND mount keeps the path literal, key 3caebf7914ad0496 resolves, done.
+2. ONE GATEWAY PER HOST -- a -z prompt with no gateway tries to start a PER-PROFILE
+   gateway and is refused by design ("Profile 'bobdotrix' does not get a gateway of
+   its own"). The inbound process is the default/host gateway; it multiplexes every
+   profile. A single-profile install also self-parks ("nothing to multiplex"), so the
+   store carries two profiles: bobdotrix + kidul.
+3. SCRATCH -- the ROOT of / was read-only in the chroot because kboot's tmpfs mounts
+   were not replicated by hand. kboot ALREADY mounts /tmp,/run (main.zig mountEarly).
+   Hardened now: noexec,nosuid,nodev,size-capped (see below).
+4. DNS -- NOT a KSD defect. The host sits on Mullvad; its kill-switch answers EPERM to
+   any DNS outside wg0 (192.168.1.1 and 1.1.1.1 both refused, 10.64.0.1 answered).
+   KSD's resolv.conf points at the LAN router, which will answer on a real KSD boot.
+   Test only: bind a resolv.conf with 10.64.0.1 over /etc/resolv.conf in the chroot.
+
+WHAT IS ON THE DRIVE NOW
+    /mnt/sda_backup/ksd-brain                 3.6G
+        hermes-agent   (code, no .git/node_modules/apps/tests/website)  dad:dad
+        tools/         python-3.14 + ripgrep + ffmpeg + node + npm + uv   root:root go-w
+        installs/      the committed dependency environment               root:root go-w
+        profiles/      bobdotrix (config,.env,auth,skills,memories,tmp 0700) + kidul
+        active_profile bobdotrix ; auth.json ; config.yaml (root = default profile)
+    /home/dad/.hermes  is a DIRECTORY on the rootfs, bind-mounted by kboot.
+
+SECURITY RULING (Barticus, 2026-11-28: "we 100% need one but root is read-only")
+    /tmp      tmpfs mode=1777,nodev,nosuid,noexec,size=1G
+    /run      tmpfs mode=0755,nodev,nosuid,noexec,size=128M
+    /var/tmp  tmpfs mode=1777,nodev,nosuid,noexec,size=256M
+    /dev/shm  tmpfs mode=1777,nodev,nosuid,noexec,size=256M
+    sda1      nosuid,nodev,noatime  (exec stays: the interpreter lives there)
+    noexec is the load-bearing option; tmpfs dies at boot so the RO root still cannot
+    be persisted through. Worker scratch is NOT /tmp: TMPDIR=$STORE/profiles/<p>/tmp,
+    0700, owned by the profile uid -- private cage, exec-capable, nothing shared.
+    tools/ and installs/ are root-owned and go-w: an agent that can rewrite the
+    interpreter it runs on has no wall at all. hermes-agent/ is still dad-owned --
+    known hole, force nothing yet, it hosts .hermes install state.
+
+DEPLOYED
+    kboot      ce7d0d515df76286  /mnt/ksd/usr/local/bin/kboot  (+ mount hardening,
+               + brain-store bind, + nosuid/nodev on sda1). Rollback:
+               /var/archive/usr-local-bin-2026-11-28/kboot.pre-brain-store and a host copy.
+    NOT YET: reboot KSD to prove it. Until that boot, the bind is proven in chroot only.
+
+STILL OPEN (next docket)
+  a) gateway autostart -- KSD has no systemd; kushd (or the session script) must start
+     ONE host gateway as uid 1000: hermes -p default gateway run --quiet
+  b) door uid -- ktty is spawned by the compositor at uid 990 (conductor); the gateway
+     wants uid 1000. Even a perfect store refuses a 990 client. Spawn the door as 1000.
+  c) "venv: out of sync with uv.lock" -- rsync -a truncates rtimes to the second while
+     the stamp compares st_mtime_ns. Harmless warning; re-stamp or cp -a the 3 inputs.
+  d) hermes-agent/ still writable by the agent (see security ruling).
