@@ -16,10 +16,17 @@ because it holds it. We hold nothing. The corollary is a fact no cloud vendor ca
 no backdoor for us to be compelled to open, no server of ours to breach, no reset flow to phish.
 "We cannot recover your data" is not a limitation. It is the guarantee.
 
-ONE KEY IS ZERO KEYS (Barticus). We do not count keys. We count VERIFIED SPARES. A single key is
-already the edge — hardware fails, keys get lost, and the day it happens is the day you needed the
-spare. The health line therefore reads spares, never totals: "1 spare verified" is healthy;
-"0 spares" is living on the edge, and the account says so plainly without blocking anything.
+TWO KEYS IS THE FLOOR; ONE KEY IS AN EMERGENCY (Barticus 2026-11-29). We do not count keys, we
+count VERIFIED SPARES, and the floor is one spare — two keys. Every box ships at the floor with TWO
+kidulKeys in it; the spare is included, never an upsell. A child's account ships at the floor as
+well, the parent holding the second key: a responsible parent can then strike a lost key, and
+neither they nor we can restore anything. The health line reads spares, never totals — "1 spare
+verified" is the floor, "0 spares" is the emergency.
+
+A single key is NOT a level. It is an emergency you are passing through: the account still opens —
+the person holding the surviving key is not punished for an accident — and it says so loudly,
+because if it hits the fan on one key that is fatal. The only exit is a spare enrolled with the
+surviving key. We do not soften that; we educate it. Zero keys is gone.
 
 ENROLLMENT IS A CLOSED LOOP. A new key is enrolled by tapping an ALREADY-VERIFIED key. We do not
 sell access, we do not enroll remotely, and there is no mechanism by which we can add a key to

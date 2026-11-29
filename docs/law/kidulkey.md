@@ -108,18 +108,23 @@ number or a nag.
        distinct; see the AMENDMENT note below.)
 
   THE LEVELS (low -> high) — AMENDED 2026-11-29 (Barticus: "drop any passwd access")
-       NO RUNG BELOW ONE KEY. The typed password is gone from the personal layer,
-       deliberately and permanently: no fallback, no lifeline, no downgrade path.
-       A household that loses a key does not "drop to a password" — it is on the
-       EDGE (1 key = 0 spares) and is told to enrol a spare, or it has nothing
-       left and the data is gone (key-only.md).
+       NO RUNG BELOW TWO KEYS, and no password rung at all — deliberately and
+       permanently: no fallback, no lifeline, no downgrade path (key-only.md).
 
-       1 key, nopasswd    THE EDGE — 0 verified spares. Works, and says so quietly:
-                          one accident from gone. The rescue path is to tap the
-                          surviving key and enrol a spare, never to find a password.
-       2 keys, nopasswd   THE BAR — 100%. Fingerprint-only (key + finger): nothing
-                          to phish, redundancy for the loss.
-       3 keys, nopasswd   110% — beyond the bar (belt-and-braces).
+       0 keys             GONE. Nothing left to open. Not a level.
+       1 key              EMERGENCY, NOT A RUNG. The account still opens — the person
+                          holding the surviving key is never punished for an accident —
+                          and it SCREAMS: one accident from gone, and the only exit is a
+                          spare enrolled with that key. Never shipped, never accepted as
+                          normal, never allowed to look calm.
+       2 keys             THE FLOOR — 100%. We ship every box here, with TWO kidulKeys in
+                          the box; the spare is included, never an upsell. A child's
+                          account sits here too, the parent holding the second key.
+       3 keys             110% — beyond the floor (belt-and-braces).
+
+  WE PROMOTE THE TWO-KEY RULE AS THE THING THAT MATTERS (Barticus 2026-11-29): if it hits
+       the fan and you were on one key, that is fatal. We do not soften it and we do not fix
+       it with a password — we educate it: on the box, at enrolment, and in the shop.
 
   THE RULE THAT MAKES IT HONEST
        There is no shared secret anywhere in the personal layer, because a shared
@@ -133,7 +138,8 @@ number or a nag.
        A fresh box starts at ONE KEY and is HINTED up one rung at a time —
        never blocked, never nagged. The rating is presented
        subtly at login (colour for Granny, % for the geek). Manufacture-set
-       TVs ship already at the bar (100%+); Granny never sees below it.
+       TVs ship at the FLOOR (two keys in the box); Granny never sees below it, because
+       nothing leaves the factory below it and no shipped account can start there.
 
 The PIN below is the mechanics that make the ladder hold:
 
