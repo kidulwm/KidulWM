@@ -50,6 +50,8 @@ attention")   [OPEN — the gate before any building]
      mount | grep ksd                        → ro,noatime
      md5 of the new browser                   → 5b54dea4d9a60f40a9789a98efe2ff2a
      (that is the 12:53 deploy; .prev sits beside it, and the same for the bill)
+     sha256 of klipd                          → 5011af3a185dcf722f185062e815165c5e9c2fb174eb8b4958c6dc7ed41633ee
+     (klipd 0.4 §C, deployed 15:55 today; .prev = v0.3 b1e7aa04…; the tree binary hashes identically)
 
   1  THE BILL WAS READ — first line of kushd.log
      expect:  "bill: 15 acts from /etc/kushd/bill.kush"
@@ -60,11 +62,16 @@ attention")   [OPEN — the gate before any building]
      expect two lines: "seated klipd pid=N" then "class=user uid=1001 (uid 0 = stays root)"
      then NOTHING from klipd in kushd.log. A respawn every 1000ms means it never reached
      kidulwm and the 60s readiness window expired — quote the reason line, that is the FAIL.
+     §C.2, printed by the daemon about itself on every start (evidence, not a promise):
+       "hardened: rlimit core 0, dumpable ? -> 0"   → the RIGHT-hand number must be 0.
+       A 1 means the process is dumpable and the no-core door is open — FAIL it, do not explain it.
 
   3  THE CLIPBOARD ON HARDWARE — the whole point of today's amendment
      ps -o uid=,pid=,args= -C klipd        → uid 1001 (the seat: not root, not 990)
      ls -l /run/user/1001/klipd.sock       → srw------- owner 1001
      FUNCTION  copy in the browser, paste in the assistant → LANDS (same uid)
+     TTL (§C.3 — never yet seen on hardware)  copy, then paste after 10 minutes → EMPTY.
+       (600s default on .standard; still pasting at 11 min = the sweep is not running: FAIL it.)
      SEPARATION if a guest seat exists: copy there, paste in the owner → must NOT land
      If both directions behave the same, the seating is not per-owner. STOP the boot
      check there and say so — that is the one result that invalidates the design.

@@ -1,48 +1,71 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# 2026-11-29 10:55 AEST · bobdotrix (Flash) · recovery session after the 09:56 death
-# NOW: THE UP->BAR HALF IS FIXED AND ON THE DRIVE. A fresh shell was born landing_mode=false, so syncFlowTop()
-#      declared at_top=false for its whole first session and Up at the address bar did nothing. Shell.zig now
-#      starts landing_mode=true; kidul-browser 8147332b (4d3a04d) is on the drive, sha proven on both sides,
-#      drive remounted ro, the outgoing shell archived. THE BOOT TEST FOR THIS HALF NEEDS NO PAGE: Search pill
-#      -> browser -> Up at the address bar leaves to the pillsBar. kidulwm on the drive = 9d3aa24b, unchanged.
-#      THE OTHER BROWSER DEFECT IS UNTOUCHED: Enter -> no page (typing works). The card's suspicion stands
-#      (renderer_ready never arriving on the drive) and there is a NEW WITNESS: the drive's renderer is an
-#      Oct 13 fossil aa2855f7 (4.8M) while the tree builds b8d698bb (15M) — shell and renderer are NOT riding
-#      as a pair (stale-binary law). Read the next boot's log for "[Shell] renderer not ready yet" vs
-#      "sending renderer load" before blaming anything. Everything else still idles 0.2-0.7% CPU.
-# DOCKET: from ~/dev/DOCKETS.draft.md 'next' line — never guess it. If that line and this card
-#            disagree, the CARD wins and you fix the DOCKETS line in the same breath.
+# 2026-11-29 15:55 AEST · bobdotrix · THE CLIPBOARD LAW IS CLOSED; §C IS PROVEN AND ON THE DRIVE
+# NOW: three things landed this session. 1 LAW — klipboard.md AMENDMENT A-E, locked by Barticus
+#      ("fire away, all looks good to me"): per-owner = per-uid seating (no shared scoped clipboard),
+#      klipd is a `user` BODY re-seated at the flip, ZEROIZE (§C), the vault stays OUT of the
+#      clipboard path (it keeps credentials), kidulKey = door + cross-app grants, never per-paste.
+#      2 LAW/GATE — scope.md THE TWO SURFACES (the host is TEST ONLY: scripts run, nothing is
+#      installed; /mnt/ksd* is FULL ACCESS, installing organs included, because installing is not
+#      executing), one-suite-one-copy, retired.md. 3 CODE — klipd v0.4: §C in state.zig
+#      (zero/expired/sweep) and main.zig (harden, stop-signals, the sweep riding the poll loop),
+#      13/13 in tests/spec-c.py, and DEPLOYED: sha256 5011af3a… identical on both sides, klipd.prev
+#      = v0.3 (b1e7aa04…), drive remounted ro, the drive's binary answers "pong klipd 0.4".
+#      §C AS BUILT: replace scrubs the OUTGOING buffer before freeing; TTL 600s default on .standard
+#      (`ttl=<secs>` per message, 0 = never, ceiling 86400), none on .primary by law; SIGTERM/INT/HUP
+#      caught (flags=0, no SA_RESTART) -> zero both slots -> exit_group; RLIMIT_CORE=0 +
+#      PR_SET_DUMPABLE=0 with the kernel read-back PRINTED each start. NOTE UNDER C: the flip is
+#      SIGKILL and uncatchable, so a flip is covered by the no-core door ALONE — never make the flip
+#      catchable, a flip the seat can refuse is not a flip.
+# DOCKET: from ~/dev/DOCKETS.draft.md 'next' line — never guess it. Top is THE NEXT KSD BOOT — THE
+#            CHECK, and it now proves §C too: item 2 gains kushd-klipd.log's "hardened:" line.
+# NOT DEPLOYED, on purpose: kushd. Tree build 62aab13c (12:48, HEAD b6d9084 "class: owner-restricted")
+#            is NOT on the drive; the drive carries a725d40a and a BYTE-IDENTICAL .prev taken 15:16 —
+#            a deploy was prepared and did not land. Do not tell anyone kushd changed this session.
 # LANE: BUILD on the host under /home/dad/dev; RUN on the KSD drive (/mnt/ksd, LABEL=KSD-root) or the VM.
 # FORBIDDEN: host core writes; kdevd/kushd/knetd executed on the host; udevadm; systemctl mutations;
+#            efibootmgr (scope L1, human-supervised — the agent hands Barticus the command, never runs it);
 #            systemd as a candidate; rkt-dashboard; Rust; new names for retired things.
-# LAW: docs/law/scope.md · retired.md · agent-team.md · kdevd.md L5 · flow-leave.md (2026-11-29) · then skill:flash-workflow.
+# LAW: docs/law/scope.md · retired.md · agent-team.md · klipboard.md (A-E + NOTE UNDER C) · flow-leave.md · skill:flash-workflow.
 # GATES: CARD -> worker brief -> Bob1 verifies with a command -> cold review -> BARTICUS verdict -> deploy+commit.
 # ACCEPTANCE: a command whose output decides done (build green · --verify OK · sha match · frame counter climbs).
-#            An opinion never closes a card, and a worker's self-report is not evidence.
-# GATE IS LIVE: agent-hooks/host-guard.py, pre_tool_call, fail-closed — proven 2026-11-28 twice on a
-#            cold session (direct exec, and `bash -lc`). RE-ARM EACH SESSION: `hermes hooks list` says
-#            allowed + `python3 cache/scratch/host-guard-suite.py` says 64/64. If not, no host work.
-# DEATHS: 20:46:45 was my own root kdevd --coldplug on this host -> session leader SIGTERMed.
-#            09:56:27 was the LIVE host compositor (pid 2589) exiting 0.4s after a dev-tree browser was run
-#            against it — SDDM tore the session down and the agent died with it (exit 130), mid-probe. Not a
-#            crash: coredump capture is on and no core exists. Cause unproven; Barticus was NOT at the
-#            keyboard, so it is the agent's. THE RULE: skill:flash-workflow §7.
-# SELF-DEFENCE (new, 2026-11-29): skill:flash-workflow §7 — the live compositor IS the session; a dev-tree
-#            binary is an experiment and runs on KSD or the VM, never against the live socket. Write the
-#            ledger line BEFORE any host-side run, not after.
-# TODAY WROTE (deployed: kboot + eyes → KSD only): scope/retired/agent-team law, host-guard v2 (64/64),
-#            kboot brain-store removed+rebuilt, eyes 0.90+nose, KSD hermes removed, skill:flash-workflow.
-# OPEN, IN ORDER: 1) ONE BOOT, TWO ANSWERS — Up at the browser's address bar lands on the pillsBar (the fix in
-#            8147332b; needs no page), then read /var/log/kidul-browser.log for the Enter defect (renderer_ready
-#            vs "sending renderer load"; the drive renderer is an Oct 13 fossil while the tree is Oct 28)
+# GATE IS LIVE: agent-hooks/host-guard.py, pre_tool_call, fail-closed. Re-proven this session:
+#            `hermes hooks list` = allowed, suite = 70/70 scored + 1 known residual (64 before the
+#            surface rule's cases landed). The scratch suite is a SYMLINK to docs/law/gate/host-guard-suite.py.
+# DEATHS: 20:46:45 my own root kdevd --coldplug here -> session leader SIGTERMed. 09:56:27 the LIVE host
+#            compositor (pid 2589) exiting 0.4s after a dev-tree browser ran against it — SDDM took the
+#            session down and the agent with it (exit 130). THE RULE: skill:flash-workflow §7.
+# ONE-SHOT BOOT INTO KSD (his ask 2026-11-29 — the UEFI menu is NOT the only way):
+#            sudo efibootmgr --bootnext 0001 && sudo reboot       (Boot0001 "KSD": Limine -> vmlinuz-ksd
+#            -> kboot). ONE boot only; the next reboot returns to Boot0000 (the host), default untouched.
+#            Undo before rebooting: sudo efibootmgr -N. Boot0004 "KSD-direct" is the straight-vmlinuz entry.
+# OPEN, IN ORDER: 1) THE BOOT CHECK (top docket, item by item, now including §C's hardening line)
 #            2) pill provenance: R6's "land on USERHOME with that pill focused"  3) version the device daemon
 #            tree  4) kmedia ch.name_len OOB fix  5) coldplug-flag + SIGTERM fix  6) RETIRED-WORDS PURGE
-#            (20 files)  7) session.log rotation.
+#            (20 files)  7) session.log rotation. Also open: the kushd build above, and klipd v0.4's TTL
+#            has never been exercised on hardware (spec-c.py is host-only).
 # DO NOT: seat an organ here, touch /etc /usr /boot /sys /dev, or believe a build that was never run.
 # HANDOFF: this card IS the handoff. The next session should be able to start from these 20 lines.
 # ============ (history below, newest first) ============
+# ---- SESSION 2026-11-29 15:00-15:55 (bobdotrix) — CLIPBOARD LAW CLOSED, §C BUILT + DEPLOYED ----
+#   LANDED: klipboard.md AMENDMENT A-E (cea7f9a) + NOTE UNDER C (466e6e6); scope.md THE TWO SURFACES
+#     (ed1a1dd) + one-suite-one-copy (15ed714); klipd v0.4 §C (bbed196). All signed B&B.
+#   PROVEN AT WRITE TIME, not asserted: ReleaseSafe build green; tests/spec-c.py 13/13 against that
+#     binary (real SEQPACKET protocol, temp XDG_RUNTIME_DIR); sha256 5011af3a… equal for
+#     zig-out/bin/klipd and /mnt/ksd/usr/local/bin/klipd; the DRIVE binary prints "pong klipd 0.4";
+#     mount shows /mnt/ksd as ro,noatime again; hardening read-back "dumpable ? -> 0" and
+#     /proc/<pid>/limits "Max core file size 0 0 bytes" seen on the running daemon; suite 70/70.
+#   THE FINDING THAT CHANGED THE LAW: the exit door can only catch SIGTERM/INT/HUP, and kushd's
+#     re-seat flip is SIGKILL — so a session flip is covered by §C.2 (no core, not dumpable, no swap
+#     on KSD) ALONE. Recorded as NOTE UNDER C with an explicit ban on making the flip catchable.
+#   THE GEM (his ask): `sudo efibootmgr --bootnext 0001 && sudo reboot` boots KSD ONCE and leaves the
+#     default drive alone. He had been switching through the UEFI menu; this replaces that. The gate
+#     refuses efibootmgr here by design (scope L1), which is why the command lives in this card.
+#   TWO TESTS HAD TO BE FIXED, NOT THE CODE: spec-c.py expected the owner tag "python3" where the
+#     kernel reports "python3.14". A protocol test must read os.readlink('/proc/self/exe'), never guess.
+#   LEFT OPEN ON PURPOSE: the kushd tree build (12:48, b6d9084) was NOT deployed; the drive's copy and
+#     its .prev are byte-identical (a725d40a), i.e. a prepared deploy that never landed.
 # ---- SESSION 2026-11-29 10:47-11:05 (bobdotrix) — RECOVERY: THE DEAD SESSION'S FINDING, LANDED ----
 #   THE DEATH (post-mortem, from the journal — not from memory): the 09:52-09:56 session ended when the LIVE host
 #     compositor (pid 2589) exited at 09:56:27, four tenths of a second after that session ran the patched
