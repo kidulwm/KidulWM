@@ -14,8 +14,16 @@ user's encrypted home), not a resident daemon, not a flat blob.
 
 kvaultd v0.1 is a resident-but-dormant daemon (password-mode) — a systemd-ism,
 RETIRED by this law: cold storage is cued, not resident. The cold-unlock cost
-(~1s key unwrap / Argon2id) is paid on the rare open, bought back as "nothing
-resident, nothing in RAM when closed."
+(~1s key unwrap) is paid on the rare open, bought back as "nothing resident,
+nothing in RAM when closed."
+
+KEY-ONLY (AMENDED 2026-11-29, Barticus: "drop the vault's passwd access"). The volume key is
+unwrapped by the kidulKey and by nothing else: key material released by a finger, held in RAM,
+zeroized on close. No passphrase mode, no typed secret anywhere in the chain — so
+Argon2id-over-a-passphrase is no longer part of the cold path. The cost is the token's own
+operation, not the stretching of something a person typed. No token, no open: FAIL CLOSED with a
+plain message, never a downgrade prompt. A prototype vault still in password mode is migrated by
+re-keying it to the token, after which the password path leaves the build (kidulkey.md).
 
 The flat-blob shape (one encrypted file holding everything) is also retired for
 bulk data — decrypting a whole home into RAM to read one email is the trap. A

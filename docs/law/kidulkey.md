@@ -159,12 +159,22 @@ account path. What the mechanics become:
                  (something you know guarding something you have). It never opens an
                  account, is never a login, and is never typed on a board that has not
                  proven itself (input-trust.md). Its home is the box's TIER 0 keyboard.
-  VAULT OPEN     an open technical item, named so it cannot be missed: if any vault
-                 entry's at-rest key derives from a typed passphrase (see "salts"
-                 below), then a password still exists in the chain and our public
-                 no-password claim would be FALSE. The vault key must derive from the
-                 token — key material released by the finger — and never from anything
-                 typed. Until that is true, the claim is not made in public.
+  VAULT          RULED 2026-11-29 (Barticus: "drop the vault's passwd access"). The vault
+                 opens on the token alone: the volume key is unwrapped by key material
+                 released by a finger, held in RAM, zeroized on close. Nothing typed is ever
+                 part of the chain — no passphrase mode, no Argon2id-over-a-passphrase, and no
+                 way for anyone (us included) to re-add one. A password that can open the vault
+                 is a password that can be phished, and it would make the public claim false.
+                 THE PROVIDER CONTRACT (spec before code): the box asks its key agent for 32
+                 bytes over a seat-local socket; the agent releases them only while a finger is
+                 on the token; no agent, no open — FAIL CLOSED with a plain message, never a
+                 downgrade prompt.
+                 LEGACY: a prototype vault created in password mode is migrated by opening it
+                 once with the old mode and re-keying to the token; then the password path is
+                 compiled out. UNTIL THAT IS DONE, kvaultd's password unlock is BENCH-ONLY
+                 legacy and the "no password anywhere" claim is NOT made in public. The claim
+                 becomes true the day the last password-mode vault is re-keyed and the path
+                 leaves the build.
 
 The SPARE KEY is the two-key rule's escape hatch, made mechanical: it lies dormant in
 another building while the first key holds the door, and it wakes when you reach for it.
@@ -231,8 +241,9 @@ in code. See attestation.md.
                  live with the vault entry they protect (cold). The secret in a
                  password-derived key is the password + master key — not salt.
                  [AMENDED 2026-11-29: no typed passphrase may key any account path
-                 (key-only.md). If this line still describes the vault, it is an OPEN
-                 ITEM — the vault key must derive from the token, not from typing.]
+                 (key-only.md). RULED — see the VAULT clause in "the entry ladder": the volume
+                 key derives from token-released material, never from typing. kvaultd's
+                 password path is bench-only legacy until re-keyed.]
   session keys   RAM only, transient (~500 bytes), zeroized on close. The
                  O(time) rule: never grows, never persists.
 

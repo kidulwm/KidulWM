@@ -154,6 +154,19 @@ when and if one is lost. No attestation, just two fresh kidulKeys the user gets 
   token must never lock a customer out of their own box. A child's account gets the same order,
   with the adult's key leaving with the adult.
 
+  WHEN A KEY FAILS AT INITIATION (RULED 2026-11-29, mechanism corrected). The screen says only
+  "that key isn't responding" — never that anything is the user's fault, and never a demand that
+  they prove it — and it offers a replacement. What it does NOT do is phone home by itself: a
+  silent uplink about a customer's hardware is the exact practice this house exists to oppose,
+  one packet capture ends the argument, and it would need an address we keep, which is an account
+  wearing a hat. Instead: ONE TAP on the offer, then a one-time code the user redeems in the shop
+  (or, with no network at all, the same code written down and typed later). The address lives in
+  the order that fulfils it — not in the box, not in anything of ours.
+  ABUSE: a blank token is inert, so farming extras buys plastic — but plastic has a price, so a
+  claim carries the dead token's serial if it answers at all, and one serial replaces once. A
+  token too dead to report a serial ships without argument: that is a rounding error, and the
+  alternative is interrogating a customer about a dead key.
+
 ## THE POSITION WE PROMOTE (Barticus)
 
   "Don't trust — verify." The same self-sovereignty Bitcoin gives over money, held over your own
