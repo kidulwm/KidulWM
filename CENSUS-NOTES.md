@@ -1,6 +1,29 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# 2026-11-29 16:40 AEST · bobdotrix · THE BRAIN IS UNDER VERSION CONTROL; FOUR LAWS; DOCKET 66 REFINED
+# NOW: nothing on the DRIVE changed this session — no deploy, no boot, no daemon touched. All of
+#      this was knowledge work, and it is pushed. (1) THE SKILLS REPO EXISTS: skills/ is a git repo,
+#      local remote `sda1` = /mnt/sda_backup/skills-backups/bobdotrix-skills.git (bare), 2,144 files,
+#      verified on the far side; push after every split, per skill:backups. (2) DOCKET 66 rewritten as
+#      REFINE THE KNOWLEDGE — five skills, four already over the 100,000 cap, frozen-first
+#      (research-paper-writing 103,675 cannot be patched at all), each with its fast/depth map and a
+#      mechanical done-test. (3) FOUR LAWS in docs/law/brain.md: THE CURRENT-ONLY LAW (fast layer holds
+#      NOW, one version; the old line moves BACK under SUPERSEDED with its own OPEN WHEN — the back is
+#      precedent, not a graveyard), THE SCOPE-ON-SIGHT LAW (every law tagged [KSD]/[HOST]/[BOTH]; on an
+#      apparent conflict ask WHICH SYSTEM first, WHICH IS OLDER second — the reverse retires good rules),
+#      THE PROGRAM FRAME (OPEN WHEN is the guard, the reference is the library imported on demand), and
+#      SMARTER = BETTER LINKS (Barticus: same knowledge, better links, better decisions — a refine pass
+#      is a TRAINING STEP; metric is klinks rewired, not chars saved).
+#      FIRST SPLIT BY THESE LAWS: skill:kidul-system-daemons 100,535 -> 12,305 chars, two laws + a
+#      21-predicate routing table, body verbatim in eleven references; sweeps printed: 0 untagged laws,
+#      0 predicates containing a code id, 0 references names lost (21/21). Its usher law is now SCOPED —
+#      it was never a host law, and that was my misdiagnosis to make, not the law's.
+# DOCKET: unchanged pointer — top is THE NEXT KSD BOOT — THE CHECK. Docket 66 (refine) is 'gr' work,
+#            between boots only: it needs no hardware.
+# KUSHD: UNCHANGED, AND THAT IS CORRECT. Not on this host, not meant to be (scope.md L2a).
+# NEXT: the five refine passes, frozen-first; the Apocalypse drive still wants the full profile
+#       (secrets included, cold storage — they must never enter the git repo).
 # 2026-11-29 15:55 AEST · bobdotrix · THE CLIPBOARD LAW IS CLOSED; §C IS PROVEN AND ON THE DRIVE
 # NOW: three things landed this session. 1 LAW — klipboard.md AMENDMENT A-E, locked by Barticus
 #      ("fire away, all looks good to me"): per-owner = per-uid seating (no shared scoped clipboard),
