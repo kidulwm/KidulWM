@@ -175,8 +175,10 @@ VID:PID is spoofable, so ksd_classify_device falls to the last return, and
 keyboard.zig admits harmful binds only for tier 0 or tier 2. So it can TYPE into
 the focused surface, and nothing else:
   - cannot spawn (no terminal, no browser), cannot close, cannot wm_reset,
-  - cannot escalate — the drive has no sudo, no su, no pkexec, no doas, no sudoers,
-    and /etc/shadow holds no password hashes at all,
+  - cannot escalate — the drive has no sudo, no su, no pkexec, no doas, no sudoers
+    file, and /etc/shadow holds no password hashes at all; stronger still, the drive
+    has ZERO setuid binaries (find -perm -4000 over usr, bin, sbin returns nothing), so
+    even mount/umount/newgrp are inert to a seat uid,
   - cannot read another seat's files — uid separation holds; kidul 1000, public
     1001, and the opaque 1002 seat are separate homes,
   - CAN type into a surface that is ALREADY OPEN — see the residual hole below.
