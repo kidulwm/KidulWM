@@ -37,6 +37,23 @@ THE TEST THAT TELLS THEM APART, and it is the only test: does the path begin wit
 /mnt/ksd? Then it is ours and the answer is yes. Everything else on this machine is the
 host's, and the answer is no.
 
+## THE WORD "BOOT" BELONGS TO THE DRIVE (LOCKED 2026-11-30, Barticus present)
+
+  "BRO are you looking at KSD ???? we dont work on here & you should have that written
+   EVERYWHERE so how was it missed this time ??"
+
+When Barticus says a boot is done, the boot is KSD's. His own host boot is the RETURN
+VEHICLE: he reboots into CachyOS so the agent can read `/mnt/ksd/var/log/*`, the only place
+the test exists. So:
+
+- "boot done", "check the logs", "look at the logs" = the drive. `journalctl -b` on the host
+  is the wrong machine, and the host's boot is never the subject — only the transport home.
+- The tell is on screen and it is not ambiguous: host uptime of minutes PLUS fresh mtimes
+  under `/mnt/ksd/var/log/` IS a KSD test that just ended. An agent that reads host journal in
+  that state has made the host the subject — the inversion this whole law exists to prevent.
+- Barticus naming "the host" is the only thing that makes host journal a subject. Absent
+  those words, there is no host log reading to do.
+
 Two consequences, both already true and now written down as law:
 - Deploying kushd to the drive is CORRECT BEHAVIOUR, not a risk. An organ installed on
   the drive is an organ in its own house. Running it on the host stays forbidden, by name,

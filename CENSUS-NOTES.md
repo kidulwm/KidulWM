@@ -2,7 +2,32 @@
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
 # 2026-11-30 01:47 AEST · bobdotrix · DRIVE MOVED FOR ONE BOOT TEST: knetd WITNESS + BROWSER TLS TRUST
-# NOW: waiting on ONE KSD boot test (Barticus powers the TV). Nothing else is blocking.
+# NOW: BOOT TEST ANSWERED 2026-11-30 — KSD session 08:07:19→08:09:3x AEST, read from the drive
+#   (kidulwm=9c8b676 kmedia=3161a19, 5th boot in kidulwm's log). The host boot 08:09:57 is the
+#   RETURN VEHICLE, not the subject: law/scope.md, THE WORD "BOOT" BELONGS TO THE DRIVE.
+#   (1) browser TLS trust — STILL BROKEN. Closure is on the drive (4 files, all 01:40) yet
+#       kidul-browser.log at 22:08:15Z (renderer 532) still prints "System trust contains zero
+#       trusted certificates" → load_state err, then a FALSE "loaded" served by the Safe-mode
+#       teaser. White page not proven gone; the p11-kit closure alone did not satisfy GnuTLS.
+#       libgiognutls.so ships only "GnuTLS was not configured with a system trust …", and the
+#       drive's own /etc/ssl/certs/ca-certificates.crt holds 121 certs — so the next probe is a
+#       seat-identity script ON KSD (p11-kit list-modules; trust list | wc -l), not more copying.
+#       Same batch, second miss: the launcher cache env never reached the renderer — zero
+#       kidul-browser-cache lines, Fontconfig still names /var/cache + /.cache.
+#   (2) net-daemon witness — WORKS. Its self-log exists with boot-relative ms and hands over the
+#       phase split outright: assoc/4-way done before 4658, DHCP start 4658, OFFER 4694,
+#       REQUEST 4695, ARP reply 4720, REQUEST retries 4975/5479/7527 NEVER ACKed, fresh DISCOVER
+#       11947, ACK 13013, bound 13021 ⇒ DHCP = 13.0 s and the FIRST cycle died un-ACKed. The
+#       card's suspicion is confirmed: the DHCP cycle restarts; the scan loop is innocent.
+#       New defect on top: "probe failed: socket" every ~15 s (34343→109513) after binding.
+#   ALSO SEEN, not asked, real: pipewire-pulse loses the race to pipewire — "can't connect:
+#       Host is down" on fallback-sink/always-sink in 5/5 boots, so no PA sink ever exists:
+#       ksound "pw_context_connect failed (no pipewire?)" every boot, kmedia pw_stream_connect
+#       rc=-112, kplayd "PulseAudio init failed: No such entity". wireplumber dies status=69 at
+#       ~1.4 s and is reseated. libinput refuses event6–14 (9 nodes) while Planck + AT keyboard
+#       attach. Helper scripts (mixer, streamwatch, jackhold, audiocensus) still "Permission
+#       denied" on /var/log — only the net daemon got self-logging. kboot.log clean, kmodd 14 ko.
+# NOW (SUPERSEDED by the answer above — the 01:47 ask, kept for the record; nothing blocking):
 #   DEPLOYED TO THE DRIVE (remounted back to ro, verified):
 #     knetd d4fc99fd (commit 8f642b3) — the daemon now writes /var/log/knetd.log itself
 #       (append; main() dup2s it onto fd 1+2 through root.z; INFO moved stdout→stderr because
