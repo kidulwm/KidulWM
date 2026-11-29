@@ -236,6 +236,15 @@ KEYS — SPARES, THE HEALTH LINE, AND THE BENCH HATCH   [his ask 2026-11-29]
              one-time code redeemed in the shop (or written down for an offline box). NO silent
              telemetry, ever. Claim carries the dead token's serial so one serial replaces once.
              Needs: failure detection at enrolment + a shop redemption endpoint (none exists).
+         (9) PROPOSED 2026-11-29 (his "talking out loud" — NOT locked) — KEY TEST ON THE WEBSITE.
+             A failed key offers to open our site so they can order a replacement, and the site
+             TESTS the token there: a WebAuthn/CTAP probe proves it RESPONDS, and its AAGUID names
+             the model family — which separates "broken" from "not ours" from "user error".
+             Honest limits: a fully dead token cannot answer at all, so the test only speaks for a
+             token that still enumerates; AAGUID is model-level, never per-unit (there is no
+             per-unit attestation — that is the ruling); it runs only because the user opened the
+             page, so nothing is reported unless they ask. Build: kidulworks.com/keytest + the
+             redemption endpoint in (8).
 
 KBT — THE BLUETOOTH MOUSE (the missing organ)   [NOT URGENT · his ask 2026-11-29]
   cue:   ksd
