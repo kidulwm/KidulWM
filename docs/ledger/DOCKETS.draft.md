@@ -3031,20 +3031,36 @@ PREV (2026-10-28): #46 move/copy LIFT DONE (commit 49e261d, deployed sha 46ed685
           sampler draws black, so play an 8-bit NV12 film and compare. Rollback one cp:
           kidulwm.bak-pre-videofullscreen.
 
-66. [OPEN — housekeeping, cheap, between boots] SKILL CAPS — five skills are at the ceiling
-    and cannot be patched at all
+66. [OPEN — 5 skills, one pass each, between boots] REFINE THE KNOWLEDGE — the five skills at
+    the ceiling, and the four already over 100,000
     cue: gr
     why: 2026-11-29 — a five-line patch to kidul-system-daemons was REFUSED: SKILL.md was
-         100,535 chars against a hard 100,000 cap. Split the same hour (100,535 -> 10,454: two
-         laws + a 21-entry routing table, the body verbatim in eleven references, all 25 old
-         headings verified present). The census that fell out of it: research-paper-writing
-         103,675 (OVER the cap, so it cannot be patched at all), kidulwm-ui 100,201,
-         kidulwm-satellite-apps 100,173, zig-systems-development 100,163, ktty 60,591 next.
-         This is the good problem — we gathered that much knowledge. The fix is not filing, it
-         is choosing TRIGGERS (docs/law/brain.md THE TRIGGER LAW): a reference nothing can
-         reach is a file gathering dust, and a split without OPEN WHEN lines is a slow delete.
-    klink: all five skills above; docs/law/brain.md (the trigger law); CENSUS 2026-11-29 (the
-           first split, with its proof); skill:memory-and-brain-architecture (the recipe)
-    done: all five under 20,000 chars, each with a routing table whose every line states OPEN
-          WHEN, and a heading-presence check printed per skill — the same proof as the first
-          split. Nothing archived, nothing deleted.
+         100,535 chars against a hard 100,000 cap. That one was split the same hour (100,535 ->
+         10,454: two laws + a 21-entry routing table, body verbatim in eleven references, all 25
+         old headings verified). Splitting it proved the point Barticus made: the hard part is not
+         moving text, it is the TRIGGER. Refining is the truer word — every pass must also dedupe,
+         retire stale claims, and rewrite every link as OPEN WHEN / IT HOLDS / NOT FOR
+         (docs/law/brain.md THE TRIGGER LAW).
+         research-paper-writing is at 103,675 — OVER the cap, so it cannot be patched AT ALL
+         today: a frozen skill that can no longer even record where its own knowledge lives.
+
+    THE FIVE, in order (frozen first), each with the refine map that has to be decided:
+      1. research-paper-writing  103,675  FROZEN. fast: the writing workflow + venue choice.
+                                          depth: per-venue templates (aaai2026, acl), citation
+                                          mechanics, review-response, the LaTeX assets.
+      2. kidulwm-ui              100,201  fast: the overlay widget law + hit-test rules.
+                                          depth: tray, Barry, per-widget notes, focus/z-order.
+      3. kidulwm-satellite-apps  100,173  fast: the satellite contract + build shape.
+                                          depth: protocol, input claim, per-app case studies.
+      4. zig-systems-development 100,163  fast: the Zig house rules (allocators, 0.16 deltas).
+                                          depth: build.zig patterns, C/netlink interop, leak
+                                          pinning, cross-compile, testing recipe.
+      5. ktty                     60,591  approaching, and already the biggest face skill: same
+                                          pass while the recipe is warm.
+    klink: all five skills; docs/law/brain.md (trigger law); CENSUS 2026-11-29 (first split, with
+           its proof); skill:memory-and-brain-architecture (the recipe + the cap census);
+           /mnt/sda_backup/skills-backups/bobdotrix-skills.git (the skills repo — push each pass)
+    done: all five under 20,000 chars; every routing line carries OPEN WHEN; per skill a printed
+          heading-presence check proving nothing was lost, a dedupe pass reported (how many
+          duplicate passages merged or retired), and a push to sda1. Nothing archived, nothing
+          deleted — a retired claim is rewritten in place, a moved section keeps its heading.
