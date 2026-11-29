@@ -198,6 +198,37 @@ KNETD — THE WITNESS AND THE FIELD MANUAL   [NOT URGENT · HARD GATE BEFORE PRO
 
 KBT — THE BLUETOOTH MOUSE (the missing organ)   [NOT URGENT · his ask 2026-11-29]
   cue:   ksd
+  Q:     Barticus 2026-11-29 — "if BLE runs on the same code as standard bluetooth then
+         it'll be 1 solution or 2 if it needs different stuff?"
+  A:     ONE ORGAN, TWO MOUTHS. One daemon (kbt), one bond store, one ownership answer,
+         one policy — because the radio, the transport driver, the firmware and the pairing
+         RECORD are the same object either way. The code forks exactly once, at the top,
+         because the HID layer is NOT the same:
+           classic BR/EDR  the kernel does the work. hidp.ko (already built =m) parses the
+                           HID report descriptor and creates the input device itself; kbt
+                           only pairs (SSP → link key) and opens a BTPROTO_HIDP socket
+                           (proto 6, defined in the kernel's own uapi — no bluez needed).
+                           Cheap: this half is a few hundred lines.
+           BLE HOG         the kernel has NO HID-over-GATT support. All of it is ours:
+                           LE scan + advert filter (svc 0x1812) → SMP / LE Secure
+                           Connections (Just Works or passkey, AES-CCM) → ATT client:
+                           discover 0x1812, read 0x2A4B report map, subscribe CCCD on 0x2A4D
+                           → hand the report map to /dev/uhid (uhid.ko already built =m) and
+                           forward each notification as a UHID input report.
+                           THE TRICK THAT SAVES HALF THE WORK: UHID means we never write a
+                           HID descriptor parser — the kernel's own hid-multitouch /
+                           hid-generic decodes the reports, so a BLE touchpad remote lands in
+                           the exact same input path the ELAN trackpad uses.
+         SHARED (one copy of each): btusb + btintel + firmware → hci0; HCI control socket
+         (reset, BD_ADDR, power, rfkill); the bond record (classic link key vs LE
+         LTK/IRK/CSRK — same file, different fields); reconnect-on-boot/link-change
+         (knetd's auto-connect shape); who-may-pair policy; event → seat routing.
+         DIFFERENT (two drivers behind one interface): discovery (inquiry vs LE scan),
+         security (SSP vs SMP/SC), transport (HIDP socket vs our ATT client), injection
+         (kernel hidp vs our uhid device).
+         ORDER: BLE FIRST. His keyboards are BT (most modern BT boards are BLE) and the
+         remote is BLE, so BLE is the must-build half; classic then comes along nearly free
+         as the second link driver. Budget honestly: classic ≈ a quarter of BLE's work.
   why:   Barticus: the Logitech mouse "has no way to connect via bluetooth yet" on KSD.
          Verified on the drive, and it is THREE missing layers, not one:
          (1) KERNEL — the drive ships no bluetooth modules at all (kernel/drivers/bluetooth
@@ -216,13 +247,20 @@ KBT — THE BLUETOOTH MOUSE (the missing organ)   [NOT URGENT · his ask 2026-11
          plain USB HID device — hid-generic claims it and the mouse works as soon as it is
          plugged in. If the mouse's dongle is in a drawer, plug it into the TV and the
          docket loses its urgency entirely.
-  land:  (1) ship the three modules + the two firmware files from the matching
-             linux-firmware, add them to kmodd's pc list after the i2c chain; (2) kbt as its
-             own binary: pair-once (store the link key in the user vault, never in the
-             rootfs), reconnect-on-boot, HIDP channels, and a status line in the same shape
-             as knetd's ladder; (3) decide with Barticus whether a paired device is OWNER
-             property (seat uid) or HOUSE property — the same question klipd answered for
-             the clipboard.
+  land:  (1) ship bluetooth.ko + btusb.ko + btintel.ko + hidp.ko + uhid.ko and the AX201
+             firmware pair from /usr/lib/firmware/intel/ (ibt-*.sfi + .ddc; the host's set is
+             the reference — if the name is wrong btintel ANSWERS IT ITSELF: "Firmware file
+             intel/ibt-xxxx-xxxx.sfi not found", so the dmesg line names the exact file;
+             unbounded fallback is the whole 122-file / 13MB intel set). Add them to kmodd's
+             pc list after the i2c chain.
+         (2) kbt as its own binary, BLE FIRST: LE scan → SMP secure connections → ATT client
+             for 0x1812 → report map into /dev/uhid → reports forwarded, kernel decodes.
+             Then classic as the second link driver (SSP → link key → BTPROTO_HIDP socket,
+             hidp.ko builds the input device). ONE bond store for both record shapes, link
+             keys in the user vault and never in the rootfs; reconnect-on-boot like knetd's
+             auto-connect; the pairing ladder in the same shape as knetd's status file.
+         (3) decide with Barticus whether a paired device is OWNER property (seat uid) or
+             HOUSE property — the same question klipd answered for the clipboard.
   done:  boot KSD with a BT mouse powered and no dongle: kbt pairs once, the mouse drives
          the pointer, and a reboot reconnects it without a prompt. hci0 exists and the
          pointer appears in kidulwm.log's "pointers: N".
