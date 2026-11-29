@@ -400,6 +400,17 @@ RECOVERY ROOT: the box's own internal keyboard (TIER 0, internal bustype) is alw
 always trusted, so a lost key never locks anyone out of their own machine, and account recovery
 never depends on a wireless board.
 
+POSSESSION IS TAPPED, NEVER TYPED. The key's presence must be a physical tap or button on the
+token itself — never a PIN typed on a keyboard. A PIN entered on a board that has not proved
+itself is a PIN handed to that board, and the second factor gets captured by the very device it
+is meant to outrank. If a PIN must be entered at all, it is entered only on the box's own TIER 0
+keyboard.
+
+BOARD AUTHORITY IS NOT DATA AUTHORITY — the split that makes the whole model coherent: the house
+board may drive the TV without any human act, because a keyboard only moves focus and launches
+apps. It can never read a user's account, because the account is gated by the key, not by the
+input tier. The keyboard can drive the TV; only the key can open the account.
+
 WITNESS: every session open logs the key used and the admitted board set ("session open by key
 X — boards: house(proven), unknown(not approved)"). Granny never sees it; we always can.
 
