@@ -39,6 +39,27 @@ The whole art is pushing content DOWN the stack: fast memory stays a clean
 index; knowledge lives in 3-5 and is pulled only when its tentacle is active.
 Do NOT grow Layer 1. A full index is a slow brain.
 
+## THE TRIGGER LAW (Barticus 2026-11-29) — what makes a reference reachable
+
+"Gathered knowledge that cannot be re-found is lost knowledge." A reference is
+worth exactly what its trigger is worth: get the trigger right and nothing is
+ever lost; get it wrong and the file may as well not exist, because nothing can
+reach it and it sits gathering dust. So every reference link states THREE things,
+never a topic list:
+
+    OPEN WHEN   the signal that will be in front of you when you need it — the
+                symptom, the output you just saw, the word Barticus said, the
+                file in your hand.
+    IT HOLDS    one line of what you will find, so a false alarm costs a sentence.
+    NOT FOR     what it deliberately does not answer, so nobody reads the wrong
+                depth and concludes we never learned it.
+
+A "reference" that cannot state its OPEN WHEN is not a reference: it is a Layer 3
+or 4 doc (law, map, ledger) and belongs there. Splitting a god-skill is therefore
+not filing — it is choosing triggers, and the triggers are the whole job. Nothing
+is deleted in a split: content moves into references/ with its heading intact and
+the fast layer keeps the pointer that leads back to it.
+
 ## The skill shape (one worker per job — locked 2026-09-30)
 
 A skill is a fully-qualified worker for a JOB, named by the job — not a filing

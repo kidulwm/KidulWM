@@ -3030,3 +3030,21 @@ PREV (2026-10-28): #46 move/copy LIFT DONE (commit 49e261d, deployed sha 46ed685
           kplay climbing + still black -> order exonerated, the sampler is next: P010 external
           sampler draws black, so play an 8-bit NV12 film and compare. Rollback one cp:
           kidulwm.bak-pre-videofullscreen.
+
+66. [OPEN — housekeeping, cheap, between boots] SKILL CAPS — five skills are at the ceiling
+    and cannot be patched at all
+    cue: gr
+    why: 2026-11-29 — a five-line patch to kidul-system-daemons was REFUSED: SKILL.md was
+         100,535 chars against a hard 100,000 cap. Split the same hour (100,535 -> 10,454: two
+         laws + a 21-entry routing table, the body verbatim in eleven references, all 25 old
+         headings verified present). The census that fell out of it: research-paper-writing
+         103,675 (OVER the cap, so it cannot be patched at all), kidulwm-ui 100,201,
+         kidulwm-satellite-apps 100,173, zig-systems-development 100,163, ktty 60,591 next.
+         This is the good problem — we gathered that much knowledge. The fix is not filing, it
+         is choosing TRIGGERS (docs/law/brain.md THE TRIGGER LAW): a reference nothing can
+         reach is a file gathering dust, and a split without OPEN WHEN lines is a slow delete.
+    klink: all five skills above; docs/law/brain.md (the trigger law); CENSUS 2026-11-29 (the
+           first split, with its proof); skill:memory-and-brain-architecture (the recipe)
+    done: all five under 20,000 chars, each with a routing table whose every line states OPEN
+          WHEN, and a heading-presence check printed per skill — the same proof as the first
+          split. Nothing archived, nothing deleted.

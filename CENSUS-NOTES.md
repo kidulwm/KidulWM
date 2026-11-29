@@ -71,8 +71,11 @@
 #   LEFT ALONE, CORRECTLY: the usher is unchanged — for kushd "deployed" means on the DRIVE,
 #     never here. The drive's build understands every class the bill uses; the tree's newer
 #     owner-restricted walls are for acts that do not exist yet.
-#   HOUSEKEEPING FOUND: skill kidul-system-daemons is AT its 100,000-char cap — a patch adding
-#     five lines was refused. It needs splitting into references/ before the next kushd job.
+#   HOUSEKEEPING DONE: skill kidul-system-daemons sat AT its 100,000-char cap (a five-line patch was
+#     refused by the tool). Split 2026-11-29: SKILL.md 100,535 -> 10,454 chars = the two laws plus a
+#     21-entry routing table where every reference states OPEN WHEN / IT HOLDS / NOT FOR; eleven new
+#     references carry the body verbatim under its original headings. Verified, not assumed: all 25 of
+#     the old headings are still present, none missing. The trigger rule is now law in docs/law/brain.md.
 # ---- SESSION 2026-11-29 10:47-11:05 (bobdotrix) — RECOVERY: THE DEAD SESSION'S FINDING, LANDED ----
 #   THE DEATH (post-mortem, from the journal — not from memory): the 09:52-09:56 session ended when the LIVE host
 #     compositor (pid 2589) exited at 09:56:27, four tenths of a second after that session ran the patched
