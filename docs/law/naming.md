@@ -159,3 +159,22 @@ com.kidulworks.* = the code).
   (The earlier No.1/No.2 WORDMARK sketches — hammer / wave-crab-flotsam — are
   SUPERSEDED: they were wordmark concepts, and the mark is now textless. Kept
   here only as design lineage, not the direction.)
+
+## We do not name them (LOCKED 2026-11-29, Barticus present)
+
+The house never names, describes or criticises another company's product — not in the shop, not in
+the docs, not in a reply to a customer, not even when it is true and we can prove it. No
+comparative claims. No "they do X, we do Y". If one of our decisions makes a rival's decision look
+wrong, the reader may draw that conclusion; drawing it for them is the one thing we do not do.
+
+Why this is law and not manners: we cannot be sued over a claim we never made; a security audience
+smells a cheap shot and stops reading; and every hour spent putting someone down is an hour not
+spent on the code that would have made the point by itself.
+
+What we do instead: write it down (docs/law), build it, and let anyone verify it. The work talks.
+"Our box asks for nothing, and cannot be asked for anything" beats any sentence containing a
+rival's name — and it survives the day the rival is in the room.
+
+Barticus: "we don't stoop to their level, ever, and we don't try to put them down to talk ourselves
+up — we just write good code with good decisions and let the work do the talking. That is the hill
+we die on."

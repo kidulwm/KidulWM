@@ -140,11 +140,19 @@ when and if one is lost. No attestation, just two fresh kidulKeys the user gets 
     input-trust.md). A blank token is a different object with a different threat, and this section
     governs keys only. Do not import the keyboard argument here.
 
-  THE ONE THING THE DESIGN CANNOT ENFORCE: both keys are necessarily present at setup, so the
-  spare is in the house on day one. The ceremony therefore ENDS with one instruction — "take this
-  key out of this room" — and that is the only time it can be said well, because the box cannot
-  see where a key lives. A child's account gets the same instruction with the adult's key leaving
-  with the adult.
+  THE ORDER OF THE CEREMONY — SPARE FIRST (Barticus 2026-11-29). Setup asks for the SPARE before
+  it asks for anything else: unwrap key #1, enrol it, and the box sends them away — "put this one
+  somewhere that is not this room, then come back for your daily key." Only then does it open key
+  #2. A household that enrols the daily key first never gets round to moving the spare, and that
+  is not a moral failing to scold — it is a design input. Spare first means the separation has
+  already happened before the account is finished, and the person has practised the recovery they
+  will need the day the daily key goes missing.
+
+  SETUP ENDS AT TWO. The ceremony does not complete at one key: the floor is two, and the flow
+  enforces it by ORDER rather than by a nag. The only way past is a defective spare, which
+  completes the account in the loud EMERGENCY state with an order-a-replacement prompt — a dead
+  token must never lock a customer out of their own box. A child's account gets the same order,
+  with the adult's key leaving with the adult.
 
 ## THE POSITION WE PROMOTE (Barticus)
 
@@ -157,3 +165,7 @@ when and if one is lost. No attestation, just two fresh kidulKeys the user gets 
   will not be softened to win the ones who do not. Copycats can copy the storefront; they cannot
   copy the reasons, and they will not have paid what we paid to learn them. The moment one of
   them adds "recovery for convenience", they have left the category.
+
+  AND WE DO NOT NAME THEM — EVER. House conduct, locked in naming.md ("We do not name them"): no
+  comparative claims, no rival described, no mud thrown, even when it is true and provable. We
+  write the code, publish the law, and let anyone verify both.
