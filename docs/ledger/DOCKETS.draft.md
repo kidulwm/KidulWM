@@ -214,9 +214,13 @@ KEYS — SPARES, THE HEALTH LINE, AND THE BENCH HATCH   [his ask 2026-11-29]
          (6) RULED 2026-11-29 — how a key is born: two blank kidulKeys free in the box,
              security-sealed and INERT until enrolled; user initiates each one, one at a time
              (the teaching is the doing); NO attestation, NO factory bond for keys; key #1 is
-             trusted by the ceremony, every later key by a tap from a verified key. Setup ends
-             with "take this key out of this room". Keys vs keyboards: attestation stays on
-             input devices only.
+             trusted by the ceremony, every later key by a tap from a verified key. Keys vs
+             keyboards: attestation stays on input devices only.
+             ORDER RULED 2026-11-29: SPARE FIRST — unwrap key #1, enrol, send them to put it in
+             another room, then come back for the daily key (#2). Setup does not complete at one
+             key except in the loud EMERGENCY state (defective spare never locks a customer out).
+             HOUSE CONDUCT (naming.md, LOCKED): we never name, describe or criticise a rival — no
+             comparative claims, ever. The work talks.
          (7) OPEN TECHNICAL ITEM: if any vault entry's at-rest key derives from a typed
              passphrase, a password still exists in the chain and our no-password claim is FALSE.
              Vault key must derive from the token (finger-released key material). Blocking for
