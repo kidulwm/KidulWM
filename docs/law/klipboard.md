@@ -237,3 +237,101 @@ never collides with line framing.
   repo         /home/dad/dev/klipd, Zig 0.17.0 (house toolchain), build.zig +
                src/main.zig mirroring kplayd_main.zig (SEQPACKET + poll loop).
                IN-HOUSE (no remote), signed B&B.
+
+## AMENDMENT (PROPOSED 2026-11-29) — per-owner, per-session, zeroed
+
+Barticus, in his words:
+
+  "yes PER owner klipboard 'solves the possible cross over sec risks' & as we have
+  key only entry the klipboard can hang in the 'user' vault & that way it can ONLY
+  be opened by the users kidulKey & just need to remember to flush the klipboard
+  when the user exits to avoid 'something hanging around in the klipboard' zeroize
+  'the one entry' or whatever you think is best OR do we give each user there own
+  klipboard & that all stays in the vault & when a user is entered it triggers the
+  kush to seat it"
+
+### A. PER-OWNER — YES, and it costs no new code
+
+Seating already does it. kushd mints /run/user/<uid> as 0700 owned by that uid and
+exports XDG_RUNTIME_DIR (main.zig 298-307, 337). klipd resolves its socket from
+XDG_RUNTIME_DIR (Protocol above). So per-owner clipboard = one klipd per uid, one
+socket per uid, one address space per uid — and it is unreachable across uids by
+KERNEL DAC, not by a check in our own engine.
+
+  Locked consequence: isolation is an INVARIANT, not a branch. A bug in the grant
+  engine can leak between apps of the SAME owner. It cannot leak between owners,
+  because the other owner's socket is not reachable. "Defense by architecture."
+
+  Rejected: one shared clipboard with per-user scoping INSIDE it (the "single
+  entry" shape). That puts one process in front of two identities and demotes a
+  kernel guarantee to a policy bug of ours.
+
+### B. LIFECYCLE — it comes and goes with the SESSION
+
+Amendment to Q.I's "kushd-cued user-session daemon": klipd is a CUED act, not a body.
+
+  - cued at SIGN-IN by the re-mint step (usher-triggers.md §1: the owner of the
+    circumstance sends the cue, and the seat owns "signed in");
+  - dismissed at SIGN-OUT — this is the `dismiss` verb usher-triggers.md §2 names
+    as missing. Barticus's design makes it load-bearing, no longer cosmetic;
+  - never seated at boot as a body: a body is seated under the public/guest uid and
+    would keep that clipboard alive across the flip, handing the owner a socket their
+    0700 runtime dir cannot reach.
+
+  Consequence — the clipboard does NOT survive guest -> owner. Correct by design:
+  guest data never follows the user into the owner's session.
+
+  Consequence — klipd becomes the FIRST `after=<event>` customer:
+  after=seat:signed-in. The first real proof of the circumstance authority.
+
+### C. ZEROIZE — three doors, and the only disk door is the core dump
+
+Q.I said "freed, not actively scrubbed — a later option, not needed for the
+app-policy model". Barticus now asks for it. This is that option, taken.
+
+  1. ZERO ON EXIT / PURGE / TTL: write zeros over the slot buffers (2 x 1 MiB cap),
+     then drop the length, then exit. Reason: a killed process's pages return to the
+     allocator UNSET; the next process can be handed last night's password.
+  2. NO CORE DUMP: RLIMIT_CORE=0 and PR_SET_DUMPABLE=0 at seat. This is the ONLY
+     path by which clipboard bytes can reach disk — KSD has no /etc/fstab, no
+     swapfile, and kboot never calls swapon (verified 2026-11-29).
+  3. TTL: the clear-after-Ns flag (property 6) gets a DEFAULT for .standard
+     (proposed 600s) so nothing hangs around inside a live session either. .primary
+     is already ephemeral — the next highlight replaces it.
+
+### D. VAULT — NOT in the hot path. Q.C stands.
+
+"hang the klipboard in the user vault" is the one part of the proposal to refuse:
+
+  1. It makes the COLD key HOT: every paste would unlock/decrypt. Q.C is explicit —
+     "vault = cold, signs the muster, NEVER in the hot clipboard path. The cold key
+     stays cold."
+  2. A store is defined by what SURVIVES. A vault-held clipboard would survive
+     logout — precisely the residue §C exists to remove.
+  3. Privilege: the vault is 0600 root:root (kvaultd LAW); klipd is a non-root
+     session daemon (Q.B). The vault would have to hand plaintext across a privilege
+     boundary to fix a leak that per-uid seating already closed for free.
+  4. kvaultd's own law is namespaced secrets at rest — net/wifi/<ssid>, net/wg/<tun>,
+     web/<domain>. Session scratch is not a secret at rest.
+
+  The vault keeps what it already owns: the MAIL credential (usher-triggers.md §6),
+  wifi, wireguard, web.
+
+### E. kidulKey — entry, not paste
+
+The key proves the seat at sign-in (kidulkey-entry.md). Per-owner seating means the
+key never needs to appear in the paste path: once seated, the uid scopes the
+clipboard permanently, with no nag. Q.4's kidulKey tap stays for CROSS-app grants
+only; property 5 still forbids per-copy popups.
+
+  So "only the user's kidulKey can open it" is honoured ONCE, at the door — which is
+  stronger than honouring it every time Ctrl+V is pressed.
+
+### Rulings needed to lock
+
+  A per-owner = per-uid seating (no shared scoped clipboard) ......... proposed YES
+  B klipd = cued at sign-in, dismissed at sign-out .................. proposed YES
+  C zero on exit/purge/TTL + no core dump + 600s default TTL ........ proposed YES
+  D vault stays out of the clipboard path; it keeps credentials ..... proposed YES
+  E kidulKey = door + cross-app grants, never per-paste ............. proposed YES
+
