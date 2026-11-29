@@ -218,3 +218,33 @@ mechanics — a doc's role says WHEN it retires; this law says WHERE it lives
 and in what order it loads. KSD-INDEX.md is Layer 2's surface; the SKILL-INDEX
 is the same surface for the skills side. local-brain.md (kmedia) is the north
 star this law serves — structure here, destination there.
+
+## THE PROVENANCE LAW (Barticus 2026-11-30) — "I heard" is not a fact
+
+Every fact the brain holds carries WHERE IT CAME FROM, as a field, not as a
+tone of voice. Three grades, and the brain never dresses one as another:
+
+  MEASURED .... we ran it and read the output. A binary, a log line, a header
+                byte, a hash, a scale reading. This is the only grade that gets
+                to be stated plainly, and the only grade our code may depend on.
+  DOCUMENTED .. a named source says so, and we can point at the page. True
+                until it is superseded; never a substitute for MEASURED.
+  HEARD ....... someone said it, or a model generated it. Held, retrievable,
+                labelled. NEVER repeated as fact, never used to make a
+                decision, never promoted to DOCUMENTED without a page, never
+                promoted to MEASURED without a run.
+
+Why this is law and not academic: we live downstream of an information supply
+we do not control, and the top end of town is not a reliable narrator. The
+countermeasure is not a better rumour filter, it is that the answer always
+arrives with its grade attached. A brain that cannot say "I heard that" is a
+brain that will one day state a fabrication with perfect confidence — ours
+must be structurally unable to.
+
+THE KLINK RULE: a claim stored without its source is not knowledge, it is
+damage. Facts enter the brain WITH their klink (file, page, run, timestamp) or
+they enter as HEARD and stay HEARD.
+
+Barticus: "our Brain needs to focus on facts and proper klinks between files,
+because what we have proven ourselves in code is all we can trust — the rest is
+'I heard' and nothing more."
