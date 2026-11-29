@@ -81,7 +81,19 @@ attention")   [OPEN — the gate before any building]
      browser.log:  "at_home true -> /run/user/990/kidulwm-control.sock"
                    (the 09:49 boot says false — that IS the defect this fixes)
      kidulwm.log:  "at_home com.kidulworks.browser <- true (1 window(s))"
-     Enter→page is a SEPARATE defect; it is allowed to still be broken here.
+     Enter→page is a SEPARATE defect — and it is NO LONGER OPAQUE. RESULT 2026-11-29
+     17:05 (the 16:43 boot). It was never the renderer: the log reads
+       submitUrl url='https://brax.me' ready=true renderer=true
+       error: [Wayland] key handling failed: DbClosed
+     i.e. submitUrl threw on its FIRST statement (`try s.history.write(...)`) before
+     engine.loadUrl / sendLoad ever ran. Cause: the shell is spawned BY THE COMPOSITOR,
+     so it runs as the conductor uid 990, which has NO /etc/passwd entry → HOME unset →
+     configDir null → no db → DbClosed. Drive-only by construction; the host has HOME.
+     FIXED 0d30d68 (signed): history write is non-fatal, History.open names the missing
+     store. Deployed ReleaseSafe fad4909b (old 4a8dcb74 archived). NEXT BOOT EXPECTS, in
+     kidul-browser.log: "history write skipped: DbClosed (navigation continues)" then
+     "sending renderer load https://…". That PAIR is the pass. renderer_ready arriving is
+     NOT proof the page loaded — it was true all along.
 
   5  THE BROWSER'S HISTORY BELONGS TO THE OWNER — today's 12:53 fix
      ls -ld /home/public/.config/kidul-browser           → drwx------ owner 1001
@@ -119,6 +131,49 @@ NEEDS ATTENTION — FOUND IN THE 09:49 LOGS, BEFORE ANY BOOT (evidence, not theo
 (a) and (b) are deliberately NOT fixed before this boot: both change the base, and the
 point of this boot is to prove the stack as it stands. They are the head of the next
 docket the moment this one is PASSED.
+
+KNETD — THE WITNESS AND THE FIELD MANUAL   [NOT URGENT · HARD GATE BEFORE PRODUCTION]
+  cue:   ksd (fires by name; needs no hardware, so it is also valid 'gr'-time work)
+  why:   Barticus 2026-11-29, after a good boot: "when it goes down even i have no clue
+         what to do & where to look & what to tweak — SO we will go hard on knetd later,
+         we will make the logs & a user manual." Two defects are PROVEN from the 16:43
+         boot, and neither is "the network is broken":
+         (1) WITNESS GAP — there is NO /var/log/knetd.log on the drive at all. kboot
+             execChild() runs knetd with envp={null} and redirects nothing, so every
+             DHCP/DNS milestone goes to the console and dies at power-off. The ONLY
+             persistent network evidence in kernel.log is "wlan0: authenticated /
+             associated" at ~4.8s. So "5 seconds to uptime" is half-proven: association
+             is timed, DHCP + resolv.conf are not.
+             watch.zig writes /var/log/knetd-incidents.log; that file has never appeared.
+         (2) NO PROBE — the rootfs ships no ping, no ip, no curl, no wget (259 coreutils
+             /util-linux binaries only). "ping it from ktty" is not a test that can be
+             RUN, which is why the knet tweaks were never actually verified.
+  land:  (1) kboot: fork knetd with stdout+stderr APPENDED to /var/log/knetd.log,
+             pre-created 0666 at deploy time (the browser-log witness law, same shape —
+             root owns /var/log, the daemon runs unprivileged, append is all it may do);
+             include a launch header (timestamp, iface, binary sha) like the browser's.
+         (2) knetd: a MILESTONE LADDER that names its stage on one line each — scan →
+             auth → assoc → wpa2 4-way → DHCP DISCOVER/OFFER/REQUEST/ACK → resolv.conf
+             written → first packet out. wpa2.zig already prints handshake stages to
+             stderr; this is the same treatment for the whole path.
+         (3) a STATUS surface readable with `cat`: /run/knet/status (iface, ssid, ip,
+             gateway, dns, lease age, wpa state, uptime-to-lease). Never make the
+             operator infer state from a log.
+         (4) ship a probe: a minimal ping (or a `knet` client that does ICMP + one DNS
+             lookup) — without it no future claim about the network can be tested at all.
+         (5) THE FIELD MANUAL: docs/guides/knetd.md, one page, written for an operator
+             who did not build it. Tabulate the three most likely failures → the exact
+             log line to look at → the knob to turn → and what NOT to touch. Must state
+             who supervises knetd (kboot, not kushd — knetd is not a kushd child and
+             survives it because the network is the recovery path) and that it NEVER
+             runs on the host (scope.md L2a).
+  done:  boot KSD and, with no shell knowledge, follow the manual: `cat /var/log/knetd.log`
+         shows the ladder from scan to DHCP ACK to the resolv.conf write, `cat
+         /run/knet/status` shows a live ip/gateway/dns, and the probe answers a ping +
+         a DNS lookup. The manual's first table answers "no network" for all three
+         failure shapes without opening a source file.
+  klink: kboot execChild · knetd dhcp.zig / wpa2.zig / watch.zig · witness law (the
+         kidul-browser.log precedent) · ktty · scope.md L2a · kidul-system-daemons
 
 USERS HOME — THE FACE ABOVE THE BAR + THE 7-SLOT PILL WINDOW (KSD)   [LOCKED 2026-11-29 — his answers, KSD ONLY]
   cue:   next

@@ -22,6 +22,21 @@
 # DOCKET: unchanged pointer — top is THE NEXT KSD BOOT — THE CHECK. Docket 66 (refine) is 'gr' work,
 #            between boots only: it needs no hardware.
 # KUSHD: UNCHANGED, AND THAT IS CORRECT. Not on this host, not meant to be (scope.md L2a).
+# RESULT 2026-11-29 17:10 · THE 16:43 BOOT VERDICT (measured, not remembered): bill 15 acts PASS ·
+#      klipd seated once uid 1001 PASS · klipd §C.2 "hardened: rlimit core 0, dumpable 0 -> 0" PASS ·
+#      data-control attached (after 3 socket-only retries at boot) PASS · flow leave PASS, 12 x
+#      "flow leave landed on UserHome" in kidulwm.log · BROWSER ENTER FAIL→FIXED: it was
+#      error.DbClosed thrown by `try s.history.write(...)` as submitUrl's FIRST statement (conductor
+#      uid 990 has no passwd entry → HOME unset → no db), so the renderer was never told to load;
+#      kidul-browser 0d30d68 signed, deployed ReleaseSafe fad4909b, drive ro. History perms on the
+#      drive were ALSO wrong and are now fixed by hand: /home/public and /home/kidul .config/
+#      kidul-browser were 0755 with a 0644 PLAINTEXT history.enc.sqlite — now 0700/0600, zero
+#      world-readable history left under /home. Input-add failures moved 18 -> 27 (9 devices x 3
+#      passes, not x2) — same devices, still cosmetic: 9 keyboards + 2 pointers DO attach and the
+#      Planck is elected; libinput's udev-less add is the noise, not a regression.
+# NEW DOCKET: KNETD — THE WITNESS AND THE FIELD MANUAL (not urgent, hard gate before production) —
+#      there is no /var/log/knetd.log at all (kboot execChild redirects nothing) and the rootfs has
+#      no ping/ip/curl/wget, so the "5 second" claim is only half-proven (assoc at 4.8s).
 # NEXT: the five refine passes, frozen-first; the Apocalypse drive still wants the full profile
 #       (secrets included, cold storage — they must never enter the git repo).
 # 2026-11-29 15:55 AEST · bobdotrix · THE CLIPBOARD LAW IS CLOSED; §C IS PROVEN AND ON THE DRIVE
