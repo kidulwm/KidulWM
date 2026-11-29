@@ -3068,4 +3068,7 @@ PREV (2026-10-28): #46 move/copy LIFT DONE (commit 49e261d, deployed sha 46ed685
           version of every rule — the most current — and every supersession is moved to the back
           under SUPERSEDED <date> with its own OPEN WHEN (precedent, or the current rule failed).
           Report N laws superseded and N moved back; a pass with a contradiction left standing
-          in the fast layer is not done, however small the skill got.
+          in the fast layer is not done, however small the skill got. AND the scope-on-sight law:
+          every law line carries [KSD] / [HOST] / [BOTH]; report the count of untagged law lines
+          (target 0) and, for every apparent conflict, state the system each side governs BEFORE
+          saying which is older — the first removes the conflict, the second destroys rules.

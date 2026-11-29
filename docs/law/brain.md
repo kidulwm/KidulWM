@@ -85,6 +85,33 @@ explain itself; a skill holding every version cannot be read. The census already
 this way (newest block on top, older blocks kept and compressed below) — skills now work
 the same way, by law.
 
+## THE SCOPE-ON-SIGHT LAW (Barticus 2026-11-29) — the same sentence can be true and false at once
+
+"Always-on body is correct on KSD, but it is not even on the host." The difference between
+KSD and the host makes the same thing SOUND like a contradiction. It is only one if you
+conflate two totally different systems into one — and that conflation is invisible when the
+sentence never says which system it governs.
+
+So every law states its machine ON SIGHT, in the line itself, not in the reader's head:
+
+    [KSD]    the ship — the drive boots it, it is the product
+    [HOST]   this workstation — never the product, never touched (scope.md)
+    [BOTH]   genuinely one rule on both, and it must then say WHY it survives the difference
+
+A law without a tag is not "probably fine": it is the defect. The next reader (agent or
+human) will silently attach the wrong machine, and a correct rule will look wrong — or a
+wrong rule will look correct, which is worse.
+
+And the ORDER OF QUESTIONS ON ANY APPARENT DISAGREEMENT is law too:
+
+    1. WHICH SYSTEM does each line govern?   <- almost always the answer
+    2. Is one of them simply older?          <- only after (1) is settled
+
+Ask (2) first and you "resolve" a conflict that never existed by retiring a good rule. That
+is the expensive mistake. This house is a permanent WIP, by nature and on purpose — scope
+tags are how a WIP stays readable without anyone having to hold the whole model in their
+head. Nothing needs to be remembered if the line says who it is talking about.
+
 ## The skill shape (one worker per job — locked 2026-09-30)
 
 A skill is a fully-qualified worker for a JOB, named by the job — not a filing
