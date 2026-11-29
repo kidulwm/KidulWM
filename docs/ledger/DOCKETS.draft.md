@@ -221,17 +221,25 @@ KEYS — SPARES, THE HEALTH LINE, AND THE BENCH HATCH   [his ask 2026-11-29]
              key except in the loud EMERGENCY state (defective spare never locks a customer out).
              HOUSE CONDUCT (naming.md, LOCKED): we never name, describe or criticise a rival — no
              comparative claims, ever. The work talks.
-         (7) RULED 2026-11-29 — VAULT IS KEY-ONLY (Barticus). *** MUST BE DONE BEFORE PRODUCTION ***
-             (his mark, 2026-11-29 23:05). CODE NOT DONE: kvaultd implements
-             only the password path (unlock_mode 1=key-only exists in the header, nothing behind
-             it; creation hardcodes mode 0). Work: (a) key-agent provider — seat-local socket,
-                 32 bytes released while a finger is on the token, RAM only, zeroized on close;
-             (b) creation refuses password mode; no agent = fail closed, no downgrade prompt;
-             (c) migrate any prototype vault by re-keying to the token; (d) compile the password
-                 path out. Test with a stub agent: create -> lock -> unlock -> get/put, and the
-                 header must read unlock_mode 1 on every new vault.
-             THE CLAIM STAYS PRIVATE until (d) lands. Until then, "no password anywhere" is not
-             said in public — kvaultd's password unlock is bench-only legacy.
+         (7) RULED 2026-11-29 — VAULT IS KEY-ONLY (Barticus, MUST BE DONE BEFORE PRODUCTION).
+             *** CODE LANDED 2026-11-29 23:02 — kvaultd 667d471, pushed to codeberg ***
+             KVAULT02 = random master key wrapped under 32B from the key agent (seat-local socket,
+               finger-gated agent-side); the wrap lives in the header, so a body edit never needs
+               the token again. No agent = FAIL CLOSED, no downgrade prompt, no alternate path.
+             argon2 REMOVED from the source: no derive, no kdf params, no build flag. A v1
+               password vault is recognised and refused by name and nothing more.
+             Paths are build options (-Dvault-root/-Drun-root/-Dkey-socket); defaults unchanged.
+             PROVEN with a stub agent against a real root daemon: create -> KVAULT02 mode=1 kdf=1;
+               put/get round trip; lock + unlock with the token; persistence across a process
+               restart; fail-closed with the agent gone; zero argon2 symbols in the release binary.
+             THE CLAIM IS TRUE — "no password anywhere" may now be said in public. The vault was
+               the last place a password could hide.
+             REMAINING (everything but the vault's crypto): (a) build the real kidulkey AGENT —
+               root, 0600 socket, finger gate, per seat; (b) kvaultd.service: ReadWritePaths for
+               /run/kidulkey and the vault dir, socket connectable under ProtectSystem=strict;
+               (c) deploy + first-boot create on the drive; (d) NO v1 VAULT EXISTS ANYWHERE — the
+               old password creator was measured to abort in argon2 (double free) and /var/lib/
+               kvault is empty on the host. Recorded so nobody goes hunting for one.
          (8) RULED 2026-11-29 — A KEY THAT FAILS AT INITIATION. Screen: "that key isn't
              responding", no fault, no interrogation; ONE TAP accepts a replacement, then a
              one-time code redeemed in the shop (or written down for an offline box). NO silent

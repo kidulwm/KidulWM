@@ -1,29 +1,31 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# 2026-11-29 22:53 AEST · bobdotrix · KEY-ONLY IS LAW (5 files); ONE OPEN CODE ITEM
-# NOW: nothing on the DRIVE changed — knowledge work only, all pushed (KidulWM main, clean).
+# 2026-11-29 23:10 AEST · bobdotrix · KEY-ONLY IS LAW (5 files); VAULT CODE LANDED
+# NOW: nothing on the DRIVE changed — knowledge work + one HOST daemon source change, all pushed
+#      (KidulWM main clean; kvaultd 667d471 on codeberg).
 #      (1) input-trust.md — KEY-TAP APPROVAL LOCKED (Barticus: yes to a & b): the account key tap
 #          IS the keyboard approval — no second ceremony, no six digits per session; a PROVEN board
 #          is admitted by proof and never asks; the tap vouches for the PERSON, never for a board
-#          that proved nothing (blanket "approve what is connected" is FORBIDDEN); possession is
-#          tapped, never typed; board authority != data authority.
+#          that proved nothing; possession is tapped, never typed; board authority != data authority.
 #      (2) key-only.md NEW + LOCKED (Barticus): no recovery, ever; the box is never keyed; the floor
 #          is TWO keys (one key = a loud EMERGENCY that still opens, zero = gone); two blank SEALED
 #          kidulKeys ship free and inert; NO attestation, no factory bond for keys; SPARE FIRST,
 #          then the daily key; setup ends at two; a key that fails at initiation is "not
 #          responding" + one tap + a shop code (serial-tied) — never a silent uplink.
-#      (3) kidulkey.md AMENDED in place: password rungs struck ("drop any passwd access"),
-#          passwdless is the ONLY mode, no PIN revival when a key is struck, vault key-only.
-#      (4) cold-storage.md: vault opens on the token alone, fail closed, no passphrase in the chain.
+#      (3) kidulkey.md AMENDED in place: password rungs struck, passwdless is the ONLY mode, no PIN
+#          revival when a key is struck, and the vault opens on the token or not at all.
+#      (4) cold-storage.md: vault key-only, fail closed, no passphrase in the chain.
 #      (5) naming.md LOCKED: WE DO NOT NAME THEM — no comparative claims against any rival, ever.
-# OPEN CODE ITEM — the only thing between us and the public claim: kvaultd implements ONLY the
-#      password path. unlock_mode 1=key-only is in the file header with NOTHING behind it, and
-#      creation hardcodes mode 0. Docket (7): key-agent provider (seat-local socket, 32 bytes,
-#      finger-gated, RAM-only, fail closed), migrate any password-mode vault by re-keying,
-#      compile the password path out, prove it with a stub agent. CLAIM STAYS PRIVATE until then.
-# DOCKET: KEYS docket added (spares/health line, last-proven date, bench hatch as a build flag).
-# RESULT: no deploy, no boot, no daemon touched, nothing on the drive changed.
+# VAULT CODE LANDED (was the last hole in the no-password claim): kvaultd 667d471 — KVAULT02,
+#      random master wrapped under 32B from the key agent, fail closed with no agent, argon2
+#      REMOVED (no derive, no flag, zero argon2 symbols in the release binary). Proven with a stub
+#      agent against a real root daemon: create/put/get/lock/unlock/restart/fail-closed.
+#      "NO PASSWORD ANYWHERE" IS NOW TRUE AND MAY BE SAID IN PUBLIC.
+# REMAINING (not crypto): the real kidulkey AGENT (root, 0600 socket, finger gate), kvaultd.service
+#      ReadWritePaths, and first-boot create on the drive. No v1 vault exists anywhere to migrate.
+# DOCKET: KEYS docket (spares/health line, last-proven date, bench hatch as a build flag) + the
+#      dead-key flow + the PROPOSED website key test.
 # ---------------- PRIOR CARD (kept) ----------------
 # 2026-11-29 16:40 AEST · bobdotrix · THE BRAIN IS UNDER VERSION CONTROL; FOUR LAWS; DOCKET 66 REFINED
 # NOW: nothing on the DRIVE changed this session — no deploy, no boot, no daemon touched. All of

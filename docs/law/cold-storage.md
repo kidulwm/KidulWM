@@ -22,8 +22,10 @@ unwrapped by the kidulKey and by nothing else: key material released by a finger
 zeroized on close. No passphrase mode, no typed secret anywhere in the chain — so
 Argon2id-over-a-passphrase is no longer part of the cold path. The cost is the token's own
 operation, not the stretching of something a person typed. No token, no open: FAIL CLOSED with a
-plain message, never a downgrade prompt. A prototype vault still in password mode is migrated by
-re-keying it to the token, after which the password path leaves the build (kidulkey.md).
+plain message, never a downgrade prompt. LANDED 2026-11-29 (kvaultd 667d471): the password path is gone from the program — no argon2,
+no derive, no build flag — and a v1 vault would be refused by name. No v1 vault exists anywhere
+(the old creator aborts in argon2), so there was nothing to migrate. The cold path is the token
+or it is nothing (kidulkey.md).
 
 The flat-blob shape (one encrypted file holding everything) is also retired for
 bulk data — decrypting a whole home into RAM to read one email is the trap. A

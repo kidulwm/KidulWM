@@ -169,12 +169,13 @@ account path. What the mechanics become:
                  bytes over a seat-local socket; the agent releases them only while a finger is
                  on the token; no agent, no open — FAIL CLOSED with a plain message, never a
                  downgrade prompt.
-                 LEGACY: a prototype vault created in password mode is migrated by opening it
-                 once with the old mode and re-keying to the token; then the password path is
-                 compiled out. UNTIL THAT IS DONE, kvaultd's password unlock is BENCH-ONLY
-                 legacy and the "no password anywhere" claim is NOT made in public. The claim
-                 becomes true the day the last password-mode vault is re-keyed and the path
-                 leaves the build.
+                 LANDED 2026-11-29 (kvaultd 667d471): the password path is GONE from the program,
+                 not switched off — no argon2, no derive, no kdf params, no build flag; a release
+                 binary carries zero argon2 symbols (measured). A v1 password vault is still
+                 RECOGNISED and refused by name, and that is all the program can do with one.
+                 Nothing needed migrating: the old password creator was measured to abort in
+                 argon2 (double free) and no v1 vault existed on the host or on the drive.
+                 THE CLAIM IS TRUE — "no password anywhere" can be said out loud.
 
 The SPARE KEY is the two-key rule's escape hatch, made mechanical: it lies dormant in
 another building while the first key holds the door, and it wakes when you reach for it.
