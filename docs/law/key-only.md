@@ -111,6 +111,41 @@ Naming them rather than quietly leaving a contradiction in the tree:
      there is a docket to delete it entirely when the guinea-pig phase ends. A locked law that
      survives only by everyone remembering to disable it is not locked.
 
+## HOW A KEY IS BORN — two blank sealed keys, initiated one at a time (RULED 2026-11-29)
+
+Barticus: "we verify none of them, we security-seal the keys, and they are not connected to the TV
+in any way until the user initiates them, one by one — that way they will know how to add another
+when and if one is lost. No attestation, just two fresh kidulKeys the user gets for free."
+
+  TWO, FREE, IN THE BOX. Two blank kidulKeys ship with every TV. Not an upsell, not
+    pre-provisioned: nothing is written to them before the user holds them.
+  SEALED, AND INERT. Each arrives security-sealed and blank. A token with no keys on it is worth
+    nothing to whoever steals the parcel or the drawer — unenrolled, it is a plastic pebble. This
+    is a property worth saying out loud: our keys are worthless to thieves.
+  USER-INITIATED, ONE AT A TIME. A key connects to the box only by the person enrolling it, and
+    each initiation is its own act. The teaching is the doing: whoever enrols the spare has
+    already practised the recovery they will need the day one is lost.
+  NO ATTESTATION, NO FACTORY BOND — for keys. The private halves are born on-die in the user's own
+    token; we never hold key material. The promise made mechanical: there is nothing of theirs for
+    us to hold, because the key never existed before they had it.
+  THE BOOTSTRAP CHAIN, written down because a reader will ask how we know a key is genuine:
+      key #1 is trusted by the CEREMONY — a human, at the box, unwrapping a sealed blank token and
+        creating the account with it. There is no prior key to vouch for it; presence and the seal
+        are the evidence, and they are sufficient because an account does not exist yet to be
+        impersonated into.
+      every later key is trusted by A TAP FROM A VERIFIED KEY. That is the entire chain, and for
+        this purpose it is stronger than attestation: a clone cannot enrol, because a clone cannot
+        produce the tap.
+  KEYS ARE NOT KEYBOARDS. Attestation governs INPUT devices (a cloned keyboard is a real risk,
+    input-trust.md). A blank token is a different object with a different threat, and this section
+    governs keys only. Do not import the keyboard argument here.
+
+  THE ONE THING THE DESIGN CANNOT ENFORCE: both keys are necessarily present at setup, so the
+  spare is in the house on day one. The ceremony therefore ENDS with one instruction — "take this
+  key out of this room" — and that is the only time it can be said well, because the box cannot
+  see where a key lives. A child's account gets the same instruction with the adult's key leaving
+  with the adult.
+
 ## THE POSITION WE PROMOTE (Barticus)
 
   "Don't trust — verify." The same self-sovereignty Bitcoin gives over money, held over your own
