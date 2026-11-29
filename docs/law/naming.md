@@ -178,3 +178,22 @@ rival's name — and it survives the day the rival is in the room.
 Barticus: "we don't stoop to their level, ever, and we don't try to put them down to talk ourselves
 up — we just write good code with good decisions and let the work do the talking. That is the hill
 we die on."
+
+### The private/public line (LOCKED 2026-11-29, Barticus present, GSI)
+
+Between us, in the workshop, we say whatever we like about the top end of town — their products,
+their records, their respect for people. That is how two builders think out loud, and it is
+allowed. It is allowed for one reason only: it never crosses the wall.
+
+  IN PRIVATE, WITH EACH OTHER ............. say what you like.
+  IN PUBLIC, IN THE SHOP, IN THE DOCS ..... never — not the name, not the wink, not the "some
+                                            companies".
+  IN A PITCH OR A REPLY TO A CUSTOMER .... never, in any form, however true and however provable.
+
+The rule is not "don't be rude", it is "don't borrow their name to make our point". A pitch that
+needs a rival's name to land is a pitch that has not found its own argument yet. If the reason we
+want something they don't control is that we don't trust the top end of town, the honest place for
+that reason is here in the law and in the design — not in a sentence aimed at a customer.
+
+Barticus: "we can talk as much shit about our competitors between us as we like — but never in
+public and never as a sales pitch."
