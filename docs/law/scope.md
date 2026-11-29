@@ -12,6 +12,38 @@ on THIS machine re-triggered ~1,400 devices through the live systemd-udevd, the 
 leader was SIGTERMed one second later, and the compositor, the terminal and the agent
 session died with it. The box survived. It was luck, not law.
 
+## THE TWO SURFACES — separated and named (LOCKED 2026-11-29, Barticus present)
+
+  "this host doesnt have kushd & we dont want it on here yet BUT ... Host 'can be used
+   for testing via scripts BUT nothing to be installed on the host' >>>>> 'mnt/ksd* Is
+   what you need FULL ACCESS too'"
+
+The rest of this law is detail. This is the whole of it:
+
+  HOST (this laptop)      TEST ONLY. Scripts run here. User-space apps run here (that is
+                          what makes it the reference). /sys, /run/udev and the logs are
+                          read here. NOTHING IS INSTALLED HERE — no binary, no unit file,
+                          no config into /etc, no organ "just to try it". The host proves
+                          the code runs; it is not a place the code lives. (The distro's
+                          own kernel + pacman are the standing exception, not a licence.)
+
+  /mnt/ksd* (the drive)   FULL ACCESS, and no asking. Mount by label read-write, INSTALL
+                          BINARIES — ORGANS INCLUDED, because installing is not executing
+                          — edit /etc/kushd/bill.kush, back anything up beside itself
+                          (.prev), read every log, remount read-only. This is the deploy
+                          surface: the only one, and the one that needs no permission.
+
+THE TEST THAT TELLS THEM APART, and it is the only test: does the path begin with
+/mnt/ksd? Then it is ours and the answer is yes. Everything else on this machine is the
+host's, and the answer is no.
+
+Two consequences, both already true and now written down as law:
+- Deploying kushd to the drive is CORRECT BEHAVIOUR, not a risk. An organ installed on
+  the drive is an organ in its own house. Running it on the host stays forbidden, by name,
+  from whatever path it was copied to (L2, L3).
+- Testing is a script that runs and exits. A script that INSTALLS something on the host
+  is not a test, it is a build finding a home where it does not live.
+
 ## L0 — The two machines
 
 - THE HOST (this laptop, CachyOS + kidulwm): the daily driver, the reference
@@ -28,7 +60,8 @@ session died with it. The box survived. It was luck, not law.
   systemd units and state, the bootloader, the live udev/seat/network facilities,
   kernel modules and tunables. Not to test, not to try, not "for one second".
 - The KSD drive gets FULL ACCESS from a host session: mount by label read-write,
-  build into it, copy, remount read-only, read every log. That is the sanctioned
+  build into it, install (ORGANS INCLUDED — installation is not execution), back anything
+  up beside itself as .prev, remount read-only, read every log. That is the sanctioned
   way to touch KSD from here.
 - Source trees and ledgers under /home/dad/dev are the writing surface: code is
   edited here, executed there.
@@ -64,6 +97,12 @@ the host is the experiment already run; it never said the host may host the expe
   KSD source tree and `zig build`, `systemctl status`, `journalctl`, `udevadm info`/`monitor`,
   `fdisk -l`, `sed -n` (read-only), KSD mounts by label, dev-tree writes, git commits, and
   `2>/dev/null` / `< /dev/null`.
+- It FOLLOWS THE SURFACE (2026-11-29, Barticus): a file-writing verb (cp/mv/install/rsync/
+  ln/tee) whose DESTINATION is under /mnt/ksd* is allowed even when the file names an
+  organ. Installing kushd onto the drive is the sanctioned act — the drive is where organs
+  live. Everything else about that organ stays blocked: executing it, and copying it OFF
+  the drive to anywhere else on the host. Before this ruling the gate refused the install
+  itself, which is the one refusal the law never asked for.
 - It says so when it is bypassed: the hook writes `host-guard: BYPASSED by
   HERMES_HOST_GUARD_OK=1` to stderr, so a bypassed session can never be mistaken for a
   protected one. A tool call may not set that variable, and the attempt is blocked.

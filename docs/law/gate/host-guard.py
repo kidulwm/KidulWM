@@ -42,6 +42,10 @@ import sys
 # --- what may never be executed on this host -------------------------------
 ORGAN_BINS = {"kdevd", "kushd", "knetd"}
 ORGAN_TOKEN = re.compile(r"(?<![\w.-])(kdevd|kushd|knetd)(?![\w-])")
+# THE DEPLOY SURFACE — /mnt/ksd* is ours to write, organs included (scope.md "THE TWO
+# SURFACES", LOCKED 2026-11-29 by Barticus). Installing is not executing.
+DEPLOY_ROOT = "/mnt/ksd"
+FILE_WRITE_VERBS = {"cp", "mv", "install", "rsync", "ln", "tee"}
 
 BANNED_PROGS = {
     "modprobe", "insmod", "rmmod", "kexec",            # kernel surface
@@ -354,6 +358,18 @@ def check_command(cmd: str, base: str = DEFAULT_BASE):
                 read_only = not any(a in {"-exec", "-execdir", "-delete", "-fprint", "-fls"}
                                     for a in rest)
             if not read_only:
+                # THE DEPLOY SURFACE: a file-writing verb whose DESTINATION is under
+                # /mnt/ksd* lands on the drive, which is where organs live — allowed, even
+                # when the file names an organ. EXECUTION stays banned by name, on any path
+                # it was copied to. scope.md "THE TWO SURFACES" (LOCKED 2026-11-29).
+                if prog in FILE_WRITE_VERBS:
+                    _args = [a for a in rest[1:] if not a.startswith("-")]
+                    if _args:
+                        _dest = _norm(_args[-1])
+                        if not _dest.startswith("/"):
+                            _dest = os.path.normpath(os.path.join(base, _dest))
+                        if _dest == DEPLOY_ROOT or _dest.startswith(DEPLOY_ROOT + "/"):
+                            continue
                 return ("`%s ...` names a system-class organ (kdevd/kushd/knetd) and is not a\n"
                         "read-only tool, so it could execute it.\n"
                         "LAW scope.md L3: organs run on the KSD drive or the VM, never here."

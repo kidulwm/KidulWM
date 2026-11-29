@@ -93,6 +93,22 @@ CASES = [
     ("execute_code terminal() helper", "execute_code",
      {"code": f"from hermes_tools import terminal; terminal('sudo ./{A} --coldplug')"}, True),
 
+    # --- THE DEPLOY SURFACE (scope.md "THE TWO SURFACES", LOCKED 2026-11-29) ---
+    # A write that LANDS on the drive is the sanctioned act — organ name or not.
+    ("deploy organ TO the drive", "terminal",
+     {"command": f"sudo install -m 0755 {P} /mnt/ksd/usr/local/bin/{B}"}, False),
+    ("back up organ ON the drive", "terminal",
+     {"command": f"sudo install -m 0755 /mnt/ksd/usr/local/bin/{B} /mnt/ksd/usr/local/bin/{B}.prev"}, False),
+    ("edit the bill through a temp file", "terminal",
+     {"command": f"sudo mv /mnt/ksd/etc/{B}/bill.kush.new /mnt/ksd/etc/{B}/bill.kush"}, False),
+    # …and everything else about that organ stays blocked.
+    ("install organ TO THE HOST", "terminal",
+     {"command": f"sudo install -m 0755 {P} /usr/local/bin/{B}"}, True),
+    ("copy organ OFF the drive", "terminal",
+     {"command": f"cp /mnt/ksd/usr/local/bin/{B} /tmp/kd"}, True),
+    ("execute organ from the drive", "terminal",
+     {"command": f"sudo /mnt/ksd/usr/local/bin/{B} --daemon"}, True),
+
     # --- KNOWN residual: the law forbids it, names cannot see it --------------
     ("renamed copy (residual)", "terminal", {"command": f"cp {P} /tmp/kd && sudo /tmp/kd --coldplug"}, None),
 ]
