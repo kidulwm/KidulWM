@@ -350,7 +350,7 @@ kidulKey physical for anything that signs, and knetd's egress policy limiting wh
 can reach. The keyboard tier's job is narrow and real: make sure the box is never driven by a
 device she did not hold, and never ask her a question she cannot answer.
 
-## KEY-TAP APPROVAL — restrict everyone except the user (PROPOSED 2026-11-29, NOT LOCKED)
+## KEY-TAP APPROVAL — restrict everyone except the user (LOCKED 2026-11-29, Barticus present: YES to a & b)
 
 Barticus: "we LOVE security BUT we DO NOT restrict or control the user — we aim to restrict
 EVERYONE except the user… Granny is really not going to pair her keyboard every session."
@@ -396,9 +396,11 @@ THE GRANNY PATH (no new concept is introduced — that is the whole point):
   She never pairs, never reads a number, never answers a question. The PUBLIC session is the
   same minus the account: house board by proof, no account open, so no path to any user's data.
 
-RECOVERY ROOT: the box's own internal keyboard (TIER 0, internal bustype) is always present and
-always trusted, so a lost key never locks anyone out of their own machine, and account recovery
-never depends on a wireless board.
+INPUT RECOVERY ROOT: the box's own internal keyboard (TIER 0, internal bustype) is always
+present and always trusted, so INPUT authority is never lost and never depends on a wireless
+board or on a key. This is input recovery ONLY. It opens no account and never can: account
+recovery is key-only and has no path at all — see docs/law/key-only.md. Do not let these two
+sentences ever be merged again; the first is about a keyboard, the second is about data.
 
 POSSESSION IS TAPPED, NEVER TYPED. The key's presence must be a physical tap or button on the
 token itself — never a PIN typed on a keyboard. A PIN entered on a board that has not proved
