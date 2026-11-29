@@ -25,8 +25,13 @@
 #            cold session (direct exec, and `bash -lc`). RE-ARM EACH SESSION: `hermes hooks list` says
 #            allowed + `python3 cache/scratch/host-guard-suite.py` says 64/64. If not, no host work.
 # DEATHS: 20:46:45 was my own root kdevd --coldplug on this host -> session leader SIGTERMed.
-#            09:56:28 was a probe SIGINTed 80ms after its own proof line — the diagnosis survived only in the
-#            working tree, which is why this ledger entry exists before the boot test.
+#            09:56:27 was the LIVE host compositor (pid 2589) exiting 0.4s after a dev-tree browser was run
+#            against it — SDDM tore the session down and the agent died with it (exit 130), mid-probe. Not a
+#            crash: coredump capture is on and no core exists. Cause unproven; Barticus was NOT at the
+#            keyboard, so it is the agent's. THE RULE: skill:flash-workflow §7.
+# SELF-DEFENCE (new, 2026-11-29): skill:flash-workflow §7 — the live compositor IS the session; a dev-tree
+#            binary is an experiment and runs on KSD or the VM, never against the live socket. Write the
+#            ledger line BEFORE any host-side run, not after.
 # TODAY WROTE (deployed: kboot + eyes → KSD only): scope/retired/agent-team law, host-guard v2 (64/64),
 #            kboot brain-store removed+rebuilt, eyes 0.90+nose, KSD hermes removed, skill:flash-workflow.
 # OPEN, IN ORDER: 1) ONE BOOT, TWO ANSWERS — Up at the browser's address bar lands on the pillsBar (the fix in
@@ -39,9 +44,15 @@
 # HANDOFF: this card IS the handoff. The next session should be able to start from these 20 lines.
 # ============ (history below, newest first) ============
 # ---- SESSION 2026-11-29 10:47-11:05 (bobdotrix) — RECOVERY: THE DEAD SESSION'S FINDING, LANDED ----
-#   THE DEATH: the 09:52-09:56 session ("Debug backup to userBar not working") ended on an interrupted probe
-#     (SIGINT, exit 130) 80ms after its own proof line. No ledger write, so the diagnosis lived only in a
-#     dirty working tree. Recovered with session_search, not from memory.
+#   THE DEATH (post-mortem, from the journal — not from memory): the 09:52-09:56 session ended when the LIVE host
+#     compositor (pid 2589) exited at 09:56:27, four tenths of a second after that session ran the patched
+#     browser out of zig-out against wayland-1, where it declared at_home=true with a REAL window for the first
+#     time in the history of the verb. ksound logged "stream 66 gone (kidulwm, pid 2589)" at 09:56:27; the
+#     renderer spawned at 09:56:27.93 reported "cannot open display"; sddm closed the PAM session at 09:56:29
+#     and the agent died with exit 130. Coredump capture is ON (core_pattern -> systemd-coredump) and NO core
+#     exists, so the compositor exited or was signalled — it did not segfault or panic. Cause unproven; the
+#     probe was the only new actor, and Barticus was not even at the keyboard. No ledger write had been made,
+#     so the diagnosis lived only in a dirty working tree — recovered with session_search.
 #   THE FINDING (his symptom, his words: "it doesnt go back up from the searchBar"): kidul-browser Shell.zig
 #     `landing_mode: bool = false` at birth; only returnToLanding() raised it, and nothing calls that at
 #     startup. syncFlowTop() -> at_top = landing_mode AND focused==.address AND ..., so a freshly launched
