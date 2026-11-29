@@ -1,6 +1,34 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# 2026-11-30 01:47 AEST · bobdotrix · DRIVE MOVED FOR ONE BOOT TEST: knetd WITNESS + BROWSER TLS TRUST
+# NOW: waiting on ONE KSD boot test (Barticus powers the TV). Nothing else is blocking.
+#   DEPLOYED TO THE DRIVE (remounted back to ro, verified):
+#     knetd d4fc99fd (commit 8f642b3) — the daemon now writes /var/log/knetd.log itself
+#       (append; main() dup2s it onto fd 1+2 through root.z; INFO moved stdout→stderr because
+#       glibc block-buffers stdout to a file). Outgoing binary archived at
+#       var/archive/usr-local-bin-20261130/knetd.0ae9d1b9e425ad6d. kboot untouched: no PID-1
+#       rebuild for a log redirect.
+#     browser TLS trust closure — /usr/lib/pkcs11/p11-kit-trust.so,
+#       /usr/share/p11-kit/modules/p11-kit-trust.module,
+#       /usr/share/ca-certificates/trust-source/mozilla.trust.p11-kit. Drive loader reports
+#       0 "not found" for libgiognutls.so and p11-kit-trust.so. libp11-kit/lib tasn1 were
+#       already present; the DRIVE had no p11-kit trust module at all, so GnuTLS system trust
+#       was structurally 0 and every https load failed = the white page.
+#     launcher f13eeea — XDG_CACHE_HOME=/tmp/kidul-browser-cache (fontconfig cache for the
+#       conductor uid, which has no passwd entry). HOME deliberately still unset: the history
+#       store keeps degrading as before.
+#   THE BOOT TEST ANSWERS TWO THINGS (read the drive, do not ask Barticus to describe it):
+#     (1) browser: white page gone? then /var/log/kidul-browser.log has NO
+#         "zero trusted certificates" line and load_state reaches loaded on a real https page.
+#     (2) knetd: /var/log/knetd.log exists with boot-relative CLOCK_MONOTONIC ms — the phase
+#         split (scan / associate / DHCP rungs). Pre-witness measurement on the 01:10 boot:
+#         wlan0 associated 4.86s, resolv.conf 11.3s ⇒ DHCP ≈6.4s, so the suspicion is the DHCP
+#         cycle restarting, NOT the scan loop. Prove it from the witness before touching code.
+#   THE 01:20 DISPLAY CRASH WAS THE HOST, NOT KSD (Barticus: the KSD hotplug test was solid):
+#     CachyOS kidulwm died in server.applyLayout ← handleOutputLayoutChange on DP-4 unplug —
+#     SIGABRT, 22.5M core, and the panic handler itself died in debug.ElfFile.loadInner→mmap.
+#     Not ours, not docketed.
 # 2026-11-29 23:10 AEST · bobdotrix · KEY-ONLY IS LAW (5 files); VAULT CODE LANDED
 # NOW: nothing on the DRIVE changed — knowledge work + one HOST daemon source change, all pushed
 #      (KidulWM main clean; kvaultd 667d471 on codeberg).
