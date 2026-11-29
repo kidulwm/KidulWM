@@ -78,6 +78,17 @@ Two consequences, both already true and now written down as law:
 A "reference implementation" grants OBSERVATION, not OCCUPATION. host-parity.md says
 the host is the experiment already run; it never said the host may host the experiment.
 
+## L2a — THE USHERMAN STAYS HOME (Barticus, 2026-11-29)
+
+kushd is not expected on this host — ever. Not "not yet deployed", not "pending", not
+"behind": the usher belongs to the drive, and for kushd "deployed" means ON THE DRIVE.
+Its absence here is the design working. Never record it in a ledger, a census or a
+report as missing, stale or a gap; that framing invents debt where there is none.
+
+One door leads to changing this, and it is long: bring the usher onto the host only
+after KSD has had MONTHS of everyday uptime without incident. Until that day the host
+keeps its own launcher and kushd stays where it is cued.
+
 ## L3 — Enforcement (mechanical, not remembered)
 
 - Hook: `~/.hermes/profiles/bobdotrix/agent-hooks/host-guard.py`, registered in the

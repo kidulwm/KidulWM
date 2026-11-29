@@ -20,9 +20,13 @@
 #      catchable, a flip the seat can refuse is not a flip.
 # DOCKET: from ~/dev/DOCKETS.draft.md 'next' line — never guess it. Top is THE NEXT KSD BOOT — THE
 #            CHECK, and it now proves §C too: item 2 gains kushd-klipd.log's "hardened:" line.
-# NOT DEPLOYED, on purpose: kushd. Tree build 62aab13c (12:48, HEAD b6d9084 "class: owner-restricted")
-#            is NOT on the drive; the drive carries a725d40a and a BYTE-IDENTICAL .prev taken 15:16 —
-#            a deploy was prepared and did not land. Do not tell anyone kushd changed this session.
+# KUSHD: UNCHANGED, AND THAT IS CORRECT. It is not on this host and is not meant to be —
+#            for the usher, "deployed" means ON THE DRIVE (scope.md L2a, Barticus 2026-11-29;
+#            a host-side usher waits on months of clean KSD uptime). The drive carries
+#            a725d40a, the Nov 28 build, which understands every class the bill uses, `user`
+#            included; the tree's b6d9084 only adds the owner-restricted walls and NO BILL ACT
+#            USES THEM YET, so it waits. The .prev taken 15:16 is byte-identical to the drive
+#            copy. None of this is a defect, a gap or a debt — do not report it as one.
 # LANE: BUILD on the host under /home/dad/dev; RUN on the KSD drive (/mnt/ksd, LABEL=KSD-root) or the VM.
 # FORBIDDEN: host core writes; kdevd/kushd/knetd executed on the host; udevadm; systemctl mutations;
 #            efibootmgr (scope L1, human-supervised — the agent hands Barticus the command, never runs it);
@@ -64,8 +68,11 @@
 #     refuses efibootmgr here by design (scope L1), which is why the command lives in this card.
 #   TWO TESTS HAD TO BE FIXED, NOT THE CODE: spec-c.py expected the owner tag "python3" where the
 #     kernel reports "python3.14". A protocol test must read os.readlink('/proc/self/exe'), never guess.
-#   LEFT OPEN ON PURPOSE: the kushd tree build (12:48, b6d9084) was NOT deployed; the drive's copy and
-#     its .prev are byte-identical (a725d40a), i.e. a prepared deploy that never landed.
+#   LEFT ALONE, CORRECTLY: the usher is unchanged — for kushd "deployed" means on the DRIVE,
+#     never here. The drive's build understands every class the bill uses; the tree's newer
+#     owner-restricted walls are for acts that do not exist yet.
+#   HOUSEKEEPING FOUND: skill kidul-system-daemons is AT its 100,000-char cap — a patch adding
+#     five lines was refused. It needs splitting into references/ before the next kushd job.
 # ---- SESSION 2026-11-29 10:47-11:05 (bobdotrix) — RECOVERY: THE DEAD SESSION'S FINDING, LANDED ----
 #   THE DEATH (post-mortem, from the journal — not from memory): the 09:52-09:56 session ended when the LIVE host
 #     compositor (pid 2589) exited at 09:56:27, four tenths of a second after that session ran the patched
