@@ -76,9 +76,12 @@ public halves in the muster. Lose key #1: strike its public half (one-line
 removal) and register a fresh key. No private-key backup, ever — recovery is
 register-new + strike-lost, never restore-a-copy.
 
-SAFETY RULE (Barticus, locked): we are the guinea pigs. Hold a PASSWORD backup
-as the escape hatch until BOTH keys are present AND confirmed — never lock
-ourselves out of our own tests.
+SAFETY RULE (Barticus, locked; AMENDED 2026-11-29 by "drop any passwd access"): we are
+the guinea pigs, so a bench escape hatch exists until BOTH keys are present AND
+confirmed — but it is a COMPILE-TIME FLAG, off in every release build, LOUD and named on
+screen while active, and DELETED when the pilot ends. It is a bench exception, never a
+product feature: a backdoor that survives by everyone remembering to disable it is not
+locked.
 
 ## The entry ladder — the levels (LOCKED 2026-11-11, Barticus present)
 
@@ -97,56 +100,69 @@ number or a nag.
        nothing to leak. Granny watching TV is not "unauthenticated" — she is
        simply not in the personal layer.
 
-       nopasswd (zero security) exists ONLY here, at the public boot-landing.
-       The personal layer has NO nopasswd rung — its ladder begins at
-       "passwd" below. Zero security is for the shared TV face, never for the
-       key-gated layer.
+       open (zero authentication) exists ONLY here, at the public boot-landing.
+       The personal layer has no open rung and no password rung: its ladder
+       begins at ONE KEY. Zero authentication is for the shared TV face, never
+       for the key-gated layer. (On a personal rung "nopasswd" means key +
+       FINGERPRINT — authentication with no typed secret. The two senses are
+       distinct; see the AMENDMENT note below.)
 
-  THE LEVELS (low -> high)
-       passwd             typed password only (no key). The pre-key state.
-       key & passwd       ONE key + password. The password is the lockout
-                          lifeline here (lose the key -> REVIVE below).
-       >=2 keys & passwd  redundancy achieved; the password is now only a
-                          phishable extra.
-       2 keys, nopasswd   THE BAR — 100%. Fingerprint-only (key + finger, no
-                          typed password): nothing to phish, redundancy for
-                          the loss.
+  THE LEVELS (low -> high) — AMENDED 2026-11-29 (Barticus: "drop any passwd access")
+       NO RUNG BELOW ONE KEY. The typed password is gone from the personal layer,
+       deliberately and permanently: no fallback, no lifeline, no downgrade path.
+       A household that loses a key does not "drop to a password" — it is on the
+       EDGE (1 key = 0 spares) and is told to enrol a spare, or it has nothing
+       left and the data is gone (key-only.md).
+
+       1 key, nopasswd    THE EDGE — 0 verified spares. Works, and says so quietly:
+                          one accident from gone. The rescue path is to tap the
+                          surviving key and enrol a spare, never to find a password.
+       2 keys, nopasswd   THE BAR — 100%. Fingerprint-only (key + finger): nothing
+                          to phish, redundancy for the loss.
        3 keys, nopasswd   110% — beyond the bar (belt-and-braces).
 
   THE RULE THAT MAKES IT HONEST
-       The typed password FLIPS VALENCE: at ONE key it is a lifeline (raises
-       you), at >=2 keys it is a phishable liability (lowers you). That is why
-       it cannot be a binary and must be a rating. "nopasswd" ALWAYS means
-       key + FINGERPRINT; a bare key (possession only) is not a level — it is
-       the identity.md warning (key + laptop in the same bag).
+       There is no shared secret anywhere in the personal layer, because a shared
+       secret is the one thing a human can be talked out of. "nopasswd" ALWAYS
+       means key + FINGERPRINT; a bare key (possession only) is not a level — it is
+       the identity.md warning (key + laptop in the same bag). This is the hill the
+       house stands on (Barticus): the safest thing we can do for Granny and the
+       kids is to leave her nothing to type and nothing to remember.
 
   ENCOURAGE, NEVER FORCE
-       A fresh box starts at the safe floor (password) and is HINTED up one
-       rung at a time — never blocked, never nagged. The rating is presented
+       A fresh box starts at ONE KEY and is HINTED up one rung at a time —
+       never blocked, never nagged. The rating is presented
        subtly at login (colour for Granny, % for the geek). Manufacture-set
        TVs ship already at the bar (100%+); Granny never sees below it.
 
 The PIN below is the mechanics that make the ladder hold:
 
-  DEFAULT   the PIN is REQUIRED until you climb. Passwdless is NOT default —
-            it is earned.
-  EARN      passwdless (fingerprint-only) becomes an option only once BOTH
-            keys are present AND confirmed (two-key rule). Engaging or
-            disengaging it is a kidulKey-signed transaction (WYSIWYS: "engage
-            passwdless?" on the trusted screen, tap) — the keys guard their
-            own toggle.
-  STASH     engaging passwdless stashes the PIN cold (the vault,
-            decrypt-on-read, cold-storage.md). The machine then opens on the
-            key + finger alone; the PIN sits for a rainy day.
-  REVIVE    a lost key does NOT auto-detect as "lost" — it detects as STRUCK.
-            Strike the lost key from the roster (one line) -> roster count
-            drops below two -> passwdless auto-disengages -> the PIN revives.
-            Register a fresh key -> back to two -> re-engage. The revival
-            rides the SAME revocation path (refresh-on-associate); no new
-            machinery.
+AMENDMENT 2026-11-29 (Barticus: "drop any passwd access") — the PIN is retired from every
+account path. What the mechanics become:
 
-The PIN is the two-key rule's escape hatch, made mechanical: it lies dormant
-while the keys hold the door, and wakes the moment the roster drops below two.
+  NO TOGGLE      passwdless is not earned, it is the only mode. The machine opens on
+                 key + finger from the first key. There is nothing to engage or
+                 disengage, so the WYSIWYS toggle retires with it.
+  NO REVIVAL     a lost key does NOT auto-detect as "lost" — it detects as STRUCK.
+                 Strike it (one line) -> the roster drops to one -> the account is on
+                 the EDGE: key-only, still working, with no fallback and no password to
+                 revive. Enrol a spare -> back to the bar. The old "drops below two ->
+                 passwdless auto-disengages -> the PIN revives" path is DELETED — it
+                 was exactly the downgrade to a shared secret this ruling kills.
+  PIN SCOPE      the token's own PIN, where the hardware has one, protects the TOKEN
+                 (something you know guarding something you have). It never opens an
+                 account, is never a login, and is never typed on a board that has not
+                 proven itself (input-trust.md). Its home is the box's TIER 0 keyboard.
+  VAULT OPEN     an open technical item, named so it cannot be missed: if any vault
+                 entry's at-rest key derives from a typed passphrase (see "salts"
+                 below), then a password still exists in the chain and our public
+                 no-password claim would be FALSE. The vault key must derive from the
+                 token — key material released by the finger — and never from anything
+                 typed. Until that is true, the claim is not made in public.
+
+The SPARE KEY is the two-key rule's escape hatch, made mechanical: it lies dormant in
+another building while the first key holds the door, and it wakes when you reach for it.
+Nothing else wakes. There is no PIN behind the door.
 
 ## The personal shell — keyboard, remote, HD (Barticus's lock)
 
@@ -208,6 +224,9 @@ in code. See attestation.md.
   salts          NOT secret. They defeat precomputation, not knowledge. They
                  live with the vault entry they protect (cold). The secret in a
                  password-derived key is the password + master key — not salt.
+                 [AMENDED 2026-11-29: no typed passphrase may key any account path
+                 (key-only.md). If this line still describes the vault, it is an OPEN
+                 ITEM — the vault key must derive from the token, not from typing.]
   session keys   RAM only, transient (~500 bytes), zeroized on close. The
                  O(time) rule: never grows, never persists.
 

@@ -208,9 +208,13 @@ KEYS — SPARES, THE HEALTH LINE, AND THE BENCH HATCH   [his ask 2026-11-29]
          (3) strike-lost + enroll-new closed loop, exercised end to end with ONE key left.
          (4) the bench PASSWORD hatch becomes a compile-time flag, loud while active, off in
              every release build, with a docket to delete it when the guinea-pig phase ends.
-         (5) RULING NEEDED: strike the password rungs (passwd, key & passwd) from the PERSONAL
-             layer per key-only.md — kidulkey.md's ladder is LOCKED 2026-11-11, so only Barticus
-             can amend it.
+         (5) RULED 2026-11-29 ("drop any passwd access"): password rungs struck from the
+             personal layer; reclaim path deleted; passwdless is the only mode; fresh box starts
+             at one key. kidulkey.md amended in place.
+         (6) OPEN TECHNICAL ITEM: if any vault entry's at-rest key derives from a typed
+             passphrase, a password still exists in the chain and our no-password claim is FALSE.
+             Vault key must derive from the token (finger-released key material). Blocking for
+             any public claim — do this before we say it out loud.
 
 KBT — THE BLUETOOTH MOUSE (the missing organ)   [NOT URGENT · his ask 2026-11-29]
   cue:   ksd

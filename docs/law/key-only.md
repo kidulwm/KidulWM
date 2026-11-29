@@ -69,11 +69,26 @@ LEVEL shown as a COLOUR to Granny and a percentage in the detail view — never 
 face, never a nag. Manufacture-set TVs ship already at the bar (two keys + fingerprint), so a
 shipped box never starts a household on the edge.
 
-## TWO LOCKED LINES THIS LAW MAKES FALSE — Barticus must rule (PROPOSED 2026-11-29)
+## THE PASSWORD RUNG IS GONE — RULED 2026-11-29 (Barticus: "drop any passwd access")
+
+The tree was behind the decision; it is aligned now. kidulkey.md carries the surgical amendment:
+the passwd and key&passwd rungs are struck from the personal layer, the "roster drops below two ->
+the PIN revives" downgrade path is DELETED, "passwdless is earned" becomes "passwdless is the only
+mode", and a fresh box starts at one key rather than at a password floor. The personal ladder is
+now exactly: 1 key = the edge (0 spares), 2 keys = the bar (100%), 3 keys = 110%. Nothing below.
+
+Two things survive and must never be confused with the password we killed:
+  - the TOKEN's own PIN, where the hardware has one, which protects the key and never opens an
+    account (it is not a login; it is not typed on an unproven board);
+  - an OPEN TECHNICAL ITEM flagged in kidulkey.md: if any vault entry's at-rest key derives from a
+    typed passphrase, a password still exists in the chain and our public claim would be false.
+    The vault key must derive from the token. Not claimed in public until that is true.
+
+The two contradictions named below are kept for the record, resolved as marked:
 
 Naming them rather than quietly leaving a contradiction in the tree:
 
-  1. kidulkey.md, THE LEVELS: "key & passwd — ONE key + password. The password is the lockout
+  1. [RESOLVED 2026-11-29 — struck] kidulkey.md, THE LEVELS: "key & passwd — ONE key + password. The password is the lockout
      lifeline here (lose the key -> REVIVE below)." Under key-only that rung is an ACCOUNT
      BACKDOOR: a typed shared secret that opens the account without a key, which is the exact
      recovery path this file abolishes, and identity.md's bar forbids shared secrets outright.
@@ -82,8 +97,8 @@ Naming them rather than quietly leaving a contradiction in the tree:
      as a pre-key/bench state and as the PUBLIC face's nopasswd landing, which holds nothing.
      The ladder's top rungs (2 keys = 100%, 3 keys = 110%) are untouched.
 
-  2. kidulkey.md, SAFETY RULE: "we are the guinea pigs. Hold a PASSWORD backup as the escape
-     hatch until BOTH keys are present AND confirmed." Correct for the bench and fatal if it
+  2. [RESOLVED 2026-11-29 — compile-time flag] kidulkey.md, SAFETY RULE: "we are the guinea
+     pigs. Hold a PASSWORD backup as the escape hatch until BOTH keys are present AND confirmed." Correct for the bench and fatal if it
      ships: it is a working backdoor with a friendly name. PROPOSED: it becomes a COMPILE-TIME
      FLAG that no release build can enable, it is LOUD and named on screen while active, and
      there is a docket to delete it entirely when the guinea-pig phase ends. A locked law that
