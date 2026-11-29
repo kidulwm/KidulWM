@@ -3161,48 +3161,42 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
            before i2c-hid). Laptop-only by the class=pc gate that already exists.
 
 
-65. HEADPHONE PLUG SILENCES THE INTERNAL SPEAKERS (Auto-Mute seed) — urgency LOW, Barticus-ruled
+65. [IN TEST — one boot decides] HEADPHONE PLUG SILENCES THE INTERNAL SPEAKERS — NOW THE PRIVATE
+    LINE, urgency raised to STANDARD BEHAVIOUR by Barticus 2026-11-30
     cue: ksd
-    why: Auto-Mute Mode is Disabled on the ALC295, so the headphone jack and the internal
+    why: Auto-Mute Mode ships Disabled on the ALC295, so the headphone jack and the internal
          speakers are driven at the SAME time off DAC 0x02. The 2026-11-27 sink drop-in made
          the jack audible and deliberately did not touch the mixer (a mixer write is not a
          sink). Two consequences Barticus named: (1) sound is never clean — a track heard
          "through headphones" is also blaring out of the laptop speakers; (2) the laptop
-         speakers are the WEAR ITEM. They are small, thin-coned and continuously driven, so
-         they will crack and go sour long before any external speaker or the TV, and a
-         cracked speaker makes the whole system sound bad even when the good output is
-         fine. His ruling 2026-11-27: "if it sounds ok we'll leave it, but we will want it
-         at some stage" — so LOW urgency, not a bug, a longevity/quality item.
-    fix: ONE ALSA control write, and NO PipeWire change. Enabling Auto-Mute makes the
-         codec route the DAC to the jack on plug and mute the speaker pin (0x14), then
-         restore it on unplug. Jack detection itself is kernel-side (HDA unsolicited
-         events, hda_jack) so it needs NO udev — the mechanism is already in the kernel;
-         only the enable bit is missing. Today there is nothing on KSD that can write a
-         mixer control: no alsa-utils (no alsactl, no amixer) and no init to run a restore.
-         Options, spec-first, unranked:
-           (a) ksound writes it. ksound is the SOLE loudness governor (sound.md), so the
-               mixer seed belongs to that organ — not kmedia, not kplayd. One ioctl on
-               /dev/snd/controlC0 (SNDRV_CTL_IOCTL_ELEM_WRITE, enum 'Auto-Mute Mode' =
-               'Enabled') at start. No new package, no daemon, no new act.
-           (b) alsactl path. Ship alsa-utils + a stored /var/lib/alsa/asound.state and run
-               'alsactl restore' as a kushd boot act. Bigger (new rootfs package, new act)
-               but it also gives Master/PCM volume and every future mixer need for free.
-         Prefer (a) if ksound already opens the control device; (b) only if we end up
-         wanting general mixer state anyway.
-    klink: ksound (sound.md — sole loudness governor; the write belongs there), kmedia
-           references known-traps (the sink drop-in left the mixer alone on purpose),
-           KidulWM/docs/ksd-rootfs/README.md ("the headphone jack is not a separate sink" +
-           the Auto-Mute note), ALC295 codec page for the two pins (0x14 speaker, 0x21 HP)
+         speakers are the WEAR ITEM, continuously driven, so they sour long before any external
+         speaker. It was LOW urgency on 2026-11-27 ("if it sounds ok we'll leave it"). His
+         ruling 2026-11-30 promotes it to law, and it is not a longevity argument any more:
+         a user plugs in headphones to make a call or music PRIVATE, and if the speakers stay
+         live the whole room hears it while the user believes the sound is theirs alone.
+         Same rule on every laptop, every phone, every KSD box. Law: docs/law/audio-output.md.
+    fix: [BUILT 2026-11-30, unproven until a boot] ONE ALSA control write, NO PipeWire change:
+         `ksd-mixer-init` sets "Auto-Mute Mode" = Enabled as its LAST act (after Speaker is
+         unmuted, so the codec re-evaluates a jack already in). Jack detection is kernel-side
+         (HDA unsolicited events, hda_jack) so it needs NO udev — the mechanism is in the
+         kernel, only the enable bit was missing. Chosen over option (a) `ksound writes it`:
+         amixer already ships on the image at /usr/local/bin, and the seed is a boot-time
+         device fact, not loudness policy — the governor act cannot even reach the core today
+         (docket 68). The retired alternative was the 12 s jackhold in pipewire-session that
+         force-Disabled Auto-Mute for the TV bench (both at once); DELETED, it was the exact
+         behaviour this docket now forbids.
+    klink: docs/law/audio-output.md, docs/ksd-rootfs/{ksd-mixer-init,pipewire-session},
+           ksound/docs/law/sound.md (the floor — unchanged: this is routing below the floor),
+           ALC295 codec page for the two pins (0x14 speaker, 0x21 HP)
     done: with headphones in the laptop jack, ONLY the jack sounds; unplugging restores the
           internal speakers on the next jack-detect event, with no daemon restart and no
           user action. class=tv bodies (HDMI only) are unaffected — nothing changes there.
-    state: NOT STARTED BY DESIGN (LOW, Barticus 2026-11-27: leave it while it sounds OK; the
-           speakers will crack before the external one, so it WILL be wanted). Pick up after
-           the daily driver is live, or the moment the laptop speakers start to sour.
-           Confirm first, one boot: (1) does Auto-Mute actually take effect on KSD with no
-           udev (kernel jack-detect — expected yes, unproven); (2) whether alc269's automute
-           needs the 'Speaker' switch left on for the unplug case. If both hold, this is a
-           ~20-line ksound change and a boot-test.
+    state: BOOT PROOF PENDING. Read, in this order: /var/log/kushd-mixer.log
+           `--- after: Auto-Mute Mode` must read Enabled and `--- after: Headphone Jack
+           (detection)` must show the codec's jack value; then a live plug test on the KSD
+           screen — Speaker [off] / Headphone [on] with phones in, the reverse on unplug.
+           If Speaker stays [on] with phones in, the generic parser's jack detection is not
+           firing and this becomes a kdevd job (docket 62), not a polling mixer daemon.
 
 61. [READY — one boot decides] PARITY BOOT — does udev alone give us what the host has?
     cue: next
@@ -3414,3 +3408,26 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
           browser/renderer process is at 990; (d) the twelve sweep answers are written into
           CENSUS-NOTES with the command beside each, and every FAILED answer is its own
           docket — a sweep that ends in prose is not done.
+
+68. [OPEN — cheap, one bill line + one boot] THE LOUDNESS GOVERNOR RACES THE AUDIO CORE
+    cue: ksd
+    why: the usher seats every act within ~2 ms of the others, so bill ORDER is not seating
+         order. On 2026-11-30 (and 6/6 boots in the log) the governor act reaches
+         /run/user/<uid>/pipewire-0 before the core answers and logs
+         "[ksound] watch: pw_context_connect failed (no pipewire?)" — once per boot, then it
+         never retries. Net effect: the floor enforcer (sound.md LAW 1-2, the ladder, the
+         chimes) is INERT for the whole session, which is why "sound gone" could not have
+         been the governor's doing — and also why LAWS 1/2/5 are currently unenforceable on
+         hardware. This was already fixed for the other two audio clients by ksd-wait-core
+         (docket at the 08:35 deploy); the governor was missed because it is seated earlier in
+         the bill.
+    fix: gate the act exactly like the others in /etc/kushd/bill.kush:
+           <governor> body user /usr/local/bin/ksd-wait-core /usr/local/bin/<governor>
+         ksd-wait-core already fails OPEN after the cap with a log line, so a dead core cannot
+         leave the act ABSENT. Verify it does not re-order the seat's uid/groups (kushd still
+         owns pid/uid/cgroup/respawn — the launcher only execs).
+    klink: bill.kush, ksd-wait-core, ksound/docs/law/sound.md (LAW 1/2/5 enforcement),
+           the audio boot order in docs/law/host-parity.md
+    done: one boot with "[audio-gate] <governor>: ... core answered after N probe(s)" in the
+          act's log and NO "pw_context_connect failed" line, then a live chime from the face
+          proving the daemon is on the graph and holds the socket.

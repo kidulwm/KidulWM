@@ -9,7 +9,37 @@
 #     and it is never the host journal. (Law: law/scope.md, THE WORD "BOOT" BELONGS TO THE DRIVE.)
 #     The report anchors every section on kboot.log's mtime, so a boot that PREDATES a deploy
 #     says so instead of reporting a stale pass.
-# NOW: BOOT TEST ANSWERED 2026-11-30 — KSD session 08:07:19→08:09:3x AEST, read from the drive
+# NOW: 2026-11-30 09:45 AEST · bobdotrix · SOUND WAS NOT MUTED — THE SINK DID NOT EXIST
+#   09:07:45 boot read from the drive. NET PASS (witness: DHCP start 4636 → bound 12324 = 7.7 s;
+#   the first cycle un-ACKed and retried, which is the "13 s" the witness showed — the scan loop is
+#   innocent). IDLE IS CLEAN: nothing over 0.7% CPU (Barticus) — the pw-cli fork storm is dead.
+#   Browser white page UNCHANGED (renderer still "System trust contains zero trusted
+#   certificates"). kplayd still trips its STANDBY assertion (renderD fd survived video close).
+#   (1) ROOT CAUSE of "sound gone" — NOT a mute: /etc/pipewire/pipewire.conf.d/10-ksd-alsa.conf was
+#       left named .parity-off when the udev rig was STRIPPED from the image (2026-11-28). The
+#        experiment's precondition died and its rollback was never run. This image's only ALSA
+#        enumerator is api.alsa.enum.udev, so with no udev AND no drop-in there is NO Audio/Sink
+#        node at all: the pipewire log has 0 `alsa` lines in the whole boot, kmedia linked to
+#        `auto_null`, and the box is silent at any volume. Nothing was muted anywhere — no mixer
+#        write happened this boot and the drive holds no persisted sink/stream mute state.
+#        RESTORED (drive back to ro, repo-identical): the drop-in IS the sink layer while udev is
+#        absent, not a fallback. Law: docs/law/audio-output.md.
+#   (2) THE PRIVATE LINE (Barticus, this session, now law): inserting headphones CUTS the speakers,
+#        never both; unplugging restores them; same on every laptop, phone and KSD box. The mixer
+#        init now sets "Auto-Mute Mode" Enabled as its LAST act (codec-owned jack switch: needs no
+#        udev, no ACP, no daemon), and the 12 s jackhold that force-Disabled it for the TV bench is
+#        DELETED from pipewire-session — it would have fought the new law every boot.
+#   (3) INSTRUMENT BLINDNESS FIXED: the mixer / audiocensus / streamwatch logs are now pre-created
+#        0666 on the drive (the knetd + kidul-browser pattern), so the next boot's mixer state and
+#        sink census actually EXIST instead of dying on "Permission denied".
+#   DOCKET 68: acts are seated within ~2 ms, so the loudness-governor act still races the core
+#        ("pw_context_connect failed" 6/6 boots) — gate it through ksd-wait-core like the other two.
+#        The WPA-material-in-a-0666-log finding from the same report is already inside the security
+#        lane (docket 67 item on log integrity) — no new docket, do not duplicate it.
+#   NEXT BOOT PROVES: an `alsa_output.pci-0000_00_1f.3.analog-stereo` node in the stream census,
+#   `pcm0p RUNNING` in the audiocensus log, mixer log showing Master/Speaker/Headphone at unity —
+#   then PHONES IN → Speaker [off] + Headphone [on]. That last pair is the private line.
+# PREV 2026-11-30 08:07 (answered, kept for the record): BOOT TEST ANSWERED — KSD session 08:07:19→08:09:3x AEST, read from the drive
 #   (kidulwm=9c8b676 kmedia=3161a19, 5th boot in kidulwm's log). The host boot 08:09:57 is the
 #   RETURN VEHICLE, not the subject: law/scope.md, THE WORD "BOOT" BELONGS TO THE DRIVE.
 #   (1) browser TLS trust — STILL BROKEN. Closure is on the drive (4 files, all 01:40) yet

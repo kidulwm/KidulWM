@@ -19,56 +19,50 @@
 #     (41,700 pipewire clients per boot, a 62 MB log, fans at full).
 #     /usr/bin/sleep now ships in the image. NEVER use `read -t` on /dev/null.
 #
-#  2. THE JACK. ksd-mixer-init runs BEFORE pipewire, then ACP applies its own
-#     route and switches the headphone pin OFF — last boot, 40 ms after init:
-#     Speaker 87 [100%] [on], Headphone 0 [0%] [off]. With the GENERIC codec
-#     parser the jack never reports to ACP, so ACP never selects
-#     analog-output-headphones: sound comes out of the laptop speakers and the
-#     jack is dead. The hold below re-asserts the headphone amp AFTER
-#     wireplumber has configured the card, so the jack plays.
-#     It is a HOLD, not a router: the real owner is ACP the day the vendor codec
-#     ships (snd-hda-codec-alc269 + snd-hda-codec-realtek-lib are both already
-#     =m in the 7.2.14 build). Delete this block when the jack switches itself.
-#     Hardware stays pinned at unity on purpose: ksound is the only loudness
-#     governor (sound.md). ACP mirrors the sink volume onto the hardware Master,
-#     so a -23 dB Master is a soft box no matter what software thinks.
+#  2. THE JACK. RETIRED 2026-11-30 (Barticus, THE PRIVATE LINE): inserting
+#     headphones must CUT the speakers — headphones are a request for privacy,
+#     never a second output. The old block here force-disabled Auto-Mute for
+#     ~12 s so the jack and the speakers played together (a TV-bench want); that
+#     behaviour is now law-violating. ksd-mixer-init sets "Auto-Mute Mode"
+#     Enabled as its LAST act, so the codec does the switching itself on jack
+#     events (hda_generic, no udev/ACP needed) and this launcher writes nothing
+#     to the mixer. The hold was only ever needed to beat ACP re-applying its
+#     route ~40 ms after init — and ACP no longer owns the card (see 1b below).
+#
+#  1b. WHO OWNS THE CARD. 10-ksd-alsa.conf declares the two PCM sinks through
+#     the adapter factory, because this image's only ALSA enumerator is
+#     api.alsa.enum.udev and KSD has no udev. When that drop-in is off there is
+#     NO Audio/Sink node at all: every stream parks on auto_null and the box is
+#     silent at any volume (the 2026-11-30 boot, proven by zero `alsa` lines in
+#     kushd-pipewire.log). The drop-in must stay ON for as long as udev is
+#     absent — it is the sink layer, not a fallback.
 PATH=/usr/local/bin:/usr/bin:/bin
-JHOLD=/var/log/kushd-jackhold.log
 
 [[ -x /usr/local/bin/ksd-mixer-init ]] && /usr/local/bin/ksd-mixer-init
 [[ -x /usr/local/bin/ksd-streamwatch ]] && /usr/local/bin/ksd-streamwatch &
 ( sleep 8; /usr/local/bin/ksd-audio-census ) &
 
-# jack hold — wireplumber needs a couple of seconds to build the card/routes;
-# re-assert for ~12 s, then stop for good and leave the mixer alone.
+# post-start evidence (NO setters): ksd-mixer-init owns the mixer. The 12 s
+# "jack hold" that used to live here existed to beat ACP, which re-applied its
+# own route ~40 ms after init — but ACP only owns the card when it builds one
+# from a udev-enumerated device. With 10-ksd-alsa.conf declaring the sinks
+# directly (the only enumerator on this image is api.alsa.enum.udev and KSD has
+# no udev), nothing but us touches the mixer, so a hold would only fight the
+# codec's own Auto-Mute switch — i.e. re-create "speakers AND jack at once",
+# which Barticus ruled out 2026-11-30. Read back at +3 s instead: that print is
+# the evidence that the boot's mixer state is what we think it is.
 (
     sleep 3
-    first=1
-    for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
-        if ((first)); then
-            {   read -r up _ < /proc/uptime
-                printf '=== jackhold start %ss\n' "$up"
-                for c in Master Speaker Headphone "Auto-Mute Mode"; do
-                    printf -- '--- before: %s\n' "$c"
-                    amixer -c0 sget "$c" 2>&1
-                done
-            } >>"$JHOLD" 2>&1
-        fi
-        amixer -c0 sset "Auto-Mute Mode" Disabled >/dev/null 2>&1
-        amixer -c0 sset Master 100% unmute       >/dev/null 2>&1
-        amixer -c0 sset Speaker 100% unmute      >/dev/null 2>&1
-        amixer -c0 sset Headphone 100% unmute    >/dev/null 2>&1
-        amixer -c0 sset PCM 100% unmute          >/dev/null 2>&1
-        if ((first)); then
-            for c in Master Speaker Headphone; do
-                printf -- '--- after: %s\n' "$c"
-                amixer -c0 sget "$c" 2>&1
-            done >>"$JHOLD" 2>&1
-            printf '=== jackhold holding (pin held live; ACP owns the route)\n' >>"$JHOLD"
-        fi
-        first=0
-        sleep 1
-    done
+    {
+        read -r up _ < /proc/uptime
+        printf '=== post-start mixer %ss\n' "$up"
+        for c in Master Speaker Headphone PCM "Auto-Mute Mode"; do
+            printf -- '--- %s\n' "$c"
+            amixer -c0 sget "$c" 2>&1
+        done
+        printf -- '--- Headphone Jack (detection)\n'
+        amixer -c0 cget "Headphone Jack" 2>&1
+    } >>/var/log/kushd-mixer.log 2>&1
 ) &
 
 exec /usr/bin/pipewire

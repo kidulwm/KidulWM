@@ -36,7 +36,19 @@ amixer -c0 sset Master 100% unmute    >/dev/null 2>&1
 amixer -c0 sset Speaker 100% unmute   >/dev/null 2>&1
 amixer -c0 sset Headphone 100% unmute >/dev/null 2>&1
 amixer -c0 sset PCM 100% unmute       >/dev/null 2>&1
-for c in Master Speaker Headphone PCM; do
+# THE PRIVATE LINE (Barticus, 2026-11-30): a headphone jack is a request for
+# privacy — inserting phones CUTS the speakers, unplugging brings them back, and
+# the two are never live together. This is the standard on every laptop and
+# phone, and it is KSD's law too. Auto-Mute Enabled is the codec's OWN jack
+# switch (hda_generic implements it on unsol jack events, so it needs no udev,
+# no ACP and no daemon). Set LAST, after Speaker is unmuted, so the codec
+# re-evaluates the jack and hands the speakers off if phones are already in.
+# The old "hold" force-Disabled it to get both at once for the TV bench — that
+# choice is retired (TV sound is the HDMI sink's job, not the analog pins').
+amixer -c0 sset "Auto-Mute Mode" Enabled >/dev/null 2>&1
+for c in Master Speaker Headphone PCM "Auto-Mute Mode"; do
     printf -- '--- after: %s\n' "$c"
     amixer -c0 sget "$c" 2>&1
 done
+printf -- '--- after: Headphone Jack (detection)\n'
+amixer -c0 cget "Headphone Jack" 2>&1

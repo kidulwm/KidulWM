@@ -83,10 +83,29 @@ Analog"). The headphone jack is PIN node 0x21 `[Jack] HP Out at Ext Right`,
 fed from the same DAC (node 0x02) as the internal speakers (pin 0x14). So the
 analog sink above IS the headphone jack — adding a second adapter on `hw:0,0`
 would fail, because a hw PCM opens exactly once and two nodes would fight over
-it. Auto-Mute Mode reports `Disabled` on this codec, so the jack and the
-speakers are driven at the same time; plugging in headphones does not silence
-the speakers. Silencing them needs a mixer write, and KSD ships no alsa-utils
-and no init to run one — that is a separate item, not a sink problem.
+it.
+
+**Auto-Mute Mode ships `Disabled` on this codec, and that is now a law
+violation** (`docs/law/audio-output.md`, THE PRIVATE LINE, locked 2026-11-30):
+headphones are a request for privacy, so inserting them must CUT the speakers.
+`ksd-mixer-init` therefore sets `Auto-Mute Mode` = `Enabled` as its LAST act —
+the codec does the switching itself on kernel jack events (hda_generic), so no
+udev, no ACP and no daemon are involved. The old 12-second "jack hold" in
+`pipewire-session` that force-disabled Auto-Mute to drive jack and speakers
+together is retired: it was a TV-bench want and it is the exact behaviour the
+law forbids.
+
+## 10-ksd-alsa.conf MUST STAY ON (while udev is absent)
+
+This drop-in is the SINK LAYER on KSD, not a fallback. On 2026-11-30 it was
+found renamed `.parity-off` — switched off months-of-drift earlier as a
+deliberate experiment ("prove wireplumber builds the card from udev"), whose
+precondition was removed when the udev rig was stripped from the image. The
+experiment stayed in place, so there were ZERO Audio/Sink nodes, every stream
+parked on `auto_null`, and the box was silent at any volume (the boot's
+pipewire log carries 0 `alsa` lines). If you ever switch it off, switch it back
+BEFORE the reason you switched it off disappears.
+
 
 ## Full-chain proof (the one that matters, no reboot)
 
