@@ -221,7 +221,8 @@ KEYS — SPARES, THE HEALTH LINE, AND THE BENCH HATCH   [his ask 2026-11-29]
              key except in the loud EMERGENCY state (defective spare never locks a customer out).
              HOUSE CONDUCT (naming.md, LOCKED): we never name, describe or criticise a rival — no
              comparative claims, ever. The work talks.
-         (7) RULED 2026-11-29 — VAULT IS KEY-ONLY (Barticus). CODE NOT DONE: kvaultd implements
+         (7) RULED 2026-11-29 — VAULT IS KEY-ONLY (Barticus). *** MUST BE DONE BEFORE PRODUCTION ***
+             (his mark, 2026-11-29 23:05). CODE NOT DONE: kvaultd implements
              only the password path (unlock_mode 1=key-only exists in the header, nothing behind
              it; creation hardcodes mode 0). Work: (a) key-agent provider — seat-local socket,
                  32 bytes released while a finger is on the token, RAM only, zeroized on close;
