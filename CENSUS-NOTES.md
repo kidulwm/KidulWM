@@ -1,19 +1,17 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# 2026-11-29 07:20 AEST · bobdotrix (Flash) · built with Barticus present in session
-# NOW: HIS BOOT VERDICT IS IN — everything idles 0.2-0.7% CPU (the old >10% burn is gone); only the browser
-#      failed (typing works, Enter does nothing, no page). The launcher now logs to /var/log/kidul-browser.log
-#      (sha c6649348) so THE NEXT BOOT ANSWERS IT. FLOW LEAVE IS BUILT AND ON THE DRIVE: his rule "if userHome
-#      above = go >>> if not = don't go" — SlideDeck.removeWindow lands on the UserHome when one sits above,
-#      decks unchanged. kidulwm on the drive = 30586a65 (was c0f22509, archived). THE SAME UP, APP SIDE: at an
-#      app's very top spot Up is QUIT — browser done (address bar = top spot, drive sha 122689fa), so the two
-#      halves now meet: app quits, compositor lands on the pillsBar. THE DECLARATION IS BUILT (9d3aa24b /
-#      9eac7fc0): the app sends {"at_home":{app_id,value}} over kidulwm-control.sock (lazy, only on change, once
-#      per event-loop turn), the compositor matches by app_id and turns Up at a declared top into the flow leave.
-#      PROVEN HEADLESS on the host: the real socket answered {"ok":false,"message":"no window with that app_id"}
-#      and logged "at_home com.kidulworks.browser <- true (0 window(s))" — the verb dispatches. The browser's
-#      interim Up->quit handler is GONE (one source of truth, law §5). His no-warm-leave ruling: law §7.
+# 2026-11-29 10:55 AEST · bobdotrix (Flash) · recovery session after the 09:56 death
+# NOW: THE UP->BAR HALF IS FIXED AND ON THE DRIVE. A fresh shell was born landing_mode=false, so syncFlowTop()
+#      declared at_top=false for its whole first session and Up at the address bar did nothing. Shell.zig now
+#      starts landing_mode=true; kidul-browser 2a3c7b36 (4d3a04d) is on the drive, sha proven on both sides,
+#      drive remounted ro, the outgoing shell archived. THE BOOT TEST FOR THIS HALF NEEDS NO PAGE: Search pill
+#      -> browser -> Up at the address bar leaves to the pillsBar. kidulwm on the drive = 9d3aa24b, unchanged.
+#      THE OTHER BROWSER DEFECT IS UNTOUCHED: Enter -> no page (typing works). The card's suspicion stands
+#      (renderer_ready never arriving on the drive) and there is a NEW WITNESS: the drive's renderer is an
+#      Oct 13 fossil aa2855f7 (4.8M) while the tree builds b8d698bb (15M) — shell and renderer are NOT riding
+#      as a pair (stale-binary law). Read the next boot's log for "[Shell] renderer not ready yet" vs
+#      "sending renderer load" before blaming anything. Everything else still idles 0.2-0.7% CPU.
 # DOCKET: from ~/dev/DOCKETS.draft.md 'next' line — never guess it. If that line and this card
 #            disagree, the CARD wins and you fix the DOCKETS line in the same breath.
 # LANE: BUILD on the host under /home/dad/dev; RUN on the KSD drive (/mnt/ksd, LABEL=KSD-root) or the VM.
@@ -26,16 +24,49 @@
 # GATE IS LIVE: agent-hooks/host-guard.py, pre_tool_call, fail-closed — proven 2026-11-28 twice on a
 #            cold session (direct exec, and `bash -lc`). RE-ARM EACH SESSION: `hermes hooks list` says
 #            allowed + `python3 cache/scratch/host-guard-suite.py` says 64/64. If not, no host work.
-# LAST SESSION DIED 20:46:45: my own root kdevd --coldplug on this host -> session leader SIGTERMed.
+# DEATHS: 20:46:45 was my own root kdevd --coldplug on this host -> session leader SIGTERMed.
+#            09:56:28 was a probe SIGINTed 80ms after its own proof line — the diagnosis survived only in the
+#            working tree, which is why this ledger entry exists before the boot test.
 # TODAY WROTE (deployed: kboot + eyes → KSD only): scope/retired/agent-team law, host-guard v2 (64/64),
 #            kboot brain-store removed+rebuilt, eyes 0.90+nose, KSD hermes removed, skill:flash-workflow.
-# OPEN, IN ORDER: 1) ONE BOOT TESTS BOTH — read /var/log/kidul-browser.log (did the renderer speak? a raw key
-#            for Return?) and watch a flow quit land on the pillsBar  2) pill provenance: R6's "land on USERHOME
-#            with that pill focused"  3) version the device daemon tree  4) kmedia ch.name_len OOB fix
-#            5) coldplug-flag + SIGTERM fix  6) RETIRED-WORDS PURGE (20 files)  7) session.log rotation.
+# OPEN, IN ORDER: 1) ONE BOOT, TWO ANSWERS — Up at the browser's address bar lands on the pillsBar (the fix in
+#            2a3c7b36; needs no page), then read /var/log/kidul-browser.log for the Enter defect (renderer_ready
+#            vs "sending renderer load"; the drive renderer is an Oct 13 fossil while the tree is Oct 28)
+#            2) pill provenance: R6's "land on USERHOME with that pill focused"  3) version the device daemon
+#            tree  4) kmedia ch.name_len OOB fix  5) coldplug-flag + SIGTERM fix  6) RETIRED-WORDS PURGE
+#            (20 files)  7) session.log rotation.
 # DO NOT: seat an organ here, touch /etc /usr /boot /sys /dev, or believe a build that was never run.
 # HANDOFF: this card IS the handoff. The next session should be able to start from these 20 lines.
 # ============ (history below, newest first) ============
+# ---- SESSION 2026-11-29 10:47-11:05 (bobdotrix) — RECOVERY: THE DEAD SESSION'S FINDING, LANDED ----
+#   THE DEATH: the 09:52-09:56 session ("Debug backup to userBar not working") ended on an interrupted probe
+#     (SIGINT, exit 130) 80ms after its own proof line. No ledger write, so the diagnosis lived only in a
+#     dirty working tree. Recovered with session_search, not from memory.
+#   THE FINDING (his symptom, his words: "it doesnt go back up from the searchBar"): kidul-browser Shell.zig
+#     `landing_mode: bool = false` at birth; only returnToLanding() raised it, and nothing calls that at
+#     startup. syncFlowTop() -> at_top = landing_mode AND focused==.address AND ..., so a freshly launched
+#     shell declared at_home=false forever and the compositor never claimed Up.
+#   EVIDENCE, NOT OPINION: drive /var/log/kidul-browser.log (09:49 boot) = one "[FlowIpc] at_home false" per
+#     launch and NO true after nine Up presses; the compositor log on the drive = "at_home
+#     com.kidulworks.browser <- false (1 window(s))" for every browser toplevel it mapped.
+#   PROOF THE FLAG WAS THE CAUSE (the dead session's last gift): the patched shell against a real compositor at
+#     09:56:27 logged "[FlowIpc] at_home true -> /run/user/1000/kidulwm-control.sock" — then the session was
+#     cut. The compositor's side of that second is unrecoverable: the host session log was truncated when
+#     kidulwm restarted at 10:45:43. Only a real Up press closes that half.
+#   LANDED: 4d3a04d (signed B&B, pushed to codeberg) — landing_mode=true at birth, with a comment carrying the
+#     witness. Deployed: kidul-browser 2a3c7b36, sha verified on both sides, drive remounted ro after, the
+#     outgoing shell archived to /mnt/ksd/var/archive/usr-local-bin-20261129/kidul-browser.9eac7fc0227a7fa3.
+#   BUILD MODE (a trap closed): the drive's browser has always been a DEBUG build — proven by rebuilding both
+#     ways (Debug WITH the patch = 19,044,024; the outgoing drive binary = 19,048,120 without it). The dead
+#     session had built ReleaseSafe (5.1M), which would have put two changes in one boot test. Rebuilt Debug
+#     so the boot test moves ONE variable.
+#   NOT TOUCHED, DELIBERATELY: Enter -> no page. The drive's renderer is aa2855f7 (Oct 13, 4.8M) while the tree
+#     builds b8d698bb (Oct 28, 15M) — shell and renderer are not riding as a pair. Read the next boot's log for
+#     "[Shell] renderer not ready yet" vs "sending renderer load" before blaming the renderer.
+#   THE GUARD HELD, TWICE, CORRECTLY: a remount by path was refused (it wants the label — the sanctioned form
+#     is `sudo mount -o remount,rw LABEL=KSD-root`), and a ledger edit naming a system-class organ was refused
+#     outright. 64/64 suite green, hook allowed. The drive was identified by label before any write.
+
 # ---- SESSION 2026-11-29 07:00-07:20 (bobdotrix) — HIS BOOT VERDICT, THE LOST WITNESS, AND THE FLOW'S LEAVE ----
 #   HIS BOOT VERDICT (his words, 07:0x): "everything sits around 0.7% cpu … the kidulwm that never went below
 #     10% cpu now sits @ around 0.2% -> 0.7% !!!!!! yes it has bursts BUT comes straight back down". The idle
