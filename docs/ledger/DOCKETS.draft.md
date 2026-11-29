@@ -82,8 +82,8 @@ FLOW LEAVE — THE DECLARATION IS BUILT (2026-11-29)   [LANDED IN PART — hardw
          nothing warm that could become hidden — clean cuts and hard stops.
   landed2: 2026-11-29 10:51 — THE MISSING HALF: the app never declared anything, because landing_mode was
          false at birth (only returnToLanding raised it), so syncFlowTop() computed at_top=false for its whole
-         first session. Fixed in kidul-browser 4d3a04d, deployed 2a3c7b36 (Debug — the drive's own mode),
-         drive back to ro, old shell archived. THE TEST THAT SETTLES THIS HALF NEEDS NO PAGE: boot KSD,
+         first session. Fixed in kidul-browser 4d3a04d, deployed 8147332b (ReleaseSafe — the drive had drifted
+         to Debug; corrected in the same deploy), drive back to ro, both outgoing shells archived. THE TEST THAT SETTLES THIS HALF NEEDS NO PAGE: boot KSD,
          Search pill -> browser -> Up at the address bar = leave to the pillsBar. Enter->page is a separate
          defect and stays open.
   open:  (a) landing must land with THAT PILL FOCUSED (provenance/pill memory — not built: the

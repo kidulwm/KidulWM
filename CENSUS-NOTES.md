@@ -4,7 +4,7 @@
 # 2026-11-29 10:55 AEST · bobdotrix (Flash) · recovery session after the 09:56 death
 # NOW: THE UP->BAR HALF IS FIXED AND ON THE DRIVE. A fresh shell was born landing_mode=false, so syncFlowTop()
 #      declared at_top=false for its whole first session and Up at the address bar did nothing. Shell.zig now
-#      starts landing_mode=true; kidul-browser 2a3c7b36 (4d3a04d) is on the drive, sha proven on both sides,
+#      starts landing_mode=true; kidul-browser 8147332b (4d3a04d) is on the drive, sha proven on both sides,
 #      drive remounted ro, the outgoing shell archived. THE BOOT TEST FOR THIS HALF NEEDS NO PAGE: Search pill
 #      -> browser -> Up at the address bar leaves to the pillsBar. kidulwm on the drive = 9d3aa24b, unchanged.
 #      THE OTHER BROWSER DEFECT IS UNTOUCHED: Enter -> no page (typing works). The card's suspicion stands
@@ -30,7 +30,7 @@
 # TODAY WROTE (deployed: kboot + eyes → KSD only): scope/retired/agent-team law, host-guard v2 (64/64),
 #            kboot brain-store removed+rebuilt, eyes 0.90+nose, KSD hermes removed, skill:flash-workflow.
 # OPEN, IN ORDER: 1) ONE BOOT, TWO ANSWERS — Up at the browser's address bar lands on the pillsBar (the fix in
-#            2a3c7b36; needs no page), then read /var/log/kidul-browser.log for the Enter defect (renderer_ready
+#            8147332b; needs no page), then read /var/log/kidul-browser.log for the Enter defect (renderer_ready
 #            vs "sending renderer load"; the drive renderer is an Oct 13 fossil while the tree is Oct 28)
 #            2) pill provenance: R6's "land on USERHOME with that pill focused"  3) version the device daemon
 #            tree  4) kmedia ch.name_len OOB fix  5) coldplug-flag + SIGTERM fix  6) RETIRED-WORDS PURGE
@@ -54,12 +54,15 @@
 #     cut. The compositor's side of that second is unrecoverable: the host session log was truncated when
 #     kidulwm restarted at 10:45:43. Only a real Up press closes that half.
 #   LANDED: 4d3a04d (signed B&B, pushed to codeberg) — landing_mode=true at birth, with a comment carrying the
-#     witness. Deployed: kidul-browser 2a3c7b36, sha verified on both sides, drive remounted ro after, the
-#     outgoing shell archived to /mnt/ksd/var/archive/usr-local-bin-20261129/kidul-browser.9eac7fc0227a7fa3.
-#   BUILD MODE (a trap closed): the drive's browser has always been a DEBUG build — proven by rebuilding both
-#     ways (Debug WITH the patch = 19,044,024; the outgoing drive binary = 19,048,120 without it). The dead
-#     session had built ReleaseSafe (5.1M), which would have put two changes in one boot test. Rebuilt Debug
-#     so the boot test moves ONE variable.
+#     witness. Deployed: kidul-browser 8147332b, sha verified on both sides, drive remounted ro after. Both
+#     outgoing shells archived under /mnt/ksd/var/archive/usr-local-bin-20261129/ — 9eac7fc0 was the one live
+#     (a Debug build), 2a3c7b36 the Debug built here before the mode was corrected.
+#   BUILD MODE — DRIFT FOUND AND CORRECTED: the drive was running a DEBUG shell, not the release build. Its
+#     outgoing binary was 19,048,120 = plain `zig build` (proven by rebuilding both ways; Debug WITH the patch
+#     = 19,044,024), and the archive shows today's 07:32 and 07:55 deploys both shipped Debug. The skill's rule
+#     is ReleaseSafe, so the final deploy is 8147332b (5,146,024), mode restored. landing_mode is a compile-time
+#     default and optimize mode cannot move it, so the boot test still decides the fix; the mode is a
+#     correction to a drifted artifact, not a second variable.
 #   NOT TOUCHED, DELIBERATELY: Enter -> no page. The drive's renderer is aa2855f7 (Oct 13, 4.8M) while the tree
 #     builds b8d698bb (Oct 28, 15M) — shell and renderer are not riding as a pair. Read the next boot's log for
 #     "[Shell] renderer not ready yet" vs "sending renderer load" before blaming the renderer.
