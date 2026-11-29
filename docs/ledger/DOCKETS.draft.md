@@ -3431,3 +3431,22 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
     done: one boot with "[audio-gate] <governor>: ... core answered after N probe(s)" in the
           act's log and NO "pw_context_connect failed" line, then a live chime from the face
           proving the daemon is on the graph and holds the socket.
+
+69. [OPEN — three lines, no boot needed to decide] THE TRUST WITNESS LIES ABOUT ZERO CERTS
+    cue: ksd
+    why: ksd-trust-witness runs as the conductor with HOME unset and reports "TRUST: 0 ca-anchor
+         cert(s)". That is a property of p11-kit's CLI, not of the store: with HOME set to ANY
+         non-empty path (readable or not) the same drive, same binaries, same uid report 170
+         certs; with HOME unset they report 0 and print nothing at all. Three sessions chased a
+         CA closure that was already complete because the one instrument that was supposed to
+         answer the question reproduced the bug it was measuring.
+    fix: in the witness, export HOME=${XDG_RUNTIME_DIR:-/run/user/$(id -u)} (tmpfs) and
+         SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt before the `trust list` calls — the
+         same env the browser now gets from its own launcher. Also log `p11-kit list-modules`
+         with the matcher the count uses (the current witness's "mod " prefix has never matched
+         a line, so the module view is silently empty).
+    klink: docs/ksd-rootfs/ksd-trust-witness, kidul-browser-session, docs/law/audio-output.md
+           style rule (an instrument that reports zero must prove it can report non-zero)
+    done: witness prints a non-zero anchor count on a boot with no changes to the store, and the
+          module list appears in the same block; the browser boot test then reads renderer trust
+          from the kidul-browser log with no witness ambiguity.

@@ -1,0 +1,37 @@
+#!/bin/sh
+# kidul-browser-session — give the browser act a HOME, and nothing else.
+#
+# WHY (PROVEN 2026-11-30, controlled experiment, drive's own binaries, uid 990):
+#     trust list | grep -c 'type=cert'
+#       HOME=/root        170        (any path, readable or not)
+#       HOME=/nonexistent 170
+#       HOME=/run/user/990 170
+#       HOME unset          0        (silent — no stderr, no warning)
+#   p11-kit's trust CLI will not enumerate the system trust store unless HOME is
+#   SET to some non-empty value. kushd passes its OWN envp to every act and has no
+#   HOME, so the browser ran with system trust = 0 certificates, glib-networking /
+#   GnuTLS saw nothing to verify against, every https load failed, and the page
+#   stayed white ("System trust contains zero trusted certificates" in the
+#   renderer log while the whole p11-kit closure — module, .so, mozilla bundle,
+#   ca-certificates.crt — was present and byte-complete on the drive).
+#
+# WHY HOME=/run/user/<uid>: it is tmpfs (RAM only, gone at reboot) and the
+#   conductor uid already owns it as XDG_RUNTIME_DIR. The browser must never get
+#   a persistent HOME — profile, cache and history are not things a TV carries on
+#   disk (docs/law/scope.md).
+#
+# SSL_CERT_FILE is belt-and-braces: if the GnuTLS/GLib path reads the bundle
+#   directly instead of asking p11-kit, it gets the same anchors. Read-only.
+#
+# FAIL-OPEN: this is a launcher. If anything here is wrong the browser still
+#   execs (with the old broken trust, as before) rather than vanishing.
+set -u
+PATH=/usr/local/bin:/usr/bin:/bin
+export PATH
+: "${XDG_RUNTIME_DIR:=/run/user/$(id -u)}"
+export XDG_RUNTIME_DIR
+HOME="$XDG_RUNTIME_DIR"
+export HOME
+SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+export SSL_CERT_FILE
+exec /usr/local/bin/kidul-browser "$@"

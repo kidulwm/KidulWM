@@ -268,7 +268,14 @@ def sec_trust():
 
     w = read("kushd-kidulwm.log")
     if w is not None:
-        wb = newest_marker_block(w, re.compile(r"KidulWM boot \("))
+        # The witness is launched by kidulwm-session BEFORE the compositor execs,
+        # so its lines sit ABOVE the boot's own "KidulWM boot (" banner. Anchoring
+        # on the last banner therefore hides them (it reported "witness did not
+        # run" on a boot where it ran and printed TRUST: 0). Take the final
+        # segment as everything after the PREVIOUS banner.
+        marks = [i for i, l in enumerate(w) if "KidulWM boot (" in l]
+        start = marks[-2] if len(marks) >= 2 else 0
+        wb = w[start:]
         wl = [l for l in wb if "[trust-witness]" in l]
         raw["witness_lines"] = len(wl)
         trust = [l for l in wl if "TRUST:" in l]

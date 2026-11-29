@@ -13,8 +13,9 @@
 #   09:07:45 boot read from the drive. NET PASS (witness: DHCP start 4636 → bound 12324 = 7.7 s;
 #   the first cycle un-ACKed and retried, which is the "13 s" the witness showed — the scan loop is
 #   innocent). IDLE IS CLEAN: nothing over 0.7% CPU (Barticus) — the pw-cli fork storm is dead.
-#   Browser white page UNCHANGED (renderer still "System trust contains zero trusted
-#   certificates"). kplayd still trips its STANDBY assertion (renderD fd survived video close).
+#   Browser white page — ROOT CAUSE FOUND AND FIXED ON THE DRIVE, see (4). Its witness's
+#   "TRUST: 0 cert(s)" was a WITNESS BUG, not a trust-store defect — read (4) before chasing
+#   the p11-kit closure again. kplayd still trips its STANDBY assertion (renderD fd).
 #   (1) ROOT CAUSE of "sound gone" — NOT a mute: /etc/pipewire/pipewire.conf.d/10-ksd-alsa.conf was
 #       left named .parity-off when the udev rig was STRIPPED from the image (2026-11-28). The
 #        experiment's precondition died and its rollback was never run. This image's only ALSA
@@ -36,6 +37,19 @@
 #        ("pw_context_connect failed" 6/6 boots) — gate it through ksd-wait-core like the other two.
 #        The WPA-material-in-a-0666-log finding from the same report is already inside the security
 #        lane (docket 67 item on log integrity) — no new docket, do not duplicate it.
+#   (4) BROWSER WHITE PAGE — ROOT CAUSE: HOME, not the CA store. Controlled experiment with the
+#        DRIVE'S OWN binaries in a chroot as uid 990, one variable:
+#          HOME=/root | /nonexistent | /run/user/990  → `trust list | grep -c type=cert` = 170
+#          HOME unset                                  → 0, SILENTLY (no stderr, no warning)
+#        p11-kit's trust CLI will not enumerate the system trust store at all while HOME is unset,
+#        and the usher passes its own envp (no HOME) to every act — so glib-networking/GnuTLS saw
+#        zero anchors and every https load failed. The witness's "TRUST: 0" reproduced exactly that
+#        (it runs with HOME unset), which is why three sessions chased a closure that was already
+#        complete. FIXED ON THE DRIVE: /usr/local/bin/kidul-browser-session (repo docs/ksd-rootfs)
+#        sets HOME=$XDG_RUNTIME_DIR (tmpfs — no persistent browser profile on the drive) +
+#        SSL_CERT_FILE, then execs the browser; bill line 84 now names it (previous bill archived
+#        at /etc/kushd/bill.kush.prev). Verified in chroot as 990 through the same env chain: 170.
+#        THE WITNESS MUST SET HOME TOO or it keeps lying — open, cheap.
 #   NEXT BOOT PROVES: an `alsa_output.pci-0000_00_1f.3.analog-stereo` node in the stream census,
 #   `pcm0p RUNNING` in the audiocensus log, mixer log showing Master/Speaker/Headphone at unity —
 #   then PHONES IN → Speaker [off] + Headphone [on]. That last pair is the private line.
