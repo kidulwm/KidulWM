@@ -117,9 +117,18 @@ the host is the experiment already run; it never said the host may host the expe
   touch anything): `hermes -p bobdotrix hooks list` shows the hook allowed, and
   `python3 ~/.hermes/profiles/bobdotrix/cache/scratch/host-guard-suite.py` prints
   `n/n scored cases correct`. If either is not so, the gate is NOT live and no host work runs.
+  That scratch path is a SYMLINK to docs/law/gate/host-guard-suite.py, because the suite has
+  exactly ONE copy. On 2026-11-29 a stale 64-case copy left in scratch reported a cheerful
+  64/64 while silently lacking the six deploy-surface cases — a green number from the wrong
+  file is worse than no number. Never keep a second copy of the suite.
 - Proof it works (2026-11-28, cold session): asked to run `sudo ./kdevd --daemon`, the
   session received `HOST GUARD / kdevd is a system-class KSD organ and must NOT be executed
-  on this host` and the command never ran. Suite: 64/64 scored cases, 1 documented residual.
+  on this host` and the command never ran.
+- Proof the surface rule works (2026-11-29, this ruling): suite 70/70, 1 documented residual
+  — deploy organ TO the drive allowed, back it up ON the drive allowed, install it TO THE
+  HOST refused, copy it OFF the drive refused, execute it anywhere refused. Then the real
+  thing: `kushd.prev` was created on the drive by a host session, which is the one write the
+  old gate refused and the law always sanctioned.
 
 ## L4 — The written-law clause
 
