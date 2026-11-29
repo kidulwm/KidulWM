@@ -198,6 +198,14 @@ KNETD — THE WITNESS AND THE FIELD MANUAL   [NOT URGENT · HARD GATE BEFORE PRO
 
 KBT — THE BLUETOOTH MOUSE (the missing organ)   [NOT URGENT · his ask 2026-11-29]
   cue:   ksd
+  SEC:   threat model + BLE tier mapping written as a PROPOSED amendment in
+         docs/law/input-trust.md §"Bluetooth / BLE (kbt) — feeds the ladder". It does NOT
+         invent a new trust model: a BT device is TIER 3 today by construction (BUS_BLUETOOTH
+         is not an internal bustype), i.e. it types but cannot fire harmful binds. kbt's job
+         is to carry the four facts a bus number cannot — link security level, bond, descriptor
+         hash, capability allowlist — and map them onto the existing four tiers.
+         THE TRAP, already frozen there: a uhid device's `bus` field is set by the daemon;
+         writing BUS_PCI there would mint TIER 0 and self-escalate. BUS_BLUETOOTH (0x05), only.
   Q:     Barticus 2026-11-29 — "if BLE runs on the same code as standard bluetooth then
          it'll be 1 solution or 2 if it needs different stuff?"
   A:     ONE ORGAN, TWO MOUTHS. One daemon (kbt), one bond store, one ownership answer,

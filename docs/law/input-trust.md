@@ -163,3 +163,100 @@ discriminator (topology + identity + proof, never arrival order) is unchanged �
 this is a decree about ONE known identity, not a new admission path. Implemented
 as a hardcoded VID:PID check in ksd_classify_device (events.c), before the
 allowlist lookup.
+
+## Bluetooth / BLE (kbt) — feeds the ladder, does not replace it (PROPOSED 2026-11-29, NOT LOCKED)
+
+Barticus: "what could a dodgy keyboard actually do? … what are we worried about —
+keylogging from one user to the next? … what is the diamond standard for BLE?"
+
+WHAT A DODGY KEYBOARD CAN DO ON KSD, exactly. A Bluetooth keyboard lands TIER 3
+UNTRUSTED by construction today: BUS_BLUETOOTH is not an internal bustype and
+VID:PID is spoofable, so ksd_classify_device falls to the last return, and
+keyboard.zig admits harmful binds only for tier 0 or tier 2. So it can TYPE into
+the focused surface, and nothing else:
+  - cannot spawn (no terminal, no browser), cannot close, cannot wm_reset,
+  - cannot escalate — the drive has no sudo, no su, no pkexec, no doas, no sudoers,
+    and /etc/shadow holds no password hashes at all,
+  - cannot read another seat's files — uid separation holds; kidul 1000, public
+    1001, and the opaque 1002 seat are separate homes,
+  - CAN type into a surface that is ALREADY OPEN — see the residual hole below.
+
+WHAT WE ARE ACTUALLY WORRIED ABOUT, in order:
+  1. INJECTION into an open privileged context. The ladder guards the door, not the
+     room: a tier-3 device typing into an existing ktty is arbitrary code as the
+     seat uid. This is the real hole, and it is not BLE-specific.
+  2. DEVICE-SIDE KEYLOGGING. Unfixable in software, by construction: a device that
+     receives every keystroke is a keylogger. No host code can tell a genuine
+     keystroke from a crafted one. Therefore: no password is ever typed on KSD
+     (true today), identity and signing go through kidulKey physically and never
+     through the keyboard, and NOBODY BUILDS KEYSTROKE-INTEGRITY OR "TRUST SCORE"
+     FEATURES. They are theatre.
+  3. PAIRING-TIME MITM. Just Works has no man-in-the-middle protection. This one is
+     actually solvable, and is what the standard below is for.
+  4. CROSS-SEAT EXPOSURE. A shared house keyboard sees both seats. Answer is
+     transparency and seat-scoped bonds, not prevention.
+
+THE DIAMOND STANDARD EXISTS — copy the spec, not bluez. References: Bluetooth Core
+Vol 3 Part H (Security Manager) for the pairing/level semantics, HOGP 1.0 for
+HID-over-GATT, NIST SP 800-121r2 for policy. The commercial reference posture is
+Logi Bolt, which states Security Mode 1 Level 4 (LE Secure Connections,
+authenticated, ECDH P-256, AES-CCM) and — the part most stacks get wrong — REJECTS
+UNENCRYPTED HID AT THE PROTOCOL LEVEL. Legacy Logitech Unifying is the counter-
+example: CVE-2016-10761 keystroke injection, CVE-2019-13052/13053 documented by NVD
+as an INCOMPLETE fix that will not be patched without breaking compatibility.
+What nothing upstream has, and is therefore ours: seats, a per-capability HID
+allowlist, and this ladder. bluez has one global trust list where "trusted" grants
+full input authority, no seats, no capability gate, and a default agent that takes
+Just Works for keyboards.
+
+THE FOUR FACTS A BT LINK CARRIES THAT A BUS NUMBER CANNOT (kbt must feed these in):
+  LINK SECURITY LEVEL  every link reports its own level (SM §10.2.1): 1 none,
+                       2 unauthenticated-encrypted (Just Works), 3 authenticated-
+                       encrypted (passkey / numeric comparison), 4 LE SC authenticated.
+                       Reports are admitted ONLY at >= 2, never on an unencrypted link.
+  BOND                 a bond is a stored key (classic link key; LE LTK+IRK+CSRK). No
+                       bond = no link outside a pairing window — enforced by the
+                       controller's accept-list + advertising filter policy, not by
+                       refusing reports after connecting.
+  DESCRIPTOR HASH      the HID report map is hashed at first pair and re-checked on every
+                       reconnect; a device that changes its descriptor after bonding is
+                       dropped and its bond marked suspect.
+  CAPABILITY           top-level collections are allowlisted: keyboard 0x01/0x06, pointer
+                       0x01/0x02, consumer 0x0C/0x01. Vendor-defined pages (0xFF00+) are
+                       refused unless the identity is burned in.
+
+TIER MAPPING (the only new policy proposed):
+  Just Works bond (level 2)        -> TIER 3, as today. Types; no harmful binds; the
+                                      pairing UI must SAY "unauthenticated — could not prove
+                                      it is genuine".
+  authenticated bond (level 3/4)   -> TIER 1 USABLE at best. Never TIER 0.
+  crypto-proven (kidulKey, remote) -> TIER 2, unchanged. BLE never grants TIER 2 by itself:
+                                      a bond proves a shared secret, not a computed signature
+                                      over content.
+  no bond                          -> not admitted; invisible outside a pairing window.
+
+ONE SURFACE ONLY. kbt speaks HCI control plus exactly one HID transport (HIDP socket for
+classic, ATT on service 0x1812 for BLE). No SDP server, no RFCOMM, no OBEX, no PAN, no GATT
+server, no second profile — the device never gets another surface to try. Pairing is a human
+act: a window opened from the UI, one device, closed on first success or timeout, and a bond
+revoke is a first-class action that wipes keys.
+
+IMPLEMENTATION TRAP — THE DAEMON CHOOSES ITS OWN BUSTYPE. The BLE path creates a /dev/uhid
+device, and `struct uhid_create2_req.bus` is set by US. Set it to BUS_BLUETOOTH (0x05) and
+nothing else. Writing BUS_PCI / BUS_I2C / BUS_I8042 there would present the remote as an
+INTERNAL device and mint TIER 0 — self-escalation to harmful binds, straight past the ladder.
+The classifier's whole first rung is "trust the bustype, because only the kernel sets it" —
+kbt is the one component that must not lie about it. Same rule for any future virtual input
+device (uhid, vhci, a test harness): a synthetic device declares its real transport bus, never
+a native one.
+
+THE RESIDUAL HOLE THE LADDER DOES NOT CLOSE (open design question, NOT decided here): tier 3
+can type into a surface that is already open, and an open terminal is a loaded gun. Should the
+compositor carry the EVENT PROVENANCE TIER to the surface, so ktty and any privileged context
+can refuse tier-3 keystrokes? That belongs in docs/design/ first; it is not law yet.
+
+AND THE DONGLE (Barticus's "no code is good code" path): a 2.4GHz receiver enumerates on
+BUS_USB, so it is TIER 3 — which is precisely why a MouseJack-style injection is survivable on
+KSD: the attacker's keystrokes inherit the dongle's tier-3 authority and cannot spawn a
+terminal. So the ladder is what makes a bad dongle a survivable mistake instead of a break.
+Still: Bolt, never Unifying.
