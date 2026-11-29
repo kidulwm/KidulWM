@@ -78,7 +78,20 @@ def boot_window(lines, ts_re, boot_epoch, span=1800):
             if inside:
                 picked.append(l)
         if picked:
-            return picked
+            # A launcher's output (the audio gate's "[audio-gate] ..." line) is
+            # printed BEFORE it execs the client, so it sits immediately above
+            # the boot's first timestamped line and would be dropped by the
+            # window test. Carry back over untimestamped lines (bounded).
+            k = lines.index(picked[0]) if picked[0] in lines else 0
+            pre = []
+            j = k - 1
+            while j >= 0 and k - j <= 8:
+                if ts_re.search(lines[j]):
+                    break
+                pre.insert(0, lines[j])
+                j -= 1
+            return pre + picked
+        return []
     return newest_block(lines, ts_re)
 
 
@@ -167,13 +180,26 @@ def sec_deploy(ksd_boot):
 def sec_audio():
     k = read("kushd.log") or []
     blk = newest_marker_block(k, re.compile(r"bill: \d+ acts"))
+    # The gate line is printed by the LAUNCHER, so it lands in the ACT's own log
+    # (kushd redirects each act's stdout there), never in the usher's log. Search
+    # the two gated acts, inside this boot's window.
+    act_logs = (("kushd-pipewire-pulse.log", re.compile(r"\[(\d\d):(\d\d):(\d\d)\.")),
+                ("kushd-wireplumber.log",   re.compile(r"\b(\d\d):(\d\d):(\d\d)\.\d{6}\b")))
     gates = [l for l in blk if "[audio-gate]" in l]
+    for name, ts_re in act_logs:
+        lines = read(name)
+        if not lines:
+            continue
+        for l in boot_window(lines, ts_re, BOOT_EPOCH):
+            if "[audio-gate]" in l:
+                gates.append("{}  [{}]".format(l.strip(), name))
     raw["audio_gate_lines"] = len(gates)
     for l in gates:
-        say("OK", l.strip())
+        say("OK", l)
     if not gates:
-        say("FAIL", "no [audio-gate] line — audio clients did not go through the gate "
-                    "(either a stale bill or a boot before the fix)")
+        say("FAIL", "no [audio-gate] line in either gated act's log for this boot — "
+                    "the clients did not go through ksd-wait-core (stale bill, or a boot "
+                    "before the fix)")
 
     pulse = read("kushd-pipewire-pulse.log")
     if pulse is not None:
