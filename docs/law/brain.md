@@ -130,12 +130,25 @@ He is right, and the mapping is not decoration — it is the implementation:
 A routing table IS a switch on the situation. Two sharpenings, because the frame is stronger
 when it is exact:
 
-1. FINE-TUNING DOES NOT ADD SMARTNESS — IT REMOVES WRONG BRANCHES. Pruning, dedupe and better
-   predicates make it sharper per turn: less wrong loading, fewer tokens burned, faster answer.
-   New branches — new references, new dockets — are what make it WIDER. A refine pass does the
-   first; only the work itself does the second. Both get called "smarter" in conversation;
-   they are not the same edit and must never be confused. Refining a skill cannot teach it
-   something it never learned.
+1. SMARTER MEANS BETTER LINKS ON THE SAME KNOWLEDGE — a refine pass is a training step.
+   (This replaces this section's first version, written an hour earlier, which denied that
+   fine-tuning adds smartness at all. SUPERSEDED 2026-11-29, Barticus: "as you get older you
+   actually don't need to add so much as to finding better links between what you already have
+   in your brain — that does make you smarter, better decisions, with the same knowledge base.
+   Fine-tuned klinks will make B&B smarter.")
+
+   A phone book with no order is not less knowledgeable — it is dumber. The index IS the links.
+   In a neural net, fine-tuning moves the WEIGHTS and leaves the corpus untouched; that is
+   precisely "the more we fine-tune the program the smarter it becomes". In this house the
+   weights are the KLINKS: the klink lines in a docket, the OPEN WHEN in a routing table, the
+   cross-references between laws. So a refine pass is a training step, not an edit, and its
+   metric is not how small the file got — it is whether the right branch fires on the right
+   situation, sooner, with less wrong loading.
+
+   Width is the other axis, and it is real: a new fact with no links is inert, and a large
+   corpus with bad links decays into a filing cabinet. Refining a skill cannot teach it
+   something it never learned — that needs new work. Grow both; never confuse which one you
+   are doing.
 
 2. THE PREDICATE MUST CONTAIN THE WORD THE WORLD WILL PRESENT. A program matches exactly; a
    brain matches by association. Our system is a hybrid — a fixed predicate, read by a fuzzy
