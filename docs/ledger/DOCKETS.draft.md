@@ -196,6 +196,22 @@ KNETD — THE WITNESS AND THE FIELD MANUAL   [NOT URGENT · HARD GATE BEFORE PRO
   klink: kboot execChild · knetd dhcp.zig / wpa2.zig / watch.zig · witness law (the
          kidul-browser.log precedent) · ktty · scope.md L2a · kidul-system-daemons
 
+KEYS — SPARES, THE HEALTH LINE, AND THE BENCH HATCH   [his ask 2026-11-29]
+  cue:   ksd
+  LAW:   docs/law/key-only.md (LOCKED). Key-only accounts; 1 key = 0 keys; count VERIFIED SPARES,
+         not keys; the box is never keyed; purchase confers nothing; no support surface may ever
+         restore an account.
+  land:  (1) health line = kidulkey.md's entry ladder, colour for Granny / % for the geek, never
+             a nag (granny-silence-law); reads spares, not totals.
+         (2) each key carries "last proven <date>", refreshed on tap — "verified" is a property,
+             not an event.
+         (3) strike-lost + enroll-new closed loop, exercised end to end with ONE key left.
+         (4) the bench PASSWORD hatch becomes a compile-time flag, loud while active, off in
+             every release build, with a docket to delete it when the guinea-pig phase ends.
+         (5) RULING NEEDED: strike the password rungs (passwd, key & passwd) from the PERSONAL
+             layer per key-only.md — kidulkey.md's ladder is LOCKED 2026-11-11, so only Barticus
+             can amend it.
+
 KBT — THE BLUETOOTH MOUSE (the missing organ)   [NOT URGENT · his ask 2026-11-29]
   cue:   ksd
   SEC:   threat model + BLE tier mapping written as a PROPOSED amendment in

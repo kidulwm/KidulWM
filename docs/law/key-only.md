@@ -1,0 +1,102 @@
+# LAW — key-only accounts (LOCKED 2026-11-29, Barticus present)
+
+THE RULE. An account is opened by possession of a key and by nothing else. No recovery phrase, no
+email reset, no security question, no support override, no escrow, no "we can get it back if you
+prove it was yours". If every key is lost, destroyed or stolen, that account's data is gone. Not
+"difficult to recover" — gone. We say it out loud before enrollment, and we never build the thing
+that would make it a lie.
+
+THE BOX IS NEVER KEYED. The public face needs no key and never will. A TV is a TV first: no key,
+no account, and no key required to watch. Accounts are keyed; the machine is not. Nothing about a
+lost, failed or stolen key can brick the box or strand a household in front of a dead screen.
+
+WHY THIS IS THE PRODUCT AND NOT THE FLAW (Barticus). The price of sovereignty is responsibility.
+Anyone offering to hold a copy for you is holding your data — Google turns data into currency
+because it holds it. We hold nothing. The corollary is a fact no cloud vendor can state: there is
+no backdoor for us to be compelled to open, no server of ours to breach, no reset flow to phish.
+"We cannot recover your data" is not a limitation. It is the guarantee.
+
+ONE KEY IS ZERO KEYS (Barticus). We do not count keys. We count VERIFIED SPARES. A single key is
+already the edge — hardware fails, keys get lost, and the day it happens is the day you needed the
+spare. The health line therefore reads spares, never totals: "1 spare verified" is healthy;
+"0 spares" is living on the edge, and the account says so plainly without blocking anything.
+
+ENROLLMENT IS A CLOSED LOOP. A new key is enrolled by tapping an ALREADY-VERIFIED key. We do not
+sell access, we do not enroll remotely, and there is no mechanism by which we can add a key to
+someone's account. A lost key is struck from the roster (roster-format.md) by a surviving key. A
+replacement kidulKey can be bought at any time, but it is inert until a surviving key enrolls it.
+
+PURCHASE CONFERS NOTHING. Buying a kidulKey delivers a blank, sealed token. The order record
+grants zero access to zero data. Ownership is established only by the customer's own keys — never
+by a receipt, an account with us, or a serial number we could be asked for.
+
+NO SUPPORT SURFACE MAY EVER CONTRADICT THIS. Any tool, script, escrow, hidden recovery path or
+"customer service can unlock it" makes the promise a lie and the marketing fraud. This is an
+invariant, not a policy: if a feature would let us restore an account, it does not ship. Support
+can help someone ENROLL a new key with a surviving one. Support cannot help anyone who has none,
+and must say so without softening it.
+
+## OPERATIONAL CONSEQUENCES (PROPOSED 2026-11-29, not yet locked)
+
+  SPARE SEPARATION. Two keys in the same house are one key: fire, flood and burglary remove both.
+    Onboarding states it plainly — a spare that lives in the same drawer is not a spare. This is
+    the first thing Bitcoin taught the world the hard way; we teach it on day one instead.
+
+  VERIFICATION HAS A TIMESTAMP. A spare verified once is not verified forever; it can be lost,
+    damaged or quietly die. Each key carries "last proven <date>", refreshed whenever it is
+    tapped, and the health line shows it. "Verified" is a property, not an event. A spare nobody
+    has touched in two years is closer to a hope than a backup, and the machine should say so
+    before the day it matters.
+
+  THE ACKNOWLEDGMENT IS AN ACT, NOT A CHECKBOX. Enrollment requires a deliberate confirmation of
+    one plain sentence: "No keys, no data. If you lose every key, this is gone." Not fine print,
+    not a scroll-to-accept — a tap.
+
+  THE LAST KEY MAY STILL ENROLL. With one key left, enrolling a spare must work: that is the
+    rescue path. It is logged loudly as "living on the edge" until a spare proves itself, because
+    the account is one accident from gone for as long as that is true.
+
+## HOW THIS SITS WITH THE KEY LAWS ALREADY LOCKED
+
+kidulkey.md holds the MECHANISM; this file holds the PROMISE and the COUNT. Already locked there
+and unchanged by this file: the root is TWO separate keypairs, never one key copied; the public
+halves live in the muster; losing a key is register-new + strike-lost, never restore-a-copy; and
+the finger on the token is the consent gesture. That is the same two-key rule this file counts:
+a spare is the second keypair, and "1 key = 0 keys" is that rule stated as a rating.
+
+The presentation follows kidulkey.md's entry ladder and granny-silence-law: the spare state is a
+LEVEL shown as a COLOUR to Granny and a percentage in the detail view — never a number in her
+face, never a nag. Manufacture-set TVs ship already at the bar (two keys + fingerprint), so a
+shipped box never starts a household on the edge.
+
+## TWO LOCKED LINES THIS LAW MAKES FALSE — Barticus must rule (PROPOSED 2026-11-29)
+
+Naming them rather than quietly leaving a contradiction in the tree:
+
+  1. kidulkey.md, THE LEVELS: "key & passwd — ONE key + password. The password is the lockout
+     lifeline here (lose the key -> REVIVE below)." Under key-only that rung is an ACCOUNT
+     BACKDOOR: a typed shared secret that opens the account without a key, which is the exact
+     recovery path this file abolishes, and identity.md's bar forbids shared secrets outright.
+     PROPOSED: strike the password rungs (passwd, key & passwd) from the PERSONAL layer. The
+     personal floor becomes 1 key + fingerprint = living on the edge; the password survives only
+     as a pre-key/bench state and as the PUBLIC face's nopasswd landing, which holds nothing.
+     The ladder's top rungs (2 keys = 100%, 3 keys = 110%) are untouched.
+
+  2. kidulkey.md, SAFETY RULE: "we are the guinea pigs. Hold a PASSWORD backup as the escape
+     hatch until BOTH keys are present AND confirmed." Correct for the bench and fatal if it
+     ships: it is a working backdoor with a friendly name. PROPOSED: it becomes a COMPILE-TIME
+     FLAG that no release build can enable, it is LOUD and named on screen while active, and
+     there is a docket to delete it entirely when the guinea-pig phase ends. A locked law that
+     survives only by everyone remembering to disable it is not locked.
+
+## THE POSITION WE PROMOTE (Barticus)
+
+  "Don't trust — verify." The same self-sovereignty Bitcoin gives over money, held over your own
+  data: the thing the giants turn into money precisely because they hold it. The price is
+  responsibility. Take it or leave it.
+
+  We sell the box to everyone — the public face asks for nothing and works forever. The key-only
+  account is the differentiator for the people who want sovereignty over their own data, and it
+  will not be softened to win the ones who do not. Copycats can copy the storefront; they cannot
+  copy the reasons, and they will not have paid what we paid to learn them. The moment one of
+  them adds "recovery for convenience", they have left the category.
