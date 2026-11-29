@@ -60,6 +60,31 @@ not filing — it is choosing triggers, and the triggers are the whole job. Noth
 is deleted in a split: content moves into references/ with its heading intact and
 the fast layer keeps the pointer that leads back to it.
 
+## THE CURRENT-ONLY LAW (Barticus 2026-11-29) — the fast layer holds NOW, the back holds THEN
+
+"The fast also needs to carry the MOST CURRENT — that will need forever updating and
+moving the old to the back, but still findable/linkable from the fast brain, called upon
+only when the old is pertinent to the task at hand."
+
+So the fast layer is a live document: the law as it stands TODAY, one version, no
+archaeology. It is maintained by REPLACING, never by appending. Two versions of the same
+rule in the fast layer is worse than no rule at all — an agent reading it takes one at
+random and calls it law, and nobody notices until it fails in the field.
+
+A supersede is therefore always TWO edits, in one pass:
+
+  1. FAST LAYER — the new line, dated, with the one-line reason it changed. If the old
+     line is gone from the front, that is correct, not a loss.
+  2. BACK — the old line verbatim under `SUPERSEDED <date> — replaced by <what>`, and
+     give it its own OPEN WHEN: "you need the precedent for why it changed, or the
+     current rule just failed and the old way is a candidate fix."
+
+The back is not a graveyard, it is PRECEDENT: it is the only thing that tells you whether
+a current rule is load-bearing or lint. A skill holding only the current line cannot
+explain itself; a skill holding every version cannot be read. The census already works
+this way (newest block on top, older blocks kept and compressed below) — skills now work
+the same way, by law.
+
 ## The skill shape (one worker per job — locked 2026-09-30)
 
 A skill is a fully-qualified worker for a JOB, named by the job — not a filing

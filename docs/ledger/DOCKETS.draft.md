@@ -3064,3 +3064,8 @@ PREV (2026-10-28): #46 move/copy LIFT DONE (commit 49e261d, deployed sha 46ed685
           heading-presence check proving nothing was lost, a dedupe pass reported (how many
           duplicate passages merged or retired), and a push to sda1. Nothing archived, nothing
           deleted — a retired claim is rewritten in place, a moved section keeps its heading.
+          PLUS the current-only law (brain.md, Barticus 2026-11-29): each fast layer holds ONE
+          version of every rule — the most current — and every supersession is moved to the back
+          under SUPERSEDED <date> with its own OPEN WHEN (precedent, or the current rule failed).
+          Report N laws superseded and N moved back; a pass with a contradiction left standing
+          in the fast layer is not done, however small the skill got.
