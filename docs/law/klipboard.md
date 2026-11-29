@@ -299,6 +299,16 @@ app-policy model". Barticus now asks for it. This is that option, taken.
      (proposed 600s) so nothing hangs around inside a live session either. .primary
      is already ephemeral — the next highlight replaces it.
 
+  NOTE UNDER C (2026-11-29, found while building it): the exit door catches
+  SIGTERM/SIGINT/SIGHUP, and that is all a process may ever catch. kushd's re-seat
+  flip kills the outgoing tentacle with SIGKILL, which cannot be handled — so on a
+  session flip the slots die with their pages unscathed. That is exactly why (2)
+  exists and why it is the one that matters: no core, not dumpable, and KSD has no
+  swap to page into. Do NOT "fix" this by making the flip a SIGTERM: a flip that the
+  seat can refuse is not a flip. Implemented in state.zig (zero/expired/sweep),
+  main.zig (harden, armStopSignals, the sweep in the poll loop) and proven by
+  klipd tests/spec-c.py: 13/13.
+
 ### D. VAULT — NOT in the hot path. Q.C stands.
 
 "hang the klipboard in the user vault" is the one part of the proposal to refuse:
