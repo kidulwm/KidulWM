@@ -3409,7 +3409,7 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
           CENSUS-NOTES with the command beside each, and every FAILED answer is its own
           docket — a sweep that ends in prose is not done.
 
-68. [OPEN — cheap, one bill line + one boot] THE LOUDNESS GOVERNOR RACES THE AUDIO CORE
+68. [DONE 2026-11-30 — bill line deployed, one boot still owes the [audio-gate] proof] THE LOUDNESS GOVERNOR RACES THE AUDIO CORE
     cue: ksd
     why: the usher seats every act within ~2 ms of the others, so bill ORDER is not seating
          order. On 2026-11-30 (and 6/6 boots in the log) the governor act reaches
@@ -3450,3 +3450,58 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
     done: witness prints a non-zero anchor count on a boot with no changes to the store, and the
           module list appears in the same block; the browser boot test then reads renderer trust
           from the kidul-browser log with no witness ambiguity.
+
+70. [IN TEST — one boot decides] THE ALC295 WAS RUNNING THE GENERIC PARSER, NOT THE REALTEK PATCH
+    cue: ksd
+    why: the kernel has CONFIG_SND_HDA_CODEC_ALC269=m and the module was built, but the image
+         shipped no sound/hda modules at all, so the HDA core's request_module for the codec
+         driver found nothing (KSD has no modprobe) and bound snd_hda_codec_generic. No Realtek
+         patch = no board fixup = no vendor amp/EAPD/auto-mute init. Host, same codec:
+         "snd_hda_codec_alc269 ... ALC295: picked fixup for PCI SSID 1025:1534". KSD this boot:
+         "snd_hda_codec_generic ... autoconfig for Generic". That is the distorted/crackling
+         analog output and why Auto-Mute Mode could be Enabled while Speaker stayed [on] with
+         phones in.
+    fix: SHIPPED 2026-11-30 — three .ko at /usr/lib/modules/7.2.14/kernel/sound/hda/codecs/
+         {side-codecs,realtek}/ plus kmodd's pc list (scodec-component -> realtek-lib -> alc269,
+         init_module does not resolve deps). kmodd runs at pid 220, the controller probes the
+         codec at ~6.9 s. No kernel rebuild: the modules are from the same build tree as the
+         booting vmlinuz (sha256 c5534680… on /mnt/ksd-esp/vmlinuz-ksd), and every undefined
+         symbol resolves against Module.symvers + the three modules (checked before deploy).
+    klink: kboot/src/kmodd.zig, ksd-kernel/linux-7.2.14(.config + sound/hda/codecs),
+           docs/law/audio-output.md
+    done: kmodd.log carries three "loaded …sound/hda/…" lines; kernel.log says
+          "snd_hda_codec_alc269 … autoconfig for ALC295" and "picked fixup for PCI SSID
+          1025:1534"; PHONES IN then gives Speaker [off] + Headphone [on] with no distortion.
+
+71. [OPEN — Barticus's ruling, do not build without his word] THE FACE HAS NO DOOR INTO THE AUDIO ORG
+    cue: ksd
+    why: boot 09:33 had NO pipewire stream at all (census sink-inputs=0, every PCM closed) yet
+         Barticus heard crackly sound — so something opened hw:0,0 directly. Every face runs as
+         the conductor uid 990, whose /run/user/990 has no audio org, so its pulse connect fails
+         ("Host is down") and GStreamer's autoaudiosink falls through to alsasink: no pacer, no
+         graph, no period discipline — the "FM radio just off-station" crackle. Noise while
+         pipewire's sink sits idle for another reason is bandwidth shared with the idling graph.
+    why-not-just-fix: ownership law says audio is the data tentacle's job, never the face's.
+         Two shapes, and the choice is the user's:
+           (a) a shared pulse socket path under /run that a face uid may reach (desktop-normal,
+               every local face can play), or
+           (b) faces never touch audio: the browser's audio goes through kplayd/ksound by
+               protocol (keeps the org the only writer, needs a small client + a rule).
+    fix: after the ruling, spec it in docs/law/audio-output.md before code (freeze-then-build).
+    klink: bill.kush (conductor comment), docs/law/ownership.md, kmedia/src/player/Player.zig,
+           libgstalsa.so on the image
+    done: a face plays audio through the graph (visible as a Stream/Output/Audio node in the
+          census), and no process other than pipewire holds hw:0,0 open during playback.
+
+72. [OPEN — cheap, no boot needed] THE BOOT REPORT LOOKS FOR THE AUDIO GATE IN THE WRONG FILE
+    cue: ksd
+    why: the report prints "[FAIL] no [audio-gate] line in either gated act's log" for a boot
+         where kushd-pipewire-pulse.log plainly carries
+         "[audio-gate] ksd-wait-core: sock /run/user/1001/pipewire-0 after 50ms, core answered
+         after 0 probe(s)" at 23:33:27Z. A witness that fails a working fix is as expensive as
+         one that passes a broken one.
+    fix: read the gate line from each gated act's OWN log (kushd-<act>.log), and score the
+         allows-line/FAIL per act rather than once for "either".
+    klink: tools/ksd-boot-report.py
+    done: a boot with the gate working reports OK for both gated acts, and a boot with a stale
+          bill reports FAIL for exactly the act that bypassed it.
