@@ -1,8 +1,9 @@
 # LAW — THE USHER'S TRIGGERS (one verb, two authorities)
 
-DRAFT 2026-11-29 for Barticus's freeze. Sits beside kboot.md (the fork), the bill
-grammar in /etc/kushd/bill.kush, and seat-table.md (which is a DIFFERENT seat —
-read §0 first).
+LOCKED 2026-11-29, Barticus present ("i think you just nailed the whole thing",
+then "yes fire away all looks good to me", GSI). Sits beside kboot.md (the
+fork), the bill grammar in /etc/kushd/bill.kush, and seat-table.md (which is a
+DIFFERENT seat — read §0 first).
 
 ## §0 Vocabulary — two seats, never blurred
 

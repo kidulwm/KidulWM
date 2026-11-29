@@ -47,7 +47,7 @@ email the shape is an encrypted FILESYSTEM: decrypt-on-read, per page.
 The fine structure (folders, filenames) is the USER's, done by their own apps
 inside the mounted layer. No daemon micro-manages file placement.
 
-## WHICH VAULT — the routing rule (AMENDMENT PROPOSED 2026-11-29, Barticus)
+## WHICH VAULT — the routing rule (LOCKED 2026-11-29, Barticus present)
 
 Barticus, in his words:
 

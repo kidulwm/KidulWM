@@ -238,7 +238,7 @@ never collides with line framing.
                src/main.zig mirroring kplayd_main.zig (SEQPACKET + poll loop).
                IN-HOUSE (no remote), signed B&B.
 
-## AMENDMENT (PROPOSED 2026-11-29) — per-owner, per-session, zeroed
+## AMENDMENT (LOCKED 2026-11-29, Barticus present) — per-owner, per-session, zeroed
 
 Barticus, in his words:
 
@@ -332,11 +332,18 @@ only; property 5 still forbids per-copy popups.
   So "only the user's kidulKey can open it" is honoured ONCE, at the door — which is
   stronger than honouring it every time Ctrl+V is pressed.
 
-### Rulings needed to lock
+### Rulings (LOCKED 2026-11-29 — Barticus: "yes fire away all looks good to me", GSI)
 
-  A per-owner = per-uid seating (no shared scoped clipboard) ......... proposed YES
-  B klipd = cued at sign-in, dismissed at sign-out .................. proposed YES
-  C zero on exit/purge/TTL + no core dump + 600s default TTL ........ proposed YES
-  D vault stays out of the clipboard path; it keeps credentials ..... proposed YES
-  E kidulKey = door + cross-app grants, never per-paste ............. proposed YES
+  A per-owner = per-uid seating (no shared scoped clipboard) ......... LOCKED
+  B klipd = a "user" body, per-owner via the re-seat ................. LOCKED
+  C zero on exit/purge/TTL + no core dump + 600s default TTL ........ LOCKED
+  D vault stays out of the clipboard path; it keeps credentials ..... LOCKED
+  E kidulKey = door + cross-app grants, never per-paste ............. LOCKED
+
+NOTE ON B (mechanism, ruled 2026-11-29 after reading the usher): kushd's
+remintTentacles already swaps every user/restricted tentacle at sign-in, so
+"cued at sign-in" is delivered by seating a "user" body — no new cue, no
+after=<event> plumbing. klipd is therefore `body user` in the bill. The
+after=<event> customer remains the MAIL client (a cued act that must run once
+per session), and the dismiss verb stays a docket for stopping a body on cue.
 
