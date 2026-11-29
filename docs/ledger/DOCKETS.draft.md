@@ -206,6 +206,11 @@ KBT — THE BLUETOOTH MOUSE (the missing organ)   [NOT URGENT · his ask 2026-11
          hash, capability allowlist — and map them onto the existing four tiers.
          THE TRAP, already frozen there: a uhid device's `bus` field is set by the daemon;
          writing BUS_PCI there would mint TIER 0 and self-escalate. BUS_BLUETOOTH (0x05), only.
+         APPROVAL DESIGN (his call, PROPOSED): one human act — six digits on the TV, typed on
+         the NEW board — is passkey entry (MITM-proof) AND the approval. Approval = presence,
+         never proof: it grants SESSION authority, never tier 2. Our boards ship factory-bonded
+         + attested -> tier 2 by proof, zero prompts, revocable per device. Tier 3 is not
+         "unusable": it navigates/cards/volume/blanking, it only cannot spawn/close/reset.
   Q:     Barticus 2026-11-29 — "if BLE runs on the same code as standard bluetooth then
          it'll be 1 solution or 2 if it needs different stuff?"
   A:     ONE ORGAN, TWO MOUTHS. One daemon (kbt), one bond store, one ownership answer,

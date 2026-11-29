@@ -262,3 +262,85 @@ BUS_USB, so it is TIER 3 — which is precisely why a MouseJack-style injection 
 KSD: the attacker's keystrokes inherit the dongle's tier-3 authority and cannot spawn a
 terminal. So the ladder is what makes a bad dongle a survivable mistake instead of a break.
 Still: Bolt, never Unifying.
+
+## THE PICKLE: spawn IS the WM, so usability cannot wait for proof (PROPOSED 2026-11-29, NOT LOCKED)
+
+Barticus: "every keyboard actually needs to be able to spawn apps — it's the whole point of a
+WM." Correct, and the ladder as written does not create that problem. Separate three claims
+that were tangled in one sentence:
+
+  A. KSD IS NEVER UNUSABLE. TIER 0 (the box's own AT keyboard, trackpad, lid/power) and TIER 2
+     (the proven remote / kidulKey) hold full harmful-bind authority from boot. The pickle only
+     exists in the STRANGER'S-KEYBOARD case — an external board that nobody has approved yet.
+     The product should make that case rare, and fixable in one act. It is not a reason to give
+     every arrival full authority.
+
+  B. WHAT IS ACTUALLY WRONG WITH SPAWN FROM AN UNPROVEN DEVICE IS NOT SPAWN — IT IS SILENCE.
+     Spawning is not harm. Spawning while NOBODY IS WATCHING is harm: it is unattended
+     authority, which is exactly what an attacker wants (keystrokes with no human in the loop).
+     So the gate should move from WHO MAY SPAWN to WHEN MAY SPAWN: a harmful bind from a
+     non-trusted device needs HUMAN PRESENCE, proven through a channel the attacker cannot
+     synthesize. Presence is the missing factor, not permission.
+
+  C. APPROVAL IS PRESENCE, NOT PROOF. This is the load-bearing correction, and the one that
+     keeps the ladder from collapsing: "Granny pressed OK" proves a human was in the room. It
+     does NOT prove the device is genuine — a spoofed VID:PID and a reflashed board pass
+     approval just as easily as an honest one. Approving therefore may raise AUTHORITY FOR THE
+     SESSION; it may never grant TIER 2. Proof stays a cryptographic act (challenge/response,
+     attestation.md). If approval ever equals trust, the only thing we will have built is a
+     prompt an attacker trains the user to dismiss.
+
+## ONE HUMAN ACT, TWO PROOFS — THE PAIRING DESIGN
+
+Barticus's instinct ("the keyboard has to be connected by the user… a user presses a key to
+approve") is the diamond standard's root of trust, and it can carry BOTH jobs in one motion:
+
+  1. The TV shows six digits.
+  2. The person types those six digits ON THE NEW KEYBOARD.
+  3. That is passkey entry — LE Secure Connections with MITM protection (Security Mode 1,
+     Level 3/4). The digits must be committed before each side's public key is known, so a
+     remote attacker cannot complete the exchange; and only someone physically holding that
+     device can type them.
+
+One act. It authenticates the link AND is the human's approval. No dialog, no jargon, no mouse,
+nothing for Granny to interpret. That is the answer to "a user presses a key to approve" — make
+the press carry a number, and it stops being a yes/no box and becomes a proof.
+
+## WHAT GETS WHICH AUTHORITY
+
+  OUR OWN KEYBOARDS  bond burned at provisioning (like the remote's carry key) + firmware
+                     attestation (attestation.md) → TIER 2 BY PROOF at every connect, zero
+                     prompts, harmful binds live. The sales claim becomes factual, not
+                     brand-warm: "the only keyboard that proves itself to the seat, so the only
+                     one that never asks." It is also revocable per device (identity, not
+                     warranty), which is a product feature: a rolled/returned board can be
+                     struck from the seat, and kid/locked modes can REQUIRE a proven board.
+  APPROVED THIRD-PARTY  full binds FOR THE SESSION: while it stays connected, and re-approval
+                     (same six digits) after disconnect, reboot, or a seat change. Link
+                     security is re-checked on every connect, so a device that later drops to
+                     Just Works is demoted, not grandfathered. The window where an approved-
+                     but-rogue board runs is then one session with a human awake — which is the
+                     most any design can honestly promise.
+  UNKNOWN            TIER 3 as today: types, no harmful binds, plus a plainly-worded one-step
+                     escalation on screen ("this keyboard hasn't been approved — type these
+                     six numbers to approve it"). Usability preserved; gate not dropped.
+  NO BOND            no link at all. This is the strongest single control and it is the one
+                     Barticus named from the UX side: an unpaired device cannot send a single
+                     keystroke, so "no random keystrokes from the neighbours" is structural,
+                     not a filter.
+
+## WHAT THE GUARANTEE MUST NOT BECOME
+
+Do not sell "trust our brand" — that is the vendor-trust model this house rejects, and Unifying
+is the proof that a brand can be wrong for a decade. Sell "it proves itself". The moment the
+house guarantee is a sticker instead of a signature, kbt has a back door with our logo on it.
+
+## GRANNY, HONESTLY
+
+Her real exposure is not a rogue keyboard: it is the browser, the network, and being talked into
+things. Keyboard security should therefore be INVISIBLE and one-act (above), never a decision she
+must understand — every security dialog is a training session for a future phish. The controls
+that actually protect her are elsewhere and already exist: no passwords on the drive to steal,
+kidulKey physical for anything that signs, and knetd's egress policy limiting what a typed URL
+can reach. The keyboard tier's job is narrow and real: make sure the box is never driven by a
+device she did not hold, and never ask her a question she cannot answer.
