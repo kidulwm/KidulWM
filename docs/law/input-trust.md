@@ -290,7 +290,11 @@ that were tangled in one sentence:
      attestation.md). If approval ever equals trust, the only thing we will have built is a
      prompt an attacker trains the user to dismiss.
 
-## ONE HUMAN ACT, TWO PROOFS — THE PAIRING DESIGN
+## ONE HUMAN ACT, TWO PROOFS — the pairing standard (and the provisioning fallback)
+
+SUPERSEDED AS THE PRIMARY PATH by KEY-TAP APPROVAL below, same day: the key tap does this job
+better and costs nothing. Kept because it IS the standard — passkey entry is exactly what the
+one-time provisioning fallback does when no key is present.
 
 Barticus's instinct ("the keyboard has to be connected by the user… a user presses a key to
 approve") is the diamond standard's root of trust, and it can carry BOTH jobs in one motion:
@@ -304,7 +308,8 @@ approve") is the diamond standard's root of trust, and it can carry BOTH jobs in
 
 One act. It authenticates the link AND is the human's approval. No dialog, no jargon, no mouse,
 nothing for Granny to interpret. That is the answer to "a user presses a key to approve" — make
-the press carry a number, and it stops being a yes/no box and becomes a proof.
+the press carry a number and it stops being a yes/no box. (The house answer turned out to be
+stronger still, below: make the press carry your KEY, and it stops being an approval at all.)
 
 ## WHAT GETS WHICH AUTHORITY
 
@@ -344,3 +349,63 @@ that actually protect her are elsewhere and already exist: no passwords on the d
 kidulKey physical for anything that signs, and knetd's egress policy limiting what a typed URL
 can reach. The keyboard tier's job is narrow and real: make sure the box is never driven by a
 device she did not hold, and never ask her a question she cannot answer.
+
+## KEY-TAP APPROVAL — restrict everyone except the user (PROPOSED 2026-11-29, NOT LOCKED)
+
+Barticus: "we LOVE security BUT we DO NOT restrict or control the user — we aim to restrict
+EVERYONE except the user… Granny is really not going to pair her keyboard every session."
+
+THE DOCTRINE, which the rest of this section derives from: FRICTION LANDS ON ARRIVALS, NEVER ON
+THE AUTHENTICATED HUMAN. Every device, every process, every stranger pays. The person who
+proved themselves with a key pays nothing extra. A security step the user must learn is a
+security step the user will opt out of — and a user who opts out is worse off than one who was
+never offered the feature.
+
+THE CEREMONY: THERE IS EXACTLY ONE, AND IT ALREADY EXISTS. Opening an account is a key tap
+(identity.md — the car-key rule; one token, many keys; session keys transient and discarded on
+close). That tap is ALSO the keyboard approval. No second ceremony, and no six digits in normal
+use.
+
+WHY THE TAP BEATS THE DIGITS:
+  - digits prove "someone is holding this board"; the key proves WHO is holding it — identity,
+    not presence. Strictly stronger.
+  - it costs nothing: the tap already happens to open the account.
+  - it is accessible: nothing to read off a screen, no number typed under time pressure.
+  - six digits are DEMOTED to a provisioning fallback — a one-time, no-key-present path for
+    enrolling a third-party board. Never for a house board, never per session.
+
+WHAT THE TAP BLESSES — scoped (board, seat, session), never any one alone:
+  - A board whose identity is PROVEN (ours: factory bond + attestation) is admitted BY PROOF
+    and needs NO approval at all — boot, public session, any seat, zero acts. This is the
+    product promise delivered literally: only our keyboard never asks.
+  - The tap re-affirms the proven board as belonging to that seat's session, and grants SESSION
+    authority to a third-party board for as long as the link holds (identity.md's session keys
+    are the right analogy: transient, discarded on close).
+  - A board that arrives MID-SESSION is TIER 3 until a deliberate act. Never silently blessed.
+  - A board present at unlock whose identity is NOT proven is NOT blessed by someone else's tap:
+    it is NAMED on the unlock line ("keyboard present, not approved") and stays tier 3.
+    BLANKET "APPROVE WHATEVER IS CONNECTED" IS FORBIDDEN — it is the single hole that turns
+    Granny's tap into an attacker's free pass. The tap vouches for the person; it must not
+    vouch for a board that has proven nothing.
+  - An attestation FAILURE outranks any tap: a board claiming to be ours but failing the
+    manifest check is tier 3 and is announced, whoever taps.
+
+THE GRANNY PATH (no new concept is introduced — that is the whole point):
+  turn the TV on → the house board is already admitted by proof → tap the key to open her
+  account → the board present at the tap is the board she is using → harmful binds live.
+  She never pairs, never reads a number, never answers a question. The PUBLIC session is the
+  same minus the account: house board by proof, no account open, so no path to any user's data.
+
+RECOVERY ROOT: the box's own internal keyboard (TIER 0, internal bustype) is always present and
+always trusted, so a lost key never locks anyone out of their own machine, and account recovery
+never depends on a wireless board.
+
+WITNESS: every session open logs the key used and the admitted board set ("session open by key
+X — boards: house(proven), unknown(not approved)"). Granny never sees it; we always can.
+
+FORBIDDEN, so nobody re-adds them later: approval dialogs; any security question a user must
+understand in order to proceed; silent blessing of an unproven board; per-session pairing for a
+proven board; and any design where the user pays a cost that an arrival should have paid.
+
+THE PRODUCT LINE, stated exactly: our keyboard needs no approval at all; any other keyboard
+needs yours.
