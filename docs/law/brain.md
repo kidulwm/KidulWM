@@ -112,6 +112,44 @@ is the expensive mistake. This house is a permanent WIP, by nature and on purpos
 tags are how a WIP stays readable without anyone having to hold the whole model in their
 head. Nothing needs to be remembered if the line says who it is talking about.
 
+## THE PROGRAM FRAME [BOTH] (Barticus 2026-11-29) — if-then is the trigger, the library is the back brain
+
+"Every language I have half-studied is if-statements and what to do IF a set of circumstances
+presents — then loop, or if-else. With libraries, our back brain gets called upon when those
+circumstances arise. The brain and a computer program are more similar than one would expect."
+
+He is right, and the mapping is not decoration — it is the implementation:
+
+    the condition   OPEN WHEN                      the guard, evaluated first
+    the body        the reference FILE              entered only if the guard passes
+    the library     the back of the brain           import-on-demand, never linked in up front
+    the signature   OPEN WHEN + IT HOLDS            a library with no API is dead code
+    the call        skill_view(name, file)          the import happens at the call, not before
+    dead branches   references nothing triggers     already-lost knowledge, sitting on disk
+
+A routing table IS a switch on the situation. Two sharpenings, because the frame is stronger
+when it is exact:
+
+1. FINE-TUNING DOES NOT ADD SMARTNESS — IT REMOVES WRONG BRANCHES. Pruning, dedupe and better
+   predicates make it sharper per turn: less wrong loading, fewer tokens burned, faster answer.
+   New branches — new references, new dockets — are what make it WIDER. A refine pass does the
+   first; only the work itself does the second. Both get called "smarter" in conversation;
+   they are not the same edit and must never be confused. Refining a skill cannot teach it
+   something it never learned.
+
+2. THE PREDICATE MUST CONTAIN THE WORD THE WORLD WILL PRESENT. A program matches exactly; a
+   brain matches by association. Our system is a hybrid — a fixed predicate, read by a fuzzy
+   reader — so a trigger can only fire on words that actually appear. The symptom as it prints,
+   the phrase as Barticus says it. A trigger written as an identifier ("ku_scanout_seq") will
+   never fire on "the screen tears". This is why the naming law (plain words, behaviour not
+   code id) is load-bearing here rather than cosmetic: it is not style, it is the predicate.
+
+Where the frame breaks, usefully: a program has no memory unless you give it one, and will run
+the same wrong branch forever. A brain forgets. Ours deliberately does the program's half in
+the fast layer — exact predicates, fixed law, always resident — and the brain's half in the
+references — recall on context. Its "forgetting" is the memory budget, and that ceiling is a
+feature: it forces the index to stay small enough to be read every single time.
+
 ## The skill shape (one worker per job — locked 2026-09-30)
 
 A skill is a fully-qualified worker for a JOB, named by the job — not a filing

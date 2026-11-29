@@ -3072,3 +3072,7 @@ PREV (2026-10-28): #46 move/copy LIFT DONE (commit 49e261d, deployed sha 46ed685
           every law line carries [KSD] / [HOST] / [BOTH]; report the count of untagged law lines
           (target 0) and, for every apparent conflict, state the system each side governs BEFORE
           saying which is older — the first removes the conflict, the second destroys rules.
+          AND the program frame (brain.md): a trigger is a predicate, so every OPEN WHEN must
+          contain at least one word Barticus (or the symptom as it prints) would actually say —
+          report the count of triggers with no spoken word (target 0), because those can never
+          fire no matter how good the reference behind them is.
