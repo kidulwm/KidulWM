@@ -28,6 +28,91 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW (both cut tonight, both cheap): KDEV D VERSIONED, then RETIRED-WORDS PURGE. 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
+THE NEXT KSD BOOT — THE CHECK (his ask 2026-11-29: "prep the top docket to read as a quick
+check of what you are looking for in the next ksd boot & then address anything that needs
+attention")   [OPEN — the gate before any building]
+  cue:   next
+  why:   a heap has accumulated since the 09:49 boot and NONE of it has been seen on
+         hardware: the bill gained klipd (per-owner clipboard, law-locked today), the
+         browser binary changed (0600 history), the flow-leave LANDING half landed at
+         10:51, and the 09:49 logs already show two base defects (see NEEDS ATTENTION).
+         One boot answers all of it, which is cheaper than five half-boots.
+  land:  run the checks IN THIS ORDER — the order is the order things can break in.
+         Each line: the exact evidence, then what to do if it is not there. "Address
+         anything" = fix it in the same session and re-read the evidence; a base line
+         (passwd, cache dirs) is fixed by Barticus's word and retested on the NEXT boot.
+  done:  every numbered line below is PASSED with its evidence quoted, or FAILED with the
+         failure quoted and a docket opened. Nothing in here is "probably fine".
+  klink: bill.kush · klipboard.md · flow-leave.md · kidul-browser Util.zig ·
+         kushd main.zig · input-trust-gate.md · cold-storage.md
+
+  0  BEFORE THE BOOT — the drive is consistent and ro
+     mount | grep ksd                        → ro,noatime
+     md5 of the new browser                   → 5b54dea4d9a60f40a9789a98efe2ff2a
+     (that is the 12:53 deploy; .prev sits beside it, and the same for the bill)
+
+  1  THE BILL WAS READ — first line of kushd.log
+     expect:  "bill: 15 acts from /etc/kushd/bill.kush"
+     14      → the drive still carries the old bill; remount rw and look at the tail
+     REFUSED → a bad line; restore bill.kush.prev (it is ON the drive, same dir)
+
+  2  klipd SEATED, ONCE, AND QUIET
+     expect two lines: "seated klipd pid=N" then "class=user uid=1001 (uid 0 = stays root)"
+     then NOTHING from klipd in kushd.log. A respawn every 1000ms means it never reached
+     kidulwm and the 60s readiness window expired — quote the reason line, that is the FAIL.
+
+  3  THE CLIPBOARD ON HARDWARE — the whole point of today's amendment
+     ps -o uid=,pid=,args= -C klipd        → uid 1001 (the seat: not root, not 990)
+     ls -l /run/user/1001/klipd.sock       → srw------- owner 1001
+     FUNCTION  copy in the browser, paste in the assistant → LANDS (same uid)
+     SEPARATION if a guest seat exists: copy there, paste in the owner → must NOT land
+     If both directions behave the same, the seating is not per-owner. STOP the boot
+     check there and say so — that is the one result that invalidates the design.
+
+  4  THE FLOW-LEAVE LANDING HALF — landed 10:51 today, never seen on hardware
+     DO: Search pill → browser → Up at the address bar → leaves to the pillsBar.
+     browser.log:  "at_home true -> /run/user/990/kidulwm-control.sock"
+                   (the 09:49 boot says false — that IS the defect this fixes)
+     kidulwm.log:  "at_home com.kidulworks.browser <- true (1 window(s))"
+     Enter→page is a SEPARATE defect; it is allowed to still be broken here.
+
+  5  THE BROWSER'S HISTORY BELONGS TO THE OWNER — today's 12:53 fix
+     ls -ld /home/public/.config/kidul-browser           → drwx------ owner 1001
+     ls -l  /home/public/.config/kidul-browser/history.sqlite → -rw------- owner 1001
+     find /home -name 'history*' -perm -o=r              → must print NOTHING
+
+  6  THE INPUT-ADD FAILURES — count them, do not explain them yet
+     grep -c 'Failed to add input device' kushd-kidulwm.log
+     09:49 boot = 18 (9 devices × 2 passes). Same number = long-standing shape, stays a
+     docket. Different number = the base moved and (6) becomes the priority.
+
+NEEDS ATTENTION — FOUND IN THE 09:49 LOGS, BEFORE ANY BOOT (evidence, not theory)
+  a  uid 990 HAS NO PASSWD ENTRY. The drive's /etc/passwd carries kidul 1000, public
+     1001 and minted guests 1002+ — nothing for 990. Every app the compositor forks logs
+     "getpwuid_r(): failed due to unknown user id (990)" (webkit, twice per page). This is
+     a BASE defect: the conductor uid is minted but never described to libc. Fix shape: a
+     STATIC passwd line for the conductor shipped in the base image (not minted at boot).
+  b  "Fontconfig error: No writable cache directories", per app, per launch. Likely the
+     same root: no HOME/.cache the seat uid can write, or XDG_CACHE_HOME naming a dir
+     that does not exist. Fix shape: mintSession creates HOME/.cache with the right owner,
+     or kushd exports XDG_CACHE_HOME=/run/user/<uid>/cache and creates it first.
+  c  wireplumber dies once at EVERY boot, exit 69 (status=17664), then the respawn
+     survives. A race against pipewire's socket — self-healing, but it costs ~1s of audio
+     and it is permanent log noise. Docket unless the next boot shows it gone.
+  d  kmedia: "stream connect failed: pw_stream_connect rc=-112 (Host is down)" — pipewire
+     not up when kmedia asked. Same family as (c).
+  e  gio module libgvfsdbus.so missing on the drive ("Failed to load module") — the
+     browser's file dialogs degrade silently. Ship it or accept it, his call.
+  f  kushd.log carries a NUL-padded hole between the two boots' blocks. kushd itself
+     opens O_APPEND (main.zig:209), so the hole PREDATES the current binary. Harmless to
+     grep, poison to a post-mortem. Clear it once (the file is regenerated per boot).
+  g  kmodd logs an unterminated buffer: "class (file) = pc\0\0\0…". One-line fix, real
+     evidence in kmodd.log; grab if while you are in there.
+
+(a) and (b) are deliberately NOT fixed before this boot: both change the base, and the
+point of this boot is to prove the stack as it stands. They are the head of the next
+docket the moment this one is PASSED.
+
 USERS HOME — THE FACE ABOVE THE BAR + THE 7-SLOT PILL WINDOW (KSD)   [LOCKED 2026-11-29 — his answers, KSD ONLY]
   cue:   next
   law:   docs/law/users-home.md §1-§3, §6-§8 (locked, his words inside). KSD ONLY — no host deploy.
