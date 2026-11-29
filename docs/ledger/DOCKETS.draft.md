@@ -221,10 +221,21 @@ KEYS — SPARES, THE HEALTH LINE, AND THE BENCH HATCH   [his ask 2026-11-29]
              key except in the loud EMERGENCY state (defective spare never locks a customer out).
              HOUSE CONDUCT (naming.md, LOCKED): we never name, describe or criticise a rival — no
              comparative claims, ever. The work talks.
-         (7) OPEN TECHNICAL ITEM: if any vault entry's at-rest key derives from a typed
-             passphrase, a password still exists in the chain and our no-password claim is FALSE.
-             Vault key must derive from the token (finger-released key material). Blocking for
-             any public claim — do this before we say it out loud.
+         (7) RULED 2026-11-29 — VAULT IS KEY-ONLY (Barticus). CODE NOT DONE: kvaultd implements
+             only the password path (unlock_mode 1=key-only exists in the header, nothing behind
+             it; creation hardcodes mode 0). Work: (a) key-agent provider — seat-local socket,
+                 32 bytes released while a finger is on the token, RAM only, zeroized on close;
+             (b) creation refuses password mode; no agent = fail closed, no downgrade prompt;
+             (c) migrate any prototype vault by re-keying to the token; (d) compile the password
+                 path out. Test with a stub agent: create -> lock -> unlock -> get/put, and the
+                 header must read unlock_mode 1 on every new vault.
+             THE CLAIM STAYS PRIVATE until (d) lands. Until then, "no password anywhere" is not
+             said in public — kvaultd's password unlock is bench-only legacy.
+         (8) RULED 2026-11-29 — A KEY THAT FAILS AT INITIATION. Screen: "that key isn't
+             responding", no fault, no interrogation; ONE TAP accepts a replacement, then a
+             one-time code redeemed in the shop (or written down for an offline box). NO silent
+             telemetry, ever. Claim carries the dead token's serial so one serial replaces once.
+             Needs: failure detection at enrolment + a shop redemption endpoint (none exists).
 
 KBT — THE BLUETOOTH MOUSE (the missing organ)   [NOT URGENT · his ask 2026-11-29]
   cue:   ksd
