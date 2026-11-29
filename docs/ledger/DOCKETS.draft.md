@@ -104,6 +104,27 @@ attention")   [OPEN — the gate before any building]
      grep -c 'Failed to add input device' kushd-kidulwm.log
      09:49 boot = 18 (9 devices × 2 passes). Same number = long-standing shape, stays a
      docket. Different number = the base moved and (6) becomes the priority.
+     RESULT 2026-11-29 16:43 boot = 27 = 9 devices × 3 passes. PASS (same devices, one
+     more pass). The devices named are event6/7/8/9/11/12/13/14 = Acer WMI hotkeys, the
+     ELAN trackpad, the HDMI audio jacks and the PC speaker — audio jacks and a beeper
+     SHOULD fail input-add. Cosmetic, not a regression: 9 keyboards + 2 pointers attach and
+     the Planck is elected.
+
+  7  THE TRACKPAD — fixed tonight (2026-11-29 17:40), never seen on hardware
+     WHY IT WAS DEAD: the pc module list shipped i2c-hid + hid-multitouch but NOT
+     intel-lpss-pci, the MFD driver that mints the i2c_designware platform device for PCI
+     0000:00:15.1 [8086:43e9] — the controller the touchpad hangs off. No LPSS → no i2c
+     bus → i2c-hid-acpi loaded and found nothing to probe, with NO error line to read.
+     DEPLOYED: intel-lpss.ko + intel-lpss-pci.ko (drivers/mfd), pinctrl-tigerlake.ko
+     (drivers/pinctrl/intel) into the drive's 7.2.14 tree, and kmodd f83da757 loading
+     pinctrl-tigerlake → intel-lpss → intel-lpss-pci AHEAD of the HID stack. Old kmodd
+     f72cb1e8 archived. Host reference: the same three are bound on the running host.
+     expect kmodd.log: "loaded …/drivers/mfd/intel-lpss-pci.ko" then the old 8 lines.
+     expect kernel.log in THIS boot: "input: ELAN0521:01 04F3:31B1 Touchpad as /devices/…"
+     and kidulwm.log's "pointers: N" rises above 2.
+     PASS = a finger moves the cursor. FAIL = `ls /sys/bus/i2c/devices` in ktty:
+       no i2c-1/i2c-2 at all → intel-lpss did not bind (check the kmodd.log lines);
+       buses present but no i2c-ELAN0521:01 → the ACPI side; quote both, do not guess.
 
 NEEDS ATTENTION — FOUND IN THE 09:49 LOGS, BEFORE ANY BOOT (evidence, not theory)
   a  uid 990 HAS NO PASSWD ENTRY. The drive's /etc/passwd carries kidul 1000, public
@@ -174,6 +195,39 @@ KNETD — THE WITNESS AND THE FIELD MANUAL   [NOT URGENT · HARD GATE BEFORE PRO
          failure shapes without opening a source file.
   klink: kboot execChild · knetd dhcp.zig / wpa2.zig / watch.zig · witness law (the
          kidul-browser.log precedent) · ktty · scope.md L2a · kidul-system-daemons
+
+KBT — THE BLUETOOTH MOUSE (the missing organ)   [NOT URGENT · his ask 2026-11-29]
+  cue:   ksd
+  why:   Barticus: the Logitech mouse "has no way to connect via bluetooth yet" on KSD.
+         Verified on the drive, and it is THREE missing layers, not one:
+         (1) KERNEL — the drive ships no bluetooth modules at all (kernel/drivers/bluetooth
+             does not exist). The laptop's radio is an Intel AX201 (USB 8087:0026), so it
+             needs bluetooth.ko (core) + btusb.ko + btintel.ko, all already built =m in
+             7.2.14's tree.
+         (2) FIRMWARE — /usr/lib/firmware/intel/ has NO ibt-*.sfi/.ddc on the drive. Without
+             the AX201's firmware btusb binds and loads nothing; this is why "just ship the
+             module" is not a fix.
+         (3) USERSPACE — HCI sockets alone do not pair or speak HID-over-classic. bluez is
+             the usual answer and it is NOT the house answer; this is a kbt daemon:
+             controller init → pair (BR/EDR or LE) → HID interrupt+control L2CAP channels →
+             input events. Small but real, and it owns device identity (who may pair), which
+             is why it belongs in the OWNERSHIP LAW conversation, not just a module list.
+         WORKAROUND THAT NEEDS NO CODE TODAY: a Logitech Unifying/Bolt USB receiver is a
+         plain USB HID device — hid-generic claims it and the mouse works as soon as it is
+         plugged in. If the mouse's dongle is in a drawer, plug it into the TV and the
+         docket loses its urgency entirely.
+  land:  (1) ship the three modules + the two firmware files from the matching
+             linux-firmware, add them to kmodd's pc list after the i2c chain; (2) kbt as its
+             own binary: pair-once (store the link key in the user vault, never in the
+             rootfs), reconnect-on-boot, HIDP channels, and a status line in the same shape
+             as knetd's ladder; (3) decide with Barticus whether a paired device is OWNER
+             property (seat uid) or HOUSE property — the same question klipd answered for
+             the clipboard.
+  done:  boot KSD with a BT mouse powered and no dongle: kbt pairs once, the mouse drives
+         the pointer, and a reboot reconnects it without a prompt. hci0 exists and the
+         pointer appears in kidulwm.log's "pointers: N".
+  klink: ownership.md · klipboard.md §A (per-owner seating precedent) · kmodd · knetd's
+         ladder+status shape · cold-storage.md (link key at rest)
 
 USERS HOME — THE FACE ABOVE THE BAR + THE 7-SLOT PILL WINDOW (KSD)   [LOCKED 2026-11-29 — his answers, KSD ONLY]
   cue:   next

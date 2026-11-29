@@ -37,6 +37,18 @@
 # NEW DOCKET: KNETD — THE WITNESS AND THE FIELD MANUAL (not urgent, hard gate before production) —
 #      there is no /var/log/knetd.log at all (kboot execChild redirects nothing) and the rootfs has
 #      no ping/ip/curl/wget, so the "5 second" claim is only half-proven (assoc at 4.8s).
+# TRACKPAD (his ask): it was NOT a driver absence but a MISSING FOUNDATION — the pc module list
+#      shipped i2c-hid/hid-multitouch but not intel-lpss(-pci), so the DesignWare controllers at
+#      PCI 0000:00:15.1 [8086:43e9] were never claimed, no i2c bus existed, and i2c-hid-acpi
+#      probed nothing — silently, since a missing bus logs no error. FIXED + DEPLOYED tonight:
+#      intel-lpss.ko + intel-lpss-pci.ko + pinctrl-tigerlake.ko into the drive's 7.2.14 tree and
+#      kmodd f83da757 (old f72cb1e8 archived) loading pinctrl-tigerlake -> intel-lpss ->
+#      intel-lpss-pci ahead of the HID stack; kboot 6f13f89. Host reference: the same three are
+#      bound on the running host. UNPROVEN on the drive until the next boot (boot-check item 7).
+# NEW DOCKET: KBT — THE BLUETOOTH MOUSE (not urgent): the drive has NO bluetooth modules, NO
+#      AX201 firmware (ibt-*.sfi/.ddc), and no userspace stack; bluez is not the house answer, so
+#      kbt is an organ that also has to answer "whose device is it". A Unifying/Bolt dongle works
+#      TODAY with hid-generic — that is the zero-code path if he has one.
 # NEXT: the five refine passes, frozen-first; the Apocalypse drive still wants the full profile
 #       (secrets included, cold storage — they must never enter the git repo).
 # 2026-11-29 15:55 AEST · bobdotrix · THE CLIPBOARD LAW IS CLOSED; §C IS PROVEN AND ON THE DRIVE
