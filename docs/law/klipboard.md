@@ -314,8 +314,13 @@ app-policy model". Barticus now asks for it. This is that option, taken.
   4. kvaultd's own law is namespaced secrets at rest — net/wifi/<ssid>, net/wg/<tun>,
      web/<domain>. Session scratch is not a secret at rest.
 
-  The vault keeps what it already owns: the MAIL credential (usher-triggers.md §6),
-  wifi, wireguard, web.
+  The vault keeps what it already owns — but WHICH vault is now settled
+  (cold-storage.md §WHICH VAULT, 2026-11-29): the USER vault (that person's
+  encrypted home) holds their browser data, mail and app state; the machine blob
+  (kvaultd, 0600 root:root) holds only what must open with nobody signed in —
+  wifi, wireguard, provisioning. The live clipboard is in NEITHER: it is RAM,
+  per-owner, and dies with the session. A clipboard HISTORY, if ever built, is
+  the user vault's (Q.I).
 
 ### E. kidulKey — entry, not paste
 

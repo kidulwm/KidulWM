@@ -46,3 +46,42 @@ email the shape is an encrypted FILESYSTEM: decrypt-on-read, per page.
 
 The fine structure (folders, filenames) is the USER's, done by their own apps
 inside the mounted layer. No daemon micro-manages file placement.
+
+## WHICH VAULT — the routing rule (AMENDMENT PROPOSED 2026-11-29, Barticus)
+
+Barticus, in his words:
+
+  "ok the browser history should be in the user vault NOT the systems vault"
+  "& same for klipboard if it suits"
+
+There is no "system vault" holding user data, and there must never be one. Two
+stores exist and they are different in kind:
+
+  THE USER VAULT   the per-user encrypted home (this law, §what). Everything a
+                   PERSON generates: browser data, email, documents, photos,
+                   chat logs, and app state. Keyed by THAT user's kidulKey. One
+                   user's key opens nothing of another's. The guest seat has no
+                   vault at all.
+  THE MACHINE BLOB kvaultd's tiny flat file (/var/lib/kvault/secrets, 0600
+                   root:root, KB not GB). ONLY what must open before any person
+                   is present: wifi PSK, wireguard, provisioning keys.
+
+THE RULE, in one line: can the machine boot and reach the network with nobody
+signed in? -> machine blob. Does it belong to a person? -> that person's vault.
+Never copy personal data into the machine blob "for convenience" — that is how
+one root-owned file becomes a privacy trove and one compromised daemon becomes
+everyone's browsing history.
+
+  Browser history  -> USER vault (listed COLD above: "browser data"). The
+                      encrypted home decrypts on read, so the app never handles
+                      crypto and never names a file ".enc".
+  Clipboard, live  -> NEITHER. Not a store: RAM, per-owner, dies with the
+                      session (klipboard.md amendment §A/§B). At rest is exactly
+                      what a clipboard must never become.
+  Clipboard history -> USER vault, and only if ever built (opt-in, klipboard.md
+                      Q.I). Same ruling as browser history: the person's key.
+
+  Enforced boundary: the user vault is opened by the key-cast at sign-in; the
+  machine blob is opened by the trust core at boot. One unlock must never imply
+  the other.
+
