@@ -9,7 +9,86 @@
 #     and it is never the host journal. (Law: law/scope.md, THE WORD "BOOT" BELONGS TO THE DRIVE.)
 #     The report anchors every section on kboot.log's mtime, so a boot that PREDATES a deploy
 #     says so instead of reporting a stale pass.
-# NOW: 2026-11-30 09:45 AEST · bobdotrix · SOUND WAS NOT MUTED — THE SINK DID NOT EXIST
+# NOW: 2026-11-30 10:05 AEST · bobdotrix · THE CODEC WAS NEVER LOADED (boot 09:33:27 read back)
+#   Boot 09:33:27→09:4x AEST on the drive (kidulwm=0540a6e, 6th block in its log). Barticus's three
+#   reports were: white page, net ~20 s "BAD", sound "awful, working but really crackly from the
+#   start with the jack left in". All three have a proven cause below, and ONE of them is the sound
+#   problem the whole lane has been chasing since 2026-11-27.
+#   (1) THE ROOT CAUSE OF THE CRACKLE — the ALC295 was driven by the GENERIC codec parser.
+#       The KSD kernel has CONFIG_SND_HDA_INTEL=y and CONFIG_SND_HDA_CODEC_ALC269=m, and the module
+#       IS built in ~/dev/ksd-kernel/linux-7.2.14 (sound/hda/codecs/realtek/snd-hda-codec-alc269.ko,
+#       vermagic "7.2.14 SMP preempt mod_unload"). The IMAGE shipped NO sound/hda modules at all
+#       (/usr/lib/modules/7.2.14/kernel had only drivers/{hid,pinctrl,mfd,i2c,input}), so the HDA
+#       core's request_module("snd-hda-codec-id:10ec0295") found nothing — KSD has no modprobe — and
+#       fell back to generic. Kernel proof, same box, one codec:
+#         host : snd_hda_codec_alc269 hdaudioC0D0: ALC295: picked fixup for PCI SSID 1025:1534
+#         KSD  : snd_hda_codec_generic hdaudioC0D0: autoconfig for Generic
+#       No Realtek patch = no board fixup = no vendor amp/EAPD/auto-mute init. That is the distorted,
+#       crackling analog output AND the reason Auto-Mute Mode could be Enabled while Speaker stayed
+#       [on] with phones in. FIXED ON THE DRIVE (2026-11-30): the three modules now ship at
+#       /usr/lib/modules/7.2.14/kernel/sound/hda/codecs/{side-codecs,realtek}/ and kmodd's `pc` list
+#       loads them in dependency order (scodec-component -> realtek-lib -> alc269). kmodd runs at pid
+#       220; the controller probes the codec at ~6.9 s, so the driver is registered first and the bus
+#       matches it. NO kernel rebuild: /mnt/ksd-esp/vmlinuz-ksd sha256 c5534680cc57c675… is
+#       byte-identical to the build tree's arch/x86/boot/bzImage, so these .ko are from the exact
+#       build that is booting.
+#       NEXT BOOT PROVES: kmodd.log carries three "loaded …sound/hda/…" lines, and kernel.log says
+#       "snd_hda_codec_alc269 … autoconfig for ALC295" + "picked fixup for PCI SSID 1025:1534".
+#   (2) THE AUDIO LANE WAS DEAD, NOT JUST CRACKLY — and that is the crackle's other half.
+#       This boot NOTHING went through pipewire: the streamwatch census never left sink-inputs=0 and
+#       every PCM stayed closed for the whole session (no DAC ever clocked), kplayd's last open says
+#       "PulseAudio init failed: No such entity", and kmedia inside the compositor (uid 990) says
+#       "pw_stream_connect rc=-112 (Host is down)" — 990's own /run/user/990 has no audio org.
+#       So the sound Barticus heard came from an app opening hw:0,0 DIRECTLY. Prime suspect: the
+#       browser's GStreamer, which is on the image (libgstalsa.so) and runs as uid 990 with no route
+#       to /run/user/1001 — autoaudiosink then falls through to alsasink, which has no pacer and no
+#       graph: exactly the "FM radio just off-station" crackle. OPEN RULING FOR BARTICUS (do not
+#       build it without his word): how does a FACE's audio enter the audio org? A shared pulse
+#       socket path a non-owner uid may reach, or faces tunnel through kplayd/ksound. Ownership law
+#       already says audio is the data tentacle's, never the face's — the browser is currently
+#       violating that by accident.
+#       kplayd's "No such entity" is its own docket: pa_simple_new(dev=null) wants a default sink and
+#       the pulse server could not resolve one. The rewritten census now PRINTS the default sink
+#       (or "ABSENT — no default sink published"), so the next boot answers this instead of guessing.
+#   (3) BROWSER WHITE PAGE — the launcher fix was real but stopped at the parent. The renderer is
+#       exec'd with a HAND-BUILT envp (kidul-browser src/RendererProcess.zig) that carried only
+#       WAYLAND/XDG/GDK/WEBKIT/fd vars — no HOME. Renderer log this boot still said "Could not find
+#       home directory: $HOME is not set" and "Failed to load TLS database: System trust contains
+#       zero trusted certificates". FIXED: HOME + XDG_CACHE_HOME + SSL_CERT_FILE added to ALL five
+#       renderer envp variants (cef/webkitgtk/webkitgtk-gpu-trial/wpe/text); rebuilt, deployed,
+#       sha256 74ed38370ed1ccbe… on the drive. NEXT BOOT PROVES: no "$HOME is not set" and no
+#       "zero trusted certificates" in kidul-browser.log, and the page renders.
+#   (4) KNET — the 4.2 s tax is a DOUBLE ARP ANSWER. The router probes the offered IP before ACKing;
+#       knetd answered from the raw socket AND the tentative address made the KERNEL answer, so the
+#       router saw two replies for one address (conflict) and stayed silent. Boot 23:33Z: REQUEST
+#       4702, "ARP reply (router probe) ->" 4726, three more REQUESTs, fresh DISCOVER 8939, ACK
+#       10017 = bound at 10035 ms. FIXED: the raw reply is suppressed whenever offer_hook configured
+#       the address (kernel owns ARP); with no hook nobody owns it and the raw answer stays.
+#       Also deployed a REBUILT knetd: the drive's binary carried "knet-watch: probe failed: socket"
+#       every 15 s — a string that no longer exists anywhere in ~/dev/knetd (stale binary; the
+#       watcher is passive /proc/net/arp now). Expect that WARN to vanish.
+#   (5) INSTRUMENT BLINDNESS, AGAIN, AND IT WAS MINE: ksd-audio-census built its graph sections with
+#       `mapfile < <(...)`. KSD has NO /dev/fd (devtmpfs only; nothing creates the symlink), so all
+#       three sections died with "line 36: /dev/fd/63: No such file or directory" and printed
+#       NOTHING — the census read as "no default sink, no nodes, 0 links" while never once querying
+#       the graph. Three hunts trusted that silence. REWRITTEN: captures to a tmpfs file, prints the
+#       raw default.audio.sink line or "ABSENT", counts playback streams, prints the whole PCM
+#       status line (not a parsed field), BOTH cards' amps, Auto-Mute Mode and the jack control.
+#       Correction to (3) of the 09:45 entry: the logs being writable was true; the census being
+#       structurally incapable of answering was not known. 2662 -> 4532 bytes.
+#   (6) REPORT BUG (docket it, do not re-chase): the boot report's "[FAIL] no [audio-gate] line in
+#       either gated act's log" is wrong — kushd-pipewire-pulse.log carries
+#       "[audio-gate] ksd-wait-core: sock /run/user/1001/pipewire-0 after 50ms, core answered after
+#       0 probe(s)" at 23:33:27Z. The gate worked; the report looks in the wrong file.
+#   (7) ksound was deaf on 6/6 boots (seated ~2 ms before the core, one-shot pw_context_connect
+#       failed). NOW GATED: bill line is /usr/local/bin/ksd-wait-core /usr/local/bin/ksound.
+#       Next boot proves: an [audio-gate] line in kushd-ksound.log, no "pw_context_connect failed".
+#   (8) Still open, unchanged: kplayd STANDBY assertion (renderD fd survived video close) tripped and
+#       respawned 4x this boot; NO /etc/machine-id on the image so wireplumber loses dbus/rtkit and
+#       "Realtime scheduling disabled" (a real xrun risk once the graph carries audio again).
+#   LEDGERS: deployed 8 files, every one sha256-verified against source on the drive; old binaries
+#   archived at /mnt/ksd/var/lib/archive/20261130-sound/ (usr-local-bin tarball + bill.kush.old).
+# NOW-PREV: 2026-11-30 09:45 AEST · bobdotrix · SOUND WAS NOT MUTED — THE SINK DID NOT EXIST
 #   09:07:45 boot read from the drive. NET PASS (witness: DHCP start 4636 → bound 12324 = 7.7 s;
 #   the first cycle un-ACKed and retried, which is the "13 s" the witness showed — the scan loop is
 #   innocent). IDLE IS CLEAN: nothing over 0.7% CPU (Barticus) — the pw-cli fork storm is dead.
