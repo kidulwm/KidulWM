@@ -2,6 +2,13 @@
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
 # 2026-11-30 01:47 AEST · bobdotrix · DRIVE MOVED FOR ONE BOOT TEST: knetd WITNESS + BROWSER TLS TRUST
+# >>> BARTICUS SAYS "boot done" / "check the logs" / "look at the logs" → RUN THIS FIRST:
+#       python3 /home/dad/dev/KidulWM/tools/ksd-boot-report.py
+#     then answer with ITS verdicts. That phrase is his shorthand for "the KSD boot test is
+#     finished, check what we were testing" — it is not an invitation to ask what to check,
+#     and it is never the host journal. (Law: law/scope.md, THE WORD "BOOT" BELONGS TO THE DRIVE.)
+#     The report anchors every section on kboot.log's mtime, so a boot that PREDATES a deploy
+#     says so instead of reporting a stale pass.
 # NOW: BOOT TEST ANSWERED 2026-11-30 — KSD session 08:07:19→08:09:3x AEST, read from the drive
 #   (kidulwm=9c8b676 kmedia=3161a19, 5th boot in kidulwm's log). The host boot 08:09:57 is the
 #   RETURN VEHICLE, not the subject: law/scope.md, THE WORD "BOOT" BELONGS TO THE DRIVE.
