@@ -1177,6 +1177,12 @@ PREV (2026-10-28): #46 move/copy LIFT DONE (commit 49e261d, deployed sha 46ed685
 
 ## The dockets (open, priority-ordered)
 
+S1 — SECURITY LANE, read first, queue position is Barticus's call: docket 67 at the bottom of
+this list. The logs are a second door. A world-writable log carries the WPA group key in clear;
+three logs are o+w so any seat uid can forge the net witness; and the browser runs on the
+conductor's uid (990) because the FACE forked it instead of the act seating it — hostile web
+content on the compositor's identity. Items 1-4 of its sweep answer with no boot at all.
+
 1. [DONE 2026-09-30] RELOG-VERIFY 68/69
    cue: next
    why: verdicts 68 + 69 fixed four createSceneBuffer creator-drop leaks (media
@@ -3300,3 +3306,111 @@ PREV (2026-10-28): #46 move/copy LIFT DONE (commit 49e261d, deployed sha 46ed685
           no link has made it tidier, not smarter. Census at open: 92 klink lines in this
           ledger, 29 OPEN WHEN predicates across all skills, 1 skill with a full routing table.
           The corpus is not short of material; it is short of links.
+
+67. [OPEN — security lane, fires with `ksd`; items 1-4 answer WITHOUT a boot, item 5 needs one]
+    THE LOGS ARE A SECOND DOOR — WPA material in a world-writable log, a witness log anyone
+    can forge, and the browser running on the face's own uid
+    cue: ksd
+    why: 2026-11-30, building the boot report turned up three defects that are permissions,
+         not media. All three are proven from the 08:07 boot's own artefacts — no theory.
+         (1) DISCLOSURE — knetd.log is 0666 root:root and carries the WPA 4-way handshake:
+             snonce + anonce, the full EAPOL M2 in hex (RSN IE + SNonce), the UNWRAPPED GTK
+             (48 bytes, clear) and the KEK derivation line. The PSK/PMK is NOT printed, so
+             this is not "the wifi password is in a log" — say it precisely or the finding
+             gets dismissed. What IS disclosed is the group key: anyone who reads that file
+             can decrypt and inject broadcast/multicast on that LAN segment for that session
+             (ARP is broadcast). The log is append-across-boots and NEVER rotates, so every
+             handshake the box has ever done sits on the image in clear, at 0666.
+         (2) INTEGRITY — three logs are 0666 root:root: knetd.log, kidul-browser.log,
+             kushd-spawn.log. A world-writable log is not evidence: any seat uid, including
+             the sandboxed browser, can append forged lines to the net witness — the very
+             record we now use to answer "what did the network do at boot". The usher gets
+             this right (kushd.log and every kushd-<act>.log are 0644 root:root), so the
+             shape is not "three typos": self-created files are the outliers. Zig's
+             createFile defaults to 0666 & ~umask, and anything kboot/kushd starts under
+             umask 0 lands world-writable. Root cause is one umask, not one open() call.
+         (3) IDENTITY — the browser is not in its act. bill:77 seats
+             `kidul-browser cued restricted`, and there is NO "seated kidul-browser" line in
+             kushd.log in ANY boot. The browser's own log shows its WebKit renderer at uid
+             990 (`getpwuid_r(): failed due to unknown user id (990)`, HOME unset) — it was
+             forked by the FACE (compositor, conductor 990), which is the documented pitfall:
+             a child forked by the face is the face's uid. So hostile web content runs on the
+             conductor's identity, same uid as the compositor: it can ptrace the face, open
+             /run/user/990/kidulwm-control.sock, and hold the Wayland socket. The restricted
+             class never applied because the act never ran. This is the worst of the three.
+    klink: /etc/kushd/bill.kush (act 77), knetd self-log + the net witness, kushd log
+           ownership (the witness pattern: kushd owns the fd, the act writes through it),
+           kidulwm spawnCommand (face-forked children), the class system + remintTentacles,
+           docs/law/ownership.md (which organ may write what), the CENSUS boot-report script
+           (the detector for all three), kboot's umask, the trust store we just shipped.
+
+    NOT A FIX — write it down so nobody "helps" in the obvious direction:
+      - NEVER chmod /var/log 0777, never add seat uids to a log group, never make the drive's
+        /var/log writable by an act. That converts a log-integrity defect into a log
+        DISCLOSURE defect and calls it solved.
+      - NEVER cure an identity problem by widening a path (the store, the socket, the mode).
+        Fix the uid, then the permission follows.
+      - NEVER let an act open its own log in /var/log. The witness pattern is the law: the
+        supervisor owns the file and passes the fd; the act writes through it. That is also
+        why the audio helpers' "Permission denied" (4 lines this boot) must be fixed by
+        passing them an fd, not by loosening /var/log.
+      - Do not delete knetd.log's WPA lines and call it clean: the same daemon will print
+        them again on the next boot. Fix the writer (a compile-time or /etc-gated debug
+        level), then rotate what is already there.
+
+    THE SWEEP — his checklist while he is in permissions. Each line is a command and the
+    answer that CLOSES it; a "no" is a finding with its own docket, not a note.
+      1. umask audit: /proc/<pid>/status "Umask:" for kboot, kushd, kidulwm, knetd, and one
+         body act. Closes when none is 0000 (expect 0022, better 0077 for daemons). This is
+         the root cause of (2) — find it once instead of per file.
+      2. created-file sweep at runtime: `find / -newer /var/log/kboot.log -type f -perm -o+w`
+         on the drive. Closes at zero. A root daemon creating a world-writable anything
+         (state, socket, claim file, vault temp) is a finding regardless of what it holds.
+      3. socket census, with "who may connect and what they may make it DO":
+         /tmp/kushd.sock (0666 BY LAW — prove no verb WRITES state, only commands),
+         /run/user/990/kidulwm-control.sock (mode? if o+r/w the control plane is open
+         across uids), /run/user/<uid>/pipewire-0, seatd's socket. Closes with a table and
+         a setpriv connect test per socket from a foreign uid.
+      4. mintSession proof: stat /run/user/{990,1001,1002} = 0700 owned by that uid, and a
+         foreign uid gets EACCES (setpriv --reuid=... test -x). Closes when all three hold
+         and there is no 0755 among them.
+      5. the browser at 990 — the threat model in one table: what a browser at 990 can reach
+         that one at 1001 cannot (ptrace of kidulwm, the control socket, the Wayland socket,
+         the audio group, the 0700 homes). Closes when the table is written and the fix is
+         "cue the act; the face never spawns a data tentacle", not "harden the browser".
+      6. log integrity: is there ANY rotation (no) — 1 MB pipewire, 401 KB compositor,
+         append-forever on an image that ships read-mostly. Decide per-boot file vs size cap
+         vs accepted-risk, in writing. A forged line from three boots ago is indistinguishable
+         from truth today; that is the whole point of (2).
+      7. secret sweep of the IMAGE, not just the logs: private keys, tokens, PSK, api keys in
+         /mnt/ksd/etc + /usr/local + /var. Check /etc/kidulwm/media.env for a Jelly token —
+         kplayd logs FULL media URLs at 0644, so one api_key query param is a credential in
+         world-readable text forever. Closes at zero live credentials on the image (ids and
+         public keys are fine; the vault plaintext must never be there).
+      8. setuid/setgid sweep: `find / -perm -4000 -o -perm -2000` → short list, each with a
+         reason. We just shipped p11-kit + trust as 0755 — confirm no setuid crept in and
+         that they work without it (the witness is the proof).
+      9. capability census per seated act: CapPrm/CapEff/CapBnd from /proc/<pid>/status,
+         especially kassistant (ktty) and the browser. CAP_SYS_PTRACE on a tentacle is root.
+         Closes when every act's set matches its class and the DROP is visible in the file.
+     10. drm nodes: renderD 0666 root:render (udev parity, by design) and card0 0660
+         root:video. Prove the compositor opens card0 through the group (not 0666) and that a
+         seat uid CANNOT open card0 — KMS control on a data tentacle is a screen-read attack.
+         Two setpriv tests, opposite answers.
+     11. the kidulkey gate: the cue socket is 0666 by design and a tentacle CAN fire
+         "homes-gate". Prove a forged CLAIM is refused by the gate's crypto and that the
+         relayed verdict cannot be injected by a third party. Closes with a forged-claim test
+         (the gate is the boundary, so this should already pass — prove it, do not assume it).
+     12. the trust store we just touched: /usr/lib/pkcs11 and /usr/share/ca-certificates
+         root:root 755/644, no cert file o+w (a world-writable CA bundle is a root CA for
+         the browser), and P11_KIT_* / SSL_CERT_* env vars cannot be set by a seat uid in a
+         way that changes which module loads. Closes when the module path is pinned and one
+         env-poisoning test shows the browser still trusts exactly the shipped anchors.
+
+    done: (a) no log on the image is o+w, and every file a root daemon creates at boot is
+          0640-or-tighter with the umask printed in kushd.log; (b) the WPA material is gone
+          from the writer AND bounded by rotation, proven by one boot's log after the fix;
+          (c) "seated kidul-browser class=restricted uid=<n>" appears in kushd.log and no
+          browser/renderer process is at 990; (d) the twelve sweep answers are written into
+          CENSUS-NOTES with the command beside each, and every FAILED answer is its own
+          docket — a sweep that ends in prose is not done.
