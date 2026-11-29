@@ -27,6 +27,27 @@
 #       ~1.4 s and is reseated. libinput refuses event6–14 (9 nodes) while Planck + AT keyboard
 #       attach. Helper scripts (mixer, streamwatch, jackhold, audiocensus) still "Permission
 #       denied" on /var/log — only the net daemon got self-logging. kboot.log clean, kmodd 14 ko.
+# DEPLOYED 08:35 AEST (drive rw, hashes verified byte-identical, remounted ro) — Barticus: "yes to a & b"
+#   (a) TRUST WITNESS so the next boot ANSWERS instead of guessing: /usr/local/bin/ksd-trust-witness
+#       (repo docs/ksd-rootfs, f5f5cbdc15d6381d) prints file presence+mode, `p11-kit list-modules`
+#       and the `trust list` ca-anchor count at the browser's own identity (conductor 990); hooked as
+#       a background one-shot in /usr/local/bin/kidulwm-session (7b4aaeb75eaab63b) so its output
+#       lands in the root-owned /var/log/kushd-kidulwm.log through the inherited fd. The helpers that
+#       open /var/log themselves are still "Permission denied" — do not copy that pattern.
+#       A loader view needed shipping first: /usr/bin/p11-kit + /usr/bin/trust copied from the host
+#       (deps libp11-kit/libffi/libtasn1 all present; they need GLIBC_2.38, drive libc is 2.44).
+#   (b) AUDIO BOOT ORDER: /usr/local/bin/ksd-wait-core (repo docs/ksd-rootfs, b861745771e83b46)
+#       waits for /run/user/<uid>/pipewire-0 AND for pw-cli to answer, then execs the client — bill
+#       order was never seating order (the usher seats pipewire/wireplumber/pulse within ~2 ms).
+#       Bill lines 57/58 now route through it; comment block in the bill records why. Tested offline
+#       in all three branches (no socket → 8.3 s fail-open WITH a log line, socket-only, healthy
+#       0.01 s) and `sh -n` clean on the drive copy. Prior bill archived beside itself:
+#       /etc/kushd/bill.kush.prev, sha efd328b367cb9da4 (identical to what ran at the 08:07 boot).
+#   NEXT BOOT PROVES: "[audio-gate] … core answered after Nms" for both clients in kushd.log; no
+#   "can't connect: Host is down" in kushd-pipewire-pulse.log; a sink node in the census; and
+#   "[trust-witness] TRUST: N ca-anchor cert(s)" in kushd-kidulwm.log — N>0 means the loader sees
+#   certs and the defect is in the renderer's GLib/GnuTLS path, N=0 means the closure is still wrong
+#   and `p11-kit list-modules` in the same log says which module failed to load.
 # NOW (SUPERSEDED by the answer above — the 01:47 ask, kept for the record; nothing blocking):
 #   DEPLOYED TO THE DRIVE (remounted back to ro, verified):
 #     knetd d4fc99fd (commit 8f642b3) — the daemon now writes /var/log/knetd.log itself

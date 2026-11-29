@@ -1,0 +1,51 @@
+#!/bin/sh
+# ksd-trust-witness — one shot at the face's launcher; RECORDS the trust surface,
+# decides nothing. It exists because a boot test is expensive and the question
+# "why zero certificates" was answerable only by the thing that failed.
+#
+# WHY (2026-11-30 boot 08:07, read from /mnt/ksd/var/log):
+#   kidul-browser's renderer printed "System trust contains zero trusted
+#   certificates" at 22:08:15Z while the whole p11-kit closure was on the drive
+#   and byte-complete (p11-kit-trust.so 281416 B, p11-kit-trust.module 902 B,
+#   mozilla.trust.p11-kit 1071211 B, ca-certificates.crt 121 certs). The image
+#   carries libp11-kit.so.0 but no p11-kit/trust CLI, so nothing could ask the
+#   loader what it actually sees. This does exactly that, at the identity the
+#   browser runs as (the conductor, uid 990), and writes into the inherited act
+#   log — /var/log/kushd-kidulwm.log — which is root-owned, so a non-root act
+#   must never try to open it itself (that is how the other helpers get
+#   "Permission denied").
+set -u
+PATH=/usr/local/bin:/usr/bin:/bin
+export PATH
+say() { printf '[trust-witness] %s\n' "$*"; }
+
+say "start $(date -u +%Y-%m-%dT%H:%M:%SZ) uid=$(id -u) gid=$(id -g) HOME=${HOME:-<unset>} XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-<unset>}"
+
+for f in /usr/lib/pkcs11/p11-kit-trust.so \
+         /usr/share/p11-kit/modules/p11-kit-trust.module \
+         /usr/share/ca-certificates/trust-source/mozilla.trust.p11-kit \
+         /usr/share/ca-certificates/trust-source \
+         /etc/ssl/certs/ca-certificates.crt; do
+    if [ -e "$f" ]; then
+        say "present $(stat -c '%s %U:%G %a' "$f") $f"
+    else
+        say "MISSING $f"
+    fi
+done
+
+if command -v p11-kit >/dev/null 2>&1; then
+    p11-kit list-modules 2>&1 | sed 's/^/[trust-witness] mod  /'
+else
+    say "no p11-kit CLI on this image — module view unavailable"
+fi
+
+if command -v trust >/dev/null 2>&1; then
+    n_anchor=$(trust list --filter=ca-anchors 2>/dev/null | grep -c 'type=cert' || true)
+    n_all=$(trust list 2>/dev/null | grep -c 'type=cert' || true)
+    say "TRUST: $n_anchor ca-anchor cert(s), $n_all cert(s) total as seen by p11-kit"
+    trust list --filter=ca-anchors 2>&1 | head -6 | sed 's/^/[trust-witness] anchor /'
+else
+    say "no trust CLI on this image — anchor count unavailable"
+fi
+
+say "done"
