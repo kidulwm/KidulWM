@@ -1,0 +1,138 @@
+diff --git a/src/player/Player.zig b/src/player/Player.zig
+index 4d6f3cb..4bec9ac 100644
+--- a/src/player/Player.zig
++++ b/src/player/Player.zig
+@@ -54,11 +54,18 @@ const SinkCaps = @import("SinkCaps.zig"); // EDID → how many channels the sink
+ 
+ // ─────────────────────────────── constants ───────────────────────────────────
+ 
+-// AUDIO_SAMPLE_RATE is NOT a compile-time constant — it is read from the
+-// source stream's codec parameters at open() and stored in aud_sample_rate.
+-// The PulseAudio stream is opened at that rate; PipeWire does no extra
+-// conversion (it already runs at 48000 Hz on the host).  swresample handles
+-// any-format/any-rate/any-channel-count → float32 at the sink's layout.
++// THE RATE IS THE SOURCE'S RATE (law audio-output.md clause 7 — CUT
++// 2026-11-30, Barticus in the room). Present what is actually there and do
++// not mess with it: the PulseAudio stream is opened at the source's own
++// sample rate, swresample is built with out rate == in rate (format and
++// layout only), and the sink runs that clock. A proper source flows through
++// untouched; a "have not" (22.05k, 8k, a phone voice note) is presented
++// honestly at its own rate and never dressed up. If the DAC physically
++// cannot run a rate — hw:0,0 advertises exactly `RATE: [44100 48000]` —
++// the conversion is the SINK's business, never the player's preference.
++// swresample still normalises FORMAT and LAYOUT (any-format/any-channel-count
++// → float32 at the sink's layout): that is exact, not arithmetic on the
++// recording.
+ //
+ // CHANNELS ARE A SINK PROPERTY, NOT A LAW. This used to be a hardcoded 2
+ // ("output always stereo") — right for a Kogan's own speakers, wrong the
+@@ -68,7 +75,7 @@ const SinkCaps = @import("SinkCaps.zig"); // EDID → how many channels the sink
+ // instead of piping six channels into two speakers (which loses the centre
+ // channel — where dialogue lives — and sounds quieter, not fuller).
+ const DEFAULT_AUDIO_CHANNELS: c_int = 2; // fallback when the sink says nothing
+-const OUTPUT_SAMPLE_RATE: c_int = 48000; // PipeWire graph rate — swr resamples TO this (zero-hop)
++const FALLBACK_SAMPLE_RATE: c_int = 48000; // only when the decoder reports no rate (0) — never a preference
+ /// Where the image's CA bundle lives when it has one (ksd-rootfs ships it at
+ /// this path; ffmpeg/gnutls is told explicitly because KSD has no p11-kit
+ /// trust module and no udev-era /etc/ssl discovery). Missing file = https TV
+@@ -284,7 +291,7 @@ pub const Player = struct {
+     sws_dst_h: c_int = 0,
+     swr_ctx:  ?*av.SwrContext        = null,   // libswresample: any-fmt/rate/ch → float32 @ aud_channels/48k
+     downmix_headroom: f32            = 1.0,    // ×0.707 when folding >2ch into <=2 (sum-can-clip guard)
+-    aud_sample_rate: c_int            = 44100,  // output stream rate — set to OUTPUT_SAMPLE_RATE (48000) at open()
++    aud_sample_rate: c_int            = 44100,  // the SOURCE's rate, read at open() — never a fixed target
+     /// Output channel count — decided per open() from the sink's EDID, not
+     /// assumed. Defaults to the old law (stereo) so a probe failure is inert.
+     aud_channels: c_int               = DEFAULT_AUDIO_CHANNELS,
+@@ -722,7 +729,11 @@ pub const Player = struct {
+         // never PipeWire's SRC. LAW 7 honest format AND honest rate.
+         if (self.aud_codec_ctx != null) {
+             const acc = self.aud_codec_ctx.?;
+-            self.aud_sample_rate = OUTPUT_SAMPLE_RATE;
++            // the source's clock, not a target we picked
++            self.aud_sample_rate = if (acc.*.sample_rate > 0)
++                acc.*.sample_rate
++            else
++                FALLBACK_SAMPLE_RATE;
+ 
+             // ── sink channel policy (SinkCaps) ─────────────────────────
+             // Ask the sink what it decodes instead of assuming. 2 = TV
+@@ -760,11 +771,13 @@ pub const Player = struct {
+                 }
+             }
+             self.aud_channels = out_ch;
+-            std.debug.print("[player] audio out {d}ch (sink {d}ch via {s}, source {d}ch)\n", .{ out_ch, caps.channels, @tagName(caps.source), src_ch });
++            std.debug.print("[player] audio out {d}ch (sink {d}ch via {s}, source {d}ch) @{d}Hz\n", .{ out_ch, caps.channels, @tagName(caps.source), src_ch, self.aud_sample_rate });
+ 
+             // ── swresample context ─────────────────────────────────────
+             // Input:  whatever the codec produces (format, ch_layout, rate)
+-            // Output: AV_SAMPLE_FMT_FLT at the sink's layout, 48000
++            // Output: AV_SAMPLE_FMT_FLT at the sink's layout, AT THE SOURCE'S
++            //         RATE — equal in/out rate means swr never converts the
++            //         clock, only the sample format and the channel layout.
+             var swr: ?*av.SwrContext = null;
+             const out_layout = outLayoutFor(out_ch);
+             const in_layout = acc.*.ch_layout;
+@@ -772,23 +785,20 @@ pub const Player = struct {
+                 &swr,
+                 &out_layout,
+                 av.AV_SAMPLE_FMT_FLT,
+-                OUTPUT_SAMPLE_RATE,
++                self.aud_sample_rate,
+                 &in_layout,
+                 acc.*.sample_fmt,
+                 acc.*.sample_rate,
+                 0, null,
+             ) >= 0;
+             if (swr_ok) {
+-                const soxr_rc = av.av_opt_set(swr, "resampler", "soxr", 0); // mpv parity: highest-quality resampler
++                const soxr_rc = av.av_opt_set(swr, "resampler", "soxr", 0);
+                 if (soxr_rc < 0) std.debug.print("[player] soxr unavailable (rc={d}), default resampler\n", .{soxr_rc});
+-                // soxr precision: default is 28 (HQ).  mpv runs 33 (VHQ).
+-                // 44.1→48 upsampling at 28 aliases on bright material
+-                // (cymbals, sibilance) — the music-only crackle.  Movies are
+-                // 48k native (zero-hop) and never hit this, which is why they
+-                // were always crisp.  Force VHQ so the resample is transparent.
++                // Equal rates: swr has no clock to convert, so these options
++                // are inert here (kept so that if a sink ever MUST convert,
++                // it gets the transparent one). A conversion belongs at the
++                // sink, not in this file.
+                 _ = av.av_opt_set_double(swr, "precision", 33.0, 0);
+-                // 48/44.1 is an IRRATIONAL ratio — Chebyshev passband +
+-                // higher-precision ratio approximation is exactly for this.
+                 _ = av.av_opt_set_int(swr, "cheby", 1, 0);
+                 swr_ok = av.swr_init(swr) >= 0;
+             }
+@@ -2650,7 +2660,10 @@ pub const Player = struct {
+                 } else if (self.aud_codec_ctx != null) {
+                     // Reinit swresample for the reconnected stream.
+                     const acc = self.aud_codec_ctx.?;
+-                    self.aud_sample_rate = OUTPUT_SAMPLE_RATE;
++                    self.aud_sample_rate = if (acc.*.sample_rate > 0)
++                        acc.*.sample_rate
++                    else
++                        FALLBACK_SAMPLE_RATE;
+                     var swr: ?*av.SwrContext = null;
+                     const out_layout = outLayoutFor(self.aud_channels);
+                     const in_layout = acc.*.ch_layout;
+@@ -2658,17 +2671,16 @@ pub const Player = struct {
+                         &swr,
+                         &out_layout,
+                         av.AV_SAMPLE_FMT_FLT,
+-                        OUTPUT_SAMPLE_RATE,
++                        self.aud_sample_rate,
+                         &in_layout,
+                         acc.*.sample_fmt,
+                         acc.*.sample_rate,
+                         0, null,
+                     ) >= 0;
+                     if (swr_ok) {
+-                        const soxr_rc = av.av_opt_set(swr, "resampler", "soxr", 0); // mpv parity: highest-quality resampler
++                        const soxr_rc = av.av_opt_set(swr, "resampler", "soxr", 0);
+                         if (soxr_rc < 0) std.debug.print("[player] soxr unavailable (rc={d}), default resampler\n", .{soxr_rc});
+-                        // soxr VHQ (see open() site) — transparent 44.1→48
+-                        // resample; movies (48k native) are zero-hop.
++                        // equal rates (see open()): no clock conversion here
+                         _ = av.av_opt_set_double(swr, "precision", 33.0, 0);
+                         _ = av.av_opt_set_int(swr, "cheby", 1, 0);
+                         swr_ok = av.swr_init(swr) >= 0;

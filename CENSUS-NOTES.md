@@ -1,7 +1,64 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# NOW: 2026-11-30 15:40 AEST · bobdotrix · THE JACK CLAMP WAS OURS — RELEASED (one boot to prove).
+# NOW: 2026-11-30 16:05 AEST · bobdotrix · THE MUSIC FAULT WAS AN UNRECORDED PLAYER BINARY — FOUND, REVERTED, ONE BOOT TO PROVE.
+#   Barticus: "movies sound great >>> but the sound by itself is horrible >>>> & it only happened after the
+#   'work on the jack' >>>> it really doesnt make sense UNLESS you changed something & didnt record it".
+#   He was right, and it is answerable from git + the drive, not from memory.
+#   THE UNRECORDED CHANGE:
+#     * kmedia has ZERO commits on 2026-11-30. HEAD 3161a19 (2026-11-27 21:18). Working tree DIRTY:
+#       M src/player/Player.zig, 36 insertions / 24 deletions.
+#     * The drive's /usr/local/bin/kplayd was REBUILT from that dirty tree and SWAPPED IN at 14:38 today
+#       (4,460,672 B, sha eb5c2f56…), two minutes before the sink's pinned rate was deleted at 14:40. The
+#       swap's own backup names it: /var/archive/usr-local-bin-20261130/kplayd.pre-sourcerate (mtime
+#       2026-11-27 15:49, 4,460,320 B, sha f4c91840…) = the blueprint player, still on the drive.
+#     * No commit, no census line, no docket. The 14:06 census states "kplayd audio math UNCHANGED since
+#       2026-10-03" — TRUE at 14:06, FALSE 32 minutes later, and nobody re-read it. A deploy is not a run,
+#       and a dirty tree is never "unchanged".
+#     * PROVEN LIVE in the player's own print: kushd-kplayd.log carries 14 lines of the old form
+#       "audio out 2ch (source 2ch)" then 5 of "audio out 2ch (source 2ch) @44100Hz". The @Hz field exists
+#       ONLY in the uncommitted diff. First @44100Hz = the 14:47 boot = the first boot after the swap.
+#   WHAT IT DOES, AND WHY IT IS MUSIC-ONLY (the whole answer):
+#     blueprint  the player opens EVERY stream at 48000 (OUTPUT_SAMPLE_RATE) and swresample converts with
+#                soxr VHQ (precision 33 + cheby 1, because 48/44.1 is irrational); the sink drop-in pins
+#                audio.rate 48000. Music (44.1) and films (48) both land on a 48000 DAC.
+#     the 14:38  the player opens at the SOURCE rate, swr out_rate == in_rate, sink unpinned. A film (48k)
+#     binary     is a NO-OP — 48 in, 48 out, exactly as before. Music (44.1) now asks the ALC295 for a
+#                44100 clock: a path the perfect era NEVER ran.
+#     => the only stream class the change can touch is the one class that got worse. Films great, music
+#        horrible is the fingerprint, not a coincidence.
+#     The blueprint's own comment — the lines the dirty diff DELETES — already stated the diagnosed fault:
+#       "44.1→48 upsampling at 28 aliases on bright material (cymbals, sibilance) — the music-only crackle.
+#        Movies are 48k native (zero-hop) and never hit this, which is why they were always crisp. Force
+#        VHQ so the resample is transparent."
+#     The resample was never the fault; the resampler was CHEAP, and the blueprint had already fixed it.
+#     Clause 7 ("the rate is the source's rate") was drafted on the opposite conclusion and deleted the fix.
+#   MEASURED, so nobody re-theorises: pacing is rate-derived (tlength = rate×ch×4/10, the stream is opened
+#     at aud_sample_rate), and the 44100 graph measured clean (delay 3128..3826 frames = 64..80 ms, in=1,
+#     zero xrun, resample in:44100 out:44100 = unity). Nothing digital is mis-paced. The variable is the
+#     DAC clock we asked for, and only music ever asked.
+#   DEPLOYED 16:01 AEST (drive rw LABEL=KSD-root, back to ro; repo == drive by sha256):
+#     /usr/local/bin/kplayd  <- archive kplayd.pre-sourcerate (the 11-27 15:49 build)
+#                               sha f4c918409f6dceea6310798e4037cdc0876cd437fe56c20f5381d96c20a5f3f2, 4,460,320 B
+#     /etc/pipewire/pipewire.conf.d/10-ksd-alsa.conf  <- archive 10-ksd-alsa.conf.pinned-48000 (11-27 10:49;
+#                               audio.rate = 48000 on hw:0,0 AND hw:0,3)
+#                               sha 1949f2f0d9ef0e3436e81542af1b476d8a55d6dd8681105ea79176f67609cc5e, 3,431 B
+#     05-ksd-clock.conf       PARKED (the allowed-rates list) — no clock override on the box any more.
+#     HELD, do NOT revert: the 15:40 jack release — unity + Auto-Mute Enabled (clause 8). That is the
+#       cb58b54 good-era pin state and it is what turned the FILMS good on the 15:43 boot.
+#   rollback of the rollback: /var/archive/ksd-audio-20261130-1530/{kplayd.pre-revert-*,
+#     10-ksd-alsa.conf.purepipe-*,05-ksd-clock.conf.parked-*,player-source-rate.diff}
+#   THE NEXT BOOT PROVES TWO THINGS:
+#     1. kushd-kplayd.log "audio out 2ch ... @48000Hz" for a FLAC AND for a film — the blueprint's own print.
+#     2. /proc/asound/card0/pcm0p/sub0/hw_params reads rate: 48000 for BOTH.
+#     Music right -> case closed. Music STILL wrong -> the pure-pipe cut is exonerated and the sink-monitor
+#     sample capture (the only domain never measured on KSD) is the next instrument.
+#   PROCESS FAILURE, recorded so it does not repeat: a source-rate player was built, deployed over a working
+#     binary and named in the archiver, while the CARD still read "kplayd audio math UNCHANGED". Before any
+#     boot judged on sound, run `git -C ~/dev/kmedia status --short` and compare the drive binary's
+#     mtime/sha against it. A clean-sounding claim about a DIRTY tree is how a perfect box gets worse.
+#
+# 2026-11-30 15:40 AEST · bobdotrix · THE JACK CLAMP WAS OURS — RELEASED (one boot to prove).
 #   Barticus: music still BAD; he played ~20 s, pulled the jack, and NOTHING came out of the
 #   laptop speakers. His call: the jack/laptop separation we built is the fault. He is right
 #   that it is OURS and wrong about the layer — read below, it is a pin clamp, not a sink split.

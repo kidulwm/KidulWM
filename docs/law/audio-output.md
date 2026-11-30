@@ -81,6 +81,23 @@ Related: `host-parity.md` (mechanism delta), `../ksd-rootfs/README.md` (the drop
      now carries it too: `[player] audio out 2ch (sink 2ch via edid, source 2ch) @44100Hz`.
    - Do NOT "fix" a later glitch by putting a rate back in the player or the drop-in. If
      something needs a different clock, the source already knows it.
+   - **ANSWERED AND STRUCK — 2026-11-30 16:05 AEST (one boot after the cut, reverted the same hour).**
+     Clause 7 was drafted from the wrong half of a true observation. Films clean + music awful was
+     real, but the differing variable was never "arithmetic we added ourselves" — it was the
+     RESAMPLER'S PRECISION. The blueprint player had already fixed it (`soxr`, `precision 33`,
+     `cheby 1` for the irrational 48/44.1 ratio, with the reason written in the code: 44.1→48 at the
+     default 28 aliases on bright material). Clause 7 deleted that fix and moved music onto a
+     44100 DAC clock — a path the box NEVER ran in the era Barticus remembers as perfect. Result,
+     measured on the 15:43 boot: films great (48k in, 48k out — clause 7 is a no-op for them),
+     music still horrible (44.1k, now natively). The cut was also DEPLOYED AS AN UNCOMMITTED PLAYER
+     BINARY (kmedia dirty tree, 14:38, backup `kplayd.pre-sourcerate`) while the ledger claimed the
+     player was unchanged. **A cut that requires a binary the repo does not contain is not a cut.**
+     Reverted: blueprint `kplayd` (sha f4c91840…) + `audio.rate = 48000` pinned back in
+     `10-ksd-alsa.conf` (sha 1949f2f0…), `05-ksd-clock.conf` parked.
+     What SURVIVES from this clause, and is now the rule: **the DAC's clock is the SINK's decision,
+     and a box is only proven at the clock it was proven at.** Do not send a stream class down a
+     rate path the reference never ran on the strength of a theory about honesty. Witness stays the
+     same (`hw_params`): the next boot must read `rate: 48000` for BOTH a FLAC and a film.
 
 8. **THE CODEC SWITCHES, OURS DOES NOT (2026-11-30 15:40 AEST, at the bench).** The private
    line is the ALC295's own Auto-Mute, `Enabled`, with the speaker held at unity — never a pin

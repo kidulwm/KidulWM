@@ -28,6 +28,27 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW (both cut tonight, both cheap): KDEV D VERSIONED, then RETIRED-WORDS PURGE. 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
+THE MUSIC PATH — BACK ON THE BLUEPRINT (the unrecorded 14:38 player)   [OPEN — deployed 16:01, one boot]
+  cue:   kmedia
+  why:   Barticus: "movies sound great >>> but the sound by itself is horrible ... ONLY happened after
+         the work on the jack ... UNLESS you changed something & didnt record it". He was right. A
+         source-rate kplayd was built from a DIRTY kmedia tree and swapped onto the drive at 14:38
+         (backup names it: kplayd.pre-sourcerate, mtime 11-27 15:49) with no commit and no census line,
+         two minutes before the sink's rate pin was deleted at 14:40. Films are 48k: the change is a
+         no-op for them, which is why they came good with the 15:40 jack release and music did not.
+         Music (44.1k) was moved onto a 44100 DAC clock the perfect era never ran, and the blueprint's
+         own soxr VHQ fix (precision 33 + cheby for the irrational 48/44.1 ratio) was deleted with it.
+         Clause 7 struck: the fault was the resampler's PRECISION, never the resample itself.
+  land:  boot, play a FLAC then a film.
+         1. kushd-kplayd.log "audio out 2ch ... @48000Hz" for BOTH (the blueprint's own print).
+         2. hw_params rate: 48000 for BOTH — no 44100 anywhere on the box.
+         3. the ear on music. Right = closed. Still awful = pure-pipe exonerated, and the sink-monitor
+            sample capture becomes the next instrument (KSD has still never captured one sample).
+  done:  one boot with music and film both at 48000 and Barticus rules on the record.
+  klink: audio-output.md clause 7 (struck) + clause 8 (held) · kplayd sha f4c91840… ·
+         10-ksd-alsa.conf sha 1949f2f0… · kmedia Player.zig == HEAD 3161a19 · PARKED
+         player-source-rate.diff · linux-audio-management (precision-vs-roundtrip lesson)
+
 THE JACK LINE — CODEC AUTOMUTE, AND THE SAMPLES IF MUSIC IS STILL AWFUL    [OPEN — deployed 15:40]
   cue:   kmedia
   why:   Barticus pulled the jack mid-play and nothing came out of the laptop speakers, and he
