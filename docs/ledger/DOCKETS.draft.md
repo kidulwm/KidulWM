@@ -30,7 +30,7 @@ Cue words (the aliases — Layer 1, kept small):
 
 WIDGETS — THE TOPLAYER, THE PEEKS AND THE GHOST (opened 2026-12-01 00:08)
 
-80  WIDGETS — BIRTH THE TOPLAYER, RETIRE THE PEEKS AND THE GHOST  [OPEN — the sequencing IS the docket]
+80  WIDGETS — BIRTH THE TOPLAYER, RETIRE THE PEEKS AND THE GHOST  [OPEN — 0 of 3: ghost landed + deployed 08:05, proof owed on the next boot; topLayer and the peek retirement remain]
   cue:   ksd
   why:   Barticus 2026-12-01: "there is no media widget any more ... it shouldnt exist" — and the code
          agrees with him against the logs. src/server.zig:3169-3170 already calls src/ui/media.zig plus

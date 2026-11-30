@@ -1,7 +1,7 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# NOW: 2026-11-30 23:30 AEST · bobdotrix · DOCKET 75 CLOSED ON BOOT 22 — DETECT +53 ms (WAS +1620), BOUND 13.76 s (WAS 15.30) · WIDGETS LANE OPEN (docket 80: topLayer, peeks, the media ghost)
+# NOW: 2026-12-01 08:25 AEST · bobdotrix · GHOST CUT LANDED + DRIVE RE-SEATED ON RELEASESAFE (the drive had been carrying a 38.7 MB DEBUG build) · PROOF OWED ON THE NEXT BOOT: no rc=-112 in kushd-kidulwm.log · WIDGETS LANE OPEN (docket 80: step 0 done, topLayer + peek retirement remain)
 #   BOOT 22 RECEIPT (2026-11-30 23:51:30, the boot after the 23:49:46 deploy): REQUEST 5467 -> close
 #   13520 = DETECT 8053 ms against an armed deadline of 13467 (+53 ms; boot 21 was +1620) · fresh
 #   DISCOVER 13525 (+5 ms) · ACK 13760 (+102 ms) · bound 13764 = 13.764 s boot-relative (boot 21:
