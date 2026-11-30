@@ -1,6 +1,35 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# 2026-11-30 12:06 AEST · bobdotrix · BOOT 12:00:58 — IT IS THE CODEC DRIVER, NOT THE LEVEL.
+#   Barticus's verdict on the −7.50 dB headroom probe: "sound is still horrible". The probe DID
+#   run — mixer log "post-start mixer 4.42s": Master `77 [89%] [-7.50dB] [on]` — so the
+#   level/clipping theory is FALSIFIED. Keep the −7.50 dB setting (it is host parity and it is
+#   not the fault); do NOT spend another boot on gain.
+#   PROVEN THIS BOOT, kernel.log: `snd_hda_codec_generic hdaudioC0D0: autoconfig for Generic:
+#   line_outs=1 (0x14/…) type:speaker … hp_outs=1 (0x21/…)`. KSD drives the ALC295 with the
+#   GENERIC parser. The HOST, same laptop, same codec: `Codec: Realtek ALC295`, vendor
+#   0x10ec0295, subsystem 0x10251534. The machine-specific driver is ON the drive (14 .ko total,
+#   incl. the alc269 + realtek-lib pair) and NOTHING loads it — no udev, no modprobe, and the
+#   initialiser names no module. Logged consequences: no jack-detection control ("Wrong control
+#   identifier: Headphone Jack"), Auto-Mute unreadable, pins/amps left at generic's guess.
+#   NEXT SINGLE VARIABLE: the codec driver (build the realtek/alc269 pair =y so it registers
+#   before the generic fallback binds, or a pre-bind load order), NOT the sink, NOT the gain.
+#   The hand-declared adapter stays innocent until the codec is right.
+#   TRACKPAD: kernel seats ELAN0521 Touchpad (i2c-hid, ~1.35 s) and libinput ADMITS it as
+#   event16 — then 74.8 s: "kernel bug: Touch jump detected and discarded". So docket 64's
+#   criterion "seats as a pointer" is TRUE; useful motion is NOT. Next: a named-pointer witness
+#   (the face logs "pointer device discovered" five times with no names) and a jump count per
+#   touch before touching quirks. Nine evdev nodes refused every boot (event6-14) is noise.
+#   NET: dhcp bound 14.36 s from t0 (power-on ≈ 15.7 s). The one-answerer fix IS deployed
+#   (sha 37a51511… == repo 11e16f3) and the first cycle STILL went un-ACKed: 4 REQUESTs over
+#   3.75 s, then 4.1 s of dead air, fresh DISCOVER → ACK in 100 ms. Two docket items: witness
+#   every ARP frame seen in the REQUEST window, and explain that 4.1 s.
+#   SECURITY: the net daemon's log is 0666 and carries 4 lines of 4-way material
+#   (snonce/anonce/GTK/KEK). Any uid on the box can read a session's keys.
+#   REPORT VERDICTS FALSE THIS BOOT: "audio daemon 7 connect failures" (those 7 are lines 2-14 =
+#   early boots; this boot connected first time), "TRUST 0 certs" (the dropped-uid instrument),
+#   "STANDBY assertion failed" (another boot's short log block). Re-derive, never relay.
 # 2026-11-30 11:45 AEST · bobdotrix · "DID THE GAIN GO UP SINCE DOUBLE-PLAY?" — NO. PROBE DEPLOYED.
 #   Barticus's question, answered from the record: the gain was unity in the double-play era and
 #   it is unity now, so nothing was turned up. Proof, four ways: ksd-mixer-init at ccf7a12
