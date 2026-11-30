@@ -3921,3 +3921,34 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
     done:  one boot of live TV where kplayd's log shows ONE segment fetch per segment window (5x fewer
            bytes fetched, same picture), the timing witness shows no STARVE/DROP storm, and Barticus
            says the picture is clean — with the host comparison no longer needed to prove it.
+
+83  LIVE TV — THE FLAT QUIT (shipped) AND THE PRESS-TO-FIRST-FRAME CLOCK  [OPEN — fix on the drive,
+                                                                         proof owed on one boot;
+                                                                         the clock is unmeasured]
+  cue:   kmedia (and ksd for the law)
+  why:   Barticus 2026-12-01: "when i turned off the TV the sound kept playing" — then, on the why:
+         "we thought pause was the right word is all, BUT it is actually quit & restart on return if
+         moved through the deck", because "'cant pause live' wasn't thought about", and holding a live
+         rail would mean RECORDING it — "not really the ksd way of not wasting unnecessary resources".
+         Root cause (named, not guessed): fullscreen.md §3 and playback.md §1 both already said a live
+         retire DROPS the stream; the code parked it instead. videoPark() sent the `pause` verb, where
+         the space key is dead for live by design (Player.zig handleKey: "live: space is dead"), and
+         kplayd_main replied `ok` anyway — so the compositor disabled the kplay surface, the picture
+         went, and the channel kept decoding and playing audio to a black screen. The daemon's own
+         comment covered it: "if the daemon cannot pause, parking would be a lie — quit instead".
+  fix:   LANDED + DEPLOYED 2026-12-01 09:45. kplayd: `pause`/`resume` on a live rail logs "no pause
+         on a live rail — dropping it", sets done (poll loop routes through closePlayer → "event done"
+         → every owner tears down) and replies `err no_pause_live`; sha ddbf219f, 4,463,152 B,
+         ReleaseSafe (matched the drive artifact — the 4,460,320 B had the same mode, diff = the
+         patch). KidulWM: `video_is_live` set by kplayOpenLive, cleared by kplayOpen/videoTeardown, and
+         videoPark returns through videoTeardown for a live rail — covers the HOST open path; commit
+         ac15659, sha c384b4d4, 8,572,288 B. Both sha-verified on the drive, drive back ro.
+         Law sharpened the same day: fullscreen.md §3 "LIVE HAS NO MEMORY" + new §10 "FAST START IS
+         THE EXPERIENCE".
+  klink: kmedia (kplayd_main pause/resume, Player.zig live key grammar), KidulWM (videoPark,
+         videoTeardown, video_is_live, fullscreen.md §3/§10), CENSUS boot-23 card, docket 82 (the same
+         live lane, next rung), skill video-playback-architecture
+  done:  one boot of live TV where leaving the picture kills the sound in the same instant — kidulwm
+         log "fullscreen exit — live rail DROPS", kplayd log "pause/resume refused … dropping it" then
+         "close: reason=isDone" with no segment fetches after it — AND the press-to-first-frame number
+         for a live open and a re-tune is recorded (KMEDIA_TIMING=1) so §10 has a baseline to defend.

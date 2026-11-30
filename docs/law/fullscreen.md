@@ -34,6 +34,14 @@ home; fullscreen is a transient mode the card enters and leaves.
    records it), the fullscreen surface tears down, sound pauses. One click
    on the card resumes fullscreen from the saved position. Live TV retire
    drops the stream; resume re-tunes (there is no "pause" on a live rail).
+   LIVE HAS NO MEMORY (sharpened 2026-12-01, Barticus): "it is actually
+   quit & restart on return if moved through the deck" — because "can't
+   pause live" was never thought through, and the only way to hold a live
+   rail where you left it is to RECORD it, which is "not really the ksd way
+   of not wasting unnecessary resources". So a live rail: exit = a FLAT
+   QUIT (nothing parked, nothing buffered, no ring, no resume, no watch-state
+   position to restore) and return = a fresh tune from the live edge. A live
+   rail is never paused, never parked, never resumed.
 
 4. THE CARD IS THE HOME. The media card is a normal slide (media-is-a-slide
    stands, for the card). It shows title + position + play/pause. The card
@@ -81,6 +89,18 @@ home; fullscreen is a transient mode the card enters and leaves.
    everywhere else (INPUT LAW), so the override never collides with
    navigation/apply. The physical media key (XF86AudioPlay/Pause) is unchanged
    and remains blind-safe (toggles while the screen stays off).
+
+10. FAST START IS THE EXPERIENCE (LOCKED 2026-12-01, Barticus). "the faster
+   we can have them 'start playing' the better the experience for the user
+   — that goes for the initial opening too". Time from the press to the
+   first moving frame is a first-class law, not a nicety: the initial open
+   of a file, the initial tune of a live channel, the re-tune after a deck
+   move and the resume from a card all clock from the press. Nothing in the
+   exit/park grammar may add a round-trip to that path — which is the second
+   reason a live exit is a QUIT (cheap, one verb) and not a
+   record-and-restore (expensive, and a resource the house does not spend).
+   Witness already exists: kplayd's Timing.zig (KMEDIA_TIMING=1 — PRES, READ,
+   STARVE, HB). The number itself is docket 83.
 
 ## What gets deleted
 

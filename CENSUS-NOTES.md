@@ -7044,6 +7044,51 @@ THE INSTRUMENT THE STUTTER NEEDS ALREADY EXISTS AND WAS NEVER SWITCHED ON
   (scope.md L3, and the gate is right to be blunt). Needs Barticus's own shell, one command.
   Rollback costs nothing: rebuild e0067f5 and the old binary comes back bit-identical.
 
+THE TV EXIT — A LIVE RAIL WAS BEING PARKED, AND THE SOUND KEPT PLAYING
+  Barticus, boot 23, 2026-12-01: "when i turned off the TV 'the sound kept playing'". His read was
+  that the two quit settings had been swapped at some stage — TV behaving like background music,
+  music dying when you leave its page. He was right that something was crossed, but the crossing was
+  deeper: the TV was getting the FILM treatment.
+  Both laws already said the right thing. playback.md §1: "closing the slide while a VIDEO (movie,
+  episode, or live TV) plays IS a quit. The sound dies with the picture." fullscreen.md §3: "Live TV
+  retire drops the stream; resume re-tunes (there is no 'pause' on a live rail)." The code did
+  neither. videoPark() (server.zig) sent the `pause` verb to kplayd; the space key is dead for live
+  by design (Player.zig handleKey: "live: space is dead"), so the player did nothing — and
+  kplayd_main replied ok regardless, because the verb's reply was unconditional. The compositor then
+  believed it had parked: it disabled the kplay surface (picture gone) and left the rail decoding and
+  writing PCM to the DAC (sound still there). The park fn's own comment is the epitaph:
+  "If the daemon cannot pause, parking would be a lie — quit instead." The daemon lied, and the reply
+  is fire-and-forget by I5, so nothing ever caught it.
+  Boot 23's shape confirms it: RETIRE (the park attempt) — QUIT — "torn down", three lines for what
+  should have been one gesture: he tried to leave, the picture obeyed and the sound did not, so he
+  pressed again and got the real quit. kplayd died once that boot, at the close, from the STANDBY
+  assertion — the daemon's own honesty about leaking a renderD fd.
+  FIX (landed + on the drive 09:45, sha ddbf219f / 4,463,152 B kplayd, c384b4d4 / 8,572,288 B kidulwm,
+  both verified on the drive, drive back ro): for a live rail the daemon now logs "no pause on a live
+  rail — dropping it", sets done (so the poll loop routes through closePlayer → "event done" → every
+  owner tears down) AND replies `err no_pause_live`; the compositor carries video_is_live so its own
+  park path returns through videoTeardown. Refusal for the caller that branches, drop for the one that
+  cannot — a missed reply can no longer resurrect the fault. Docket 83.
+  LAW SHARPENED the same conversation, in his words: live exit is a FLAT QUIT and return is a fresh
+  tune, "quit & restart on return if moved through the deck", because holding a live rail where you
+  left it means RECORDING it — "not really the ksd way of not wasting unnecessary resources". New
+  fullscreen.md §10 makes the other half a law too: "the faster we can have them 'start playing' the
+  better the experience for the user — that goes for the initial opening too". Press-to-first-frame is
+  now a clause, not a hint, and it is unmeasured (docket 83).
+
+THE WORLD'S TV IS A FRAIL STACK — FIELD NOTE, SAME MORNING
+  Barticus, from experience that morning, on Spotify in a TCL television: "SO janky ... the world
+  needs ksd TV's ASAP ... that right there is the 'frail stack underneath fighting the app' — they
+  seem like TCL & Spotify are fighting for the spyability of the TV". Keep this: it is the product
+  thesis stated by a user rather than by us. Their stack is three vendors negotiating over the same
+  surface (panel firmware, app runtime, telemetry) and the app loses. Ours is one owner end to end —
+  compositor, player daemon and app all ours, no telemetry to fight, no middleman to negotiate with.
+  "KSD flies & does what they cant." That is the TV pitch, and it came from a bad morning with
+  somebody else's television.
+
 STATE OF THE TREE
-  KidulWM main ahead 1 (fc89e56 streamwatch MEM). kushd on branch test/timing-window (dc2c8a37
-  built, not installed). Drive /mnt/ksd mounted ro again. Nothing else touched.
+  KidulWM main ahead 4 (fc89e56 streamwatch MEM, ac15659 live-rail park fix, plus two ledger commits).
+  kmedia working tree carries the kplayd live-refusal patch — DELIBERATELY UNCOMMITTED (Barticus:
+  "keep it as is until we have a working player"); the Drive binary is ddbf219f, built ReleaseSafe
+  from that tree. kushd on branch test/timing-window (dc2c8a37 built, not installed). Drive /mnt/ksd
+  mounted ro again. Nothing else touched.
