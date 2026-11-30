@@ -6737,3 +6737,48 @@ RT LAW — KSD has been running pipewire with NO realtime priority (2026-11-30 2
     then play anything: the at-rest crackle should be gone on KSD.
   If it does not take, the next lever is RLIMIT_RTPRIO set by the root spawner before
   it drops uid, or the launcher run under prlimit — but the caps path should suffice.
+
+## 2026-11-30 21:40 -- KSD FOUND ITS SOUND (the realtime fix took; the player is LOCKED)
+
+Barticus, in the room, out of the first boots carrying the fix: the player sounds
+99% perfect. One crackle heard on a volume change, nothing else. Verdict: THIS IS
+THE PLAYER WE WANT. Do not mess with it.
+
+PROOF — the acceptance test above, run against the last two boots
+    boot 10:42:18  mod.rt acquire_rt_sched() acquired realtime priority 88
+    boot 11:28:38  mod.rt set_nice()         main thread nice level set to -11
+                   mod.rt acquire_rt_sched() acquired realtime priority 88
+    "Clamp rtprio"                  0 in both boots (last: 09:31:06, before the fix)
+    "Realtime scheduling disabled"  0 in both boots (last: 09:31:06)
+    xrun / underrun                 0 in both boots
+    setcap on the drive right now:  cap_ipc_lock,cap_sys_nice=ep on /usr/bin/pipewire
+                                    and on /usr/bin/wireplumber
+    the launcher carries the rlimit raise and execs the daemon
+  Four clamped boots (06:50, 07:10, 08:40, 09:31 UTC), then two realtime boots
+  (10:42, 11:28). The data loop has priority. This is no longer a theory.
+
+THE LEDGER'S OWN TEST STRING WAS WRONG
+  The proof line above says grep 'gained realtime priority'; the deployed launcher's
+  comment says the same. The daemon actually logs 'acquired realtime priority 88'.
+  Run the documented grep and you get 0 hits and a false FAIL on a working fix.
+  'acquired realtime priority' is the string to grep. The comment inside the
+  deployed launcher is left AS IS on purpose: editing it means a redeploy, and the
+  standing instruction is do not touch the player. Correct that comment the next
+  time the script is opened for a real reason, not now.
+
+WHY THE FIRST REPORT SAID "NOTHING TO SEE"
+  ksd-audio-tap reads the sink MONITOR = the graph output BEFORE the ALSA ring. It
+  cannot see a late DAC wakeup, by construction. Last capture: 6.1 s, s32le stereo
+  at 48k, L -26.3 / R -27.6 dBFS, peaks 0.16 / 0.15, a single 21 ms zero-run at the
+  head, and spectrally one steady ~261 Hz tone. Clean samples, dirty sound — exactly
+  as this ledger already recorded. A monitor tap is not evidence for this class of
+  fault; /proc/asound delay/status and the DAC's own timing are.
+  (And read the file as s32le. As float32 it yields 3.4e38 peaks and a false "the
+  samples carry the fault".)
+
+LOCKED
+  The player as it stands is the one we want. No further audio work without
+  Barticus in the room. The residual 1% is one crackle on a volume change = the
+  per-press DAC amp walk (soft-mixer / stream-volume parity), already recorded in
+  the gain-stage block. Known cost of the level stage, not a regression of this fix.
+  Do not go hunting it without a fresh verdict.
