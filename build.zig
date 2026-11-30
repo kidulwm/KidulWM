@@ -256,6 +256,16 @@ pub fn build(b: *std.Build) void {
     dm_mod.linkSystemLibrary("seat", .{});
     dm_mod.addImport("dm", dm_c_mod);
 
+    // THE MARK IS EMBEDDED, NOT READ (2026-12-01). The login screen used to
+    // load its logo from "/home/dad/dev/KidulWM/rkt-dashboard/assets/bobHat.png",
+    // a dev-tree path whose directory no longer exists — so every draw fell
+    // through to the gold-hexagon fallback and nothing said so. An anonymous
+    // import lets @embedFile reach art OUTSIDE this module's package root
+    // (src/dm), so the canonical file stays in src/ui/assets/bob.
+    dm_mod.addAnonymousImport("emblem_mask.png", .{
+        .root_source_file = b.path("src/ui/assets/bob/emblem_mask.png"),
+    });
+
     const dm_exe = b.addExecutable(.{ .name = "kiduldm", .root_module = dm_mod });
     b.installArtifact(dm_exe);
 
@@ -325,6 +335,25 @@ pub fn build(b: *std.Build) void {
     peek_test_run.step.dependOn(b.getInstallStep());
     const peek_test_step = b.step("peek-test", "Render the centred peek cell + glide strip to /tmp");
     peek_test_step.dependOn(&peek_test_run.step);
+
+    // Mark test — proves the EMBEDDED login mark decodes and paints, with no
+    // GPU, no seat and no compositor. A missing/unreadable mark fails here
+    // instead of at a login screen behind a silent hexagon fallback.
+    const mark_test_mod = b.createModule(.{
+        .root_source_file = b.path("src/dm/test_mark.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    });
+    mark_test_mod.addImport("dm", dm_c_mod);
+    mark_test_mod.linkSystemLibrary("cairo", .{});
+    mark_test_mod.addAnonymousImport("emblem_mask.png", .{
+        .root_source_file = b.path("src/ui/assets/bob/emblem_mask.png"),
+    });
+    const mark_test_exe = b.addExecutable(.{ .name = "mark-test", .root_module = mark_test_mod });
+    const mark_test_run = b.addRunArtifact(mark_test_exe);
+    const mark_test_step = b.step("mark-test", "Decode + paint the embedded house mark (no GPU)");
+    mark_test_step.dependOn(&mark_test_run.step);
 
     b.installFile("config/keybinds.conf", "share/kidulwm/keybinds.conf");
 

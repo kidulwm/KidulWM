@@ -10,6 +10,13 @@
 #   ALSO CLOSED this pass: KDEV D (ea11f85, verified). ALSO CORRECTED: the report's "media widget"
 #   line is a GHOST — the card has been the kmedia CLIENT since C2/R2 and src/server.zig:3169 calls the
 #   in-process widget "wired but unreachable"; only main.zig:52-54 still starts its capture thread.
+#   ALSO LANDED 01:20 (house law 0, second half): the RETIRED-WORDS PURGE. The login mark is now
+#   COMPILED IN (build.zig anon import + @embedFile + memfd decode once; `zig build mark-test` ->
+#   "decodes 1254x1254 ... PASS") and the dead rkt-dashboard path is gone; vocabulary marked RETIRED
+#   in place (README, notifications.zig, system-watcher.py, chamfer.frag.glsl — the last is loaded by
+#   nothing). kiduldm is NOT installed on the drive, so nothing was deployed and no boot is owed.
+#   NEW docket 81: /usr/share/kidulwm does not exist on the drive, yet build.zig installs
+#   share/kidulwm/keybinds.conf and theme.zig searches it — /etc/kidulwm exists and is empty too.
 #   Boot read back: 2026-11-30 23:17:41 (kernel t0; rtc_cmos "setting system clock to 2026-11-30T13:17:42 UTC"
 #   at +863 ms; kboot anchor 23:17:43; last KSD write 23:18:33, so the whole session was ~52 s). Barticus's own
 #   read: "up in ~8 s, webpage in 12-15 s" — both numbers are explained below. Drive binary sha 9462985a… == tree

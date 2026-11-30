@@ -4,6 +4,11 @@
 Polls the same state files used by rkt-dashboard and forwards interesting
 security and USB events into KidulWM as notifications.
 
+RETIRED 2026-12-01 — do not re-enable, do not port. The tree it mirrors
+(rkt-dashboard) is gone and its state directory (~/.local/share/rkt-dashboard)
+no longer exists, so every path below is a dead read. Kept archived per
+docs/law/retired.md.
+
 State files read:
     ~/.local/share/rkt-dashboard/security/security-state.json
     ~/.local/share/rkt-dashboard/usb-pending.jsonl

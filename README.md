@@ -7,7 +7,12 @@ KidulWM takes the layout *ergonomics* of [Niri](https://github.com/YaLTeR/niri) 
 ## Implementation
 
 - **Compositor core:** [Zig](https://ziglang.org/) on [wlroots](https://gitlab.freedesktop.org/wlroots/wlroots) 0.20.
-- **Dashboard reference:** `rkt-dashboard/` contains a local Rust/GTK4 prototype used purely for visual reference; it is not part of the shipped KidulWM system.
+- **RETIRED (2026-12-01):** `rkt-dashboard/` — the Rust/GTK4 prototype that fed the old dashboard
+  look — is GONE from the tree and has been for months. It was visual reference only and never
+  shipped; see `docs/law/retired.md`. The last live tie was the login mark's PNG path *inside* it
+  (`assets/bobHat.png`), which meant the display manager silently drew its hexagon fallback on every
+  machine; that mark is now compiled in (`src/dm/render.zig`, `@embedFile`, proven by
+  `zig build mark-test`). Kept here as history, not as a reference to copy from.
 
 ## Goals
 

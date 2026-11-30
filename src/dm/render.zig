@@ -4,6 +4,49 @@ const c = @import("dm").c;
 const Style = @import("style.zig").Style;
 const Color = Style.Color;
 
+/// THE MARK, COMPILED IN (2026-12-01). It used to be read at runtime from
+/// "/home/dad/dev/KidulWM/rkt-dashboard/assets/bobHat.png" — a dev-tree path
+/// whose directory no longer existed, so every draw fell through to the gold
+/// hexagon and nobody wrote that down. A constant mark needs no path, no
+/// owner, no mode and no deploy entry: the binary every user runs carries it.
+/// To change the mark: change this one file and rebuild. Deliberate.
+const mark_png = @embedFile("emblem_mask.png");
+
+/// Decode once, keep it for the process lifetime. LOW-POWER LAW (Barticus
+/// 2026-09-15): the mark is a static image — no polling, no timers, no
+/// re-decode per frame. The memfd dance is the house's proven pattern
+/// (src/ui/peek.zig ensureLogoSurface): cairo's PNG loader wants a path,
+/// so the embedded bytes are exposed through /proc/self/fd.
+var mark_surface: ?*c.cairo_surface_t = null;
+var mark_attempted: bool = false;
+
+pub fn markSurface() ?*c.cairo_surface_t {
+    if (mark_surface) |s| return s;
+    if (mark_attempted) return null;
+    mark_attempted = true;
+
+    const fd = std.posix.memfd_create("kidulwm_mark", 0) catch return null;
+    defer _ = std.c.close(fd);
+    _ = std.c.ftruncate(fd, @intCast(mark_png.len));
+    const mem = std.c.mmap(null, mark_png.len, std.os.linux.PROT{ .READ = true, .WRITE = true }, .{ .TYPE = .SHARED }, fd, 0);
+    const MAP_FAILED: *anyopaque = @ptrFromInt(std.math.maxInt(usize));
+    if (mem == MAP_FAILED) return null;
+    defer _ = std.c.munmap(@alignCast(mem), mark_png.len);
+    const mem_slice = @as([*]u8, @ptrCast(mem))[0..mark_png.len];
+    @memcpy(mem_slice, mark_png);
+
+    var path_buf: [64]u8 = undefined;
+    const path = std.fmt.bufPrintSentinel(&path_buf, "/proc/self/fd/{d}", .{fd}, 0) catch return null;
+    const surf = c.cairo_image_surface_create_from_png(path.ptr);
+    if (surf == null) return null;
+    if (c.cairo_surface_status(surf) != c.CAIRO_STATUS_SUCCESS) {
+        c.cairo_surface_destroy(surf);
+        return null;
+    }
+    mark_surface = surf;
+    return surf;
+}
+
 fn setSource(cr: *c.cairo_t, color: Color, alpha_mult: f64) void {
     const c4 = color.toF64();
     c.cairo_set_source_rgba(cr, c4[0], c4[1], c4[2], c4[3] * alpha_mult);
@@ -72,11 +115,10 @@ fn drawCornerHighlights(cr: *c.cairo_t, x: f64, y: f64, w: f64, h: f64, d: f64, 
 }
 
 fn drawLogo(cr: *c.cairo_t, style: Style, cw: i32, ch: i32, alpha: f64, size: f64, y_offset: f64) void {
-    const logo_path = "/home/dad/dev/KidulWM/rkt-dashboard/assets/bobHat.png";
-    const surface = c.cairo_image_surface_create_from_png(logo_path.ptr);
-    defer c.cairo_surface_destroy(surface);
-
-    if (c.cairo_surface_status(surface) != c.CAIRO_STATUS_SUCCESS) {
+    // The mark is compiled in and decoded once; there is no path to miss.
+    // The fallback survives only for a decode the local cairo rejects.
+    const maybe_surface = markSurface();
+    if (maybe_surface == null) {
         // Fallback: draw a small gold hexagon
         const cx = @as(f64, @floatFromInt(cw)) / 2.0;
         const cy = @as(f64, @floatFromInt(ch)) / 2.0 + y_offset;
@@ -92,6 +134,7 @@ fn drawLogo(cr: *c.cairo_t, style: Style, cw: i32, ch: i32, alpha: f64, size: f6
         c.cairo_stroke(cr);
         return;
     }
+    const surface = maybe_surface.?;
 
     const img_w: f64 = @floatFromInt(c.cairo_image_surface_get_width(surface));
     const img_h: f64 = @floatFromInt(c.cairo_image_surface_get_height(surface));

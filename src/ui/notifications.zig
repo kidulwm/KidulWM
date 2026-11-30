@@ -34,7 +34,8 @@ pub const Priority = enum {
 
     pub fn labelColor(self: Priority) [4]f64 {
         return switch (self) {
-            // Warning orange borrowed from rkt-dashboard's urgency dial.
+            // Warning orange — RETIRED ORIGIN (2026-12-01): borrowed from rkt-dashboard's urgency
+            // dial. That tree is gone; the value below is ours now and is not a pointer to anything.
             // Soft enough to sit in the cinematic black-gold palette, urgent enough to act.
             .critical => .{ 0.847, 0.451, 0.180, 0.85 },
             // Gold/tan for everything else.

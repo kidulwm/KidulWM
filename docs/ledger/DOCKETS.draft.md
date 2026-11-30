@@ -26,7 +26,7 @@ Cue words (the aliases — Layer 1, kept small):
   gr       GREAT RESET — read order: SYSTEM.md -> KSD-INDEX -> CENSUS-NOTES
   ksd      KidulWM / compositor / system dockets
   kmedia   kmedia / kplayd dockets
-  next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW: KDEV D VERSIONED — DONE 2026-11-28 (ea11f85, signed B&B, pushed, clean; verified 2026-12-01); then RETIRED-WORDS PURGE — OPEN, and its done: line was unsatisfiable (parkToggle matches `rkt`); see its VERIFY block for the two cuts it now owes. 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
+  next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW: KDEV D VERSIONED — DONE 2026-11-28 (ea11f85, signed B&B, pushed, clean; verified 2026-12-01); then RETIRED-WORDS PURGE — DONE 2026-12-01 (mark compiled in, `zig build mark-test` PASS, vocabulary marked RETIRED, dead path gone). 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
 WIDGETS — THE TOPLAYER, THE PEEKS AND THE GHOST (opened 2026-12-01 00:08)
 
@@ -55,6 +55,27 @@ WIDGETS — THE TOPLAYER, THE PEEKS AND THE GHOST (opened 2026-12-01 00:08)
   state: 0. the ghost one-liner (AWAITING HIS WORD: ride the owed boot, or land with the swap)
          1. topLayer born
          2. same-day peeks + old Time seat out, Time column seated (spec: the draft doc)
+
+81  THE SHARE DIR NOBODY SHIPS — /usr/share/kidulwm DOES NOT EXIST ON THE DRIVE  [OPEN — deploy-only, cheap]
+  cue:   ksd
+  why:   Two system paths are written in code and have never been installed. build.zig:339 installs
+         config/keybinds.conf to share/kidulwm/keybinds.conf on every build; src/core/theme.zig:191-193
+         searches ~/.config/kidulwm/theme.toml -> /etc/kidulwm/theme.toml -> /usr/share/kidulwm/theme.toml.
+         On the drive (checked 2026-12-01): /mnt/ksd/usr/share/kidulwm DOES NOT EXIST, /mnt/ksd/etc/kidulwm
+         EXISTS BUT IS EMPTY, and there is no theme.toml anywhere in the tree. So all three candidates miss
+         and the compositor runs on compiled defaults; keybinds.conf has never been installed at all.
+         Same class as the dead rkt-dashboard path: a path in code with nothing at the end of it, and
+         silence when it misses.
+  law:   Barticus 2026-12-01, the permission pattern for data every user needs: dir 0755 root:root ·
+         files 0644 root:root = owner rw, everyone else ro. NOT 0444 (root could not update without a
+         chmod) and NOT 0666 (the six world-writable logs in /var/log are the cautionary tale). The ro
+         mount is the second lock. Ownership is applied IN THE DEPLOY, not by a hand chmod, or the next
+         cp lands it 0664 dad:dad and the law rots.
+  klink: build.zig:339 · src/core/theme.zig:180-195 · the LABEL-mount deploy ritual · the keybinds loader.
+  done:  after a deploy, /usr/share/kidulwm exists 0755 root:root carrying keybinds.conf 0644 root:root,
+         and a boot LOGS which theme path it loaded (or "compiled defaults") instead of defaulting in
+         silence — or the two dead candidates are deleted and the law says defaults are the design.
+  state: nothing to build; needs a deploy window + one log line.
 
 NET — THE FIRST-CONNECTION LANE (opened 2026-11-30 23:30 by the boot-21 read)
   Priority: BELOW the boot-test lane named in the `next` ORDER line; fires on cue `ksd` (net lane).
@@ -685,7 +706,7 @@ KDEV D — DONE 2026-11-28, verified 2026-12-01 (ea11f85, signed B&B, pushed cod
   done:  git -C /home/dad/dev/kdevd log -1 --format='%h %G? %an' shows a good B&B signature; git status -sb clean.
   klink:  licensing.md · scope.md · kdevd.md
 
-RETIRED-WORDS PURGE — rkt-dashboard out of KSD (LAW 2026-11-28, docs/law/retired.md)
+RETIRED-WORDS PURGE — rkt-dashboard out of KSD (LAW 2026-11-28, docs/law/retired.md)  [DONE 2026-12-01 — mark compiled in, dead path gone, vocabulary marked]
   cue:   ksd
   why:   Barticus 2026-11-28: "zero to be built on it ever ... nowhere near the KSD code ... or even still in
          our vocabulary". Census: 20 files, incl. LIVE SOURCE — README.md, src/server.zig,
@@ -708,6 +729,27 @@ RETIRED-WORDS PURGE — rkt-dashboard out of KSD (LAW 2026-11-28, docs/law/retir
          Remaining real hits: README.md:10 (prototype reference), src/ui/notifications.zig:37 (comment,
          "borrowed from rkt-dashboard's urgency dial") — both marked RETIRED in place, per the law.
   klink:  retired.md · notifications.md · device-proof.md
+  RESULT 2026-12-01 01:20 — CUT, and the live tie was the only live one:
+    · src/dm/render.zig:75 read "/home/dad/dev/KidulWM/rkt-dashboard/assets/bobHat.png" — a tree that
+      does not exist — so drawLogo fell through to its gold-hexagon fallback on every frame, silently.
+      Now the mark is COMPILED IN: build.zig adds an anonymous import of src/ui/assets/bob/emblem_mask.png,
+      render.zig @embedFiles it, markSurface() decodes once through a memfd (the peek.zig pattern) and
+      keeps the surface for the process lifetime (LOW-POWER LAW). No path, no owner, no mode, no deploy
+      entry — the binary every user runs carries the mark. Fallback kept for a decode the local cairo
+      rejects, which is now the only way to reach it.
+    · PROOF with no GPU and no boot: `zig build mark-test` -> "mark decodes: 1254x1254 px / PASS: the mark
+      is embedded, decodable and paintable". New build step + src/dm/test_mark.zig, so a wrong or
+      unreadable mark fails a build step instead of a login screen.
+    · `zig build -Doptimize=ReleaseSafe` green (kiduldm 4,861,440 B).
+    · vocabulary marked RETIRED in place, per the law, nothing deleted: README.md:10 · src/ui/notifications.zig:37
+      (the warning orange is ours now) · scripts/system-watcher.py (polls a state dir that no longer
+      exists, so every path in it is a dead read) · src/render/chamfer.frag.glsl (LOADED BY NOTHING — no
+      embed, no shader path, no linker reference; the live chamfer is cairo, src/render/chrome.zig).
+    · done: line corrected: the two `parkToggleFocused` hits are innocent (pa-rkT-oggle) and were never
+      purgeable; the criterion is the WORD, not the letter run.
+  FOUND WHILE CUTTING — becomes docket 81: kiduldm IS NOT INSTALLED ON THE DRIVE (no
+  /mnt/ksd/usr/local/bin/kiduldm, nothing on the drive mentions it). The DM mark is a dev-tree surface
+  today; the KSD face is kidulwm. So nothing was deployed for this cut and NO boot is owed for it.
 
 FLASH DOCTRINE — DONE 2026-11-28, awaiting first use (docs/law/agent-team.md + skill:flash-workflow)
   cue:   gr

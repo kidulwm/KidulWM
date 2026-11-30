@@ -21,6 +21,11 @@ const vec4 ROYAL_BLUE = vec4(0.102, 0.169, 0.235, 1.0); // #1a2b3c
 const vec4 ROYAL_PURPLE = vec4(0.635, 0.349, 1.0, 1.0);  // #a259ff
 const vec4 TURQUOISE = vec4(0.0, 1.0, 0.784, 1.0);       // #00ffc8
 
+// RETIRED 2026-12-01 — this file is loaded by NOTHING: no @embedFile, no shader
+// path, no linker reference anywhere in the tree. The live chamfer is drawn with
+// cairo (src/render/chrome.zig). Kept archived per docs/law/retired.md; do not
+// port it, do not revive it as "the gradient rule".
+//
 // RKT gradient rule: mostly royal blue, 1/4 purple top-left, 1/8 turquoise bottom-right.
 vec4 rkt_gradient(vec2 uv) {
     float tl = (1.0 - uv.x) * uv.y * 0.25;
