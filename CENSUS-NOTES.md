@@ -1,6 +1,27 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# 2026-11-30 12:50 AEST · bobdotrix · LAW CUT: the moon is the calendar (release-cadence.md, kernel-track.md)
+#   Barticus, present, in his words: releases no longer chase anybody. ONE cycle per lunation —
+#   the new moon ships and the full moon audits what shipped. Every cycle ends in a published
+#   verdict: RELEASE (say what she would notice) or "YOUR GOOD" (nothing worth her time) — a
+#   quiet month is a RESULT and must be advertised, and silence is neither verdict. No weekly
+#   churn, no Patch Tuesday; the security exception is the only route out of cadence (an
+#   exploitable CVE in code WE ship -> 72h to a verified image, told the same day, ONE named
+#   path; a dead kernel series also counts as security). The duty that keeps the cadence honest
+#   is being AHEAD: read the stable queue/stable-rc, fold fixes into the frozen candidate the
+#   day they land upstream, so most advisories are answered "already shipped last moon".
+#   The host stays CachyOS — his ruling, no hurry — and mainline is a SCOUT (debug VM or a
+#   separate disk), never the host and never a release. law/kernel-track.md also lands the
+#   hard stop: we are on 7.2.14 and 7.2.15 is flagged EOL, so the series bump is mandatory
+#   work, not polish. Docket 73 queues it as its own one-variable boot AFTER the codec boot.
+#   CALENDAR (docs/ledger/RELEASE-CALENDAR.md) — computed Meeus ch.49 (A1..A14 terms), TT->UT,
+#   house time UTC+10, cross-checked to the minute against timeanddate/Sydney on six cycles and
+#   against the 17 Feb annular + 13 Aug total eclipses (both new moons). Cycle 1 = 09 Dec 2026
+#   10:51. 2027 carries THIRTEEN cycles; September 2027 has two new moons (1 Sep, 30 Sep) — two
+#   cycles in one month, the calendar being honest, not a defect. Recompute yearly, never copy.
+#   Cycle 1's verdict line is already open in the calendar ledger: codec fix + series bump,
+#   awaiting this boot.
 # 2026-11-30 12:36 AEST · bobdotrix · DEPLOYED: THE CODEC DRIVER IS IN THE KERNEL. BOOT TO TEST.
 #   THE FAULT, proved from bind.c and the modalias: sound/hda/common/bind.c:234 asks
 #   request_module(modalias) when no codec driver is bound. request_module execs

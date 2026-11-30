@@ -3478,7 +3478,7 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
           module list appears in the same block; the browser boot test then reads renderer trust
           from the kidul-browser log with no witness ambiguity.
 
-70. [IN TEST — one boot decides] THE ALC295 WAS RUNNING THE GENERIC PARSER, NOT THE REALTEK PATCH
+70. [IN TEST — DEPLOYED 2026-11-30 12:29, one boot decides] THE ALC295 WAS RUNNING THE GENERIC PARSER, NOT THE REALTEK PATCH
     cue: ksd
     why: the kernel has CONFIG_SND_HDA_CODEC_ALC269=m and the module was built, but the image
          shipped no sound/hda modules at all, so the HDA core's request_module for the codec
@@ -3532,3 +3532,21 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
     klink: tools/ksd-boot-report.py
     done: a boot with the gate working reports OK for both gated acts, and a boot with a stale
           bill reports FAIL for exactly the act that bypassed it.
+
+73. [OPEN — fires after the codec boot, one variable] THE KERNEL SERIES IS DEAD: 7.2.15 IS EOL
+    cue: ksd
+    why: releases.json 2026-11-30: stable 7.3.6 (23 Nov); 7.2.15 (1 Nov) is flagged EOL. We build
+         7.2.14 — one point release short of a dead branch's end, four weeks with no fixes
+         coming. law/kernel-track.md rule 2 makes a live series non-negotiable; rule 3 makes the
+         bump its own boot. 7.4 is at rc5 (29 Nov), so if final lands before we cut, go 7.4.x
+         directly and skip 7.3 — decide by reading releases.json at the moment of the bump.
+    fix: fetch the live series, copy the .config (9,725 lines, zero carried patches — the whole
+         delta), olddefconfig, build, deploy bzImage to the ESP with the old one kept as
+         .bak-preseries, rename the modules directory, regenerate modules.*, and re-verify the
+         input stack by hand: elan_i2c + hid-multitouch + i2c-hid(-acpi) + intel-lpss(+pci) +
+         pinctrl-tigerlake + synaptics_i2c (the 11 shipped .ko — everything else is built in).
+    klink: ksd-kernel tree, KSD-ESP vmlinuz-ksd, /usr/lib/modules/<rel>, the touchpad path, every
+           boot verdict downstream, law/kernel-track.md, ledger/RELEASE-CALENDAR.md cycle 1
+    done: one boot on the new series, verdict GOOD, touchpad and wifi and sound and GPU all
+          equal-or-better than 7.2.14, rollback image on the ESP, and the modules directory
+          carries the new release with a regenerated database.

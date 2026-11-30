@@ -57,6 +57,8 @@ lives, its LAYER says WHEN it loads.
     godcodemode.md                        law     LOCKED — slide protocol + kslate + scanout-by-default (folded render-path.md)
     screens.md                            law     Boss/slaves/pack + screen geometry
     daily-driver.md                       law     GRUB + sddm kept; niri = escape hatch
+    kernel-track.md                       law     CUT 2026-11-30 (Barticus) — releases ride the newest STABLE series; mainline is a SCOUT (VM or a separate disk, never the host, never the daily); a dead series is a hard stop (7.2.15 is EOL, so the bump is mandatory); our whole delta is .config — a carried patch needs a ledger entry or the next bump becomes a week; a series bump is its own one-variable boot. Host stays CachyOS by ruling.
+    release-cadence.md                    law     CUT 2026-11-30 (Barticus) — ONE cycle per lunation: the new moon ships, the full moon audits what shipped. Every cycle ends in a published verdict: RELEASE (what she'd notice) or "YOUR GOOD" (nothing worth her time) — silence is neither. No unscheduled releases except the security exception (exploitable CVE in code we ship -> 72h, one named path, told the same day; dead series counts). Stay ahead by reading the stable queue, not the headlines. Calendar: ledger/RELEASE-CALENDAR.md.
     kplay.md                              law     kplayd = the player; clock is Player.zig
     licensing.md                          law     license posture (with licensing-todo.md)
     documentation.md                      law     THE note-taking law (roles + lifecycle) — this index's parent
