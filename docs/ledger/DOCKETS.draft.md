@@ -750,6 +750,16 @@ RETIRED-WORDS PURGE — rkt-dashboard out of KSD (LAW 2026-11-28, docs/law/retir
   FOUND WHILE CUTTING — becomes docket 81: kiduldm IS NOT INSTALLED ON THE DRIVE (no
   /mnt/ksd/usr/local/bin/kiduldm, nothing on the drive mentions it). The DM mark is a dev-tree surface
   today; the KSD face is kidulwm. So nothing was deployed for this cut and NO boot is owed for it.
+  ANSWERED (Barticus 2026-12-01, "less is best"): WE DO NOT NEED A DM, and never ran one. Evidence from
+  the drive, not from intent: bill.kush:54 runs the face as an always-on BODY act
+  (`kidulwm body conductor /usr/local/bin/kidulwm-session`), that script is `exec /usr/local/bin/kidulwm`
+  and nothing else, kboot has ZERO references to kiduldm, and the bill carries no greeter act at all —
+  sign-in is kushd's SEAT minting as public then flipping (bill.kush §68 comment), a state change inside
+  the running face, not a process in front of it. One fewer process, one fewer login path. kiduldm stays
+  dev-tree-only BY DESIGN (it is where the mark was proven, not where it ships). If the mark should ever
+  be VISIBLE on KSD it belongs on the lock surface inside kidulwm (ext-session-lock is already scanned in
+  build.zig) — and note the retiring peek carries the same class of embedded art (ksd_logo_mask.png,
+  src/ui/peek.zig:840), so that art moves with docket 80, not with a DM.
 
 FLASH DOCTRINE — DONE 2026-11-28, awaiting first use (docs/law/agent-team.md + skill:flash-workflow)
   cue:   gr
