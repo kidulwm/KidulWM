@@ -52,7 +52,11 @@ WIDGETS — THE TOPLAYER, THE PEEKS AND THE GHOST (opened 2026-12-01 00:08)
   done:  one boot whose compositor block carries NO "stream connect failed" line, and on which the peeks
          are absent while face · time (net tray above, clock/beacon, calendar below) · weather render on
          the new top layer — birth + both removals landing in one commit family.
-  state: 0. the ghost one-liner (AWAITING HIS WORD: ride the owed boot, or land with the swap)
+  state: 0. the ghost one-liner — LANDED 2026-12-01 (2dd3a4b, signed B&B, pushed). src/main.zig no
+            longer calls kmedia.start() and no longer imports the module; the comment there carries the
+            whole case. Module + widget stay for phase 3. PROOF OWED ON THE NEXT BOOT: `rc=-112` must be
+            GONE from /mnt/ksd/var/log/kushd-kidulwm.log (it was in 26 of 26 blocks). NOT YET DEPLOYED —
+            the drive still carries the pre-cut binary; awaiting Barticus's deploy cue.
          1. topLayer born
          2. same-day peeks + old Time seat out, Time column seated (spec: the draft doc)
 

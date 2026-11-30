@@ -17,6 +17,14 @@
 #   nothing). kiduldm is NOT installed on the drive, so nothing was deployed and no boot is owed.
 #   NEW docket 81: /usr/share/kidulwm does not exist on the drive, yet build.zig installs
 #   share/kidulwm/keybinds.conf and theme.zig searches it — /etc/kidulwm exists and is empty too.
+#   07:45 — GHOST CUT LANDED (2dd3a4b): main.zig no longer starts the in-process kmedia capture and no
+#   longer imports the module, so kmedia.zig is now fully unreferenced — the string "rc=-112" appears
+#   0 times in the built binary and kidulwm dropped 38,916,109 -> 32,696,810 B. NOT DEPLOYED: the drive
+#   still carries the pre-cut binary. Proof owed on a boot whose kushd-kidulwm.log has no rc=-112 line.
+#   07:45 — PROFILE FINDING, no ruling yet: the drive's kidulwm is a DEBUG build (38,711,669 B, carries
+#   .debug_info; a default `zig build` of this tree is the same family at 38.9 MB pre-cut, while
+#   -Doptimize=ReleaseSafe is 8,569,424 B). So the daily face runs unoptimised. Ask: ship Debug on
+#   purpose, or seat ReleaseSafe — the trade is speed vs panics-on-UB + readable backtraces.
 #   Boot read back: 2026-11-30 23:17:41 (kernel t0; rtc_cmos "setting system clock to 2026-11-30T13:17:42 UTC"
 #   at +863 ms; kboot anchor 23:17:43; last KSD write 23:18:33, so the whole session was ~52 s). Barticus's own
 #   read: "up in ~8 s, webpage in 12-15 s" — both numbers are explained below. Drive binary sha 9462985a… == tree
