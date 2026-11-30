@@ -89,3 +89,37 @@ trust. Do not add a polling mixer daemon for it: a killed speaker pin is a pin, 
 `--- after: Headphone Jack (detection)` in `/var/log/kushd-mixer.log`; the day it prints a
 real control instead of that error, a codec driver has landed and clauses 3 and 5 get
 re-read together.
+
+## Acceptance — the ear is the instrument
+
+A clean log is not a pass. It proves the path; it says nothing about the sound. On
+2026-11-30 a boot read healthy by every measurement we own — S32_LE at 48 kHz, pcm
+`RUNNING`, delay 3.1-4.1 ms, 46,458 frames/s on a 48 k clock, no xrun — and Barticus
+called it awful, and was right. Measurement cannot fail a claim it was never given the
+resolution to see, so the graph dump is evidence about plumbing, never a verdict.
+
+The acceptance test is his ear, and the reference is the thing that clarity bought back:
+
+  **the pig skin of the drums, scraped by the drum sticks.**
+
+That scrape is broadband and transient — its texture lives in the top octaves, roughly
+4-16 kHz — and it is the first thing any arithmetic in the chain eats. Resampling, a lossy
+source, a 2 ch fold of 6 ch, a lowpass, a low-bitrate encode, a quiet software volume in
+the wrong bit depth, or one link converting float to integer badly will all take it before
+they take anything you can name. If the scrape is missing, something downstream is doing
+arithmetic it should not. If it is there, the chain is clean end to end and no dump needs
+consulting.
+
+Corollary, and it cuts both ways: once an ear has been calibrated by real clarity, every
+degradation is magnified. A listener who can now hear the scrape will hear every loss. That
+is not a complaint to be managed — it is the finest instrument on the bench, and on
+2026-11-30 it was the only one that caught a boot our logs called healthy.
+
+## Granny mode (pending — the polish that retires clause 5)
+
+The box should choose the output nobody has to choose: HDMI if a TV is on it, the jack if
+something is plugged in, the internal speakers otherwise. That is what "just work for
+Granny" means for audio, and it is the only thing that supersedes clause 5 properly — it
+needs jack detection, which needs the codec driver built in (see the audio docket). Until
+then clause 5 holds the speakers down and the user plugs into the jack. No menu, no
+settings, no "select output device": a box that asks is a box that has already failed.
