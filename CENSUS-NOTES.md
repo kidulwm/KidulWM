@@ -13,7 +13,8 @@
 #     had pointed media_card_toggle at that client; music and the library died here with no player code
 #     changed. The host's MediaWidget player never broke — it was just no longer reachable.
 #   THE BUILD — branch hostflow, based on bc0339f (what the host runs today), so the FLOW is untouched:
-#     artifact  /home/dad/dev/KidulWM-hostflow/zig-out/kidulwm-hostflow-38f811e
+#     artifact  /home/dad/dev/stage/kidulwm-hostflow-38f811e  (staged OUTSIDE the build tree: stale
+#               background builds ran `rm -rf zig-out` and would eat a copy that lived there)
 #     8,601,920 B · sha256 79f7a2cd… · stamp kidulwm=38f811e (TRUE stamp: cold build, no frozen options)
 #     1 media_card_toggle — BOTH entry points (IPC verb + the Mod4+m keybind in input/keyboard.zig) now
 #       call mediaSlideFocusOrSpawn = the compositor MediaWidget; the client stays wired for KSD.
@@ -32,7 +33,7 @@
 #     skeleton, BackendCreateFailed) — runtime proof is Barticus's relog, not an agent test.
 #   DEPLOY IS HIS HANDS (scope.md — an agent installs nothing on the host):
 #     sudo install -m755 /usr/local/bin/kidulwm /usr/local/bin/kidulwm.bak-pre-hostflow-20261130
-#     sudo install -m755 /home/dad/dev/KidulWM-hostflow/zig-out/kidulwm-hostflow-38f811e /usr/local/bin/kidulwm
+#     sudo install -m755 /home/dad/dev/stage/kidulwm-hostflow-38f811e /usr/local/bin/kidulwm
 #     then relog. Rollback = install the .bak back. After relog: the session log should say
 #     "kidulwm=38f811e" — if it says bc0339f the old binary ran and nothing was tested.
 #   STILL OPEN, do not lose these:
