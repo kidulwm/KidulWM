@@ -29,12 +29,37 @@ Related: `host-parity.md` (mechanism delta), `../ksd-rootfs/README.md` (the drop
    nuisance. This clause is **SUPERSEDED, not amended**, on the day the TV's HDMI audio
    is live; it never becomes the permanent design.
 
+6. **INTERIM PROBE — GAIN PARITY (boot-scoped, 2026-11-30 11:43 AEST).** The analog path
+   runs at **Master 77 = −7.50 dB** instead of unity until the next boot answers one
+   question. Barticus asked the right thing: *did the gain get increased after the
+   double-play era that sounded good?* **No — it is unity there and unity here.** Git says
+   it plainly: `ksd-mixer-init` at ccf7a12 (2026-11-27) set Master/Speaker/Headphone/PCM
+   `100% unmute`; the 12 s jack hold at cb58b54 re-asserted the same four at 100% every
+   second and wrote down why ("Hardware stays pinned at unity on purpose: ksound is the
+   only loudness governor"); the image's own full-chain proof recorded `wpctl status` →
+   analog sink `[vol: 1.00]`; and every audiocensus on the drive reads Master
+   `87 [100%] [0.00dB] [on]`. What was never true on KSD is **headroom**: the host
+   reference (2026-11-30, `pactl list sinks`) sits at 75% / −7.47 dB, so KSD plays 7.5 dB
+   hotter than the box it is compared to, with nothing anywhere to attenuate it — the very
+   complaint clause 5 was written around.
+   **The probe holds that 7.5 dB back at the codec** (Headphone stays at unity, so clause
+   5's mechanism is untouched and the jack is still the only live pin).
+   **What it decides:** level-dependent grit — clipping of the transients — disappears at
+   −7.5 dB. Contact noise in the jack, a mis-tuned ALSA adapter and a pacer fault do not
+   depend on level and survive the probe unchanged. Acceptance is the ear and the drum-skin
+   scrape, as below.
+   **Rollback:** `amixer -c0 sset Master 100% unmute` in `ksd-mixer-init`, and this clause
+   is struck. One boot answers it; do not let it become the permanent design.
+
 ## The mechanism (as built, 2026-11-30 — CORRECTED the same day)
 
 `ksd-mixer-init` runs before pipewire, prints the mixer first (that print is the
-evidence), then: Master 100% unmute, Headphone 100% unmute, **Speaker 0% mute**
-(clause 5), and `Auto-Mute Mode` = Disabled last so nothing can hand the speakers back
-mid-session.
+evidence), then: **Master at the interim PROBE level (clause 6: 77 = −7.50 dB; it was
+unity before 2026-11-30 11:43)**, Headphone 100% unmute, **Speaker 0% mute** (clause 5),
+and `Auto-Mute Mode` = Disabled last so nothing can hand the speakers back mid-session.
+The codec's own scale is 0–87 in exact 0.75 dB steps (87 = 0.00 dB, 0 = −65.25 dB), so 77
+is −7.50 dB — the probe value is arithmetic, not a guess, and the boot's own `--- after:`
+print carries it.
 
 **CORRECTION (2026-11-30 10:04 boot, read off the drive).** This section previously said
 the codec's own `Auto-Mute` was the switch and called it "the one piece of audio policy

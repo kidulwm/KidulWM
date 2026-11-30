@@ -28,6 +28,28 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW (both cut tonight, both cheap): KDEV D VERSIONED, then RETIRED-WORDS PURGE. 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
+THE CRACKLE — GAIN PARITY PROBE (one boot, one variable)   [OPEN — deployed 11:43, awaiting the ear]
+  cue:   kmedia
+  why:   the lane has chased this since 2026-11-27, and the 10:04 + 10:55 boots proved the graph
+         CLEAN (pcm RUNNING, 3241–3962 frames = 67.5–82.5 ms of DAC occupancy, no xrun) while the
+         ear said awful. The record kills gain as a REGRESSION (unity at ccf7a12, unity now) but
+         it also shows KSD has never had the host's 7.5 dB of headroom (host sink 75% / −7.47 dB).
+         Everything else has been falsified or measured away: binary drift (no-op for 2ch), swr
+         sizing (identical in both builds), resampler overshoot (none on our files), the pacer
+         (healthy — the old "3.9 ms delay" was a frames/µs units error), RT (host has none either).
+  land:  boot. Read kushd-mixer.log `--- after: Master` → must be `77 [88%] [-7.50dB] [on]`
+         (87 = the probe never ran; say so, do not interpret it). Then one music track, and the
+         acceptance test from audio-output.md: the pig skin of the drums, scraped by the sticks.
+  done:   the mixer line reads 77 AND Barticus rules on the scrape. Scrape BACK = it was level:
+         strike law clause 6, put real headroom in the path (host parity as the default).
+         Scrape STILL GONE = not level: next single variable is the SINK — on 2026-11-28 it lost
+         its udev/ACP device profile and became a hand-declared adapter (period-size 1024,
+         headroom 2048), the one layer that is not the host's. Keep the third reading open too:
+         in the double-play era both pins were live at unity, so the speakers may have masked a
+         crackling JACK — that is why the ear is asked whether the noise is level-independent.
+  klink: audio-output.md clause 6 · ksd-mixer-init (sha c334e0f8…) · 10-ksd-alsa.conf ·
+         kplayd pacer + KMEDIA_TIMING · host-parity.md
+
 THE NEXT KSD BOOT — THE CHECK (his ask 2026-11-29: "prep the top docket to read as a quick
 check of what you are looking for in the next ksd boot & then address anything that needs
 attention")   [OPEN — the gate before any building]

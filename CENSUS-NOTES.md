@@ -1,6 +1,59 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# 2026-11-30 11:45 AEST · bobdotrix · "DID THE GAIN GO UP SINCE DOUBLE-PLAY?" — NO. PROBE DEPLOYED.
+#   Barticus's question, answered from the record: the gain was unity in the double-play era and
+#   it is unity now, so nothing was turned up. Proof, four ways: ksd-mixer-init at ccf7a12
+#   (2026-11-27) set Master/Speaker/Headphone/PCM `100% unmute`; the 12 s jack hold at cb58b54
+#   re-asserted the same four at 100% every second ("Hardware stays pinned at unity on purpose:
+#   ksound is the only loudness governor"); the image's own 2026-11-27 chroot proof recorded
+#   `wpctl status` → analog sink [vol: 1.00]; every audiocensus on the drive reads Master
+#   `87 [100%] [0.00dB] [on]`. What KSD never had is HEADROOM: the host reference sits at
+#   75% / −7.47 dB (pactl, 11:00 today), i.e. 7.5 dB quieter on the same codec.
+#   DEPLOYED: ksd-mixer-init now holds Master 77 = −7.50 dB (0.75 dB/step exactly; 87 = 0.00 dB),
+#   sha256 c334e0f8…, law = docs/law/audio-output.md CLAUSE 6 (INTERIM PROBE, boot-scoped,
+#   rollback = one line). Headphone stays 87, Speaker 0% mute, Auto-Mute Disabled — clause 5
+#   untouched. ONE VARIABLE THIS BOOT: KMEDIA_TIMING was NOT deployed, because the pacer question
+#   is already answered (see the units correction below).
+#
+#   FALSIFIED THIS SESSION — DO NOT RE-ASSERT ANY OF THESE:
+#   * "kushd kills playback per track." It does not. The kplayd log has ONE "listening on" per
+#     boot (10 in the whole file), and every `close: reason=` line is kplayd's own, not the usher's.
+#   * "the old stream is not cleared out." It is. This boot: kmedia-53 created → linked 53.0.0→
+#     29.0.0 → played 5.8 s → destroy, both links destroyed, sink back to idle. Node-id REUSE across
+#     boots is what makes it look like a leak.
+#   * "ksound saw a leaked stream (pid 239 appearing, 241 gone)." That is a ksound REPORTING bug —
+#     a node's process id cannot change. Fix the witness, don't chase the ghost.
+#   * "the newer kplayd is the regression." KSD runs de5564e, host runs 7d6180c; the only
+#     Player.zig change between them is SinkCaps/aud_channels, which is a NO-OP for 2ch
+#     (out_ch = min(2,2) = 2), and the swr output sizing (ratio-based `out_max`,
+#     ceil((delay+in)×out_rate/src_rate)) is IDENTICAL in both builds.
+#   * "the resampler eats the top octaves." soxr precision 33 + cheby on our own files:
+#     "Moving Forward" −8.100572 → −8.100396 dB, "SacredSignal" −2.327991 → −2.330686 dB.
+#     No overshoot, no clipping added.
+#   * "the DAC is starving (delay 3.9 ms)." UNITS ERROR in the previous handoff: /proc/asound
+#     `delay` is FRAMES, not µs. 3241…3962 frames @48k = 67.5…82.5 ms of occupancy — host parity
+#     (host /tmp/kmedia-timing.log LAT 72412–89546 µs). The pacer is healthy; stop re-deriving it.
+#   * "pipewire has no realtime on KSD, that's the crackle." The host has none either (TS class,
+#     rtprio −). Not the delta.
+#   INSTRUMENT FAULTS FOUND (fix before trusting the tool):
+#   * ksd-boot-report ATTRIBUTES kplayd LOG LINES TO THE WRONG BOOT. kushd-kplayd.log has no
+#     timestamps and spans 10 boots; the report read the 64-line block (6 × "PulseAudio init
+#     failed: No such entity" + the STANDBY exit) as "this boot". This boot's block is 5 lines:
+#     one music open, one stream, no PA failure. Same for "STANDBY assertion failed" — earlier boot.
+#   * ksd-streamwatch's DAC-occupancy fields are half-blind: it prints `avail=/0` and a blank
+#     `hw_ptr` on alternating ticks (the `avail:*)` case never matches /proc's `avail       : N`).
+#     delay/state are still good. Fix the case patterns.
+#   NEXT BOOT PROVES: `--- after: Master` in kushd-mixer.log must read `77 [88%] [-7.50dB] [on]`
+#   (if it reads 87, the probe never ran — say so, don't interpret it), then Barticus listens for
+#   the drum-skin scrape. Scrape BACK = it was level/clipping, and the real fix is headroom in
+#   the path (or host parity as the default). Scrape STILL GONE = not level: next single variable
+#   is the SINK, which on 2026-11-28 lost its udev/ACP device profile and became a hand-declared
+#   adapter (api.alsa.period-size 1024, api.alsa.headroom 2048) — the one layer that is NOT the
+#   host's. Second reading of "double play was good", keep it open: with BOTH pins live at unity
+#   the speakers may simply have masked a crackling JACK; that is why the ear test also asks
+#   whether the noise is level-independent.
+#
 # 2026-11-30 10:43 AEST · bobdotrix · JACK ONLY FOR NOW (Barticus, at the bench) — AND THE CODEC
 #   WAS NEVER THE CRACKLE. Boot 10:04:10 (kidulwm=9c8b676 kmedia=3161a19) read back off the drive.
 #
