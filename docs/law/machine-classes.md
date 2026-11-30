@@ -239,3 +239,35 @@ unattended); HOW a door opens is kidulkey.md's one ladder, everywhere.
                   KSD stack (no kidulwm, no kushd, no Wayland, no slide model).
   SYSTEM.md §7.3  class is a base property, written by the blueprint (KEYE),
                   never by a user shell.
+
+## 10. A PC'S HOME IS THE OWNER'S (LOCKED 2026-11-30, Barticus present)
+
+  "this will need to become NOT PUBLIC usersHome BUT my Home >>>> NO public
+   user on this machine & i dont want one >>> that is for TV only >>> this is
+   PC class & my user needs to be the full owner >>> & best we leave the key
+   out of it for now"
+
+  then, the same breath:
+
+  "change the signin button to 'email' & we can tweak with protons bridge &
+   dev it on here >>>> later"
+
+The class forks the HOME, not only the drivers:
+
+  tv   KidulHome -> UserHome = the PUBLIC five (AI · Games · Library · Search ·
+       Sign In). The public seat IS the point of the appliance; the key door is
+       its front door.
+  pc   KidulHome -> UserHome = the OWNER's apps. No public seat exists on a pc.
+       There is no Sign In pill, no key entry (Mod4+T is swallowed and says so
+       in the log), and the title is "Kidul PC" — not "Kidul TV".
+
+The fifth slot is not fixed to the key. On a pc it is EMAIL: the mail door, to
+be cut against the Proton Bridge on the host. A slot MAY hold a declared door
+that is not built yet; what it may never do is open nothing silently — the
+press logs "Email door — not built yet".
+
+Mechanism: users_bar.machine_class, a compile-time constant in the build, per
+§1 (sealed at build, never probed, never mutable at runtime). The bar's app
+LIST, its count, the focus walk, the peek cell and the title all read from it.
+No hardcoded five anywhere in the bar — a constant count is exactly how a TV's
+public list ends up on a pc.
