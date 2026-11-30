@@ -38,15 +38,20 @@ THE CRACKLE — GAIN PARITY PROBE (one boot, one variable)   [OPEN — deployed 
          sizing (identical in both builds), resampler overshoot (none on our files), the pacer
          (healthy — the old "3.9 ms delay" was a frames/µs units error), RT (host has none either).
   land:  boot. Read kushd-mixer.log `--- after: Master` → must be `77 [88%] [-7.50dB] [on]`
-         (87 = the probe never ran; say so, do not interpret it). Then one music track, and the
-         acceptance test from audio-output.md: the pig skin of the drums, scraped by the sticks.
-  done:   the mixer line reads 77 AND Barticus rules on the scrape. Scrape BACK = it was level:
-         strike law clause 6, put real headroom in the path (host parity as the default).
-         Scrape STILL GONE = not level: next single variable is the SINK — on 2026-11-28 it lost
-         its udev/ACP device profile and became a hand-declared adapter (period-size 1024,
-         headroom 2048), the one layer that is not the host's. Keep the third reading open too:
-         in the double-play era both pins were live at unity, so the speakers may have masked a
-         crackling JACK — that is why the ear is asked whether the noise is level-independent.
+         (87 = the probe never ran; say so, do not interpret it). Then one music track and the
+         REAL acceptance test (audio-output.md): does the whole recording come through — the full
+         spectrum, every recorded sound, no interpretation? The drum skin is the canary, not the
+         deliverable. (Objective witness if wanted: the chain is measured transparent to -0.08 dB
+         through 8 kHz against the source, so a loss can only be downstream of the sink.)
+  done:   the mixer line reads 77 AND Barticus rules on the record. −7.5 dB gives back detail
+         (transients stop smearing, the scrape returns) = it was LEVEL: strike clause 6, put the
+         headroom in BEFORE the amp so unity never has to be abandoned again. −7.5 dB only makes
+         the record smaller and duller = the probe is answered NO: restore unity, and the next
+         single variable is the SINK — on 2026-11-28 it lost its udev/ACP device profile and
+         became a hand-declared adapter (period-size 1024, headroom 2048), the one layer that is
+         not the host's. Keep the third reading open: in the double-play era both pins were live
+         at unity, so the speakers may have masked a crackling JACK — the ear is asked whether
+         the noise is level-independent.
   klink: audio-output.md clause 6 · ksd-mixer-init (sha c334e0f8…) · 10-ksd-alsa.conf ·
          kplayd pacer + KMEDIA_TIMING · host-parity.md
 

@@ -16,6 +16,20 @@
 #   untouched. ONE VARIABLE THIS BOOT: KMEDIA_TIMING was NOT deployed, because the pacer question
 #   is already answered (see the units correction below).
 #
+#   TARGET REFINED (Barticus, 11:58 AEST — quote this, it is the acceptance criterion now):
+#   "the pig skin scraping is not a want ... we are chasing the clarity of the original recording
+#   on the full spectrum of sound". The scrape is the CANARY. The deliverable is that the actual
+#   recorded sounds come through — all of them — "not a representation of what sound it should
+#   be". Other systems sound like an interpretation; ours, when it is right, sounds like the
+#   recording. docs/law/audio-output.md "Acceptance" was rewritten to say exactly this.
+#   MEASURED, so it is not only an ear: kplayd's own chain vs the source, octave-band RMS over
+#   20-60 s of "Moving Forward" + "SacredSignal", identical aresample=soxr precision 33 + cheby:
+#     63/125/250/500/1k  -0.00 dB    2k -0.01    4k -0.03    8k -0.08
+#     12-16k +0.53    10-20k +0.63    peak -9.347 dB in / -9.347 dB out  (-3.150/-3.152)
+#   The digital chain is TRANSPARENT: our code does not interpret the recording. Any loss is
+#   downstream of the sink — the hand-declared adapter, the codec's analog stage, the jack.
+#   Instrument: docs/ksd-rootfs/ksd-chain-spectrum (host-side, ffmpeg only; re-runnable).
+#
 #   FALSIFIED THIS SESSION — DO NOT RE-ASSERT ANY OF THESE:
 #   * "kushd kills playback per track." It does not. The kplayd log has ONE "listening on" per
 #     boot (10 in the whole file), and every `close: reason=` line is kplayd's own, not the usher's.

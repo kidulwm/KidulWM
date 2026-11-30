@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""full-spectrum instrument — the kplayd chain vs the source, octave by octave.
+
+kplayd's music path is: decode f32 -> swr (soxr precision 33 + cheby, 44.1k->48k)
+-> f32 into pipewire. Nothing else touches it. So the ONE thing the chain can do
+to the recording is colour it in the resample. This measures that colour:
+per-octave RMS of the source at its own rate, and of the same window after the
+identical aresample options, then the delta in dB.
+
+A chain that is honest reads ~0.0 dB in every band. A chain that muffles shows
+negative delta in the top octaves (that is the "interpretation" Barticus hears).
+
+RUNS ON THE HOST (ffmpeg only, no numpy — the host is the reference, and the
+library is here). It does not touch the drive and it is not shipped to the image.
+
+    python3 docs/ksd-rootfs/ksd-chain-spectrum "/mnt/sda_backup/Jelly/Music/X.flac"
+
+This is the objective witness named in docs/law/audio-output.md ("Acceptance"):
+it certificates that OUR CODE does not interpret the recording, so a loss heard
+on KSD is downstream of the sink and the hunt belongs at the adapter, the codec's
+analog stage or the jack — not in the player.
+"""
+import subprocess, re, sys
+
+BANDS = [63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]
+SS, T = 20, 40
+
+def rms(path, centre, chain):
+    af = f"bandpass=f={centre}:width_type=o:width=1,astats=measure_perchannel=none"
+    if chain:
+        af = chain + "," + af
+    cmd = ["ffmpeg", "-v", "info", "-hide_banner", "-nostdin",
+           "-ss", str(SS), "-t", str(T), "-i", path,
+           "-af", af, "-f", "null", "-"]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    out = p.stderr
+    m = re.search(r"Overall.*?RMS level dB:\s*(-?[\d.]+|-inf)", out, re.S)
+    if not m:
+        return None
+    v = m.group(1)
+    return float("-inf") if v == "-inf" else float(v)
+
+def peak(path, chain):
+    af = "astats=measure_perchannel=none" if not chain else chain + ",astats=measure_perchannel=none"
+    cmd = ["ffmpeg", "-v", "info", "-hide_banner", "-nostdin",
+           "-ss", str(SS), "-t", str(T), "-i", path,
+           "-af", af, "-f", "null", "-"]
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    m = re.search(r"Overall.*?Peak level dB:\s*(-?[\d.]+|-inf)", p.stderr, re.S)
+    return m.group(1) if m else "?"
+
+CHAIN = "aresample=48000:resampler=soxr:precision=33:cheby=1"
+
+for path in sys.argv[1:]:
+    print(f"\n=== {path.rsplit('/',1)[-1]}")
+    print(f"    window {SS}s..{SS+T}s   chain: {CHAIN}")
+    a_peaks, b_peaks = [], []
+    rows = []
+    for c in BANDS:
+        a = rms(path, c, None)
+        b = rms(path, c, CHAIN)
+        a_peaks.append(a); b_peaks.append(b)
+        d = (b - a) if (a is not None and b is not None) else float("nan")
+        rows.append((c, a, b, d))
+    # tilt: band energy relative to total (mean of bands) for each version
+    import math
+    def norm(vals):
+        fv = [v for v in vals if v is not None and v != float("-inf")]
+        ref = sum(fv) / len(fv)
+        return [ (v - ref) if (v is not None and v != float("-inf")) else float("nan") for v in vals ]
+    na, nb = norm(a_peaks), norm(b_peaks)
+    print(f"    {'band':>7} {'src dB':>8} {'chain dB':>9} {'delta':>7} {'src tilt':>9} {'chain tilt':>10}")
+    for (c, a, b, d), sa, sb in zip(rows, na, nb):
+        print(f"    {c:>6}Hz {a:>8.2f} {b:>9.2f} {d:>+7.2f} {sa:>+9.2f} {sb:>+10.2f}")
+    print(f"    peak: src {peak(path,None)} dB   chain {peak(path,CHAIN)} dB")

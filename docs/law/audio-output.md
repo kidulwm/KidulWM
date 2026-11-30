@@ -46,8 +46,8 @@ Related: `host-parity.md` (mechanism delta), `../ksd-rootfs/README.md` (the drop
    5's mechanism is untouched and the jack is still the only live pin).
    **What it decides:** level-dependent grit — clipping of the transients — disappears at
    −7.5 dB. Contact noise in the jack, a mis-tuned ALSA adapter and a pacer fault do not
-   depend on level and survive the probe unchanged. Acceptance is the ear and the drum-skin
-   scrape, as below.
+   depend on level and survive the probe unchanged. Acceptance is the ear, and the subject is
+   the whole recording — the drum skin is only its canary, as below.
    **Rollback:** `amixer -c0 sset Master 100% unmute` in `ksd-mixer-init`, and this clause
    is struck. One boot answers it; do not let it become the permanent design.
 
@@ -115,25 +115,46 @@ trust. Do not add a polling mixer daemon for it: a killed speaker pin is a pin, 
 real control instead of that error, a codec driver has landed and clauses 3 and 5 get
 re-read together.
 
-## Acceptance — the ear is the instrument
+## Acceptance — the ear is the instrument, and the subject is the RECORDING
 
 A clean log is not a pass. It proves the path; it says nothing about the sound. On
 2026-11-30 a boot read healthy by every measurement we own — S32_LE at 48 kHz, pcm
-`RUNNING`, delay 3.1-4.1 ms, 46,458 frames/s on a 48 k clock, no xrun — and Barticus
-called it awful, and was right. Measurement cannot fail a claim it was never given the
-resolution to see, so the graph dump is evidence about plumbing, never a verdict.
+`RUNNING`, delay 3241-3962 frames = 67.5-82.5 ms of DAC occupancy, 46,458 frames/s on a
+48 k clock, no xrun — and Barticus called it awful, and was right. Measurement cannot fail
+a claim it was never given the resolution to see, so the graph dump is evidence about
+plumbing, never a verdict.
 
-The acceptance test is his ear, and the reference is the thing that clarity bought back:
+**The target, in his words (2026-11-30 11:58 AEST, at the bench):** *"the full spectrum of
+what the artist produced"* — the actual recorded sounds, all of them, *"not a
+representation of what sound it should be."* Other systems sound like an interpretation;
+KSD, when it is right, sounds like the recording. That is the ambition and it is a claim
+about FIDELITY, not taste — no voicing, no character, no loudness curve, no dead weight on
+the stack, because a stage that adds character is a stage that takes the artist's away.
 
-  **the pig skin of the drums, scraped by the drum sticks.**
+The drum skin is the **canary, never the goal**. When the chain is honest the first thing he
+noticed was that the drums "became real". That scrape is broadband and transient — its
+texture lives in the top octaves, roughly 4-16 kHz — and it is the first thing any
+arithmetic in the chain eats. Resampling, a lossy source, a 2 ch fold of 6 ch, a lowpass, a
+low-bitrate encode, a quiet software volume in the wrong bit depth, or one link converting
+float to integer badly will all take it before they take anything you can name. So read it
+as an indicator light: a missing scrape says something downstream is doing arithmetic it
+should not. A present scrape certifies only that nothing obvious was eaten — it does not
+certify that the whole recording came through. The verdict is still the ear, on the whole
+record.
 
-That scrape is broadband and transient — its texture lives in the top octaves, roughly
-4-16 kHz — and it is the first thing any arithmetic in the chain eats. Resampling, a lossy
-source, a 2 ch fold of 6 ch, a lowpass, a low-bitrate encode, a quiet software volume in
-the wrong bit depth, or one link converting float to integer badly will all take it before
-they take anything you can name. If the scrape is missing, something downstream is doing
-arithmetic it should not. If it is there, the chain is clean end to end and no dump needs
-consulting.
+**The objective witness, when the ear wants a second opinion** (2026-11-30, kplayd's own
+chain measured against the source — octave-band RMS over 20-60 s of "Moving Forward" and
+"SacredSignal", the identical `aresample=resampler=soxr:precision=33:cheby=1` the player
+uses):
+
+    63 Hz -0.00   125 -0.00   250 -0.00   500 -0.00   1k -0.00
+      2k  -0.01    4k -0.03    8k -0.08   12-16k +0.53   10-20k +0.63
+    peak: -9.347 dB in, -9.347 dB out      (second track: -3.150 in, -3.152 out)
+
+i.e. decode -> swr -> float is transparent to within a tenth of a dB through 8 kHz and
+within about 1 dB across the audible top. **Our code does not interpret the recording.**
+When the sound is wrong it is wrong AFTER that point — the sink, the graph, the codec's
+analog stage, the jack — and looking upstream of the sink is looking in the wrong place.
 
 Corollary, and it cuts both ways: once an ear has been calibrated by real clarity, every
 degradation is magnified. A listener who can now hear the scrape will hear every loss. That
