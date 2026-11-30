@@ -28,6 +28,78 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW (both cut tonight, both cheap): KDEV D VERSIONED, then RETIRED-WORDS PURGE. 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
+NET — THE FIRST-CONNECTION LANE (opened 2026-11-30 23:30 by the boot-21 read)
+  Priority: BELOW the boot-test lane named in the `next` ORDER line; fires on cue `ksd` (net lane).
+  These are the four facts boot 21 handed us, each with a number, none of them guesses.
+  The lane's law file is docs/law/krouter.md (docket 78) — read it before touching router stance.
+
+75  DHCP DEADLINE-DETECT LATENCY — 1.62 s LOST AFTER AN ABSOLUTE DEADLINE  [OPEN — code, cheap]
+  cue:   ksd
+  why:   Boot 21 (2026-11-30 23:17:41, drive sha 9462985a == HEAD 7269757) finally carried the absolute
+         deadline, and it worked — one close line, 8 pkts, no ACK, fresh cycle in +4 ms. But the deadline
+         was armed at 5467 (-> 13467 ms) and NOTICED at 15087: the loop checks it only at the top of an
+         iteration and was blocked in recv() with SO_RCVTIMEO set to the whole window (8000), so the
+         frame at 15087 is what woke the check. Bound 15304 instead of ~13670. Worst case is a full
+         window late (13467 -> 18280 on EAGAIN), i.e. the absolute deadline can still behave like a
+         per-recv one whenever the socket goes quiet exactly at the wrong moment.
+  klink: src/dhcp.zig setRecvWindow/REQUEST ladder · the 8 s "price of asking" (do NOT shorten it) ·
+         every other blocking deadline in the daemon (watch.zig, probe timeouts) · the krouter's own
+         answer-side budget in docs/law/krouter.md §3 rule 3.
+  done:  setRecvWindow slices to 100-200 ms (or poll() with the remaining ms). Next boot: exactly one
+         close at +8.0-8.2 s after REQUEST, bound ≈ 13.65 s, and rig/veth-dhcp.sh still PASS with the
+         host /etc/resolv.conf untouched.
+
+76  THE WITNESS LOGS THE MATERIAL, NOT A FINGERPRINT  [OPEN — cheap, and a real secret-handling bug]
+  cue:   ksd
+  why:   The 0600 fchmod landed (58a34f9) and that closed the READ. It did not close the WRITE: boot 21's
+         log still prints m2hex with snonce + anonce, m3 KEK and the unwrapped GTK in the clear. The PSK
+         is never printed, but the derivation inputs make a guessed PSK checkable offline and hand over
+         the group keys. The boot report calls this "world-readable" — that half is FALSE (0600 root:root);
+         quote the material half, never that.
+  klink: src/main.zig (log open + chmod) · src/eapol/wpa.zig writers · the report tool's SECURITY section ·
+         docs/law/krouter.md §3 rule 6.
+  done:  each handshake line carries a truncated sha256 fingerprint (e.g. m2 FP=ab12cd34) and no hex blob
+         longer than a MAC. grep the next boot's log for a 64-char hex run and find none.
+
+77  THE BROWSER'S LAUNCH HEADER IS STAMPED 18 MINUTES BEFORE THE BOOT  [OPEN — instrument, not UX]
+  cue:   ksd
+  why:   This boot's browser wrote history.sqlite at 23:18:14 and ~3.2 MB of WebKitCache blobs at 23:18:17-25,
+         but the ONLY "=== launch" header in kidul-browser.log is stamped 12:59:38+00:00 — 18 min before
+         this boot's t0 (23:17:41) and therefore belonging to the previous boot. Kernel mtimes are the
+         authority; so the launch-header clock is the broken instrument, and a browser launch cannot be
+         dated from its own log. Consequence tonight: the boot report quoted a ZERO-TRUST line from the
+         previous boot as if it were this one's.
+  klink: kidul-browser launch path (the wrapper that prints "=== launch ... pid=+00:00") · tools/ksd-boot-report.py
+         §browser (it takes the LAST header regardless of boot anchor) · every future "did the page load"
+         verdict.
+  done:  on the next boot the browser's launch header sits INSIDE this boot's block (t after kboot anchor),
+         and the report refuses to read a header older than the boot instead of relaying it.
+
+78  KROUTER LAW — FREEZE docs/law/krouter.md, NAME THE RENDEZVOUS  [OPEN — law, gate before router code]
+  cue:   ksd
+  why:   Barticus 2026-11-30 23:30: "krouter ... will be 'The boss of the LAN' & using rendezvous or however
+         we choose to securely connect locally ... its all SYN-ACK-SYNACK to us & getting that as sweet as
+         we can given the HW restraints will be top priority". Captured in docs/law/krouter.md as DOCTRINE
+         (not locked): the boss's six authorities + cardinal sin = silence, the rendezvous requirement
+         (INTRODUCE, never IMPERSONATE), and the handshake budget as the yardstick.
+  klink: power-states.md §The krouter (LOCKED 2026-10-05 — do not re-open) · identity.md · crypto.md ·
+         dom0.md (network is not the trust core) · cells.md (guest = a cell) · knetd router stance ·
+         the beacon docket 74 ("Granny would be fooled by the beacon the same way I was").
+  done:  Barticus reads it back and it is either LOCKED (with his corrections folded in) or cut. Then the
+         one-page rdv spec (discovery / offer / verify / channel / teardown / what happens when rdv is down)
+         exists and names the mechanism. NO router-stance code before both.
+
+79  THE BROWSER'S FIRST BYTE COSTS ~18 s OF THE SESSION  [OPEN — the SYN-ACK lane's other half]
+  cue:   ksd
+  why:   Boot 21: network was usable at +15.0 s (resolv.conf) and the address submit did not happen until
+         +33 s (history write), with first subresource at +36 s and ~3.2 MB by +44 s. The DHCP lane is
+         accounted for; the 18 s between "web is reachable" and "the page starts" is not. Docket 77 has to
+         land first, because tonight the launch time cannot be dated at all.
+  klink: kidul-browser launch + renderer spawn (webkitgtk) · Safe-mode teaser path ("showing teaser",
+         load_state loading -> err -> loaded) · tools/ksd-boot-report.py browser section · the beacon 74.
+  done:  one boot where the browser launch and the submit are both stamped in the boot's own block, and
+         launch -> submit is measured rather than assumed. If it is renderer spawn, name the stage.
+
 THE MUSIC PATH — BACK ON THE BLUEPRINT (the unrecorded 14:38 player)   [OPEN — deployed 16:01, one boot]
   cue:   kmedia
   why:   Barticus: "movies sound great >>> but the sound by itself is horrible ... ONLY happened after

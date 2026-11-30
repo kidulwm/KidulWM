@@ -1,7 +1,62 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# NOW: 2026-11-30 23:10 AEST · bobdotrix · NET: BOOT 20 BOUND NOTHING — THE 8 s WINDOW NEVER CLOSED (per-recv timeout); DEADLINE FIX DEPLOYED 23:08, ONE BOOT OWED
+# NOW: 2026-11-30 23:30 AEST · bobdotrix · NET: BOOT 21 — THE DEADLINE RAN AND WAS SEEN 1.62 s LATE; ACCEPTANCE MET ON SHAPE, BOUND 15.30 s · KROUTER DOCTRINE WRITTEN
+#   Boot read back: 2026-11-30 23:17:41 (kernel t0; rtc_cmos "setting system clock to 2026-11-30T13:17:42 UTC"
+#   at +863 ms; kboot anchor 23:17:43; last KSD write 23:18:33, so the whole session was ~52 s). Barticus's own
+#   read: "up in ~8 s, webpage in 12-15 s" — both numbers are explained below. Drive binary sha 9462985a… == tree
+#   artifact 4,531,408 B root:root 0755 @ 23:08:53, HEAD 7269757, tree clean — the ABSOLUTE-DEADLINE build ran.
+#   ---- NET: this boot, boot-relative ms (one clock with kernel.log and the usher) ----
+#   2114 t0 witness open · 2114 usher: 15 acts from /etc/kushd/bill.kush (seatd, kidulwm, ksound, pipewire,
+#   wireplumber, pipewire-pulse, klipd, kplayd; drm 2 nodes claimed) · 3306 assoc-psk WiFi-1D3A6E 2412 MHz
+#   -28 dBm (nack -16 EBUSY then ok; kernel authenticate 3321, authenticated 3353, associated 4357) · 4-way
+#   m1/m2/m3, GTK unwrapped, 2 keys installed · 5378 dhcp start (4-way = 2.07 s, the constant) ·
+#   5467 REQUEST -> 5572 the CPE's ARP op=1 probing .101 AND our kernel's op=2 answer, same ms (nodad live) ·
+#   9631 + 15087 WAN udp 103.216.220.34 -> .101:36275 (the CPE routing TO us: it holds our MAC) ·
+#   15087 "win close: 8000ms window, 8 pkts, no ACK" · 15091 fresh cycle (+4 ms; the 1000 ms sleep is still dead) ·
+#   15296 ACK <- · 15304 bound .101/24 gw .1, lease 43200/86400 · resolv.conf 23:17:56 = boot + 14.9 s.
+#   SPLIT: scan+assoc 3.31 · 4-way 2.07 · DHCP 9.93 (8.00 window + 1.62 late detect + 0.22 cycle 2).
+#   ACCEPTANCE (stated before the boot, in the reference): one close line, N > 0 -> MET (8 pkts) · fresh DISCOVER
+#   with no 1000 ms gap -> MET (4 ms) · ACK ~140-190 ms and bound ~13.5 s -> PARTIAL (ACK at +200 ms of cycle 2,
+#   bound 15.30 s). The 1.8 s over-run is a code fact, not the CPE: deadline_ms = nowMs()+8000 was armed at 5467
+#   (-> 13467) but the loop tests it only at the TOP of an iteration and blocks in recv() with SO_RCVTIMEO equal
+#   to the whole window; the last frame before the deadline arrived at 10280, so the check was woken by the frame
+#   at 15087 — 1620 ms late, worst case a full window (13467 -> 18280 on EAGAIN). FIX SHAPE: small-slice
+#   SO_RCVTIMEO (100-200 ms) or poll() with the remainder. The 8 s itself is NOT touched (docket 75).
+#   H3 IS NOW DEAD WITH A RECEIPT, not just a cross-tab: the CPE probed .101 at 5572, our kernel answered at 5572,
+#   the CPE then WAN-forwarded traffic aimed straight at .101 at 9631 and again at 15087 — bound to our MAC, routing
+#   to us — and still never ACKed inside 8 s. Cycle 2 ACKed in 100 ms. 21 of 21 boots, 0 first-cycle ACKs. The
+#   fork is singular: this CPE commits the first exchange after association in silence (or ACKs past anything we
+#   listen for). The floor with no working cycle 1 is now assoc 3.3 + 4-way 2.07 + window 8.0 + cycle 2 0.22 ≈ 13.6 s.
+#   INSTRUMENT: knet-watch probe failures 0 this boot (the old blind SOCK_DGRAM-ICMP witness stayed silent).
+#   REPORT TOOL — SAME THREE FALSE LINES, must not be relayed: "world-readable log" (mode IS 0600 root:root since
+#   58a34f9; the MATERIAL is real and still owed a fingerprint) · "STANDBY x12" (this boot's playd block is ONE
+#   line, "listening on"; all 12 are older boots) · "ksound 8 pw_context_connect" (its own label says across
+#   boots). "kplayd 615 lines this boot" is not this block's count either — the verdict BROKEN rests on those.
+#   BROWSER — the report's zero-trust line is STALE (it belongs to the 22:59:38 launch of the PREVIOUS boot; this
+#   boot's block carries no trust line at all, so trust is not a finding either way tonight). This boot's browser
+#   logged NO launch header: the last "=== launch" is stamped 12:59:38+00:00 — 18 min BEFORE this boot's t0 —
+#   while its history.sqlite (23:18:14) and WebKitCache blobs (23:18:17-25, ~3.2 MB incl. 1.16 MB + 1.14 MB) are
+#   this boot's. Kernel mtimes win: the launch-header CLOCK is the broken instrument, so a browser launch cannot
+#   be dated from its header (docket 77). PAGE: address submit = history write 16:18:14Z (+33 s), first subresource
+#   +36 s, ~3.2 MB cached by +44 s. REAL HTTPS content, not only the teaser ("Safe mode: showing teaser", then
+#   load_state loading -> err -> loaded, then viewport snapshots 20-38 ms).
+#   TIMING vs Barticus's read: "up in ~8 s" is TRUE (desktop seated at +2.11 s of LOGGED time; firmware + loader
+#   are unlogged) · "webpage in 12-15 s" is the DHCP BIND (+15.0 s), not the page — the page's own ledger says
+#   submit +33 s, content +44 s, so 18 s of the browser chain sits between network-up and the submit. UP EARLY IS
+#   NOT BOUND, and the beacon must still read the lease (docket 74).
+#   AUDIO SIDE-NOTE (this boot, kernel.log) — the generic-parser story is HISTORY: snd_hda_codec_alc269
+#   hdaudioC0D0 "ALC295: picked fixup for PCI SSID 1025:1534", "autoconfig for ALC295", line_outs 0x14,
+#   hp_outs 0x21, Internal Mic 0x12 / Headset Mic 0x19. kmodd's alc269 .ko "open failed" == built in (=y), as the
+#   provisioning law requires. Do not re-quote "the vendor driver never binds" as current.
+#   KROUTER DOCTRINE (his word, 23:30): docs/law/krouter.md — the krouter = BOSS OF THE LAN (lease, roster, door,
+#   edge, name, witness; cardinal sin = silence), local secure connect = a rendezvous that may INTRODUCE never
+#   IMPERSONATE (name not frozen; working word rdv), and SYN -> SYN-ACK as the product with the boot-21 budget
+#   table as its yardstick. NOT LOCKED — it is the gate before any router-stance code.
+#   DOCKETED: 75 DHCP deadline-detect latency · 76 witness fingerprint (not key material) · 77 browser
+#   launch-header clock · 78 KROUTER LAW freeze (krouter.md + the rdv one-pager).
+#   NEXT BOOT ACCEPTANCE: one close at ~+8.0 s after REQUEST (not +9.6), fresh DISCOVER, ACK ~200 ms, bound ~13.6 s.
+# NOW (SUPERSEDED): 2026-11-30 23:10 AEST · bobdotrix · NET: BOOT 20 BOUND NOTHING — THE 8 s WINDOW NEVER CLOSED (per-recv timeout); DEADLINE FIX DEPLOYED 23:08, ONE BOOT OWED
 #   Boot read back: 2026-11-30 22:58:51 (kboot anchor; usher bill 15 acts at 2128 ms, seated 2129). Session ~70 s.
 #   Drive binary sha f0cab286… == tree artifact, 4,529,912 B, root:root 0755 @ 22:54:47, HEAD 58a34f9, tree clean —
 #   so the fix RAN. What failed is the premise about what a "window" is.

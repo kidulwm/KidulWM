@@ -95,8 +95,17 @@ lives, its LAYER says WHEN it loads.
     render-path.md                        archived  (folded into godcodemode.md)
     TASKCARD-phaseA1-knet-settings.md     archived  (a taskcard misplaced in law/, not a law)
 
-  LIVE LAWS (docs/law/, 72 files at 2026-11-29 22:53 — the DIRECTORY is truth; this list keeps only
+  LIVE LAWS (docs/law/, 73 files at 2026-11-30 23:30 — the DIRECTORY is truth; this list keeps only
   the newest cut. The old "11 files" header was stale by 58 files: fix the dir, not the count.)
+    krouter.md                            DOCTRINE (draft, NOT locked 2026-11-30) — the krouter = BOSS
+                                                OF THE LAN (lease, roster, door, edge, name, witness;
+                                                cardinal sin = silence). Local secure connect = a
+                                                rendezvous that may INTRODUCE, never IMPERSONATE. SYN ->
+                                                SYN-ACK is the product: one clock, a witness per phase,
+                                                an empty witness is a failed instrument, a deadline is only
+                                                absolute if the loop can see it (boot 21: 1.62 s late),
+                                                beacon reads the lease. Extends power-states.md; the gate
+                                                before any router-stance code.
     users-home.md                         LOCKED the UserHome composed — face ABOVE the bar on the
                                                 FILTER LAYER (bobPI geometry, nose between the eyes),
                                                 7-slot pill window paged in 5s, one ball per 5, the

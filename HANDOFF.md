@@ -1,7 +1,7 @@
 # KidulWM HANDOFF — the session bridge
 
 ROLE: handoff. RECYCLED each relog, never appended. The previous bridge is
-docs/archive/HANDOFF-diary-2026-11-28-eyes-ktty.md (git history is the record;
+docs/archive/HANDOFF-diary-2026-11-29-ktty-klipd.md (git history is the record;
 past sessions via session_search). Live state lives in the ledger, not here.
 
 ## Read order on relog
@@ -11,46 +11,74 @@ past sessions via session_search). Live state lives in the ledger, not here.
   3. CENSUS-NOTES.md              the ledger — the CARD at the top is the position
   4. DOCKETS.draft.md             open work — top non-DONE docket = next action
 
-## Where we are (2026-11-29 15:55, host · KidulWM)
+## Where we are (2026-11-30 23:35, host · KidulWM, after the boot-21 read)
 
-  ALL REPOS CLEAN AND PUSHED as of this bridge (KidulWM = the ledger commit
-  under it; klipd = bbed196, v0.4).
+  NET is the live lane. Boot 21 (23:17:41) carried HEAD 7269757 and the absolute-deadline
+  DHCP window RAN — acceptance met on shape, bound 15.304 s, and the 1.8 s over-run is now a
+  named code fact rather than a mystery (see below). Nothing was deployed this session: the
+  read was read-only, drive left ro.
 
-  LANDED THIS SESSION (signed B&B):
-    cea7f9a  LAW klipboard.md AMENDMENT A-E — per-owner = per-uid seating, klipd
-             is a `user` BODY re-seated at the flip, ZEROIZE, vault OUT of the
-             clipboard path, kidulKey = door + cross-app grants, never per-paste.
-    ed1a1dd  LAW scope.md THE TWO SURFACES — the host is TEST ONLY (scripts run,
-             nothing installed); /mnt/ksd* is FULL ACCESS including installing
-             organs, because installing is not executing.
-    15ed714  one suite, one copy — the scratch suite is a SYMLINK to the repo.
-    bbed196  klipd v0.4 §C — scrub on replace/TTL/exit, RLIMIT_CORE=0 +
-             PR_SET_DUMPABLE=0, TTL 600s on .standard, sweep rides the poll loop.
-             13/13 in tests/spec-c.py. ON THE DRIVE: sha256 5011af3a… both sides,
-             klipd.prev = v0.3, drive remounted ro.
-    466e6e6  LAW NOTE UNDER C — the flip is SIGKILL and uncatchable, so a flip is
-             covered by the no-core door alone. Never make the flip catchable.
+  THE LANE'S NEXT MOVE IS ONE CHEAP FIX AND ONE BOOT (docket 75): setRecvWindow slices to
+  100-200 ms. It cannot be judged without a fresh boot, and the boot is Barticus's call.
 
-  NOT DEPLOYED, ON PURPOSE: kushd. Tree build 62aab13c (12:48, HEAD b6d9084
-  "class: owner-restricted") is NOT on the drive; the drive carries a725d40a and a
-  byte-identical .prev taken 15:16 — a prepared deploy that never landed.
+## Landed this session (2026-11-30, bobdotrix — ledger + law, no code)
 
-## NEXT — one boot, and it answers everything
+  uncommitted here, then committed as one B&B-signed ledger commit:
+    CENSUS-NOTES.md      new CARD (boot 21) + the boot-20 block demoted to SUPERSEDED.
+                         Numbers, the report's three false lines, the browser clock
+                         anomaly, the ALC295 note, and the krouter doctrine.
+    docs/law/krouter.md  NEW — DOCTRINE (not locked): the krouter = BOSS OF THE LAN
+                         (lease, roster, door, edge, name, witness; cardinal sin =
+                         silence), local secure connect = a rendezvous that may
+                         INTRODUCE never IMPERSONATE (name not frozen; working word
+                         rdv), SYN -> SYN-ACK as the product with the boot-21 budget
+                         table as its yardstick. Extends power-states.md; the GATE
+                         before any router-stance code.
+    docs/ledger/KSD-INDEX.md   krouter.md registered, law count 72 -> 73.
+    docs/ledger/DOCKETS.draft.md  DOCKETS 75-79 (the net lane), priority below the
+                         `next` ORDER line, fired by cue ksd.
+    docs/archive/HANDOFF-diary-2026-11-29-ktty-klipd.md  the bridge this one replaces.
 
-  THE TOP DOCKET is "THE NEXT KSD BOOT — THE CHECK", items 0-6, in order. It now
-  proves §C too: item 2 gains the daemon's own "hardened: … dumpable ? -> 0" line
-  and item 3 gains the 10-minute TTL paste. Read it from DOCKETS, not from here.
+  knetd repo (separate, codeberg): HANDOFF.md gained the boot-21 section; the skill
+  reference net/knetd/references/first-connection-budget.md gained the same.
 
-  BOOT IT WITHOUT TOUCHING THE UEFI MENU (Barticus's ask — default drive untouched):
+## THE NUMBERS THAT MATTER (boot 21, boot-relative ms, one clock with kernel.log)
+
+    2114 t0 witness open · 2114 usher seats 15 acts · 3306 assoc-psk (2412 MHz, -28 dBm)
+    5378 dhcp start (4-way = 2.07 s, the constant) · 5467 REQUEST
+    5572 CPE ARP op=1 probing .101 AND our kernel's op=2 answer, same ms
+    9631 / 15087 CPE WAN-forwards traffic AT .101 (it holds our MAC) — still no ACK
+    15087 win close: 8000ms window, 8 pkts, no ACK · 15091 fresh cycle (+4 ms)
+    15296 ACK · 15304 bound .101/24 gw .1 · resolv.conf 23:17:56 = boot + 14.9 s
+    desktop seated 2.11 s (logged) · page: submit +33 s, content +44 s, ~3.2 MB
+
+  THE MECHANISM (docket 75): deadline armed 5467 -> 13467, NOTICED 15087, because the check
+  sits at the top of a loop blocked in recv() with SO_RCVTIMEO = the whole window. Worst
+  case a full window late on EAGAIN.
+
+## NEXT — in order, and none of it needs a relog to start
+
+  1. NET, cheap: docket 75 (slice the recv timeout / poll the remainder). Then ReleaseSafe,
+     archive the outgoing binary, cp by LABEL, sha both sides, remount ro, ONE boot.
+     ACCEPTANCE: exactly one close at +8.0-8.2 s after REQUEST, bound ≈ 13.65 s.
+  2. Docket 76 rides the same boot: handshake lines become fingerprints (no 64-char hex runs).
+  3. Docket 77 first, then 79: the browser cannot date its own launch (header 18 min behind
+     the boot), and 18 s sits between network-up and the page's submit.
+  4. Docket 78: Barticus reads docs/law/krouter.md back — LOCK (with corrections) or cut, then
+     the one-page rdv spec. NO router-stance code before both.
+
+  Boot it without touching the UEFI menu (Barticus's ask — default drive untouched):
 
       sudo efibootmgr --bootnext 0001 && sudo reboot
 
-  Boot0001 = "KSD" (Limine -> vmlinuz-ksd -> kboot). ONE boot only; the next reboot
-  returns to Boot0000, the host. Change of mind before rebooting: `sudo efibootmgr -N`.
-  Boot0004 "KSD-direct" is the straight-vmlinuz variant. THE AGENT NEVER RUNS THIS —
-  host-guard refuses efibootmgr (scope L1, human-supervised), which is correct.
+  Boot0001 = "KSD" (Limine -> vmlinuz-ksd -> kboot). ONE boot only; the next reboot returns
+  to Boot0000, the host. Change of mind before rebooting: `sudo efibootmgr -N`.
+  THE AGENT NEVER RUNS THIS — host-guard refuses efibootmgr (scope L1, human-supervised),
+  which is correct.
 
-  Read back from the host afterwards: sudo /home/dad/dev/KidulWM/tools/boot-watch.sh
+  Read back from the host afterwards: python3 /home/dad/dev/KidulWM/tools/ksd-boot-report.py
+  (read it, then VERIFY its red lines against the boot's own block — three of them are false
+  in the shapes listed in the CARD).
 
 ## Trip wires
 
@@ -59,7 +87,12 @@ past sessions via session_search). Live state lives in the ledger, not here.
   Remounts must NAME THE LABEL: `sudo mount -o remount,rw LABEL=KSD-root`, and ro after.
     A path-only remount is refused by the gate, and rightly.
   Writes into /mnt/ksd need sudo (the mount is root-owned) — `cp` without sudo is EACCES,
-    which reads like a bad mount and is not. It cost a round trip this session.
+    which reads like a bad mount and is not.
+  NET: never shorten the 8 s window (it is the price of asking), never restore the 4-rung
+    ladder, never ship a fourth answerer for the CPE's ARP probe (H3 is dead with a receipt,
+    21 of 21 boots). The beacon reads the LEASE (docket 74), never the link and never the
+    offer hook — "up early is not bound", and Granny would be fooled the same way.
+  A browser launch cannot be dated from kidul-browser.log's "=== launch" header (docket 77).
   ld.so.cache: `strings /mnt/ksd/etc/ld.so.cache | grep <lib>` before promising a resolve.
   KNOWN_CMDS.md  host build/deploy/control + slice router.
   AGENTS.md      secrets map + agent strategy + build gotchas.
