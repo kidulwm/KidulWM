@@ -20,14 +20,15 @@ Related: `host-parity.md` (mechanism delta), `../ksd-rootfs/README.md` (the drop
 4. **The TV is the HDMI sink's job.** Never feed a TV from the analog pins and never
    disable the private line to get "both at once" on a bench. If a TV needs sound it
    gets an HDMI sink (`hw:0,3`); the analog path stays a personal-output path.
-5. **INTERIM 2026-11-30 10:43 AEST — JACK ONLY.** Until the TV lands and its sound rides
-   the HDMI sink (clause 4), the analog path runs the headphone jack ALONE: the speaker
-   pin (0x14) is held MUTED and does not come back. Barticus's words, at the bench:
-   *"speaker down jack only — because I have no way to turn the laptop sound down"* — the
-   volume that reaches KSD reaches the JACK and nothing else, so a second live output is
-   one that is stuck at 100%. An output you cannot turn down is not an output, it is a
-   nuisance. This clause is **SUPERSEDED, not amended**, on the day the TV's HDMI audio
-   is live; it never becomes the permanent design.
+5. **INTERIM 2026-11-30 10:43 AEST — JACK ONLY. SUPERSEDED 15:40 the same day
+   (see clause 8).** It ran the analog path with the speaker pin (0x14) held MUTED and
+   `Auto-Mute Mode` forced Disabled, because the volume that reaches KSD reaches the JACK
+   and nothing could attenuate the speakers independently. The words, at the bench:
+   *"speaker down jack only — because I have no way to turn the laptop sound down"*.
+   It was the right call on the mechanism we believed in at 10:43 (no jack detection),
+   and it was WRONG on the consequence, measured at 15:19: pulling the jack played into a
+   dead pin — our own clamp, held for the whole session, with the DAC still clocking.
+   Clause 3 has no exemption: unplugging RESTORES the speakers.
 
 6. **INTERIM PROBE — GAIN PARITY (boot-scoped, 2026-11-30 11:43 AEST).** The analog path
    runs at **Master 77 = −7.50 dB** instead of unity until the next boot answers one
@@ -48,36 +49,86 @@ Related: `host-parity.md` (mechanism delta), `../ksd-rootfs/README.md` (the drop
    −7.5 dB. Contact noise in the jack, a mis-tuned ALSA adapter and a pacer fault do not
    depend on level and survive the probe unchanged. Acceptance is the ear, and the subject is
    the whole recording — the drum skin is only its canary, as below.
-   **Rollback:** `amixer -c0 sset Master 100% unmute` in `ksd-mixer-init`, and this clause
-   is struck. One boot answers it; do not let it become the permanent design.
+   **ANSWERED AND STRUCK — 2026-11-30 15:19.** Barticus heard music at −7.50 dB and it was
+   still awful, so the grit is **not** clipping and not level-dependent; contact noise in the
+   jack, a mis-tuned adapter and a pacer fault were all that was left, and clauses 7 and 8
+   with them. Rollback performed in the same session: `Master 100% unmute` is back in
+   `ksd-mixer-init`. A probe that has answered is a probe that goes away.
+
+7. **THE RATE IS THE SOURCE'S RATE (CUT 2026-11-30 14:40 AEST, at the bench).**
+   Music sounded awful and films sounded clean, and the ONLY difference between them was
+   arithmetic we added ourselves: the player opened every stream at a hardcoded 48000
+   (`OUTPUT_SAMPLE_RATE`) and swresample converted anything that was not already there,
+   while the sink drop-in pinned `audio.rate = 48000`. A film (48k) crossed that as a
+   no-op; the one 44.1k thing on the box — music — was converted, every time, and nobody
+   declared it. Barticus: *"we just present what is actually there & don't mess with it …
+   be friendly to the have-nots that produce a lower quality, & be ready & waiting for the
+   pure sound when something has it."* So:
+   - The player opens its stream at **the source's own rate** and builds swresample with
+     out rate == in rate: format and channel layout only, never the clock.
+   - The sink takes the clock of what is playing. **No rate is pinned in the drop-in.**
+     The graph's allowed set is the LINKED DAC's own claim — `hw:0,0` advertises exactly
+     `RATE: [44100 48000]`, so that is the list (`05-ksd-clock.conf`). When the HDMI sink
+     is the driver, the list becomes the panel's EDID LPCM rates.
+   - A "have not" (22.05k, 8k, a phone note) is still played — at its own rate, never
+     dressed up. If the DAC cannot run that rate, the conversion is the SINK's business
+     and happens once, there.
+   - A proper source flows through untouched. That is the zero-copy claim: no stage
+     between the decoder and the DAC is allowed to have an opinion about the clock.
+   - **WITNESS (the one that counts):** `/proc/asound/card0/pcm0p/sub0/hw_params` while a
+     file plays — `rate: 44100` for a 44.1k recording, `48000` for a film. Before this
+     cut both read 48000; that was the fingerprint of the hop. The player's own open line
+     now carries it too: `[player] audio out 2ch (sink 2ch via edid, source 2ch) @44100Hz`.
+   - Do NOT "fix" a later glitch by putting a rate back in the player or the drop-in. If
+     something needs a different clock, the source already knows it.
+
+8. **THE CODEC SWITCHES, OURS DOES NOT (2026-11-30 15:40 AEST, at the bench).** The private
+   line is the ALC295's own Auto-Mute, `Enabled`, with the speaker held at unity — never a pin
+   we hold down. Jack detection is REAL on this image and has been since the vendor driver
+   landed (`snd_hda_codec_alc269` + `ALC295: picked fixup for PCI SSID 1025:1534`,
+   `hp_outs=1 (0x21)`, `input: HDA Intel PCH Headphone`, and node 0x21
+   `Unsolicited: tag=01, enabled=1`). It needs no udev, no ACP, no daemon and no process of
+   ours: the driver mutes the speaker pin on insert and restores it on removal, in-kernel,
+   while the PCM stays open — so the stream never re-routes and the speakers are live the
+   instant the plug leaves. Barticus, this session: *"the laptop should play ASAP after the
+   jack is pulled"*. Witness at every boot: `--- after: Headphone Jack (detection)` must print
+   `numid=15 … values=off/on`, and `kushd-streamwatch.log` prints a change-only `PIN` line
+   whenever the speaker pin moves (`0x80` = cut, `0x00` = restored).
 
 ## The mechanism (as built, 2026-11-30 — CORRECTED the same day)
 
 `ksd-mixer-init` runs before pipewire, prints the mixer first (that print is the
-evidence), then: **Master at the interim PROBE level (clause 6: 77 = −7.50 dB; it was
-unity before 2026-11-30 11:43)**, Headphone 100% unmute, **Speaker 0% mute** (clause 5),
-and `Auto-Mute Mode` = Disabled last so nothing can hand the speakers back mid-session.
-The codec's own scale is 0–87 in exact 0.75 dB steps (87 = 0.00 dB, 0 = −65.25 dB), so 77
-is −7.50 dB — the probe value is arithmetic, not a guess, and the boot's own `--- after:`
-print carries it.
+evidence), then: **Master / Headphone / PCM / Speaker all `100% unmute`** (hardware at
+unity — clause 6 is struck, ksound governs), and `Auto-Mute Mode` = **Enabled** LAST, so
+the codec owns the private line (clause 8). The codec's own scale is 0–87 in exact
+0.75 dB steps (87 = 0.00 dB, 0 = −65.25 dB) — arithmetic, not a guess, and the boot's own
+`--- after:` print carries it. The speaker is unmuted BEFORE automute is enabled: the
+driver restores the pin's stored amp on removal, so enabling it while the pin was muted
+would have restored a muted speaker.
 
-**CORRECTION (2026-11-30 10:04 boot, read off the drive).** This section previously said
-the codec's own `Auto-Mute` was the switch and called it "the one piece of audio policy
-that is CORRECT by hardware". On this box that is false, and it is measured:
+**CORRECTION (2026-11-30 10:04 boot) — and CORRECTION OF THE CORRECTION (15:19).** The
+10:04 note this replaces was built on two measurements, and the FIRST of them was the
+instrument, not the box:
 
-- `amixer -c0 cget "Headphone Jack"` → `Wrong control identifier`. There is **no jack
-  kcontrol**. The generic parser does not build one here.
-- With `Auto-Mute Mode` = `Enabled`, the 9.48 s audiocensus still shows pin 0x14
-  (Speaker) and pin 0x21 (HP Out) both at `[0x00 0x00]` — unmuted, 0 dB, **together**.
-  `Enabled` switches nothing.
+- `amixer -c0 cget "Headphone Jack"` → `Wrong control identifier` was read as "there is no
+  jack kcontrol". **False, and reproducible on the host:** a bare name defaults to
+  `iface=MIXER`, so a CARD jack control is never found that way. The correct form answers on
+  the same box — `amixer -c0 cget iface=CARD,name="Headphone Jack"` → `numid=15 … values=on`.
+  The control existed the whole time. A law sentence ("the control is simply absent") was
+  written on that error; it is struck here.
+- With `Auto-Mute Mode` = `Enabled`, the 9.48 s audiocensus showed pins 0x14 and 0x21 both
+  at `[0x00 0x00]`. That reading is real but it was taken on the **generic** parser, which
+  had no jack to automute on. The vendor driver (`snd_hda_codec_alc269` + the Acer fixup,
+  `hp_outs=1 (0x21)`, `Unsolicited: tag=01, enabled=1`, jack input device present) landed
+  later the same day, and `Enabled` was never re-tested under it — until clause 8.
 
-So the private line is **UNIMPLEMENTED** on the generic parser, not merely unruly. It
-needs a real codec driver (ALC269/295, built in — see the audio docket), and until then
-clause 5 is the only honest way to keep one output silent.
+Witness rule this cost us: **before declaring a control absent, try both forms** — bare
+name and `iface=CARD,name=…` — and try it on a box that is known good. A missing control and
+a malformed query print the same sentence.
 
-Why the codec and not a daemon: `hda_generic` *would* implement Auto-Mute on unsol jack
-events, needing no udev, no ACP, no session bus and no process of ours — which is why it
-is still the right destination. It just is not what is running today.
+Why the codec and not a daemon: the codec *does* implement Auto-Mute on unsol jack events,
+needing no udev, no ACP, no session bus and no process of ours — which is why it was always
+the right destination, and, since the driver landed, what is actually running.
 
 **Retired:** the 12-second "jack hold" in `pipewire-session` that force-set
 `Auto-Mute Mode` *Disabled* so the jack and the speakers played simultaneously. It
@@ -106,14 +157,19 @@ thing it was meant to prove. Leaving it is not neutral; here it was total silenc
 
 ## If jack detection ever lies
 
-The generic codec parser was believed to build the jack kcontrol without reporting it to
-ACP. It builds **neither the kcontrol nor the Auto-Mute logic on this box** — the control
-is simply absent (`Wrong control identifier`), so there is nothing to poll and nothing to
-trust. Do not add a polling mixer daemon for it: a killed speaker pin is a pin, and clause
-5 holds it down without anyone watching. The witness that answers this at every boot is
-`--- after: Headphone Jack (detection)` in `/var/log/kushd-mixer.log`; the day it prints a
-real control instead of that error, a codec driver has landed and clauses 3 and 5 get
-re-read together.
+The witness that answers this at every boot is `--- after: Headphone Jack (detection)` in
+`/var/log/kushd-mixer.log`, and it must be asked with its interface:
+`amixer -c0 cget iface=CARD,name="Headphone Jack"` → `numid=15 … values=off` (nothing
+plugged) or `values=on`. The bare-name form errors on a box that HAS the control, so a
+`Wrong control identifier` from it says nothing about the codec — that mistake cost a law
+sentence on 2026-11-30 and is recorded above.
+
+Do not add a polling mixer daemon. The codec already owns this: auto-mute runs on the
+kernel's own unsolicited jack events (node 0x21, `Unsolicited: tag=01, enabled=1`) with no
+udev, no ACP and no process of ours. If a boot's `PIN` lines show BOTH pins live with
+phones in, the driver's automute is not wired for this variant and the fix is a watcher on
+the jack input device (`/dev/input/event*`, `SW_HEADPHONE_INSERT`, the device is
+`input15` / "HDA Intel PCH Headphone") — one event source, never a poll loop.
 
 ## Acceptance — the ear is the instrument, and the subject is the RECORDING
 
@@ -165,7 +221,8 @@ is not a complaint to be managed — it is the finest instrument on the bench, a
 
 The box should choose the output nobody has to choose: HDMI if a TV is on it, the jack if
 something is plugged in, the internal speakers otherwise. That is what "just work for
-Granny" means for audio, and it is the only thing that supersedes clause 5 properly — it
-needs jack detection, which needs the codec driver built in (see the audio docket). Until
-then clause 5 holds the speakers down and the user plugs into the jack. No menu, no
-settings, no "select output device": a box that asks is a box that has already failed.
+Granny" means for audio. Jack detection landed with the vendor codec driver (clause 8), so
+the analog half — jack cuts speakers, unplugging restores them — is now the codec's job and
+needs nothing from us. What is still missing is the HDMI half: choosing between hw:0,0 and
+hw:0,3 by what is actually attached, which is the HDMI sink's docket. No menu, no settings,
+no "select output device": a box that asks is a box that has already failed.

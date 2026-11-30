@@ -1,6 +1,149 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# NOW: 2026-11-30 15:40 AEST · bobdotrix · THE JACK CLAMP WAS OURS — RELEASED (one boot to prove).
+#   Barticus: music still BAD; he played ~20 s, pulled the jack, and NOTHING came out of the
+#   laptop speakers. His call: the jack/laptop separation we built is the fault. He is right
+#   that it is OURS and wrong about the layer — read below, it is a pin clamp, not a sink split.
+#   THE 15:18 BOOT, MEASURED:
+#     * NOT a split sink: one analog sink by design (10-ksd-alsa.conf declares hw:0,0 and
+#       hw:0,3; a second adapter on hw:0,0 would fight for the PCM — see the file's header).
+#       The split is INSIDE the codec: speaker DAC 0x02 -> pin 0x14, jack DAC 0x03 -> pin 0x21.
+#     * Our 10:43 clamp muted the speaker in BOTH registers at boot+2.31 s
+#       (mixer.log before/after: DAC 0x02 0x57->0x00 = -65.25 dB, pin 0x14 0x00->0x80, and
+#       Auto-Mute Mode forced Disabled). Nothing lifted it again for the session.
+#     * What the jack pull actually did: NOTHING to us — no jack event is consumed anywhere —
+#       and the DAC kept clocking to the end of the test (pcm=RUNNING, delay 3162..4127 frames
+#       = 72-94 ms, in=1). The audio was flowing into a dead pin. Not a broken sink: a clamp.
+#   WHY IT CAN BE RELEASED NOW: the vendor codec driver is bound on this image —
+#     kernel.log: snd_hda_codec_alc269 ... "ALC295: picked fixup for PCI SSID 1025:1534",
+#     autoconfig hp_outs=1 (0x21); input "HDA Intel PCH Headphone" = input15; and node 0x21
+#     reads "Unsolicited: tag=01, enabled=1", i.e. a REAL jack, so the codec's own Auto-Mute
+#     runs on kernel unsol events — no udev, no ACP, no daemon, and it restores the pin while
+#     the PCM stays open (sound returns to the speakers with no re-route).
+#   AND THE REASON WE CLAMPED WAS A BROKEN INSTRUMENT (reproduced on the host this session):
+#     amixer -c0 cget "Headphone Jack"                    -> Wrong control identifier   (FALSE)
+#     amixer -c0 cget iface=CARD,name="Headphone Jack"    -> numid=15 ... values=on     (TRUE)
+#     A bare name defaults to iface=MIXER, so a CARD jack control is never found that way —
+#     it errors on a box that plainly has one. The law sentence "there is no jack kcontrol at
+#     all" was that error. Corrected in docs/law/audio-output.md (clause 5 superseded by 8,
+#     clause 6 struck as answered, the correction-of-the-correction written in place).
+#   DEPLOYED (drive back to ro; repo == drive by sha256; both root:root 0755; bash -n clean):
+#     /mnt/ksd/usr/local/bin/ksd-mixer-init    sha256 3bbc4493923ba11beca38569cdc1d2355765241275ce9f27e869d1012364401a
+#       Master/Headphone/PCM/Speaker 100% unmute (clause 6 probe rolled back: the grit SURVIVED
+#       -7.50 dB, so it is not clipping), then Auto-Mute Mode Enabled LAST so the codec's stored
+#       pin value it restores is an UNMUTED speaker. Witness now asks with iface=CARD.
+#     /mnt/ksd/usr/local/bin/ksd-streamwatch   sha256 5d58ac95ef88f6b89c8e9d02b0db0feaeb1f134e2422b005aeb7758c296c2ad5
+#       NEW change-only PIN line (speaker/jack Amp-Out vals + Pin-ctls, printed only when a value
+#       moves) = the jack witness; and the tick's avail field REPAIRED — `avail:*)` can never match
+#       the aligned /proc line "avail       : 29328", so every past "avail=/0" was printing
+#       avail_max, never avail. Fields are named now.
+#     rollback: /mnt/ksd/var/archive/ksd-audio-20261130-1530/{ksd-mixer-init.pre-automute,
+#               ksd-streamwatch.pre-pinwitness}
+#   THE NEXT BOOT PROVES TWO THINGS (read these, nothing else):
+#     1. mixer.log "--- after: Headphone Jack (detection)" -> numid=15 ... values=off (jack out).
+#     2. streamwatch.log PIN lines: speaker[Amp-Out 0x00][Pin-ctls 0x40] while playing with the
+#        jack out; on INSERT speaker[Amp-Out 0x80] = the private line cut the speakers; on PULL
+#        back to 0x00 while the stream keeps running = "laptop plays ASAP". If BOTH pins stay
+#        live with phones in, automute is not wired for this variant: the fix is a watcher on
+#        /dev/input/event15 (SW_HEADPHONE_INSERT), never a poll daemon.
+#   STILL OPEN (the music itself): rate hop dead (DAC ran 44100, zero SRC), decode byte-identical
+#     by md5, analog state at host parity, pacer clean. The one domain never captured on KSD is
+#     the SAMPLES (the image ships no recorder). Do not re-theorise upward from here.
+#
+#   ALSO CUT + DEPLOYED (14:46, same session): kmodd no longer opens modules the kernel ALREADY has.
+#     /mnt/ksd/usr/local/bin/kmodd  sha256 df8c3e6f5f946d28e2900d24824854af47a010b1332715193292f2923614cd74
+#       (DEBUG build — matched to the on-drive artefact's mode, delta +6,592 B = exactly the new code;
+#        rollback /mnt/ksd/var/archive/usr-local-bin-20261130/kmodd.pre-builtin-skip)
+#     Why: the ALC269 codec family went =y, so those three .ko paths no longer exist on the image and kmodd
+#     logged three "open failed" lines EVERY boot for modules the kernel already had. alreadyInKernel()
+#     (src/kmodd.zig) now tests /sys/module/<stem> — true for builtin AND preloaded — before opening
+#     anything, and skips silently. The module list is UNTOUCHED: a future =m kernel loads them exactly as
+#     before. Mapping proven on the host: snd-hda-codec-alc269.ko -> snd_hda_codec_alc269 in /sys/module.
+#     Next boot, expect: "kmodd: done (11 loaded, 3 already in kernel)" and ZERO "open failed" lines.
+#     FALSIFIED 14:47: the boot printed "done (11 loaded, 0 already in kernel)" + 3 "open failed" — the OLD
+#     behaviour — while the drive holds the 14:46 artifact (10,206,925 B, dad:dad 0755). So either the new
+#     code never ran or its builtin test says false for all three stems. Find out which; a timestamp is
+#     not a run.
+#
+# 2026-11-30 15:05 AEST · bobdotrix · THE POST-CUT BOOT: CLEAN EVERYWHERE THE INSTRUMENTS CAN SEE, AND BLIND AT THE LAST INCH
+#   Barticus after booting the 14:47 test: "The music by itself is still really really BAD." Boot report
+#   run and every line validated (the tool's FAIL is a claim too).
+#   THE CUT IS PROVEN (three witnesses, one boot, 14:48:03 AEST = 04:48:03Z):
+#     kushd-pipewire.log  "(alsa_output...-29) state:suspended new rate:48000/(48000)->44100"
+#                         "spa.alsa set_format hw:0,0p: format:S32_LE ... rate:44100 ... period frames 1024, buffer 32768, headroom 2048"
+#                         "setup_resample F32P/2@44100->F32P/2@44100" + resample_native in:44100 out:44100 = UNITY
+#     kushd-kplayd.log    "[player] audio out 2ch (sink 2ch via edid, source 2ch) @44100Hz"
+#     whole log           0 xrun / underrun / overrun. kushd-pipewire-pulse.log: no underrun either.
+#     kushd-streamwatch.log  this boot, the 8.06 s music window: sink-inputs=1 (ONE stream, role=Music,
+#                         application.name=kmedia — NO pile-up), pcm=RUNNING the whole time, delay steady
+#                         3161..4125 frames (72-94 ms), hw_ptr 66364 -> 422308 = 44,107 frames/s against a
+#                         44,100 target. The DAC never starved and nothing was queued twice: the bits leave
+#                         the graph on time and at the right rate, so the pacer/underrun/pile-up theories are
+#                         dead by measurement, not by argument.
+#   => the 44.1->48 hop is DEAD. Music is source-rate: FLAC -> swr(F32) -> pulse -> graph -> DAC, no SRC.
+#   THE MIXER/LEVEL/PIN STATE IS NOW FALSIFIED BY NUMBER, NOT BY EAR:
+#     drive dump (14:47 census, real driver)        host /proc/asound/card0/codec#0 (the good reference)
+#       Node 0x02 Audio Out  Amp-Out [0x00 0x00]     [0x00 0x00]   speaker DAC, MINIMUM on BOTH
+#       Node 0x03 Audio Out  Amp-Out [0x4d 0x4d]     [0x4e 0x4e]   the LIVE DAC, 1 HDA step (0.25 dB) apart
+#       Node 0x14 Pin        Amp-Out [0x80 0x80]     [0x80 0x80]   speaker pin, muted on BOTH
+#       Node 0x21 Pin        Amp-Out [0x00 0x00]     [0x00 0x00]   jack pin, unmuted on BOTH
+#     docket 70's first half is DONE: this boot's kernel.log binds "snd_hda_codec_alc269 ... ALC295: picked
+#     fixup for PCI SSID 1025:1534", autoconfig line_outs=1 (0x14) speaker / hp_outs=1 (0x21) — vendor
+#     driver AND its Acer fixup live, so the pin/amp/EAPD table IS applied.
+#     SIDE EFFECT NOBODY LOGGED: under the real driver the DAC amps are named "Speaker Playback Volume"
+#     (0x02) / "Headphone Playback Volume" (0x03), so ksd-mixer-init's `amixer sset PCM 100% unmute` is a
+#     NO-OP now ("Unable to find simple control 'PCM',0", this boot's mixer log). DAC amps went 0x57/0x57
+#     (census 9.44s, generic parser) -> 0x00/0x4d (9.42s .. 10.18s). The 0x02 move to 0x00 is clause 5
+#     working on the new topology, not a regression — but the script's comment still claims the generic
+#     parser is bound, and that sentence is now FALSE.
+#   DECODE CLOSED BY HASH (it was only closed by a host probe before): image libavcodec.so.63 md5
+#     91483e2ec7ceb7a330c3eb0e9b4c36dc and libswresample.so.7 md5 3510741d9ef231e981a0f1cdf10b1fb2 are
+#     BYTE-IDENTICAL to the host's, so the 14:10 probe (peak 0.3409, no clip, no discontinuity, the exact
+#     soxr option block) describes the image's decoder exactly.
+#   THE FINDING: the logs now exonerate the whole MEASURABLE path, so nothing the graph records can
+#     explain "awful". What is left is the last inch — and the witness was blind to it BY CONSTRUCTION:
+#     ksd-audio-census read the entire codec file and printed only Codec/Node/Amp-*/Pin Default, dropping
+#     Pin-ctls (is the pin OUT?), EAPD (is the amp POWERED?), Connection (which DAC feeds the pin) and
+#     Converter: stream= (is the DAC attached to a PCM). It held the answer and deleted it, every boot.
+#     FIXED + DEPLOYED this session (below).
+#   FALSIFIED THIS SESSION — DO NOT RE-ASSERT:
+#     * "the mixer/pin/level state we introduced is the fault" — false by NUMBER: KSD's analog state
+#       equals the running host's to 0.25 dB, and the host is the good reference.
+#     * "the codec driver is missing so amps/EAPD are the parser's guess" — dead: alc269 + fixup bound.
+#     * "FLAC decodes differently on the image" — dead by md5: both av libs byte-identical to the host's.
+#   STILL OPEN (one boot each, both now instrumented):
+#     1. the analog stage's DYNAMIC state while a stream runs (EAPD / Pin-ctls / Converter / Connection).
+#        ksd-streamwatch now dumps a LIVE ANALOG block once per stream start. Boot + music = the answer.
+#     2. no audio SAMPLE has ever been captured on KSD (image ships no pw-record/pw-cat/ffmpeg: /usr/bin
+#        has ffprobe only, /usr/local/bin has pw-cli + pw-dump only). If LIVE ANALOG comes back clean, the
+#        sample domain is the only place left and it needs one shipped recorder.
+#   DEPLOYED (witnesses only, no behaviour change; remounted rw LABEL=KSD-root, back to ro after):
+#     /mnt/ksd/usr/local/bin/ksd-audio-census  sha256 230bddf4c0da1b4413ae8a7e7d7c6968adc3bb4a72126e50d1762fd9a689a91e
+#       rollback /mnt/ksd/var/archive/ksd-witness-20261130/ksd-audio-census.pre-pinctls
+#     /mnt/ksd/usr/local/bin/ksd-streamwatch   sha256 766daf8c98e495580a056b3f12ca620d82fea9d1fa5661dff11d2b86788acc61
+#       rollback /mnt/ksd/var/archive/ksd-witness-20261130/ksd-streamwatch.pre-liveanalog
+#     repo == drive by sha256 pair; both root:root 0755; bash -n clean; the new filter was RUN against the
+#     real ALC295 dump (host, same chip + same driver) and prints Pin-ctls 0x40/0xc0, EAPD 0x2,
+#     Connection "0x02 0x03*", Converter — exactly the four facts the old filter dropped.
+#   ALSO FOUND THIS BOOT (real, not music):
+#     * the 14:46 module-loader deploy claim is FALSE as written: this boot printed "done (11 loaded, 0
+#       already in kernel)" plus 3 "open failed" — the old behaviour that deploy was meant to end, against
+#       the card's "11 loaded, 3 already in kernel" / zero open-failed. The drive DOES carry the 14:46
+#       artifact (10,206,925 B, dad:dad 0755), so either the new code never ran or its builtin test
+#       returns false for all three stems. One line must say which — never assume a deploy landed on the
+#       strength of a timestamp.
+#     * kplayd churn on the VIDEO path: 2x "STANDBY assertion failed: renderD fd survived video close —
+#       exit(1) to respawn clean", and TWO "listening on /run/kushd/wayland/kplay.sock" with no close
+#       between them = two incarnations alive on one socket path. Docket it.
+#     * boot report "[FAIL] ksound: 7 pw_context_connect failures" is an ACROSS-BOOTS counter (the log's
+#       own label): all 7 are pre-gate boots; this boot's ksound came up gated and clean, so the FAIL line
+#       is false for this boot. The real ODD is the net log carrying 4 lines of WPA handshake material in
+#       a world-readable file — docket it.
+#     * dirty tree: the rate CUT is STILL UNCOMMITTED (docs/law/audio-output.md, docs/ksd-rootfs/
+#       10-ksd-alsa.conf, docs/ksd-rootfs/05-ksd-clock.conf new, CENSUS-NOTES.md; HEAD 4702325). Land it
+#       before a relog or the cut exists only on the drive.
+#
 # 2026-11-30 14:10 AEST · bobdotrix · THE MUSIC FAULT IS A STATE WE CREATED, NOT A MISSING PART (regression bracket)
 #   Barticus: "it has worked before very well … i really dont know if it is something missing & not just a
 #   mistake in the code". He is right, and the ledger says which mistake: every DIGITAL artefact in the
