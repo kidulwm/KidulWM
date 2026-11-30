@@ -1,6 +1,58 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# 2026-11-30 14:10 AEST · bobdotrix · THE MUSIC FAULT IS A STATE WE CREATED, NOT A MISSING PART (regression bracket)
+#   Barticus: "it has worked before very well … i really dont know if it is something missing & not just a
+#   mistake in the code". He is right, and the ledger says which mistake: every DIGITAL artefact in the
+#   music path is unchanged from the era he remembers as good. What changed is the PIN/LEVEL STATE we set
+#   on 2026-11-30. Table, from git + the drive, not from memory:
+#     sink drop-in 10-ksd-alsa.conf   period-size 1024, headroom 2048, audio.rate 48000
+#                                     IDENTICAL at cb58b54 (11-27), d8bcb22, e35b583, and on the drive now.
+#     kplayd audio math                UNCHANGED since 3b7778b/06f963d (2026-10-03). 3161a19 (sink caps) is
+#                                     a NO-OP for 2ch, already proven in the 11:58 entry.
+#     mixer  cb58b54 (the GOOD era)   Master/Speaker/Headphone/PCM all 100% unmute + the 12 s jack hold
+#            f3e1d1a (11-30)          Speaker pin DROPPED (clause 5), Master + Headphone unity
+#            e35b583 (11-30)          Master 77 = -7.50 dB (clause 6 probe)
+#   So the only two variables between "sounded very good" and "all tracks awful" are: the speaker pin being
+#   held down, and 7.5 dB of master. One live command pair settles it, no reboot, no deploy, reversible:
+#       amixer -c0 sset Master 100%
+#       amixer -c0 sset Speaker 100% unmute      # the old double-play pin state
+#   music goes GOOD -> the fault was the pin/level state we introduced, and DOCKET 70's real codec driver
+#   (pin 0x14/0x21 amp + EAPD init) is the destination, not a rebuild for audio quality.
+#   music STAYS awful -> mixer exonerated; bisect the archived binaries per date in /var/archive/
+#   (usr-local-bin-20261127/28/29/30) against the boot that was good. Do NOT re-theorise first.
+#
+#   FALSIFIED THIS SESSION — DO NOT RE-ASSERT:
+#   * "the FLAC codecs are missing / decoding wrong" — the best FLAC-only theory was planar-vs-interleaved
+#     (codecpar says s16, FLAC decodes s16p = a classic silent swr format mismatch). Checked on the real
+#     file: ffprobe -show_frames reports sample_fmt=s16 on the DECODED FRAME, i.e. interleaved, matching
+#     codecpar. The movie's dts reports s32p on both stream and frame — also matching. The image's
+#     libswresample is BYTE-IDENTICAL to the host's (md5 3510741d, and "precision"/"cheby"/"soxr" all
+#     present), and a live probe of kplayd's exact option block reads back soxr / precision 33 / cheby 1.
+#     Nothing is missing. Also killed: "the player feeds swr the wrong format" (it uses frame.sample_fmt
+#     via acc.*, correct for both interleaved and planar).
+#   * "the pacer starves music" — DEAD BY MEASUREMENT, same boot, both contents: music window 72.77-76.80 s
+#     DAC delay 3171..4110 frames (66-86 ms); movie window 90.94 s+ 3123..4124 frames (65-86 ms).
+#     pcm RUNNING, in=1, no xrun, in both. The pacer fed both identically.
+#   * "the resampler damages the samples" — Moving Forward through kplayd's exact config, 120 s:
+#     peak 0.3409 (-9.3 dBFS), 0 samples over 1.0, 0 zero-runs >=512, max |delta| 0.0745, no discontinuity.
+#   * "level/clipping" — this boot ran the clause-6 probe (Master 77 = -7.50 dB) and still cracked.
+#   INSTRUMENT NOTE (the real blind spot, unchanged): every "graph is clean" verdict in this lane is a
+#   statement about BUFFER OCCUPANCY. We have never captured a single audio SAMPLE on KSD (the image ships
+#   pw-cli/pw-dump but no pw-record/parec/pactl). A sample-domain fault would leave every trace healthy.
+#   If the pin/level test comes back "stays awful", the next instrument is a sink-monitor capture, and the
+#   only way to get one without shipping a binary is the chroot proof (media skill scripts/ksd-audio-graph-probe.sh).
+#
+#   DEPLOYED (ordered by Barticus, "yes set the knet flags"): knetd ReleaseSafe 4,465,480 B
+#     sha256 c34c9828, commit cbf3d79 signed + pushed to codeberg. IFA_F_NODAD (0x02) on the offer-hook
+#     addAddr AND on the ACK path (re-adding a lease must not restart DAD on a live address).
+#     THE DRIVE HAD BEEN CARRYING AN 18,055,501 B DEBUG BUILD (2026-11-30 09:47) — a plain `zig build`,
+#     which the knetd skill forbids; archived at /var/archive/usr-local-bin-20261130/knetd.37a51511.
+#     NEXT BOOT PROVES: knetd.log shows "dhcp offer-hook: addAddr … (nodad)" then REQUEST -> ACK inside
+#     ONE cycle, bound well under 2 s. On his question "is ~5 s the card's floor?" — NO: cycle 2 this boot
+#     went DISCOVER 14871 -> OFFER 14991 -> ACK 15018 = 147 ms end to end. The radio costs ~4.9 s of
+#     association (measured 11-30 01:10); the 8.5 s was the unanswered ARP probe, which is software.
+#
 # 2026-11-30 13:33 AEST · bobdotrix · TWO INSTRUMENTS REPAIRED BEFORE THE BOOT (dockets 72 + 69 shut)
 #   Sequencing, not luck: the reboot that clears the codec (70) is scored BY these instruments, so
 #   they were fixed first — a boot that clears three dockets must not be judged by a witness that
