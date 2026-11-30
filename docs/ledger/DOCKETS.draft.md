@@ -28,7 +28,32 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW (both cut tonight, both cheap): KDEV D VERSIONED, then RETIRED-WORDS PURGE. 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
-THE CRACKLE — GAIN PARITY PROBE (one boot, one variable)   [OPEN — deployed 11:43, awaiting the ear]
+THE JACK LINE — CODEC AUTOMUTE, AND THE SAMPLES IF MUSIC IS STILL AWFUL    [OPEN — deployed 15:40]
+  cue:   kmedia
+  why:   Barticus pulled the jack mid-play and nothing came out of the laptop speakers, and he
+         called the cause: the separation we built. It is ours — a pin clamp, not a sink split.
+         The 15:18 boot measured it: boot act 10:43 held DAC 0x02 at 0x00 and pin 0x14 at 0x80
+         for the session with Auto-Mute forced Disabled, and after the plug left the DAC kept
+         clocking (pcm RUNNING, 3162..4127 frames) into a dead pin. Released because the vendor
+         codec driver now binds (alc269 + Acer fixup, hp_outs=0x21, jack input device,
+         Unsolicited tag=01 enabled=1) — the codec's own automute restores the pin in kernel
+         while the PCM stays open. The reason we clamped at all was a bogus `amixer cget` form
+         (bare name = iface=MIXER); the control existed all along.
+  land:  boot, play music with the jack OUT, then insert and pull.
+         1. ksd-mixer.log `--- after: Headphone Jack (detection)` → numid=15 … values=off.
+         2. ksd-streamwatch.log PIN lines: speaker[Amp-Out 0x00][Pin-ctls 0x40] while playing;
+            on INSERT → 0x80 = speakers cut (the private line); on PULL → 0x00 while the stream
+            keeps running = "laptop plays ASAP". Both pins live with phones in = automute is not
+            wired for this variant → watcher on /dev/input/event15 (SW_HEADPHONE_INSERT).
+         3. the ear on the music at unity. Still awful = the sample domain is the only place
+            left, and KSD has never captured one sample (no recorder in the image): ship one
+            bounded recorder and scan the sink monitor for zero-runs and rate.
+  done:  the private line witnessed in BOTH directions on one boot, and Barticus rules on the
+         record at unity.
+  klink: audio-output.md clause 8 · ksd-mixer-init (sha 3bbc4493…) · ksd-streamwatch
+         (sha 5d58ac95…) · linux-audio-management (jack/automute + the cget trap)
+
+THE CRACKLE — GAIN PARITY PROBE (one boot, one variable)   [DONE 2026-11-30 15:19 — ANSWERED NO]
   cue:   kmedia
   why:   the lane has chased this since 2026-11-27, and the 10:04 + 10:55 boots proved the graph
          CLEAN (pcm RUNNING, 3241–3962 frames = 67.5–82.5 ms of DAC occupancy, no xrun) while the
