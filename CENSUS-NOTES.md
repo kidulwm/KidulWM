@@ -6957,3 +6957,93 @@ LOCKED
   per-press DAC amp walk (soft-mixer / stream-volume parity), already recorded in
   the gain-stage block. Known cost of the level stage, not a regression of this fix.
   Do not go hunting it without a fresh verdict.
+
+## 2026-12-01 09:45 -- BOOT 23 READ (08:26:03 AEST): the ghost is dead and paid for, and the TV stutter has a name
+
+Barticus, in the room, one boot on the 08:05 deploy. Read-only pass: /mnt/ksd/var/log,
+nothing from the host journal.
+
+DEPLOY — PROVEN THREE WAYS, docket 80 step 0 receipt
+    boot header  KidulWM boot (kidulwm=3db04fd kmedia=3161a19)
+    rc=-112      0 in this boot's compositor block (26 occurrences in the older blocks)
+    binary       /usr/local/bin/kidulwm 8,569,424 B 0755 root:root sha 4ba36c45… == the tree
+                 artifact; the string "rc=-112" appears 0 times in it.
+  The in-process capture ghost does not run. The kmedia CLIENT is the card.
+
+WHAT IMPROVED, in numbers rather than verdicts
+    audio      445 streamwatch ticks, DAC delay 1067…2077 frames, median 1561 — inside the
+               host band (1052…2080). Wireplumber deaths 0. "Host is down" 0. Both clients
+               gated on the core answering, as the bill now requires.
+    trust      170 ca-anchors visible to the loader; witness completes.
+    video      one session, clean both ends: enter -> curtain -> scanout candidate -> reveal
+               -> exit (RETIRE, then QUIT) -> "torn down (card persists)". No zombie surface.
+    kplayd     ONE STANDBY exit this boot, at the close, and it was the ASSERTION WORKING
+               (renderD fd survived video close -> exit(1) to respawn clean). The usher
+               reseated 1 s later (1317610 -> 1318611). The report's "STANDBY x12" is old
+               backlog, exactly as the card said.
+    paint      FRAMETRACE 724 samples: 25,658 renders / 20,547 client commits / 16,003 kplay
+               commits. Idle 40-44 renders/s, ~144/s during the broadcast. The clock kept
+               moving; the pump never stopped.
+
+RAM 600 -> 800-900 MB — THE LOGS COULD NOT ANSWER IT, AND THAT IS THE FINDING
+  No file in the log set carried a memory reading. Not one RSS, not one MemAvailable.
+  Any attribution would have been a guess dressed as a verdict. What the logs DID rule out:
+    - the logs are not it: /var/log is on ext4 (nvme1n1p2, same device as /), ~16 MB for the
+      session. Log volume costs disk, not pages.
+    - it is not the deploy: ReleaseSafe replaced a 38.7 MB Debug build.
+  Suspect ranking was still possible (kidul-browser was launched THREE times this boot,
+  renderer pids 403/464/621, and its log records no exit at all; the HLS ladder was open in
+  five renditions; the 3840x2160 wallpaper master is 33 MB by itself) — but a ranking is not
+  a measurement.
+  FIXED THE SAME DAY: ksd-streamwatch section 3 — one line a minute, every process >= 8 MB,
+  MemAvailable/MemTotal, bash builtins only, read from /proc. Gated on /proc/uptime, NOT on
+  tick (see the blinding below). Deployed f9dea3bd (10,856 B, LABEL=KSD-root), committed
+  KidulWM fc89e56, live-proven against a real /proc before it was declared done. Next boot
+  names the holder in megabytes.
+
+THE TV STOPPED AND STARTED — AND EVERY WITNESS THAT EXISTS SAYS THE PICTURE WAS FINE
+  Barticus: "the TV was a bit stop & start … i had just played TV on the host prior & was
+  surprised just how clean it played". Every klink was checked:
+    transport   DAC delay never once hit 0 across 444 in-stream ticks. No underrun, no
+                overflow, no AUGAP-class event. Audio was healthy the whole time.
+    kernel      SILENT between 400 s and 800 s of uptime — no i915 flip timeout, no atomic
+                failure, no i915 hang, no wifi/roam event, no thermal event, all boot.
+    present     16,003 kplay commits across ~110 s, ~144/s, never a second with zero. The
+                compositor put frames on the glass continuously.
+    player      VA-API armed and ACTIVE on real silicon; no decode error, no HLS error.
+  So the freeze lived in decode->present inside kplayd, where nothing was being logged.
+  AND THE LOGS DO NAME ONE REAL DEFECT — the ladder. 140 segment fetches in 110 s:
+    1500:01094553 400:01094553 800:01094553 2500:01094553 4000:01094553
+    1500:01094556 400:01094556 800:01094556 2500:01094556 4000:01094556   … to 01094736
+  28 segment ids, every one of them opened on ALL FIVE renditions (400/800/1500/2500/4000 kbps).
+  That is ~9.2 Mbps of live HLS to present a single 1280x720 picture on a 1920x1080 panel —
+  the 2500 and 4000 rungs were fetched and never shown. The host played the identical feed
+  clean because mpv fetches ONE rung. Five parallel live streams on a 2.4 GHz channel-1 link,
+  each on its own 4 s segment cadence, is the textbook shape of "stops and starts at segment
+  boundaries while the audio never notices". Docket 82.
+
+THE AUDIO WITNESS WAS BLIND EIGHTY-TWO PERCENT OF THE TIME IT MATTERED
+  112 bursts of 4 DAC ticks, then a 9.2 s hole, all session: 4 printed ticks per ~21.
+  The only blocking calls in that branch are the `pw-cli ls Node` fork and the codec#0 read
+  (5 ms and 50 ms on the host). On KSD one of them eats ~9 s per round. It cannot cause a
+  stutter — an observer does not starve the DAC — but it means the crackle witness samples
+  intermittently during playback and dumps 8,005 node lines per boot. Barticus's call:
+  the streamwatch IS the analyser, it is the only thing allowed to burn 20% CPU in spikes,
+  and it will not be in production — so this is recorded and left ALONE. Not docketed.
+
+THE INSTRUMENT THE STUTTER NEEDS ALREADY EXISTS AND WAS NEVER SWITCHED ON
+  kplayd carries src/Timing.zig: KMEDIA_TIMING=1 writes PRES (one per DISPLAYED frame, with
+  lag/delta), DROP, STALE, STARVE, HB (1 Hz: pkq/auq/vq/pos/dur/capdrops/eof/seek), READ
+  (av_read_frame latency = the network-blip witness) and LIPSYNC. That is precisely the
+  evidence this boot lacked, one flag away, and it has never been on for a KSD boot.
+  kboot hands kushd an EMPTY env and every seat inherits std.c.environ, so the flag must be
+  minted in kushd's session env. Test-window build: e0067f5 (reproduces the Nov 28 drive
+  binary a725d40 BYTE FOR BYTE, proved) + ONE setenv line, 12 lines of comment, sha dc2c8a37,
+  3,773,960 B, committed on branch test/timing-window. REMOVE THE LINE when the stutter closes.
+  NOT DEPLOYED — the host-guard blocks installing an organ from the host shell by name
+  (scope.md L3, and the gate is right to be blunt). Needs Barticus's own shell, one command.
+  Rollback costs nothing: rebuild e0067f5 and the old binary comes back bit-identical.
+
+STATE OF THE TREE
+  KidulWM main ahead 1 (fc89e56 streamwatch MEM). kushd on branch test/timing-window (dc2c8a37
+  built, not installed). Drive /mnt/ksd mounted ro again. Nothing else touched.

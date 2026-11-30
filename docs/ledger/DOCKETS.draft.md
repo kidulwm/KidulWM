@@ -3892,3 +3892,32 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
     done:  one boot where the offer hook lands the address and the lease never binds shows the beacon NOT
            connected (state `offered`), and the first flip to connected is stamped with the ACK's own epoch,
            proven against knetd.log on that same boot.
+
+82. [OPEN — born 2026-12-01 09:45 from boot 23] KPLAYD FETCHES THE WHOLE LADDER (five live streams for one screen)
+    cue: kmedia
+    why: Barticus, boot 23: "the TV was a bit stop & start … i had just played TV on the host prior &
+         was surprised just how clean it played". Boot 23's kplayd log answers the question with a
+         count: 140 segment fetches in 110 s of live 7plus TWB1 — 28 segment ids, every single one
+         opened on ALL FIVE renditions (400/800/1500/2500/4000 kbps), in lockstep round-robin, start
+         to finish. ~9.2 Mbps of HLS to present one 1280x720 picture (gl dmabuf import logged
+         1280x720) on a 1920x1080 panel; the 2500 and 4000 rungs were fetched and never shown. The
+         host played the identical feed clean because mpv fetches one rung. Every other witness on
+         that boot was healthy — DAC delay never underran (444 in-stream ticks), the kernel was
+         silent 400-800 s (no i915/wifi/thermal), kplay commits ran ~144/s for the whole broadcast
+         and kplayd logged no decode error — so the stall is in decode/ingest, and the ladder is the
+         one defect the log actually names.
+    what:  Find who opens all five: whether kplayd hands ffmpeg the master playlist and lets the hls
+         demuxer probe every variant, or whether the player enumerates the ladder itself and keeps a
+         reader per rung. Confirm with the timing witness (KMEDIA_TIMING=1, docket-adjacent test
+         window) by reading READ/DROP/STARVE/HB during a stop: a network-shaped stop shows READ tail
+         growth and STARVE vq=0; a decode-shaped stop shows DROP lag with vq>0.
+    fix:   One reader, one rung, chosen explicitly (ABR ceiling or a pinned rendition), with the
+         chosen rung logged once at open (variant id + WxH + bitrate) so the next boot's log says
+         which picture was on the glass. Verify by counting segment fetches per 4 s window in
+         kplayd's log: exactly one per segment, not five.
+    klink: kmedia (kplayd open/HLS path, Player.zig openLive), knetd (2.4 GHz link budget — the same
+           feed now moves 5x the bits), KidulWM curtain/video lifecycle (no change expected),
+           CENSUS boot-23 card, skill video-playback-architecture
+    done:  one boot of live TV where kplayd's log shows ONE segment fetch per segment window (5x fewer
+           bytes fetched, same picture), the timing witness shows no STARVE/DROP storm, and Barticus
+           says the picture is clean — with the host comparison no longer needed to prove it.
