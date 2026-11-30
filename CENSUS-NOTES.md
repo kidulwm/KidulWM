@@ -1,6 +1,42 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# 2026-11-30 12:36 AEST · bobdotrix · DEPLOYED: THE CODEC DRIVER IS IN THE KERNEL. BOOT TO TEST.
+#   THE FAULT, proved from bind.c and the modalias: sound/hda/common/bind.c:234 asks
+#   request_module(modalias) when no codec driver is bound. request_module execs
+#   /proc/sys/kernel/modprobe. The image has no modprobe (no kmod at all) AND the realtek
+#   family was CONFIG_...=m, so the request died and the generic parser bound. On the host the
+#   same chip is `snd_hda_codec_alc269` bound to hdaudioC0D0 (MODULE_ALIAS
+#   "hdaudio:v10EC0295r*a01*"), loaded by udev/kmod — that is precisely what systemd does here.
+#   WHY NOT A USERSPACE FIX: snd-hda-intel is =y, so the controller probes the codec at 0.84 s,
+#   BEFORE init runs as PID 1. No helper we start can be early enough. A modprobe shim was
+#   written and its resolver tested (alias -> alc269 + both deps, dash/underscore handled) and
+#   then REJECTED for this fault — kept at /home/dad/dev/ksd-tools/modprobe.c as the general
+#   answer to the missing kmod path (declared, not deployed). The codec had to go =y.
+#   WHAT CHANGED (one variable: the codec driver): CONFIG_SND_HDA_CODEC_REALTEK=y (+_LIB=y,
+#   which selects SCODEC_COMPONENT=y; whole realtek family built in, vmlinux +57 KB).
+#   bzImage sha256 569708f6…, deployed to LABEL=KSD-ESP /vmlinuz-ksd; previous image kept as
+#   /vmlinuz-ksd.bak-precodec. ROLLBACK = one cp of the .bak back over vmlinuz-ksd (ESP ro->rw
+#   by label, then ro). The three now-built-in .ko were archived to
+#   ksd-kernel/archive-builtin-codec-modules-20261130 and removed from the image; modules.*
+#   regenerated with depmod -b (the image had NO module database before — that alone broke any
+#   future autoload); modules.builtin now lists snd-hda-codec-alc269.
+#   NEXT BOOT MUST PROVE, in this order:
+#     1. kernel.log: "autoconfig for ALC295" (NOT "for Generic"). No fixup is keyed to Acer
+#        0x10251534, so the driver's default ALC295 pin parse runs — which is the machine's own.
+#     2. audiocensus: "Codec: Realtek ALC295".
+#     3. `amixer -c0 cget "Headphone Jack"` ANSWERS. "Wrong control identifier" was a SYMPTOM of
+#        the generic driver, not a quirk of this box — which means ksd-mixer-init's ruling
+#        ("Auto-Mute Enabled does not work: there is no jack control", line 85) is void once this
+#        binds. Re-test Auto-Mute Enabled then; the PRIVATE LINE (headphones cut speakers) is
+#        implementable for the first time.
+#   DOC DRIFT to fix while there: pipewire-session's header says the mixer init sets Auto-Mute
+#   Enabled as its last act; the deployed script sets Disabled with the (now void) reason.
+#   ALSO KNOWN: the clients' pipes are unchanged and correct — the host provides
+#   /run/user/<uid>/pipewire-0, -manager and pulse/native from systemd --user; this image's bill
+#   seats the same three in order through ksd-wait-core, and 10-ksd-alsa.conf declares the ALSA
+#   sinks because api.alsa.enum.udev is the only enumerator and there is no udev. The codec
+#   driver was the layer ABOVE all of that — nothing in the graph changes.
 # 2026-11-30 12:06 AEST · bobdotrix · BOOT 12:00:58 — IT IS THE CODEC DRIVER, NOT THE LEVEL.
 #   Barticus's verdict on the −7.50 dB headroom probe: "sound is still horrible". The probe DID
 #   run — mixer log "post-start mixer 4.42s": Master `77 [89%] [-7.50dB] [on]` — so the
