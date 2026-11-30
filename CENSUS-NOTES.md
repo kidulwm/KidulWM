@@ -6614,3 +6614,45 @@ STILL OPEN (next docket)
   c) "venv: out of sync with uv.lock" -- rsync -a truncates rtimes to the second while
      the stamp compares st_mtime_ns. Harmless warning; re-stamp or cp -a the 3 inputs.
   d) hermes-agent/ still writable by the agent (see security ruling).
+
+AUDIO GAIN STAGE — the volume control was the codec amp (2026-11-30 20:5x, bobdotrix)
+  Bench symptom (Barticus): "it does have a crackle when i change the volume BUT only
+  then"; "alsa change don't crackle" but the speaker volume does. Host only.
+  MEASURED (live, kplay.sock + sink monitor, 4 passes):
+    stream         clean at 44.1k and 48k — no overs, no gap-length zero runs (1..10ms
+                   fully silent), max|delta| 0.054 / 0.059, peak 0.26..0.39
+    DAC feed       delay 1050..2075 frames, never below one period, RUNNING throughout,
+                   0 xruns in pw-top — held even while the sink volume was stepped 66x
+                   in 3.2 s (volume+mute pairs, exactly the WM's per-press writes)
+    codec          ALC295, vendor driver bound: host YES, KSD last four boots YES
+                   (so "generic parser" is dead on BOTH boxes — that story is closed)
+  ROOT CAUSE, proved by the mixer trace: `pactl set-sink-volume` walks the codec DAC
+  amp 1:1 (100%->Master 0x57 0.00 dB, 70%->0x75 -9.00 dB, 0.75 dB quantised) — the
+  level stage IS the hardware, so every keypress is a step in gain at the DAC, and the
+  WM sends two writes per press (volume, then set-sink-mute 0). amixer-only changes are
+  clean to the ear while the same stream measures clean: the fault is the stage, not
+  the signal. This also explains the bad 19:36 instance (5 video DROPs, lag 110871us,
+  vq=16 in 6 s) versus the clean 19:42 one (0 DROPs in 2742 s).
+  THE LAW WAS ONLY HALF-ENFORCED: ksd-mixer-init pins Master/Headphone/PCM/Speaker at
+  100% at boot, but nothing stops pipewire from walking the amp afterwards.
+  FIX IN FORCE / STAGED:
+    KSD   api.alsa.soft-mixer = true on both sinks. docs/ksd-rootfs/10-ksd-alsa.conf
+          and /mnt/ksd/etc/pipewire/pipewire.conf.d/10-ksd-alsa.conf are byte-identical
+          again (diff clean, backup 10-ksd-alsa.conf.bak-20261130-softmixer on the
+          drive). KSD pipewire 1.6.9, libspa-alsa carries api.alsa.soft-mixer, so the
+          property is honoured. ksound was ALREADY on the right side: it sets
+          set-sink-input-volume / set-sink-input-mute over libpulse — stream volume is
+          software and ramped — which is why KSD never sounded as bad as the host.
+          Carries on the next KSD boot; check /var/log/kushd-mixer.log (amp 0.00 dB)
+          and that playing at any ksound level leaves Master at 87.
+    HOST  ~/.config/wireplumber/wireplumber.conf.d/51-alsa-soft-mixer.conf written.
+          Needs `systemctl --user restart wireplumber` — the host guard forbids the
+          agent from touching session services, so the bench runs it. Reversible:
+          delete the file, restart again.
+    OPEN  the host WM volume path (server.zig volumeApply) still writes the SINK volume,
+          i.e. the amp. Parity with ksound means: apply the level to the STREAM
+          (set-sink-input-volume) while a stream exists, mute only on a real transition,
+          one write per press. Next hostflow deploy.
+  GATE: tools/kmedia-audio-verify.sh — 9 checks, PASS here; `--sweep` is the regression
+  test (sink 70% must leave the codec amp at 100%). Run at host session start, and on
+  KSD after the soft-mixer boot.
