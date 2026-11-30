@@ -546,6 +546,14 @@ pub const Server = struct {
     /// surface node disabled. Re-entering fullscreen resumes from that position
     /// — never autoplays; the press that re-enters IS the play press.
     video_parked: bool = false,
+    /// Is the parked/playing stream a LIVE rail? fullscreen.md §3: "Live TV
+    /// retire drops the stream; resume re-tunes (there is no 'pause' on a live
+    /// rail)". Set by kplayOpenLive, cleared by kplayOpen and videoTeardown, so
+    /// videoPark can DROP a live rail instead of pretending to pause it.
+    /// 2026-12-01 boot 23: parking a live rail disabled the surface while the
+    /// channel kept playing audio — "when i turned off the TV the sound kept
+    /// playing". A live rail has no pause to give.
+    video_is_live: bool = false,
     /// How the fade-out in flight will end: .quit closes the stream, .retire
     /// parks it paused. Set by videoFullscreenExit/Retire, consumed by tick.
     video_exit_mode: VideoExitMode = .quit,
@@ -3013,6 +3021,7 @@ pub const Server = struct {
     /// shell; music is headless). Logged for the harness evidence line.
     pub fn kplayOpen(self: *Server, path: []const u8) void {
         if (path.len == 0) return;
+        self.video_is_live = false; // a FILE can park; a live rail cannot (§3)
         var oit = self.outputs.iterator(.forward);
         while (oit.next()) |o| {
             if (o.video_kplay_client) |*kc| {
@@ -3043,6 +3052,7 @@ pub const Server = struct {
     /// TV. Logged for the harness evidence line.
     pub fn kplayOpenLive(self: *Server, url: []const u8, key: []const u8) void {
         if (url.len == 0) return;
+        self.video_is_live = true; // live: retire DROPS the rail, never parks (§3)
         var oit = self.outputs.iterator(.forward);
         while (oit.next()) |o| {
             if (o.video_kplay_client) |*kc| {
@@ -3518,6 +3528,18 @@ pub const Server = struct {
     /// host alive, disable the surface node. Position is kplayd's truth, we never
     /// copy it. If the daemon cannot pause, parking would be a lie — quit instead.
     fn videoPark(self: *Server, output: *Output) void {
+        // LIVE HAS NO PARK (fullscreen.md §3: "Live TV retire drops the stream;
+        // resume re-tunes — there is no 'pause' on a live rail"). Until
+        // 2026-12-01 this fn sent `pause` to a live player anyway: kplayd's
+        // space is dead for live by design, the verb still replied ok, the
+        // surface node was disabled — picture gone — and the channel kept
+        // decoding and playing sound into the room. Boot 23: "when i turned off
+        // the TV the sound kept playing". Drop the rail; never park it.
+        if (self.video_is_live) {
+            std.log.info("KidulWM: fullscreen exit — live rail DROPS (no park on live, fullscreen.md §3)", .{});
+            self.videoTeardown(output);
+            return;
+        }
         if (output.video_kplay_client) |*kc| {
             if (kc.pause()) |_| {
                 if (self.kplay_window) |kw| kw.scene_tree.node.setEnabled(false);
@@ -3770,6 +3792,7 @@ pub const Server = struct {
     /// follows the same verb on its own path).
     fn videoTeardown(self: *Server, output: *Output) void {
         self.video_parked = false;
+        self.video_is_live = false; // session over — the next open sets its own kind
         if (output.video_kplay_client) |*kc| {
             kc.unparent() catch {};
             kc.close() catch {};
