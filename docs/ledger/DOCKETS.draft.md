@@ -54,9 +54,16 @@ WIDGETS — THE TOPLAYER, THE PEEKS AND THE GHOST (opened 2026-12-01 00:08)
          the new top layer — birth + both removals landing in one commit family.
   state: 0. the ghost one-liner — LANDED 2026-12-01 (2dd3a4b, signed B&B, pushed). src/main.zig no
             longer calls kmedia.start() and no longer imports the module; the comment there carries the
-            whole case. Module + widget stay for phase 3. PROOF OWED ON THE NEXT BOOT: `rc=-112` must be
-            GONE from /mnt/ksd/var/log/kushd-kidulwm.log (it was in 26 of 26 blocks). NOT YET DEPLOYED —
-            the drive still carries the pre-cut binary; awaiting Barticus's deploy cue.
+            whole case. Module + widget stay for phase 3 (two lazily-analysed importers remain, so no
+            kmedia capture code is emitted at all).
+            DEPLOYED 2026-12-01 08:05 — ReleaseSafe (house law: host-parity.md PROFILE), 8,569,424 B,
+            0755 root:root, sha 4ba36c45…, stamp 3db04fd. TWO VARIABLES IN ONE DEPLOY, declared: the
+            profile (the drive had been carrying a 38,711,669 B DEBUG build) and the ghost cut.
+            Outgoing binary archived: /mnt/ksd/var/archive/usr-local-bin-20261201-0805/kidulwm
+            (38,711,669 B, sha feca3cb5…). Drive back to ro.
+            PROOF OWED ON THE NEXT BOOT: `rc=-112` GONE from /mnt/ksd/var/log/kushd-kidulwm.log (it was
+            in 26 of 26 blocks) and the boot-relative timings re-read, because the profile changed.
+            Rollback: remount rw LABEL=KSD-root, install the archived binary 0755 root:root, remount ro.
          1. topLayer born
          2. same-day peeks + old Time seat out, Time column seated (spec: the draft doc)
 

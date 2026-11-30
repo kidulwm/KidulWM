@@ -56,8 +56,37 @@ Hence, and this overrides every earlier note that treated the dev TV as a target
 - A second output still must not perturb eDP-1 (layout, scale, commit). That
   is the only sense in which DP-3 remains interesting, and it is panel work.
 
-## The census (2026-11-27, evidence in-line)
+## PROFILE — the build mode is part of parity (Barticus, 2026-12-01)
 
+  "release safe is what we normally use >>> but if you want debug for a particular
+   reason thats ok too"
+
+LOCKED: the face ships `-Doptimize=ReleaseSafe`. Debug is permitted ONLY as a NAMED
+diagnostic excursion — the reason written down before the build, one variable at a
+time — never as a default and never by accident.
+
+What made this a law and not a preference: on 2026-12-01 the host carried
+/usr/local/bin/kidulwm at 8,601,920 B (ReleaseSafe family, built 2026-11-30 19:28)
+while the KSD drive carried 38,711,669 B carrying .debug_info — a default `zig build`,
+4.5x the reference, seated at some point and noticed by nobody. The deployed face had
+been running unoptimised against a reference implementation that was optimised, so
+TTFP, jank and any timing read off KSD were measured on a different program from the
+one the host proves. Parity is the tree AND the profile: same mode, same commit.
+
+The deploy ritual that follows from it (KSD only, never the host):
+
+  sudo mount -o remount,rw LABEL=KSD-root /mnt/ksd        # host-guard sanctions only LABEL=KSD*
+  sudo mkdir -p /mnt/ksd/var/archive/usr-local-bin-<stamp>
+  sudo cp -a /mnt/ksd/usr/local/bin/<bin> /mnt/ksd/var/archive/usr-local-bin-<stamp>/
+  sudo install -m 0755 -o root -g root zig-out/bin/<bin> /mnt/ksd/usr/local/bin/<bin>
+  sync && sha256sum zig-out/bin/<bin> && sudo sha256sum /mnt/ksd/usr/local/bin/<bin>
+  sudo mount -o remount,ro LABEL=KSD-root /mnt/ksd
+
+  The two shas must match, the outgoing binary must be archived (archive, never
+  delete), and the drive goes straight back to ro. A cold rebuild (`rm -rf .zig-cache
+  zig-out`) is required before any deploy, or build_stamp bakes in the previous rev.
+
+## The census (2026-11-27, evidence in-line)
 
   facility            host (reference)                    KSD image                                  status
   ------------------  ----------------------------------  -----------------------------------------  -----------

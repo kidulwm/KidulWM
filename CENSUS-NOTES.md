@@ -21,12 +21,17 @@
 #   longer imports the module. CORRECTION to the first read: kmedia.zig is NOT unreferenced — it keeps two
 #   importers (src/ui/media.zig:1210, inside the widget the toggle cannot reach, and src/test_kmedia.zig),
 #   but both sit in lazily-analyzed bodies, so Zig emits none of it: the string "rc=-112" appears 0 times
-#   in the built binary and kidulwm dropped 38,916,109 -> 32,696,810 B. NOT DEPLOYED: the drive still
-#   carries the pre-cut binary. Proof owed on a boot whose kushd-kidulwm.log has no rc=-112 line.
-#   07:45 — PROFILE FINDING, no ruling yet: the drive's kidulwm is a DEBUG build (38,711,669 B, carries
-#   .debug_info; a default `zig build` of this tree is the same family at 38.9 MB pre-cut, while
-#   -Doptimize=ReleaseSafe is 8,569,424 B). So the daily face runs unoptimised. Ask: ship Debug on
-#   purpose, or seat ReleaseSafe — the trade is speed vs panics-on-UB + readable backtraces.
+#   in the built binary and kidulwm dropped 38,916,109 -> 32,696,810 B. DEPLOYED 08:05 (see the profile line
+#   below). Proof owed on a boot whose kushd-kidulwm.log has no rc=-112 line.
+#   08:05 — PROFILE RULED AND FIXED. Barticus: "release safe is what we normally use" -> LOCKED in
+#   host-parity.md PROFILE: the face ships -Doptimize=ReleaseSafe; Debug only as a NAMED diagnostic
+#   excursion. He was right that ReleaseSafe is the norm — the DRIVE was the drift: 38,711,669 B
+#   carrying .debug_info (a default `zig build`) against the host's /usr/local/bin/kidulwm at
+#   8,601,920 B ReleaseSafe. SEATED 08:05: ReleaseSafe of 3db04fd, 8,569,424 B, 0755 root:root,
+#   sha 4ba36c45…, stamp verified in the deployed binary, drive back to ro. Outgoing Debug binary
+#   archived at /mnt/ksd/var/archive/usr-local-bin-20261201-0805/kidulwm (sha feca3cb5…).
+#   TWO VARIABLES IN ONE DEPLOY, declared: the profile AND the ghost cut — so the next boot's timings
+#   are not comparable to the 10.0–15.3 s band without saying so out loud.
 #   Boot read back: 2026-11-30 23:17:41 (kernel t0; rtc_cmos "setting system clock to 2026-11-30T13:17:42 UTC"
 #   at +863 ms; kboot anchor 23:17:43; last KSD write 23:18:33, so the whole session was ~52 s). Barticus's own
 #   read: "up in ~8 s, webpage in 12-15 s" — both numbers are explained below. Drive binary sha 9462985a… == tree
