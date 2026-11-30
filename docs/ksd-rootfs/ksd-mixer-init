@@ -9,11 +9,12 @@
 # so the codec's own fixup defaults do not apply either.
 #
 # What this does: print the mixer BEFORE (that print is the evidence — if the
-# live boot shows Master/Speaker muted or at 0, that was the silence), then set
-# the sane desktop default (full, unmuted), then print AFTER.
+# live boot shows Master muted or at 0, that was the silence), then set the boot
+# default (Master + Headphone at unity, Speaker MUTED — clause 5), then print AFTER.
 #
-# Auto-Mute Mode is left alone (DOCKET #65, Barticus-ruled LOW): it needs a
-# deliberate decision, not a boot default.
+# Auto-Mute Mode is DECIDED, not left alone: see clause 3/5 of
+# docs/law/audio-output.md. On the generic parser it is inert (no jack kcontrol), so the
+# interim JACK-ONLY ruling sets it Disabled and mutes the speaker pin directly.
 #
 # Runs from /usr/local/bin/pipewire-session BEFORE pipewire starts, in the
 # audio organ's own uid, so it holds the "audio" group and /dev/snd access.
@@ -33,19 +34,32 @@ for c in Master Speaker Headphone PCM "Auto-Mute Mode"; do
     amixer -c0 sget "$c" 2>&1
 done
 amixer -c0 sset Master 100% unmute    >/dev/null 2>&1
-amixer -c0 sset Speaker 100% unmute   >/dev/null 2>&1
 amixer -c0 sset Headphone 100% unmute >/dev/null 2>&1
 amixer -c0 sset PCM 100% unmute       >/dev/null 2>&1
-# THE PRIVATE LINE (Barticus, 2026-11-30): a headphone jack is a request for
-# privacy — inserting phones CUTS the speakers, unplugging brings them back, and
-# the two are never live together. This is the standard on every laptop and
-# phone, and it is KSD's law too. Auto-Mute Enabled is the codec's OWN jack
-# switch (hda_generic implements it on unsol jack events, so it needs no udev,
-# no ACP and no daemon). Set LAST, after Speaker is unmuted, so the codec
-# re-evaluates the jack and hands the speakers off if phones are already in.
-# The old "hold" force-Disabled it to get both at once for the TV bench — that
-# choice is retired (TV sound is the HDMI sink's job, not the analog pins').
-amixer -c0 sset "Auto-Mute Mode" Enabled >/dev/null 2>&1
+# THE PRIVATE LINE — INTERIM: JACK ONLY. Barticus, 2026-11-30 10:43 AEST, at the bench:
+#   "speaker down jack only — because I have no way to turn the laptop sound down."
+# The volume that reaches KSD reaches the JACK. Nothing in this box can attenuate the
+# internal speakers independently, so two live outputs means one of them is stuck at 100%
+# — worse than one output. The speaker pin (0x14) is therefore held MUTED (clause 5 of
+# docs/law/audio-output.md).
+#
+# Why NOT Auto-Mute Enabled (the 2026-11-30 ruling's original mechanism): it does not work
+# here, and that is measured, not assumed —
+#   * `amixer -c0 cget "Headphone Jack"` -> "Wrong control identifier". There is no jack
+#     kcontrol at all on the generic parser.
+#   * the 09:48 audiocensus, with Auto-Mute Enabled, still showed pin 0x14 AND pin 0x21
+#     both at [0x00 0x00] — unmuted at 0 dB, together. Enabled switches nothing.
+# And on the day a real codec driver lands, Enabled would hand the speakers back at 100%
+# mid-session the moment phones come out — the exact thing clause 5 exists to prevent.
+# Disabled + Speaker muted is deterministic and needs no jack event to stay true.
+#
+# SUPERSEDED, not amended, when the TV's HDMI audio is live: TV sound is hw:0,3's job
+# (clause 4), and this clause never becomes the permanent design.
+# NOTE: no 12 s re-assert hold. The old hold existed to beat ACP re-applying its route,
+# and ACP only owns the card on a udev-enumerated device — which KSD does not have. With
+# 10-ksd-alsa.conf declaring the sinks, nothing but this script touches the mixer.
+amixer -c0 sset Speaker 0% mute            >/dev/null 2>&1
+amixer -c0 sset "Auto-Mute Mode" Disabled >/dev/null 2>&1
 for c in Master Speaker Headphone PCM "Auto-Mute Mode"; do
     printf -- '--- after: %s\n' "$c"
     amixer -c0 sget "$c" 2>&1

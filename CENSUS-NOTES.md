@@ -1,6 +1,48 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# 2026-11-30 10:43 AEST · bobdotrix · JACK ONLY FOR NOW (Barticus, at the bench) — AND THE CODEC
+#   WAS NEVER THE CRACKLE. Boot 10:04:10 (kidulwm=9c8b676 kmedia=3161a19) read back off the drive.
+#
+#   THE RULING: "speaker down jack only — because I have no way to turn the laptop sound down."
+#   ksd-mixer-init now holds pin 0x14 MUTED (Speaker 0% mute) + Auto-Mute Disabled, deployed
+#   sha256 8a05ba47…; law = docs/law/audio-output.md CLAUSE 5. SUPERSEDED (not amended) when the
+#   TV's HDMI audio is live — TV sound is hw:0,3's job, never the analog pins'.
+#
+#   WHY, and what it costs: the private line's MECHANISM DOES NOT EXIST on this box.
+#   `amixer -c0 cget "Headphone Jack"` → "Wrong control identifier" (no jack kcontrol at all), and
+#   with Auto-Mute Enabled the 9.48 s audiocensus still showed pin 0x14 AND pin 0x21 both at
+#   [0x00 0x00] — unmuted at 0 dB, together. Enabled switches nothing; the switch needs the codec
+#   driver. The old both-live state was got by force-Disabling Auto-Mute ("jack hold", added
+#   cb58b54, retired d8bcb22) — and that is the state Barticus remembers as PERFECT SOUND.
+#
+#   FALSIFIED — DO NOT RE-ASSERT: "the generic parser causes the crackle". It does not. The 10:04
+#   boot ran the generic parser with both pins unmuted and the graph played CLEAN: S32_LE/48000/2ch,
+#   pcm RUNNING, delay 3.1-4.1 ms, hw_ptr 64,664 → 622,160 over ~12 s = 46,458 fps on a 48 k clock,
+#   no gap, no xrun. Docket 70's RATIONALE is wrong. Its FIX is still needed — for jack detection
+#   and Auto-Mute, never for audio quality.
+#
+#   DOCKET 70 CANNOT PASS AS WRITTEN. kmodd loaded all three .ko (kmodd.log, proven) and it makes no
+#   difference by construction: kernel.log binds the codec to generic at 900,433 us, while userspace
+#   ("Run /usr/local/bin/kboot") starts at 1,233,447 us — 333 ms LATER. SND_HDA_INTEL=y probes during
+#   kernel init, so NO userspace loader can ever win. The codec must be built IN (=y): a rebuild, not
+#   a deploy. Its done-when ("kmodd.log carries three loaded lines") is already green and proves nothing.
+#
+#   ANSWERED by this boot (the 10:05 block's three NEXT BOOT PROVES): browser PASS — launch
+#   00:08:27Z, 9,225 lines, ZERO "$HOME is not set", ZERO "zero trusted certificates". TRUST FAIL is
+#   FALSE — `trust list --filter=ca-anchors` in a chroot returns 170 anchors as root and 0 as uid 990
+#   with nothing on stderr, so the witness is blind at the face's uid; the closure is complete.
+#
+#   NEW FAULTS THIS BOOT: /etc/ssl/cert.pem is ABSENT while libcrypto.so.3's compiled default CA file
+#   IS /etc/ssl/cert.pem → every OpenSSL consumer fails TLS (ffmpeg in kplayd: 6x "Peer certificate
+#   failed verification"); the browser only works because kidul-browser-session exports SSL_CERT_FILE.
+#   kplayd: STANDBY assertion (renderD fd survived video close) → exit(1) → 5 respawns mid-session.
+#   knet: 8.5 s to bound; the first DHCP cycle ALWAYS dies on its own ARP reply (tentative addAddr,
+#   then probe the address it just took) → 3 bare REQUESTs → fresh DISCOVER → ACK in 26 ms. RFC 5227.
+#   knet-watch: "probe failed: socket" every ~15 s all boot (blind; the network was fine). knetd.log
+#   is 0666 and carries WPA snonce/anonce/GTK/KEK. libinput's 9 "refused" devices are the HDA jack
+#   pseudo-inputs event6..14 — cosmetic, not input. The mixer is witnessed at 1.4/4.4/9.4 s only and
+#   NEVER during playback (playback began at 240 s) — that instrument is what "awful" needs next.
 # 2026-11-30 01:47 AEST · bobdotrix · DRIVE MOVED FOR ONE BOOT TEST: knetd WITNESS + BROWSER TLS TRUST
 # >>> BARTICUS SAYS "boot done" / "check the logs" / "look at the logs" → RUN THIS FIRST:
 #       python3 /home/dad/dev/KidulWM/tools/ksd-boot-report.py

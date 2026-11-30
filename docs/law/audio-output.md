@@ -20,18 +20,39 @@ Related: `host-parity.md` (mechanism delta), `../ksd-rootfs/README.md` (the drop
 4. **The TV is the HDMI sink's job.** Never feed a TV from the analog pins and never
    disable the private line to get "both at once" on a bench. If a TV needs sound it
    gets an HDMI sink (`hw:0,3`); the analog path stays a personal-output path.
+5. **INTERIM 2026-11-30 10:43 AEST — JACK ONLY.** Until the TV lands and its sound rides
+   the HDMI sink (clause 4), the analog path runs the headphone jack ALONE: the speaker
+   pin (0x14) is held MUTED and does not come back. Barticus's words, at the bench:
+   *"speaker down jack only — because I have no way to turn the laptop sound down"* — the
+   volume that reaches KSD reaches the JACK and nothing else, so a second live output is
+   one that is stuck at 100%. An output you cannot turn down is not an output, it is a
+   nuisance. This clause is **SUPERSEDED, not amended**, on the day the TV's HDMI audio
+   is live; it never becomes the permanent design.
 
-## The mechanism (as built, 2026-11-30)
+## The mechanism (as built, 2026-11-30 — CORRECTED the same day)
 
-`ksd-mixer-init` runs before pipewire and sets Master / Speaker / Headphone / PCM to
-unity, then sets **`Auto-Mute Mode` = Enabled as its LAST act** — after Speaker is
-unmuted, so the codec re-evaluates the jack and hands the speakers off if phones are
-already inserted.
+`ksd-mixer-init` runs before pipewire, prints the mixer first (that print is the
+evidence), then: Master 100% unmute, Headphone 100% unmute, **Speaker 0% mute**
+(clause 5), and `Auto-Mute Mode` = Disabled last so nothing can hand the speakers back
+mid-session.
 
-Why the codec and not a daemon: `hda_generic` implements Auto-Mute itself on the
-codec's unsol jack events. It needs no udev, no ACP, no session bus and no process of
-ours — so it cannot be raced, cannot be forgotten at boot, and cannot die. The jack
-switch is the one piece of audio policy that is CORRECT by hardware.
+**CORRECTION (2026-11-30 10:04 boot, read off the drive).** This section previously said
+the codec's own `Auto-Mute` was the switch and called it "the one piece of audio policy
+that is CORRECT by hardware". On this box that is false, and it is measured:
+
+- `amixer -c0 cget "Headphone Jack"` → `Wrong control identifier`. There is **no jack
+  kcontrol**. The generic parser does not build one here.
+- With `Auto-Mute Mode` = `Enabled`, the 9.48 s audiocensus still shows pin 0x14
+  (Speaker) and pin 0x21 (HP Out) both at `[0x00 0x00]` — unmuted, 0 dB, **together**.
+  `Enabled` switches nothing.
+
+So the private line is **UNIMPLEMENTED** on the generic parser, not merely unruly. It
+needs a real codec driver (ALC269/295, built in — see the audio docket), and until then
+clause 5 is the only honest way to keep one output silent.
+
+Why the codec and not a daemon: `hda_generic` *would* implement Auto-Mute on unsol jack
+events, needing no udev, no ACP, no session bus and no process of ours — which is why it
+is still the right destination. It just is not what is running today.
 
 **Retired:** the 12-second "jack hold" in `pipewire-session` that force-set
 `Auto-Mute Mode` *Disabled* so the jack and the speakers played simultaneously. It
@@ -60,9 +81,11 @@ thing it was meant to prove. Leaving it is not neutral; here it was total silenc
 
 ## If jack detection ever lies
 
-The generic codec parser builds the jack kcontrol and the Auto-Mute logic, but it does
-not report jack state to ACP. If a boot shows phones in and Speaker still `[on]`, the
-codec's detection is not firing: that is a `kdevd` job (device events are kdevd's
-domain, `kdevd.md`), not a reason to add a polling mixer daemon. Evidence lives in
-`/var/log/kushd-mixer.log` — `--- after: Headphone Jack (detection)` is the line that
-answers it.
+The generic codec parser was believed to build the jack kcontrol without reporting it to
+ACP. It builds **neither the kcontrol nor the Auto-Mute logic on this box** — the control
+is simply absent (`Wrong control identifier`), so there is nothing to poll and nothing to
+trust. Do not add a polling mixer daemon for it: a killed speaker pin is a pin, and clause
+5 holds it down without anyone watching. The witness that answers this at every boot is
+`--- after: Headphone Jack (detection)` in `/var/log/kushd-mixer.log`; the day it prints a
+real control instead of that error, a codec driver has landed and clauses 3 and 5 get
+re-read together.
