@@ -54,8 +54,19 @@
 #   IMPERSONATE (name not frozen; working word rdv), and SYN -> SYN-ACK as the product with the boot-21 budget
 #   table as its yardstick. NOT LOCKED — it is the gate before any router-stance code.
 #   DOCKETED: 75 DHCP deadline-detect latency · 76 witness fingerprint (not key material) · 77 browser
-#   launch-header clock · 78 KROUTER LAW freeze (krouter.md + the rdv one-pager).
-#   NEXT BOOT ACCEPTANCE: one close at ~+8.0 s after REQUEST (not +9.6), fresh DISCOVER, ACK ~200 ms, bound ~13.6 s.
+#   launch-header clock · 78 KROUTER LAW freeze (krouter.md + the rdv one-pager) · 79 browser first byte.
+#   DEPLOYED 23:50 (commit 1129910, binary sha e9612121… == tree artifact 4,532,008 B root:root 0755; old bin
+#   archived at /var/archive/usr-local-bin-20261130-2350/knetd.9462985a; drive ro again): setRecvWindow takes a
+#   100 ms SLICE, the DEADLINE alone ends the window, the EAGAIN branch continues instead of closing, and pkts
+#   counts frames seen (a silent slice spends no slot). A/B on the NEW rig rig/veth-dhcp-deadline.sh (fake router
+#   OFFERs, ONE stray UDP at +2000 ms, then silence, cycle 2 ACKed at +9 s, IPv6 off on the veth):
+#     old 7269757 (rebuilt)  DETECT 15435 ms after REQUEST · knock->close 13431
+#     new 1129910            DETECT  8005 ms after REQUEST · knock->close  6001
+#   rig/veth-dhcp.sh still PASS (lease, route, host resolv.conf untouched). Rig lesson recorded: the offer hook
+#   lands the ADDRESS, so `ip addr` reports a lease that does not exist — the rig waits for the "bound" LINE now.
+#   NEXT BOOT ACCEPTANCE (boot 22): exactly one "win close: 8000ms window, N pkts, no ACK" at +8.00-8.20 s after
+#   REQUEST (not +9.6), the fresh DISCOVER with no gap, ACK ~200 ms of cycle 2, bound ≈ 13.65 s (not 15.30).
+#   If the close is still late, the slice is not in the running binary — sha the drive first.
 # NOW (SUPERSEDED): 2026-11-30 23:10 AEST · bobdotrix · NET: BOOT 20 BOUND NOTHING — THE 8 s WINDOW NEVER CLOSED (per-recv timeout); DEADLINE FIX DEPLOYED 23:08, ONE BOOT OWED
 #   Boot read back: 2026-11-30 22:58:51 (kboot anchor; usher bill 15 acts at 2128 ms, seated 2129). Session ~70 s.
 #   Drive binary sha f0cab286… == tree artifact, 4,529,912 B, root:root 0755 @ 22:54:47, HEAD 58a34f9, tree clean —

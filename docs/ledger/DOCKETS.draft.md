@@ -33,7 +33,7 @@ NET — THE FIRST-CONNECTION LANE (opened 2026-11-30 23:30 by the boot-21 read)
   These are the four facts boot 21 handed us, each with a number, none of them guesses.
   The lane's law file is docs/law/krouter.md (docket 78) — read it before touching router stance.
 
-75  DHCP DEADLINE-DETECT LATENCY — 1.62 s LOST AFTER AN ABSOLUTE DEADLINE  [OPEN — code, cheap]
+75  DHCP DEADLINE-DETECT LATENCY — 1.62 s LOST AFTER AN ABSOLUTE DEADLINE  [FIX DEPLOYED 23:50 — one boot owed]
   cue:   ksd
   why:   Boot 21 (2026-11-30 23:17:41, drive sha 9462985a == HEAD 7269757) finally carried the absolute
          deadline, and it worked — one close line, 8 pkts, no ACK, fresh cycle in +4 ms. But the deadline
@@ -45,9 +45,16 @@ NET — THE FIRST-CONNECTION LANE (opened 2026-11-30 23:30 by the boot-21 read)
   klink: src/dhcp.zig setRecvWindow/REQUEST ladder · the 8 s "price of asking" (do NOT shorten it) ·
          every other blocking deadline in the daemon (watch.zig, probe timeouts) · the krouter's own
          answer-side budget in docs/law/krouter.md §3 rule 3.
-  done:  setRecvWindow slices to 100-200 ms (or poll() with the remaining ms). Next boot: exactly one
-         close at +8.0-8.2 s after REQUEST, bound ≈ 13.65 s, and rig/veth-dhcp.sh still PASS with the
-         host /etc/resolv.conf untouched.
+  land:  FIX = commit 1129910 (binary sha e9612121, on the drive 23:50, old archived at
+         /var/archive/usr-local-bin-20261130-2350/knetd.9462985a, drive ro again). setRecvWindow(fd, 100)
+         slice; ONLY the deadline ends the window; EAGAIN continues unless the deadline passed; pkts counts
+         frames seen. A/B on the new rig rig/veth-dhcp-deadline.sh, same stimulus:
+           old 7269757  DETECT 15435 ms after REQUEST · knock->close 13431
+           new 1129910  DETECT  8005 ms after REQUEST · knock->close  6001
+         rig/veth-dhcp.sh still PASS.
+  done:  boot 22: exactly one close at +8.00-8.20 s after REQUEST (not +9.6), fresh DISCOVER, ACK ~200 ms,
+         bound ≈ 13.65 s, and the rig PASSES on the same artifact. If the close is still late, sha the drive
+         before theorising — the slice is not in the running binary.
 
 76  THE WITNESS LOGS THE MATERIAL, NOT A FINGERPRINT  [OPEN — cheap, and a real secret-handling bug]
   cue:   ksd

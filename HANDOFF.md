@@ -15,11 +15,13 @@ past sessions via session_search). Live state lives in the ledger, not here.
 
   NET is the live lane. Boot 21 (23:17:41) carried HEAD 7269757 and the absolute-deadline
   DHCP window RAN — acceptance met on shape, bound 15.304 s, and the 1.8 s over-run is now a
-  named code fact rather than a mystery (see below). Nothing was deployed this session: the
-  read was read-only, drive left ro.
+  named code fact rather than a mystery (see below).
 
-  THE LANE'S NEXT MOVE IS ONE CHEAP FIX AND ONE BOOT (docket 75): setRecvWindow slices to
-  100-200 ms. It cannot be judged without a fresh boot, and the boot is Barticus's call.
+  THE FIX IS ON THE DRIVE (23:50, commit 1129910, binary sha e9612121 == tree, old archived at
+  /var/archive/usr-local-bin-20261130-2350/, drive ro again): setRecvWindow takes a 100 ms
+  SLICE and ONLY the deadline ends the ACK window. A/B on the new rig
+  rig/veth-dhcp-deadline.sh, same stimulus: old 15435 ms detect, new 8005 ms. rig/veth-dhcp.sh
+  still PASSES. ONE BOOT OWES THE VERDICT, and the boot is Barticus's call.
 
 ## Landed this session (2026-11-30, bobdotrix — ledger + law, no code)
 
@@ -58,9 +60,8 @@ past sessions via session_search). Live state lives in the ledger, not here.
 
 ## NEXT — in order, and none of it needs a relog to start
 
-  1. NET, cheap: docket 75 (slice the recv timeout / poll the remainder). Then ReleaseSafe,
-     archive the outgoing binary, cp by LABEL, sha both sides, remount ro, ONE boot.
-     ACCEPTANCE: exactly one close at +8.0-8.2 s after REQUEST, bound ≈ 13.65 s.
+  1. NET, deployed 23:50: docket 75 is ON THE DRIVE (1129910, sha e9612121). Give it its boot.
+     ACCEPTANCE: exactly one close at +8.00-8.20 s after REQUEST, bound ≈ 13.65 s (was 15.30).
   2. Docket 76 rides the same boot: handshake lines become fingerprints (no 64-char hex runs).
   3. Docket 77 first, then 79: the browser cannot date its own launch (header 18 min behind
      the boot), and 18 s sits between network-up and the page's submit.
