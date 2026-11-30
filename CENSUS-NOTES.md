@@ -1,7 +1,8 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# NOW: 2026-11-30 19:55 AEST · bobdotrix · HOSTFLOW LANDED · KSD WALLPAPER = HOME MOVED OUT FROM UNDER IT (FIXED) · HOST MUSIC MEASURED CLEAN AT THE SINK
+# NOW: 2026-11-30 21:00 AEST · bobdotrix · KSD SOUND = THE SINK'S OWN HEADROOM (2048 -> 0, deployed, one boot owed)
+# NOW (SUPERSEDED): 2026-11-30 19:55 AEST · bobdotrix · HOSTFLOW LANDED · KSD WALLPAPER = HOME MOVED OUT FROM UNDER IT (FIXED) · HOST MUSIC MEASURED CLEAN AT THE SINK
 #   HOSTFLOW IS LIVE: session.log line 1 reads "KidulWM boot (kidulwm=38f811e kmedia=3161a19)"; /usr/local/bin/kidulwm
 #     sha256 79f7a2cd… == the staged artifact. Barticus 19:42: "it worked !!!!!!!". The player is reachable again.
 #   KSD WALLPAPER — GREY BECAUSE OF THE SESSION SCRIPT, NOT THE PICTURE. server.zig wallpaperThreadMain loads
@@ -33,6 +34,49 @@
 #     own top end. ONE EAR-DATUM SETTLES IT — (a) does the crackle shrink with the volume dial (level probe:
 #     arithmetic vs contact/transducer), (b) of the 19:48 back-to-back pair (mpv first, ours second, same 8 s
 #     of Moving Forward) did either sound clean?
+# NOW — 2026-11-30 21:00 AEST · bobdotrix · KSD SOUND: THE SINK'S HEADROOM WAS THE LAST NON-HOST LAYER. DEPLOYED, ONE BOOT OWED.
+#   Barticus, this session: "check ksd & sound is still bad ... i swear it is 2 of the same track playing ...
+#   it crackles everytime either goes higher/louder ... KSD has blown speakers, compared to what we have here."
+#   The host WAS the reference he was listening to in the same minute (one stream, analog sink, 100%, RUNNING).
+#
+#   KILLED BY MEASUREMENT (both boxes, same instrument, same minute):
+#     * "two of the same track" IS NOT TWO PLAYERS. streamwatch sink-inputs across every boot in the log:
+#       histogram {0:34, 1:17} — NEVER 2. pw link log: ONE stereo pair (stream ch -> analog sink ch), NO link to
+#       the HDMI sink, 0 xrun / 0 underrun / 0 overrun in 2.9 MB of daemon log. One producer, one sink.
+#       FALSIFIED — DO NOT RE-ASSERT IT.
+#     * pure-pipe EXONERATED on the last boot (10:42 UTC): every player stream opened 48000, hw_params
+#       rate:48000, clock.allowed-rates [48000] only. The 44100 era is history — it exists at 04:47/05:18/05:43/
+#       05:47 UTC (allowed-rates [44100,48000], hw:0,0p opened at 44100). Gone since 06:21 UTC.
+#     * REALTIME is no longer the delta: last boot prints "acquired realtime priority 88 for thread" and no
+#       clamp (older boots at 09:31 and before printed "Clamp rtprio 88 to 0"). getcap on the drive's
+#       pipewire + wireplumber = cap_ipc_lock,cap_sys_nice=ep. Host data-loop.0 = FF/88.
+#     * the ANALOG STAGE is parity, number for number: ALC295 vendor driver both sides; live playback dump ->
+#       HP DAC 0x03 [0x57 0x57] unity, pin 0x21 [0x00 0x00] pin-ctls 0xc0 OUT HP; speaker path silent on both
+#       (drive pin 0x14 disabled 0x00 / host pin muted 0x80 with DAC 0x02 at 0x00). S32_LE 2ch 48000, period
+#       1024, buffer 32768 on BOTH; libpipewire-0.3.so.0.1609.0 and libswresample.so.7 md5-identical.
+#     * the CONTENT is clean: drive tap read as int32 (the file is named .f32 but the tap pins s32le by design)
+#       peak 0.318 FS, 0 clipped, L/R corr 0.920.
+#
+#   THE ONE SURVIVING ANOMALY — this is the finding:
+#     drive tap: SIX zero-runs of EXACTLY 1024 frames (21.3 ms = one graph quantum) in 6.14 s of music, the
+#       intervals shrinking 63,45,39,35,31 quanta.
+#     host tap, same recorder and flags, 7.17 s live: ZERO.
+#     Mechanism, measured AT THE SINK: api.alsa.headroom 2048 on the hand-declared adapter vs 0 on the host's
+#     ACP-built sink on the same chip. DAC delay: host 1183 frames (24.6 ms), drive 3100..4127 (+2048 frames =
+#     the headroom, exactly). The player's latency-feedback pacer targets a 100 ms buffer, so that extra
+#     occupancy parks the loop permanently on the over-sleep side and the DAC loses one quantum about once a
+#     second. A block cut mid-waveform is a click; six of them is the grit he calls "blown speakers", and loud
+#     passages put the click on a bigger excursion. A stuttered block also reads to the ear as "the same phrase
+#     twice" — consistent with his description without a second stream existing.
+#
+#   DEPLOYED: analog block api.alsa.headroom 2048 -> 0 (the reference's own value). Drive back ro, sha256
+#   a2d2d39c…; repo bd5b568, signed B&B. HDMI keeps 2048 — one variable, and the TV sink has no reference
+#   reading. ACCEPTANCE, next boot: streamwatch delay ~1052..2080 frames (the host's own range) instead of
+#   3100..4127; the tap shows no quantum-length zero-runs; then the ear. If delay lands in range and the ear
+#   still fails, the PACER TARGET is the next single variable: it hardcodes 100 ms and has no fail-closed path
+#   when the latency read errors (latency_us = 0 makes the correction -50 ms, i.e. no sleep at all —
+#   kmedia/src/player/Player.zig ~3166).
+#
 # NOW (SUPERSEDED): 2026-11-30 19:28 AEST · bobdotrix · HOSTFLOW — THE PLAYER, THE DOOR, A PC'S HOME (built + tested, NOT YET INSTALLED)
 #   Barticus, this session: "give me the media player back & keep the flow" · "put hermes on the Assistant
 #   button & i'll use that to access you" · "this is PC class & my user needs to be the full owner & best we

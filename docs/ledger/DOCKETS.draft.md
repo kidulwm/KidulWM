@@ -45,6 +45,15 @@ THE MUSIC PATH — BACK ON THE BLUEPRINT (the unrecorded 14:38 player)   [OPEN �
          3. the ear on music. Right = closed. Still awful = pure-pipe exonerated, and the sink-monitor
             sample capture becomes the next instrument (KSD has still never captured one sample).
   done:  one boot with music and film both at 48000 and Barticus rules on the record.
+         RULED 2026-11-30 21:00: that boot LANDED 1 and 2 (48000 for both, no 44100) and the ear said
+         STILL AWFUL, so pure-pipe is EXONERATED by its own test. The sample capture it named as the next
+         instrument was already on the box and had never been read: 6.14 s of music -> peak 0.318 FS, 0
+         clipped, L/R 0.920, and SIX zero-runs of exactly 1024 frames (21.3 ms). Host tap, same recorder:
+         zero in 7.17 s. Cause measured at the sink: api.alsa.headroom 2048 (drive) vs 0 (host), which is
+         exactly the +2048-frame DAC-delay delta (host 1183 vs drive 3100..4127) and parks the player's
+         100 ms latency pacer on the over-sleep side. FIX DEPLOYED: analog headroom -> 0 (drive sha
+         a2d2d39c, repo bd5b568). NEW ACCEPTANCE: delay 1052..2080 frames, no quantum-length zero-runs,
+         then the ear.
   klink: audio-output.md clause 7 (struck) + clause 8 (held) · kplayd sha f4c91840… ·
          10-ksd-alsa.conf sha 1949f2f0… · kmedia Player.zig == HEAD 3161a19 · PARKED
          player-source-rate.diff · linux-audio-management (precision-vs-roundtrip lesson)
