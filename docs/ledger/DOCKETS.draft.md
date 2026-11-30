@@ -243,6 +243,12 @@ KNETD — THE FIVE-SECOND FIRST CONNECTION   [GATE BEFORE PRODUCTION · cue: ksd
          CENSUS (2026-11-30, the 18 boot blocks the daemon's own log now holds):
            bound (lease applied): min 10035 / median 13021 / max 15024 ms
            under 5000 ms: 0 of 18          first-cycle DHCP ACK: 0 of 18
+         BOOT 19 (2026-11-30 22:40:16, the instrumented witness): bound 11877 ms. Cycle 1 =
+           DISCOVER 5432 -> OFFER 5523 -> REQUEST 5524 -> four windows to 10728 carrying ZERO
+           BOOTP frames (only the CPE ARP probe + our answer, 3 IPv6 mcast, one WAN UDP to
+           .101). Then fresh cycle (no sleep) -> DISCOVER 11736 -> ACK 11873.
+           split: scan+assoc 3.34 · 4-way 2.08 · DHCP 6.46 (5.32 dead ladder + 1.00 sleep +
+           0.16 real). Kill-list in CENSUS 2026-11-30 23:05.
          Phase split, deterministic: scan+assoc 2.56-2.65 s or 3.31-3.50 s (BIMODAL, two
          paths 0.7 s apart) · 4-way handshake a flat 2.07-2.09 s EVERY boot · DHCP
          8.0-9.7 s EVERY boot (DISCOVER->OFFER 6-76 ms, then 3-4 unanswered REQUESTs,
@@ -257,6 +263,14 @@ KNETD — THE FIVE-SECOND FIRST CONNECTION   [GATE BEFORE PRODUCTION · cue: ksd
       strings and the boot log prints them) and both FALSIFIED: 0 of 18 first-cycle ACKs.
       The code ran; the premise is wrong. Do not re-apply either as the fix.
     - "non-DHCP frames eat the attempt" — already fixed in code (256-packet window).
+    - "the answer to the CPE ARP probe is the conflict that suppresses the ACK" (H3) —
+      FALSIFIED BY CROSS-TAB on boot 19: raw-socket answer (blocks 0-2) · NO answer at all
+      (blocks 3-6, tentative addAddr) · kernel answer under NODAD (blocks 7-18) -> first-cycle
+      ACK 0 of 19 in ALL THREE. Removing the answer never helped, adding it never helped. The
+      answer is not the variable. Do not re-apply any probe-answer theory as the fix.
+    - "the ACK arrives and is refused" (H2) — DEAD: zero BOOTP frames in any first-cycle window.
+    - the 0666 witness log — FIXED (fchmod 0600 every boot, commit 58a34f9). Still owed: the
+      4-way lines print snonce/anonce/KEK/GTK hex, which is material, not evidence.
     - old item (2) "no probe" — STILL OPEN: 11 probe-failed lines per boot while link,
       DHCP and ARP were healthy. The probe is blind, not the network.
   land:  (1) INSTRUMENT THE ACK WINDOW — one boot, no new image: log every packet received
@@ -269,7 +283,22 @@ KNETD — THE FIVE-SECOND FIRST CONNECTION   [GATE BEFORE PRODUCTION · cue: ksd
                router ARP frame, no ACK   -> our probe ANSWER is read as the conflict
              No fix ships before this boot. The last two were plausible, both deployed,
              both false.
-         (2) then fix whichever hypothesis the boot names.
+         (1) is DONE (f8cdf40; it ran on boot 19 and produced the cross-tab above) and the next
+             test is DEPLOYED (58a34f9): the ladder is now ONE 8000 ms window, and the 1000 ms
+             sleep before a fresh cycle is gone. Next boot either ACKs inside that window (name
+             the offset — that IS the answer) or shows exactly one win-close line and a second
+             cycle with no gap. On the fail branch bound is ~13.7 s: the window is the price of
+             the answer, NOT a regression. Do not "fix" it back to a ladder.
+         (2) the two survivors: (a) a delayed ACK that the old 3.75 s ladder closed the socket
+             on; (b) the first exchange after association is committed silently and never ACKed
+             — cycle 2 offers the SAME address and ACKs in 139 ms with no probe frame in its
+             window. If (b): stop paying for the dead exchange — one 250 ms rung, then restart
+             (~5.9 s bound) — and say so in the field manual.
+         (2b) make the reachability probe able to speak: main.zig:1487 socket(AF_INET,
+             SOCK_DGRAM, IPPROTO_ICMP) fails every attempt and logErr prints no errno, so the
+             probe is blind while link, DHCP and ARP are healthy. Print the errno, or use
+             SOCK_RAW — CAP_NET_RAW is present, AF_PACKET works. A blind witness indicts itself
+             first, and it has now cost three sessions of "is the network flaky?".
          (3) 4-way 2.08 s -> under 0.5 s. The association EBUSY nack is 18/18 boots, so it
              is structural, not a flaky race.
          (4) the BIMODAL scan/assoc (2.6 vs 3.3 s): targeted scan for the known BSSID

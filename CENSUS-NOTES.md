@@ -1,7 +1,48 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# NOW: 2026-11-30 21:00 AEST · bobdotrix · KSD SOUND = THE SINK'S OWN HEADROOM (2048 -> 0, deployed, one boot owed)
+# NOW: 2026-11-30 23:05 AEST · bobdotrix · NET: THE FIRST CYCLE HAS NEVER BEEN ACKED — THREE ANSWERERS, ONE RESULT (fix deployed, one boot owed) · SOUND: HEADROOM ACCEPTANCE MET
+#   Boot read back: 2026-11-30 22:40:16 (kboot anchor), panel session ~1m45s to 22:42:01. The build that
+#   ran was the instrumented DHCP witness: drive sha 989103d1… == the tree artifact at f8cdf40.
+#   ---- NET: the kill, from the per-frame witness (first boot to carry it; witness block t0 2146 ms) ----
+#   cycle 1  DISCOVER 5432 -> OFFER 5523 (91 ms) -> REQUEST 5524 -> four windows to 10728. Every frame
+#            logged: ARP op=1 from the CPE probing .101 + our op=2 kernel answer 5623 · 3 IPv6 mcast
+#            frames · one WAN-forwarded UDP aimed at .101:37760 · then zero frames. ZERO BOOTP frames,
+#            the whole cycle.
+#   cycle 2  fresh DISCOVER 10732 (+1000 ms sleep) -> DISCOVER 11736 -> OFFER 11774 -> ACK 11873 ->
+#            bound 11877, lease 43200/86400, resolv.conf -> 192.168.1.1, gateway MAC learned.
+#   split    scan+assoc 3.34 · 4-way 2.08 · DHCP 6.46 (5.32 dead ladder + 1.00 sleep + 0.16 real work).
+#   FALSIFIED — DO NOT RE-ASSERT: "the answer to the CPE ARP probe is the conflict that suppresses the
+#     ACK" (H3, shipped twice: 11e16f3 then cbf3d79). Cross-tab of all 19 witness blocks by WHO answered:
+#       raw socket answered, blocks 0-2 · nothing answered, tentative addAddr, blocks 3-6 · kernel
+#       answered under IFA_F_NODAD, blocks 7-18 -> first-cycle ACK: 0 of 19 in ALL THREE. Removing the
+#       answer never helped and adding it never helped; the answer is not the variable. H2 is also dead:
+#       no BOOTP frame ever entered a first-cycle window, so nothing was refused. H1 stands — the ACK is
+#       not on the wire.
+#   TWO SURVIVORS, one boot separates them: (a) the CPE ACKs the first REQUEST only after 3.75 s and the
+#     ladder had already closed the socket; (b) the first exchange after association is committed silently
+#     and never ACKed — cycle 2 offers the SAME .101 and ACKs in 139 ms with no probe frame in its window.
+#   DEPLOYED 22:54, drive ro again, sha f0cab286… == tree artifact 4,529,912 B, root:root 0755, old bin dir
+#     archived at /var/archive/usr-local-bin-20261130-2255/bin-dir.tar.gz. Commit 58a34f9 signed B&B, pushed.
+#     1 dhcp.zig: four-rung ladder -> ONE 8000 ms window (the witness already logs every frame).
+#     2 dhcp.zig: deleted the 1000 ms sleep before a fresh cycle (12139->13143, 13867->14871, 10732->11736).
+#     3 main.zig: the witness log is fchmod 0600 on every boot. It was 0666 root:root and carries the
+#       4-way derivation inputs — m2 snonce/anonce, m3 KEK + unwrapped GTK hex — readable by every uid on
+#       the box. STILL OWED: reduce that witness to a fingerprint, not the material.
+#   ACCEPTANCE, next boot: either an ACK inside the single window (name its offset — that IS the answer) or
+#     exactly one "win close: 8000ms window, N pkts, no ACK" and a second cycle that starts with NO 1000 ms
+#     gap. On the fail branch the bound is ~13.7 s — the window is the price of the answer; that is NOT a
+#     regression, do not "fix" it back.
+#   WITNESS FAULT, open: pingGateway socket(AF_INET, SOCK_DGRAM, IPPROTO_ICMP) fails every attempt (5 this
+#     boot, main.zig:1487) and logErr prints no errno, so the reachability probe is blind while link, DHCP
+#     and ARP are all healthy. Print the errno, or use SOCK_RAW — CAP_NET_RAW is present, AF_PACKET works.
+#   ---- SOUND: the boot the card owed, ACCEPTED on the numbers ----
+#   headroom 2048->0: streamwatch this boot 12 samples, delay 1134..1977 frames (median 1623) against the
+#     host reference 1052..2080; the pre-fix drive read 3100..4127. Tap 294912 frames / 6.14 s as int32:
+#     ONE zero-run of 1024 frames and it sits at frame 0 (the recorder pre-roll). SIX mid-stream quantum
+#     dropouts before, ZERO now. Peak 0.357 FS, no clip. The ear is Barticus verdict, not the log: the
+#     mechanism he described is gone from the data.
+# NOW (SUPERSEDED): 2026-11-30 21:00 AEST · bobdotrix · KSD SOUND = THE SINK'S OWN HEADROOM (2048 -> 0, deployed, one boot owed)
 # NOW (SUPERSEDED): 2026-11-30 19:55 AEST · bobdotrix · HOSTFLOW LANDED · KSD WALLPAPER = HOME MOVED OUT FROM UNDER IT (FIXED) · HOST MUSIC MEASURED CLEAN AT THE SINK
 #   HOSTFLOW IS LIVE: session.log line 1 reads "KidulWM boot (kidulwm=38f811e kmedia=3161a19)"; /usr/local/bin/kidulwm
 #     sha256 79f7a2cd… == the staged artifact. Barticus 19:42: "it worked !!!!!!!". The player is reachable again.
