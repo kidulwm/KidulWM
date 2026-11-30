@@ -61,7 +61,11 @@ PATH=/usr/local/bin:/usr/bin:/bin
             amixer -c0 sget "$c" 2>&1
         done
         printf -- '--- Headphone Jack (detection)\n'
-        amixer -c0 cget "Headphone Jack" 2>&1
+        # CARD controls are NOT found by bare name: a bare name defaults to
+        # iface=MIXER, so `cget "Headphone Jack"` prints "Wrong control
+        # identifier" on a box that HAS the control (2026-11-30: that error was
+        # read as "no jack detection" and a whole clamp was built on it).
+        amixer -c0 cget iface=CARD,name="Headphone Jack" 2>&1
     } >>/var/log/kushd-mixer.log 2>&1
 ) &
 
