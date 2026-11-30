@@ -28,6 +28,34 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW (both cut tonight, both cheap): KDEV D VERSIONED, then RETIRED-WORDS PURGE. 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
+WIDGETS — THE TOPLAYER, THE PEEKS AND THE GHOST (opened 2026-12-01 00:08)
+
+80  WIDGETS — BIRTH THE TOPLAYER, RETIRE THE PEEKS AND THE GHOST  [OPEN — the sequencing IS the docket]
+  cue:   ksd
+  why:   Barticus 2026-12-01: "there is no media widget any more ... it shouldnt exist" — and the code
+         agrees with him against the logs. src/server.zig:3169-3170 already calls src/ui/media.zig plus
+         the fullscreen-video machinery "wired but unreachable from the toggle — they retire in phase 3",
+         and the media card has been the kmedia CLIENT (an .app slide) since C2/R2. But src/main.zig:52-54
+         still starts the in-process audio capture thread at boot, unconditionally, and it prints
+         "stream connect failed: pw_stream_connect rc=-112 (Host is down)" at 0.547 s in ALL 26
+         compositor boot blocks. The 23:51 boot report read that line as a live widget fault; it is a
+         retired widget paying boot-time rent, and its only reader (src/ui/media.zig:1210, bands() into
+         the rungs) sits inside the widget the toggle can no longer reach. The peeks still stand in code
+         though docs/law/users-home.md §7 already rules them RETIRED in stages after Home's composition
+         stands (order of cuts step 5: "time + weather flanking the face; the peeks retire"). He supplies
+         the sequencing nobody had written down: the peeks and the old Time seat come out the SAME DAY
+         the topLayer that houses the kwidgets is born, so no day carries two clocks.
+  klink: src/main.zig:52-54 · src/core/kmedia.zig · src/ui/media.zig + media_slide.zig + test_kmedia.zig
+         (the unreachable set) · src/ui/peek.zig + server.zig peek call sites (:1232-33, :4763-4788) ·
+         docs/law/users-home.md §7 · docs/design/kwidgets-toplayer.draft.md · tools/ksd-boot-report.py
+         (its kmedia line must stop hunting a component that no longer exists).
+  done:  one boot whose compositor block carries NO "stream connect failed" line, and on which the peeks
+         are absent while face · time (net tray above, clock/beacon, calendar below) · weather render on
+         the new top layer — birth + both removals landing in one commit family.
+  state: 0. the ghost one-liner (AWAITING HIS WORD: ride the owed boot, or land with the swap)
+         1. topLayer born
+         2. same-day peeks + old Time seat out, Time column seated (spec: the draft doc)
+
 NET — THE FIRST-CONNECTION LANE (opened 2026-11-30 23:30 by the boot-21 read)
   Priority: BELOW the boot-test lane named in the `next` ORDER line; fires on cue `ksd` (net lane).
   These are the four facts boot 21 handed us, each with a number, none of them guesses.
