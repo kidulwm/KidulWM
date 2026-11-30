@@ -6640,9 +6640,11 @@ AUDIO GAIN STAGE — the volume control was the codec amp (2026-11-30 20:5x, bob
           and /mnt/ksd/etc/pipewire/pipewire.conf.d/10-ksd-alsa.conf are byte-identical
           again (diff clean, backup 10-ksd-alsa.conf.bak-20261130-softmixer on the
           drive). KSD pipewire 1.6.9, libspa-alsa carries api.alsa.soft-mixer, so the
-          property is honoured. ksound was ALREADY on the right side: it sets
+          property is honoured. ksound is on the right side for VOLUME (it sets
           set-sink-input-volume / set-sink-input-mute over libpulse — stream volume is
-          software and ramped — which is why KSD never sounded as bad as the host.
+          software and ramped) but that was never KSD's problem: see the RT LAW block
+          below. CORRECTION (Barticus, 21:0x): KSD is the WORST box by a long way;
+          the host is half as bad as KSD. My first read had the ranking backwards.
           Carries on the next KSD boot; check /var/log/kushd-mixer.log (amp 0.00 dB)
           and that playing at any ksound level leaves Master at 87.
     HOST  ~/.config/wireplumber/wireplumber.conf.d/51-alsa-soft-mixer.conf written.
@@ -6656,3 +6658,38 @@ AUDIO GAIN STAGE — the volume control was the codec amp (2026-11-30 20:5x, bob
   GATE: tools/kmedia-audio-verify.sh — 9 checks, PASS here; `--sweep` is the regression
   test (sink 70% must leave the codec amp at 100%). Run at host session start, and on
   KSD after the soft-mixer boot.
+
+RT LAW — KSD has been running pipewire with NO realtime priority (2026-11-30 21:0x)
+  THE RANKING IS: KSD worst by a long way, host half as bad as KSD. My first read said
+  the opposite; Barticus corrected it and the KSD log agreed with him immediately.
+  EVIDENCE (KSD /var/log/kushd-pipewire.log, boot 09:31):
+    [I] mod.rt  failed to set realtime policy: Operation not permitted
+    [I] mod.rt  Clamp rtprio 88 to 0
+    [I] mod.rt  Priority max (0) must be at least 11
+    [W] mod.rt  Realtime scheduling disabled: insufficient realtime privileges, Portal
+                not found on session bus, and no system bus for RTKit: Connection refused
+  No systemd, no rtkit, no session-bus portal on that image, so the DAC data-loop has
+  run SCHED_OTHER against the compositor, the browser and the rest of the graph since
+  day one. The ring empties, the codec repeats frames: crackle that never stops — which
+  is why it beats the host's volume-step click, and why it sounds worse the busier the
+  box is.
+  WHY NO INSTRUMENT SAW IT: ksd-audio-tap reads the sink MONITOR = the graph output
+  BEFORE the ALSA ring. Measured on that boot: peak 0.366, rms 0.026, samples>=1.0 zero,
+  max|delta| 0.154, zero-run gaps none — clean samples, dirty sound. A monitor tap can
+  never prove the analog path; that needs /proc/asound delay/status or the DAC's own
+  timing. (Send side: the file is s32le stereo, 4 B/sample — read it as s32, not
+  float32, or you get peaks of 3.4e38 and a false "the samples carry the fault".)
+  FIX DEPLOYED (drive, live at the next boot):
+    docs/ksd-rootfs/pipewire-session == /mnt/ksd/usr/local/bin/pipewire-session —
+    raises RT/memlock soft limits when the hard limits allow, reasoning inline.
+    File capabilities set ONCE at deploy time as root:
+      cap_ipc_lock,cap_sys_nice=ep on /usr/bin/pipewire and /usr/bin/wireplumber
+      (pipewire-pulse is a symlink to pipewire, so it inherits the same)
+    setcap is not reproducible from a plain file copy: any redeploy that rewrites those
+    binaries must re-apply it. Recorded in docs/ksd-rootfs/README.md.
+  PROOF NEXT BOOT (the whole acceptance test):
+    grep 'gained realtime priority' /var/log/kushd-pipewire.log   <- must appear
+    grep -c 'Clamp rtprio' /var/log/kushd-pipewire.log            <- must be 0
+    then play anything: the at-rest crackle should be gone on KSD.
+  If it does not take, the next lever is RLIMIT_RTPRIO set by the root spawner before
+  it drops uid, or the launcher run under prlimit — but the caps path should suffice.

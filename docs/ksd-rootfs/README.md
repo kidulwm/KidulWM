@@ -132,3 +132,16 @@ pcm0p RUNNING (hw_ptr advancing, delay ~5k), pcm3p closed, volume 1.00. An
 UNTARGETED pulse stream therefore lands on the jack — which is exactly kplayd's
 shape. Note `wpctl status` will list the client as the IMAGE user (kidul), even
 though it is invoked from the host.
+
+## File capabilities (deploy-time, root, NOT reproducible by a plain copy)
+  pipewire and wireplumber carry `cap_ipc_lock,cap_sys_nice=ep` so mod.rt can take
+  SCHED_FIFO and mlockall without systemd/rtkit/portal. This image has none of those,
+  and without the caps its DAC thread runs SCHED_OTHER — that is the at-rest crackle
+  (see the RT LAW block in pipewire-session and CENSUS-NOTES.md).
+
+      sudo setcap cap_sys_nice,cap_ipc_lock+ep /mnt/ksd/usr/bin/pipewire \
+                                          /mnt/ksd/usr/bin/wireplumber
+      getcap /mnt/ksd/usr/bin/pipewire /mnt/ksd/usr/bin/wireplumber    # must print both
+
+  pipewire-pulse is a symlink to pipewire and inherits the same caps. Any deploy that
+  rewrites those binaries drops the xattrs: re-apply, then check.

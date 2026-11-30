@@ -69,4 +69,38 @@ PATH=/usr/local/bin:/usr/bin:/bin
     } >>/var/log/kushd-mixer.log 2>&1
 ) &
 
+# ---------------------------------------------------------------------------
+# RT LAW (2026-11-30, bobdotrix — KSD is the WORST box for crackle, and this is why)
+# No systemd, no rtkit, no session-bus portal on this image, so mod.rt could not
+# gain realtime privileges and clamped its own priority to 0:
+#     [I] mod.rt  failed to set realtime policy: Operation not permitted
+#     [I] mod.rt  Clamp rtprio 88 to 0
+#     [W] mod.rt  Realtime scheduling disabled: insufficient realtime privileges
+# The DAC thread then runs SCHED_OTHER against the compositor, the browser and
+# the rest of the graph: it wakes late, the ALSA ring empties, the codec repeats
+# frames. That is the crackle Barticus hears on KSD, and it is WORSE than a
+# volume-step click because it never stops.
+#
+# Why the tap could not see it: ksd-audio-tap reads the sink's MONITOR, i.e. the
+# graph's output BEFORE the ALSA ring. A late DAC wakeup is invisible there and
+# audible in the room. Measured on the 19:31 boot: tap peak 0.366, rms 0.026,
+# 0 samples >=1.0, max|delta| 0.154, no zero-run gap — clean samples, dirty sound.
+#
+# Two grants, neither of which needs an init system:
+#   1. raise the soft rlimits here if the hard limits already allow it (free);
+#   2. file capabilities on the binaries, applied ONCE at deploy time as root:
+#        setcap cap_sys_nice,cap_ipc_lock+ep /usr/bin/pipewire \
+#               /usr/bin/pipewire-pulse /usr/bin/wireplumber
+#      (cap_sys_nice lets mod.rt take SCHED_FIFO without rtkit; cap_ipc_lock lets
+#      it mlockall. Both are exec-scoped to those three binaries.)
+# Evidence of success, next boot: "successfully gained realtime priority" in
+# /var/log/kushd-pipewire.log, and no "Clamp rtprio" line.
+RT=88
+if [ "$(ulimit -Hr 2>/dev/null)" = unlimited ] || [ "$(ulimit -Hr 2>/dev/null)" -ge "$RT" ] 2>/dev/null; then
+    ulimit -r "$RT" 2>/dev/null
+fi
+if [ "$(ulimit -Hl 2>/dev/null)" = unlimited ]; then
+    ulimit -l unlimited 2>/dev/null
+fi
+
 exec /usr/bin/pipewire
