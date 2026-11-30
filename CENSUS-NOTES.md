@@ -1,7 +1,39 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# NOW: 2026-11-30 19:28 AEST · bobdotrix · HOSTFLOW — THE PLAYER, THE DOOR, A PC'S HOME (built + tested, NOT YET INSTALLED)
+# NOW: 2026-11-30 19:55 AEST · bobdotrix · HOSTFLOW LANDED · KSD WALLPAPER = HOME MOVED OUT FROM UNDER IT (FIXED) · HOST MUSIC MEASURED CLEAN AT THE SINK
+#   HOSTFLOW IS LIVE: session.log line 1 reads "KidulWM boot (kidulwm=38f811e kmedia=3161a19)"; /usr/local/bin/kidulwm
+#     sha256 79f7a2cd… == the staged artifact. Barticus 19:42: "it worked !!!!!!!". The player is reachable again.
+#   KSD WALLPAPER — GREY BECAUSE OF THE SESSION SCRIPT, NOT THE PICTURE. server.zig wallpaperThreadMain loads
+#     $HOME/Pictures/Wallpapers/theWallpaper.png. The 17:59 session script exports HOME=/var/lib/kidulwm (for
+#     .config/kidulwm/keybinds.conf) and that dir has no Pictures/.
+#     PROOF (compositor boot log, counted by boot marker): the last two boots (kidulwm=a71d643) print
+#     "wallpaper decode failed: error.CairoError"; the two before (9c8b676) print "wallpaper decoded on worker
+#     (3840x2160)". The picture itself is untouched since Jul 14 and sha-stable on the drive.
+#     FIX 19:46: copied the drive's own theWallpaper.png into /var/lib/kidulwm/Pictures/Wallpapers/ — sha256
+#     3b2e834d… both sides, cairo decode of that exact path verified 3840x2160 status 0 against the ro image,
+#     drive remounted ro after.
+#     OWED (architecture, docket): the wall is system art, not a home asset — fixed /usr/share path + env
+#     override, so no future HOME change can delete the picture.
+#   HOST MUSIC — MEASURED, NOT THEORY. Host build kplayd 76c7f21b (11-26 14:38) predates the 11-27 sink-caps
+#     commit but carries the three documented music fixes (soxr VHQ 33 + cheby 1 since 10-03, rate-ratio swr
+#     sizing 4548a6f, latency-feedback pacer 06f963d — pa_simple_get_latency present in the binary).
+#     Played through the REAL daemon (kplay.sock "open <path>") and captured the sink monitor as float32:
+#       * 44.1k FLAC 38 s: peak 0.34, samples>1.0 = 0, zero-runs after start = 0, max|delta| 0.054
+#       * 48k control (same clip, transcoded): peak 0.32, 0 overs, 0 gaps, max|delta| 0.059
+#       * DAC delay, 120 polls: 1052..2080 frames (22..43 ms), RUNNING throughout, never near 0; no underrun
+#         line in the kernel log this session
+#       * all 7 tracks under KMEDIA_MUSIC_ROOT decoded offline through the player's exact swr config: peak
+#         <= 0.69, zero samples over 1.0, max|delta| <= 0.099 — the library cannot be a click train
+#       * mpv vs us, same 8 s excerpt: rms 0.0641 vs 0.0645 — same signal, both gapless
+#     Codec: snd_hda_codec_alc269 bound (ALC295, fixup for 1025:1534) — the generic-parser fault that explains
+#     KSD's crackle does NOT exist on the host. He is on headphones (Headphone Jack=on, Auto-Mute Disabled,
+#     HP DAC -6.75 dB, speaker pin amp 0x80) at 75% sink volume.
+#     OPEN, and the only thing that can answer it now: the fault is at or after the codec, or in the material's
+#     own top end. ONE EAR-DATUM SETTLES IT — (a) does the crackle shrink with the volume dial (level probe:
+#     arithmetic vs contact/transducer), (b) of the 19:48 back-to-back pair (mpv first, ours second, same 8 s
+#     of Moving Forward) did either sound clean?
+# NOW (SUPERSEDED): 2026-11-30 19:28 AEST · bobdotrix · HOSTFLOW — THE PLAYER, THE DOOR, A PC'S HOME (built + tested, NOT YET INSTALLED)
 #   Barticus, this session: "give me the media player back & keep the flow" · "put hermes on the Assistant
 #   button & i'll use that to access you" · "this is PC class & my user needs to be the full owner & best we
 #   leave the key out of it for now" · "change the signin button to email & we can tweak with protons bridge
