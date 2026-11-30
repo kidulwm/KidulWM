@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 const std = @import("std");
 const Server = @import("server.zig").Server;
-const kmedia = @import("core/kmedia.zig");
+// RETIRED 2026-12-01: `const kmedia = @import("core/kmedia.zig");` lived here only to
+// start its capture thread at boot. Both stay in the tree for phase 3; see the note
+// in main() where the call used to be.
 const build_stamp = @import("build_stamp");
 
 pub fn main(init: std.process.Init.Minimal) !void {
@@ -49,9 +51,18 @@ pub fn main(init: std.process.Init.Minimal) !void {
     try server.createIpcSocket(socket_path);
     std.log.info("KidulWM: IPC control socket at {s}", .{socket_path});
 
-    // Start the kmedia audio capture thread (PipeWire monitor of the default
-    // sink → FFT bands for widgets). Silently no-ops if PipeWire is absent.
-    kmedia.start();
+    // RETIRED 2026-12-01 — the in-process kmedia capture is a GHOST, and this is
+    // where it was paying rent. `kmedia.start()` spawned a PipeWire monitor thread
+    // whose only reader was src/ui/media.zig:1210 (bands() -> the rungs), inside the
+    // widget the media card can no longer reach: since C2/R2 the card IS the kmedia
+    // CLIENT (src/server.zig:3164-3183), and the comment there already calls this
+    // machinery "wired but unreachable from the toggle ... retires in phase 3".
+    // Every boot it printed "stream connect failed: pw_stream_connect rc=-112 (Host
+    // is down)" at 0.547 s — 26 of 26 compositor blocks — and the boot report read
+    // that line as a live widget fault. It was never a fault; it was a retired
+    // widget talking to itself. The module and the widget stay for phase 3; the
+    // thread does not start. Proof on the next boot: that rc=-112 line is GONE.
+    // kmedia.start();
 
     try server.start(no_backend, maybe_wayland_display);
 
