@@ -1,7 +1,40 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# NOW: 2026-11-30 23:05 AEST · bobdotrix · NET: THE FIRST CYCLE HAS NEVER BEEN ACKED — THREE ANSWERERS, ONE RESULT (fix deployed, one boot owed) · SOUND: HEADROOM ACCEPTANCE MET
+# NOW: 2026-11-30 23:10 AEST · bobdotrix · NET: BOOT 20 BOUND NOTHING — THE 8 s WINDOW NEVER CLOSED (per-recv timeout); DEADLINE FIX DEPLOYED 23:08, ONE BOOT OWED
+#   Boot read back: 2026-11-30 22:58:51 (kboot anchor; usher bill 15 acts at 2128 ms, seated 2129). Session ~70 s.
+#   Drive binary sha f0cab286… == tree artifact, 4,529,912 B, root:root 0755 @ 22:54:47, HEAD 58a34f9, tree clean —
+#   so the fix RAN. What failed is the premise about what a "window" is.
+#   ---- NET: this boot, boot-relative ms (one clock with kernel.log and the usher) ----
+#   2129 t0 witness open · 3322 assoc-psk (2412 MHz, -32 dBm, EBUSY then ok; kernel authenticated 3335)
+#   4-way ok, keys installed ~5.3 s · 5397 dhcp start · 5402 DISCOVER · 5508 OFFER · 5508 addAddr .101/24 nodad
+#   5509 REQUEST -> win[0..38] through 59980 ms: ARP probe+our kernel answer 5605/5605, IPv6 mcast, and repeated
+#   WAN UDP 103.216.220.34:6788 -> .101:44092. ZERO BOOTP frames in 54 s of listening.
+#   NO "win close" LINE · NO ACK · NO bound · NO default route · resolv.conf mtime still 22:40:26 (previous boot).
+#   MECHANISM: setRecvWindow() is SO_RCVTIMEO, i.e. PER-RECV — every arriving frame restarts the 8 s. The .101
+#   address is already on the interface from the offer hook, so the WAN knock lands in our socket every 2-5 s and
+#   the single window never expires -> run() never restarts -> cycle 2 never happens (pkts<256 would take ~10 min).
+#   UP EARLY IS NOT BOUND. "Just under 6 s" is TRUE of the ADDRESS (5508 ms) and FALSE of the lease: that address
+#   is the OFFER HOOK, not a DHCP lease. LAN + DNS worked (on-link /24, stale resolv.conf nameserver .1);
+#   anything off-LAN had no default route.
+#   SURVIVOR (a) "the CPE ACKs at +5..7 s and the ladder closed early" IS DEAD — nothing at +54 s either. Left:
+#   (b) the first exchange after association is committed silently. Cycle 2 (139-190 ms) is the floor, and this
+#   build accidentally blocked the only path that reaches it.
+#   FIX DEPLOYED 23:08 (commit 7269757, binary sha 9462985a… == tree artifact 4,531,408 B root:root 0755; old bin
+#   dir archived at
+#   /var/archive/usr-local-bin-20261130-2310/bin-dir.tar.gz; drive ro again): the window is now an ABSOLUTE
+#   deadline (deadline = nowMs()+window_ms; break when nowMs() >= deadline, however many frames arrive), then the
+#   fresh DISCOVER as before. Never restore the 4-rung ladder to "fix" this. Rig proof on the new binary:
+#   rig/veth-dhcp.sh PASS, lease in 2 s, default route + pen resolv.conf in scratch, HOST resolv.conf untouched.
+#   ACCEPTANCE, next boot: exactly one "win close: 8000ms window, N pkts, no ACK" (~8 s after REQUEST, N > 0
+#   because the WAN knock is heard), then a fresh DISCOVER with no 1000 ms gap, then ACK in ~140-190 ms and
+#   bound ≈ assoc + 4-way + 8.0 + 0.2 ≈ 13.5 s. THE NUMBER THAT MATTERS is still that bound; the 8 s is the
+#   price of asking. If the close line is absent again, the deadline code did not run — check the sha first.
+#   REPORT TOOL: "phase split readable: NO BIND LINE" = TRUE. Two of its lines are FALSE and must not be relayed:
+#   "world-readable log" (mode IS 0600 root:root since 58a34f9; the handshake MATERIAL is real and still owed a
+#   fingerprint) and "kplayd 614 lines this boot" (614 == whole-file non-empty count across 36 launches), plus
+#   "STANDBY x12" and "ksound 8 pw_context_connect" — whole-file counts, stale backlog, not this boot.
+# NOW (SUPERSEDED): 2026-11-30 23:05 AEST · bobdotrix · NET: THE FIRST CYCLE HAS NEVER BEEN ACKED — THREE ANSWERERS, ONE RESULT (fix deployed, one boot owed) · SOUND: HEADROOM ACCEPTANCE MET
 #   Boot read back: 2026-11-30 22:40:16 (kboot anchor), panel session ~1m45s to 22:42:01. The build that
 #   ran was the instrumented DHCP witness: drive sha 989103d1… == the tree artifact at f8cdf40.
 #   ---- NET: the kill, from the per-frame witness (first boot to carry it; witness block t0 2146 ms) ----
