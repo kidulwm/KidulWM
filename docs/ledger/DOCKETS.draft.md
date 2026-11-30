@@ -3675,3 +3675,29 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
     done: one boot on the new series, verdict GOOD, touchpad and wifi and sound and GPU all
           equal-or-better than 7.2.14, rollback image on the ESP, and the modules directory
           carries the new release with a regenerated database.
+
+74. [PARKED — Barticus 2026-11-30 23:15, "not now, a note for later"] THE BEACON MUST READ THE LEASE, NOT THE LINK
+    cue: ksd
+    why: Boot 20 (22:58:51) produced a false reading that fools a human exactly as it fooled the log read:
+          the box looked connected at 5.5 s while it held NO lease, NO default route and had not written
+          resolv.conf. Barticus: "Granny would be fooled by the beacon the same way I was." The beacon is
+          worse than the address: src/ui/network.zig scan() reads /sys/class/net/<iface>/operstate and sets
+          .connected on the first "up" — i.e. the dot claims a connection from ASSOCIATION alone (3.3 s on
+          boot 20), before DISCOVER, before OFFER, before any lease. A dot that lights on association teaches
+          the user to trust a lie; "up early" is not "connected".
+    what:  knetd already knows the truth (its offer hook lands .101 at 5508 ms; the lease arrives only on the
+          ACK, and addDefaultRoute/resolv.conf ride that lease). The detail file can express it only
+          INDIRECTLY: `current wifi wlan0 ...` is true while unleased, and `ip <addr> <gw> <dns>` degrades to
+          `ip <addr> - -` when there is no default route. A missing "-" is not a state a head can read.
+    fix:   knetd emits a first-class line — `lease <bound|offered|none> <addr> <gw> <epoch_ms>` — written
+          where the lease is applied (main.zig "dhcp bound ...") and cleared in forceWifiReconnect/expiry, so
+          the epoch IS the initial-lease instant, not the hook and not the association. The detail file's
+          `current` field carries the same state word. The beacon keys only on `lease bound` (+ its epoch for
+          any "came up in N s" readout); `offered` gets its own in-progress rendering and never the
+          connected colour. Friendless case to cover: association with NO offer at all (wrong PSK path, AP
+          with no DHCP) must show unconnected — operstate cannot see that.
+    klink: knetd (detail/state writers), src/ui/network.zig (beacon state + beacon_override), ksignals slide,
+           the house lit-dot (skill:bobs-dot), granny-silence-law (what the dot may claim), CENSUS boot-20 card
+    done:  one boot where the offer hook lands the address and the lease never binds shows the beacon NOT
+           connected (state `offered`), and the first flip to connected is stamped with the ACK's own epoch,
+           proven against knetd.log on that same boot.

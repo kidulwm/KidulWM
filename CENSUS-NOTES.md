@@ -34,6 +34,11 @@
 #   "world-readable log" (mode IS 0600 root:root since 58a34f9; the handshake MATERIAL is real and still owed a
 #   fingerprint) and "kplayd 614 lines this boot" (614 == whole-file non-empty count across 36 launches), plus
 #   "STANDBY x12" and "ksound 8 pw_context_connect" — whole-file counts, stale backlog, not this boot.
+#   KLINK — THE BEACON LIES HARDER THAN THE ADDRESS: src/ui/network.zig scan() reads
+#   /sys/class/net/<iface>/operstate and sets .connected on the first "up", i.e. from ASSOCIATION alone
+#   (~3.3 s here), before DISCOVER/OFFER/lease. Barticus 23:15: "Granny would be fooled by the beacon the
+#   same way I was." Docket 74 (PARKED): the dot reads `lease bound` + the lease epoch, never the link and
+#   never the offer hook. Not code now — a note for later, and the card carries it so the relog does not.
 # NOW (SUPERSEDED): 2026-11-30 23:05 AEST · bobdotrix · NET: THE FIRST CYCLE HAS NEVER BEEN ACKED — THREE ANSWERERS, ONE RESULT (fix deployed, one boot owed) · SOUND: HEADROOM ACCEPTANCE MET
 #   Boot read back: 2026-11-30 22:40:16 (kboot anchor), panel session ~1m45s to 22:42:01. The build that
 #   ran was the instrumented DHCP witness: drive sha 989103d1… == the tree artifact at f8cdf40.
