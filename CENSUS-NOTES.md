@@ -2,6 +2,34 @@
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
 # NOW: 2026-11-30 16:40 AEST · bobdotrix · BOOT 16:21 READ — EVERY MEASURABLE IS AT HOST PARITY; THE SAMPLES ARE THE ONE DOMAIN NO BOOT HAS EVER LOOKED AT.
+#   ADDENDUM 16:52 AEST — "PX FOR PX": WHY THE DBS DIFFER, AND WHY THE REGISTER DIFFS ARE NOT A SPEC.
+#     Barticus: "why is there a dif in dBs, is there a reason we have it that way on the host? …
+#     why are we not using exactly the same setting as on the host … px for px!"
+#     * ON OUR SIDE THERE IS A REASON: law sound.md — hardware returns to unity, ksound is the
+#       only loudness governor. Unity on the drive is deliberate design, not drift.
+#     * ON THE HOST SIDE THERE IS NO REASON: 75% / -7.47 dB is remembered wireplumber state
+#       (~/.local/state/wireplumber/, per-route channelVolumes + stream-properties, restored every
+#       session). No config in this repo says 75%. It is a UI memory, not a specification.
+#     * VOLUME-FOR-VOLUME HAS ALREADY BEEN RUN: the 12:06 probe was Master 77 = -7.50 dB, which is
+#       the host's 75% (-7.47 dB) to within 0.03 dB. Music was still awful at the host's own level,
+#       so level parity is genuinely falsified and not merely "quieter was tried".
+#       CORRECTION: the 16:40 card repeats an older "sink 75% = -2.5 dB" — wrong. Pipewire's
+#       volume curve makes 75% = -7.47 dB. Quote -7.47.
+#     * WHY THE CODEC-REGISTER DIFFS ARE NOT A FINGERPRINT: the host's Active Port is
+#       analog-output-headphones — DAC 0x03 "Headphone Playback Volume" 0x4e (0x57 = 0 dB max,
+#       stepsize 2, so 0x4e = -4.5 dB), DAC 0x02 "Speaker Playback Volume" 0x00, pin 0x14
+#       "Speaker Playback Switch" 0x80 (muted, caps nsteps=0 = switch only) — while the drive is on
+#       the SPEAKER route (DAC 0x02 0x57, pin 0x14 live). The three-field diff is two different
+#       ROUTES, not two tunings, and the host's speaker path is muted precisely because the jack is
+#       in. Copying it px-for-px would paste a headphone path onto a speaker path. Do NOT hand-write
+#       amp registers, and do NOT ship wireplumber: it needs udev, the one thing this design rejects.
+#     * SO THE PARITY THAT IS MEANINGFUL IS ONE NUMBER — the sink level — and it already has a home
+#       in ksound's start gain. That gets the analog stage the host's amplitude without a second
+#       loudness authority (a law forbids one).
+#     * TAP SCOPE, stated plainly so nobody over-reads it: the monitor is the sink node's F32P
+#       output, so the capture exonerates the graph's float stream ONLY — not the hand-declared
+#       adapter's S32 conversion, not the DAC, not the amp. Clean samples + bad sound points at the
+#       last inch, and the next A/B is audio.format s16 vs s32 into the DAC, one variable at a time.
 #   Barticus: "Sound stil really BAD … we have the perfect player BUT it is NOT on KSD … it is
 #   the worst sound i have ever heard 'coming from the best sound i have ever heard's player'";
 #   then steered the hunt: "the one we have on the host is perfect for sound & video, the only
