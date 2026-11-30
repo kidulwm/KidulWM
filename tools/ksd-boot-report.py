@@ -53,6 +53,21 @@ def newest_block(lines, ts_re):
     return lines[start:]
 
 
+def tod_bounds(boot_epoch, now=None):
+    """Valid time-of-day intervals for lines written during the boot at boot_epoch.
+
+    The pipewire-family logs carry UTC time-of-day and no date. Date them the only
+    honest way: a line cannot be newer than NOW (a tod later than now's tod belongs to
+    an earlier day) and it cannot predate the boot. Anything else lets yesterday's
+    06:42 lines be scored as this boot's — which is what a widened window did.
+    """
+    now = time.time() if now is None else now
+    b, n = time.gmtime(boot_epoch), time.gmtime(now)
+    lo = b.tm_hour * 3600 + b.tm_min * 60 + b.tm_sec
+    hi = n.tm_hour * 3600 + n.tm_min * 60 + n.tm_sec
+    return [(lo, hi)] if lo <= hi else [(lo, 86400), (0, hi)]
+
+
 def boot_window(lines, ts_re, boot_epoch, span=1800):
     """Lines belonging to the boot that started at boot_epoch.
 
@@ -69,12 +84,15 @@ def boot_window(lines, ts_re, boot_epoch, span=1800):
     if boot_epoch:
         b = time.gmtime(boot_epoch)
         lo = b.tm_hour * 3600 + b.tm_min * 60 + b.tm_sec
+        bounds = tod_bounds(boot_epoch)
         picked, inside = [], False
         for l in lines:
             m = ts_re.search(l)
             if m:
                 h, mi, s = (int(x) for x in m.groups()[:3])
-                inside = ((h * 3600 + mi * 60 + s) - lo) % 86400 <= span
+                tod = h * 3600 + mi * 60 + s
+                inside = ((tod - lo) % 86400 <= span
+                          and any(a <= tod <= z for a, z in bounds))
             if inside:
                 picked.append(l)
         if picked:
@@ -176,30 +194,74 @@ def sec_deploy(ksd_boot):
             "{} {}".format(tag, "installed" if os.path.exists(p) else "MISSING"))
 
 
+def act_gate(name, ts_re, boot_epoch, lookahead=25):
+    """Last "[audio-gate]" line in an act's own log, and whether it belongs to this boot.
+
+    The launcher prints the line BEFORE it execs the client, so the line carries no
+    timestamp of its own; the act's first timestamped line follows it. Date the gate by
+    that neighbour instead of by a window measured from the boot, because an act may
+    legitimately (re)start long after the boot — the 23:33Z boot started its act 86 min
+    in, was gated, and a 30-minute window read it as "no gate line".
+
+    Returns (line|None, log_present, same_boot).
+    """
+    lines = read(name)
+    if lines is None:
+        return None, False, False
+    idx = [i for i, l in enumerate(lines) if "[audio-gate]" in l]
+    if not idx:
+        return None, True, False
+    i = idx[-1]
+    t = None
+    for rng in (range(i + 1, min(len(lines), i + 1 + lookahead)),
+                range(i - 1, max(-1, i - 1 - lookahead), -1)):
+        for j in rng:
+            m = ts_re.search(lines[j])
+            if m:
+                h, mi, s = (int(x) for x in m.groups()[:3])
+                t = h * 3600 + mi * 60 + s
+                break
+        if t is not None:
+            break
+    if not boot_epoch or t is None:
+        return lines[i].strip(), True, True      # cannot date it — report, never accuse
+    same = any(a <= t <= z for a, z in tod_bounds(boot_epoch))
+    if not same:
+        # a launcher may run a hair before kboot.log's mtime; allow 60 s of slop
+        lo = time.gmtime(boot_epoch)
+        lo = lo.tm_hour * 3600 + lo.tm_min * 60 + lo.tm_sec
+        same = (lo - t) % 86400 <= 60
+    return lines[i].strip(), True, same
+
+
 # ------------------------------------------------------------------- 2. audio
 def sec_audio():
     k = read("kushd.log") or []
     blk = newest_marker_block(k, re.compile(r"bill: \d+ acts"))
     # The gate line is printed by the LAUNCHER, so it lands in the ACT's own log
-    # (kushd redirects each act's stdout there), never in the usher's log. Search
-    # the two gated acts, inside this boot's window.
+    # (kushd redirects each act's stdout there), never in the usher's log. Score each
+    # gated act SEPARATELY, and date its gate line from the act's own timestamps —
+    # "either act has a gate line" cannot tell a gated act from a bypassed one.
     act_logs = (("kushd-pipewire-pulse.log", re.compile(r"\[(\d\d):(\d\d):(\d\d)\.")),
                 ("kushd-wireplumber.log",   re.compile(r"\b(\d\d):(\d\d):(\d\d)\.\d{6}\b")))
     gates = [l for l in blk if "[audio-gate]" in l]
     for name, ts_re in act_logs:
-        lines = read(name)
-        if not lines:
+        line, present, same_boot = act_gate(name, ts_re, BOOT_EPOCH)
+        if not present:
+            say("WARN", "{}: no log, so the audio gate cannot be checked for it".format(name))
             continue
-        for l in boot_window(lines, ts_re, BOOT_EPOCH):
-            if "[audio-gate]" in l:
-                gates.append("{}  [{}]".format(l.strip(), name))
+        if line is None:
+            say("FAIL", "{}: no [audio-gate] line at all — this act never went through "
+                        "ksd-wait-core".format(name))
+            continue
+        if not same_boot:
+            say("FAIL", "{}: gate line predates this boot — the act was NOT gated this boot "
+                        "(stale bill, or a boot before the fix)".format(name))
+            continue
+        gates.append("{}  [{}]".format(line, name))
     raw["audio_gate_lines"] = len(gates)
     for l in gates:
-        say("OK", l)
-    if not gates:
-        say("FAIL", "no [audio-gate] line in either gated act's log for this boot — "
-                    "the clients did not go through ksd-wait-core (stale bill, or a boot "
-                    "before the fix)")
+        say("OK", l + "  (gated this boot)")
 
     pulse = read("kushd-pipewire-pulse.log")
     if pulse is not None:

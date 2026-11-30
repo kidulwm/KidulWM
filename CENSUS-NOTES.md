@@ -1,6 +1,29 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# 2026-11-30 13:33 AEST · bobdotrix · TWO INSTRUMENTS REPAIRED BEFORE THE BOOT (dockets 72 + 69 shut)
+#   Sequencing, not luck: the reboot that clears the codec (70) is scored BY these instruments, so
+#   they were fixed first — a boot that clears three dockets must not be judged by a witness that
+#   lies. BOTH defects were narrower than the dockets said:
+#   72 — the gate was looked for in the right file all along. boot_window() only accepted act-log
+#   lines inside [boot, boot+1800 s], so a gated act that (re)started 86 min in read as "no gate
+#   line" (the 23:33Z boot) while an act that started at boot time read OK. Now act_gate() dates
+#   the gate from the act's OWN neighbouring timestamp and scores PER ACT (gated this boot / no
+#   gate line ever / gate line predates the boot). Widening the window then exposed the second
+#   lie: these logs carry UTC time-of-day and no date, and a 6 h window swallowed YESTERDAY's
+#   06:42Z lines — hence tod_bounds(), "not after now, not before boot". tools/test-boot-report-
+#   gate.py 6/6 incl. a control proving the old 1800 s window still rejects the real case. The
+#   12:00 boot now reads OK for both acts with a truthful 'Host is down' count.
+#   69 — pinned to uid 990 + HOME UNSET (root masks it), proven in chroot on the image's binaries:
+#   as 990 with HOME unset, 0 certs and NOTHING on stderr; with any non-empty HOME, 170. The
+#   witness now defaults HOME to ${XDG_RUNTIME_DIR:-/run/user/$(id -u)} + exports SSL_CERT_FILE,
+#   prints the module view, and shouts ZERO IS SUSPECT if it ever counts zero again. Deployed and
+#   verified as 990 with HOME genuinely unset: TRUST: 170. sha256 e8b1597a… (repo == drive).
+#   SIDE FIND: the image's /dev was EMPTY, so any pre-boot script redirecting to /dev/null failed
+#   silently — /dev/null is now a baked node (1,3,666). Recorded because it explains a class of
+#   "the helper printed nothing" mysteries.
+#   BOARD NOW: one reboot clears 70 (codec) + 65 (private line) + 63 (video vision). 73 (kernel
+#   series, EOL 7.2.15) queues behind it. 71 and 67's queue position await Barticus. 66 is skills.
 # 2026-11-30 12:50 AEST · bobdotrix · LAW CUT: the moon is the calendar (release-cadence.md, kernel-track.md)
 #   Barticus, present, in his words: releases no longer chase anybody. ONE cycle per lunation —
 #   the new moon ships and the full moon audits what shipped. Every cycle ends in a published

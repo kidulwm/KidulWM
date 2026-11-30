@@ -17,6 +17,21 @@
 set -u
 PATH=/usr/local/bin:/usr/bin:/bin
 export PATH
+
+# A ZERO FROM THIS INSTRUMENT MUST BE PROVEN, NOT BELIEVED (2026-11-30).
+# Reproduced against this image's own binaries, as uid 990, in chroot:
+#   HOME unset            -> 0 ca-anchor cert(s), and nothing on stderr at all
+#   HOME=/run/user/990    -> 170 ca-anchor cert(s)
+#   HOME=/nonexistent-xyz -> 170   (any NON-EMPTY path works)
+#   uid 0, either way     -> 170   (root masks it entirely — which is why three
+#                                   sessions chased a CA closure that was complete)
+# p11-kit's trust module bails to a silent empty listing when HOME is unset at an
+# unprivileged uid that has no passwd entry. The conductor has none. So give the
+# loader the environment the browser's own launcher gives it.
+: "${HOME:=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}}"
+export HOME
+: "${SSL_CERT_FILE:=/etc/ssl/certs/ca-certificates.crt}"
+export SSL_CERT_FILE
 say() { printf '[trust-witness] %s\n' "$*"; }
 
 say "start $(date -u +%Y-%m-%dT%H:%M:%SZ) uid=$(id -u) gid=$(id -g) HOME=${HOME:-<unset>} XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-<unset>}"
@@ -34,7 +49,7 @@ for f in /usr/lib/pkcs11/p11-kit-trust.so \
 done
 
 if command -v p11-kit >/dev/null 2>&1; then
-    p11-kit list-modules 2>&1 | sed 's/^/[trust-witness] mod  /'
+    p11-kit list-modules 2>&1 | sed 's/^/[trust-witness] /'
 else
     say "no p11-kit CLI on this image — module view unavailable"
 fi
@@ -43,6 +58,11 @@ if command -v trust >/dev/null 2>&1; then
     n_anchor=$(trust list --filter=ca-anchors 2>/dev/null | grep -c 'type=cert' || true)
     n_all=$(trust list 2>/dev/null | grep -c 'type=cert' || true)
     say "TRUST: $n_anchor ca-anchor cert(s), $n_all cert(s) total as seen by p11-kit"
+    if [ "${n_anchor:-0}" -eq 0 ]; then
+        say "TRUST: ZERO IS SUSPECT — this instrument reported 170 for the same uid the"
+        say "TRUST: moment HOME was non-empty. Treat zero as INSTRUMENT FAILURE first;"
+        say "TRUST: only believe it after the anchor count prints non-zero once."
+    fi
     trust list --filter=ca-anchors 2>&1 | head -6 | sed 's/^/[trust-witness] anchor /'
 else
     say "no trust CLI on this image — anchor count unavailable"

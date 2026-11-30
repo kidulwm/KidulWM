@@ -3459,7 +3459,7 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
           act's log and NO "pw_context_connect failed" line, then a live chime from the face
           proving the daemon is on the graph and holds the socket.
 
-69. [OPEN — three lines, no boot needed to decide] THE TRUST WITNESS LIES ABOUT ZERO CERTS
+69. [DONE 2026-11-30 — reproduced, pinned, fixed, verified on the image's own binaries] THE TRUST WITNESS LIES ABOUT ZERO CERTS
     cue: ksd
     why: ksd-trust-witness runs as the conductor with HOME unset and reports "TRUST: 0 ca-anchor
          cert(s)". That is a property of p11-kit's CLI, not of the store: with HOME set to ANY
@@ -3477,6 +3477,18 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
     done: witness prints a non-zero anchor count on a boot with no changes to the store, and the
           module list appears in the same block; the browser boot test then reads renderer trust
           from the kidul-browser log with no witness ambiguity.
+    verdict 2026-11-30: CONDITION PINNED — it is uid 990 + HOME UNSET, and root masks it. In chroot
+         on the image's own binaries: as root 170 either way; as uid 990 with HOME unset 0 certs
+         and NOTHING on stderr; as uid 990 with HOME=/run/user/990 (or any non-empty path, even
+         /nonexistent-xyz) 170. p11-kit's trust module silently bails to an empty listing. That is
+         why three sessions chased a CA closure that was complete.
+         FIXED + DEPLOYED: the witness defaults HOME to ${XDG_RUNTIME_DIR:-/run/user/$(id -u)} and
+         exports SSL_CERT_FILE, logs the module view, and prints a loud ZERO IS SUSPECT block if
+         it ever counts zero again (an instrument that reports zero must prove it can report
+         non-zero). VERIFIED as uid 990 with HOME genuinely unset, running the deployed copy:
+         TRUST: 170 ca-anchor cert(s). sha256 e8b1597a… (repo copy == drive copy).
+         Also learned: the image had an EMPTY /dev, so any pre-boot script redirecting to
+         /dev/null silently failed — /dev/null is now a baked node (1,3). CLOSED.
 
 70. [IN TEST — DEPLOYED 2026-11-30 12:29, one boot decides] THE ALC295 WAS RUNNING THE GENERIC PARSER, NOT THE REALTEK PATCH
     cue: ksd
@@ -3520,7 +3532,7 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
     done: a face plays audio through the graph (visible as a Stream/Output/Audio node in the
           census), and no process other than pipewire holds hw:0,0 open during playback.
 
-72. [OPEN — cheap, no boot needed] THE BOOT REPORT LOOKS FOR THE AUDIO GATE IN THE WRONG FILE
+72. [DONE 2026-11-30 — fixed, 6/6 offline cases + the live 12:00 boot reads OK] THE BOOT REPORT LOOKS FOR THE AUDIO GATE IN THE WRONG FILE
     cue: ksd
     why: the report prints "[FAIL] no [audio-gate] line in either gated act's log" for a boot
          where kushd-pipewire-pulse.log plainly carries
@@ -3532,6 +3544,21 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
     klink: tools/ksd-boot-report.py
     done: a boot with the gate working reports OK for both gated acts, and a boot with a stale
           bill reports FAIL for exactly the act that bypassed it.
+    verdict 2026-11-30: ROOT CAUSE NARROWER THAN THE DOCKET — the gate was looked for in the
+         right file all along; boot_window() only accepted lines inside [boot, boot+1800 s], so an
+         act that (re)started 86 min into the boot (the 23:33Z case) read as "no gate line", while
+         a boot whose act started at boot time read OK. Two lies were found and fixed:
+         (a) act_gate() now dates the gate by the act's OWN neighbouring timestamp and scores
+             PER ACT — three verdicts: gated this boot / no gate line ever / gate line predates
+             the boot (bypassed);
+         (b) widened-window testing exposed a second lie: the logs carry UTC time-of-day and no
+             date, so a 6 h window swallowed YESTERDAY's 06:42Z lines. tod_bounds() now bounds
+             any line by "not after now, not before boot" — a line whose tod is later than now
+             must belong to an earlier day.
+         tools/test-boot-report-gate.py: 6/6 (restart-mid-boot, gate-is-last-line, never-gated,
+         stale-gate-from-previous-boot, no-log, and a control proving the old 1800 s window
+         still rejects the real case). Live: the 12:00 boot reads OK for both acts with no
+         false 'Host is down'. CLOSED.
 
 73. [OPEN — fires after the codec boot, one variable] THE KERNEL SERIES IS DEAD: 7.2.15 IS EOL
     cue: ksd
