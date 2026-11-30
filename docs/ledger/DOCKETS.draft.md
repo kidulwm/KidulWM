@@ -26,7 +26,7 @@ Cue words (the aliases — Layer 1, kept small):
   gr       GREAT RESET — read order: SYSTEM.md -> KSD-INDEX -> CENSUS-NOTES
   ksd      KidulWM / compositor / system dockets
   kmedia   kmedia / kplayd dockets
-  next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW (both cut tonight, both cheap): KDEV D VERSIONED, then RETIRED-WORDS PURGE. 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
+  next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW: KDEV D VERSIONED — DONE 2026-11-28 (ea11f85, signed B&B, pushed, clean; verified 2026-12-01); then RETIRED-WORDS PURGE — OPEN, and its done: line was unsatisfiable (parkToggle matches `rkt`); see its VERIFY block for the two cuts it now owes. 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
 WIDGETS — THE TOPLAYER, THE PEEKS AND THE GHOST (opened 2026-12-01 00:08)
 
@@ -61,7 +61,7 @@ NET — THE FIRST-CONNECTION LANE (opened 2026-11-30 23:30 by the boot-21 read)
   These are the four facts boot 21 handed us, each with a number, none of them guesses.
   The lane's law file is docs/law/krouter.md (docket 78) — read it before touching router stance.
 
-75  DHCP DEADLINE-DETECT LATENCY — 1.62 s LOST AFTER AN ABSOLUTE DEADLINE  [FIX DEPLOYED 23:50 — one boot owed]
+75  DHCP DEADLINE-DETECT LATENCY — 1.62 s LOST AFTER AN ABSOLUTE DEADLINE  [PASSED 2026-12-01 on boot 22: detect +53 ms (was +1620), bound 13.76 s (was 15.30)]
   cue:   ksd
   why:   Boot 21 (2026-11-30 23:17:41, drive sha 9462985a == HEAD 7269757) finally carried the absolute
          deadline, and it worked — one close line, 8 pkts, no ACK, fresh cycle in +4 ms. But the deadline
@@ -83,6 +83,14 @@ NET — THE FIRST-CONNECTION LANE (opened 2026-11-30 23:30 by the boot-21 read)
   done:  boot 22: exactly one close at +8.00-8.20 s after REQUEST (not +9.6), fresh DISCOVER, ACK ~200 ms,
          bound ≈ 13.65 s, and the rig PASSES on the same artifact. If the close is still late, sha the drive
          before theorising — the slice is not in the running binary.
+  RESULT 2026-12-01 00:20 — boot 22 (2026-11-30 23:51:30; the boot AFTER the 23:49:46 deploy, drive knetd
+         mtime 23:49, so the slice WAS in the running binary): REQUEST 5467 -> "win close: 8000ms window,
+         7 pkts, no ACK" 13520 = DETECT 8053 ms (armed deadline 13467, so +53 ms; boot 21 was +1620 ms) ·
+         fresh DISCOVER 13525 (+5 ms; the 1000 ms sleep stays dead) · OFFER/REQUEST 13658 · ACK 13760
+         (+102 ms) · bound 13764 = 13.764 s boot-relative (boot 21: 15.304 s). resolv.conf 23:51:43.
+         EVERY clause of the done: line MET. The 1.62 s over-run is recovered in full; what is left is the
+         8 s "price of asking" (untouched by design) + this CPE's silent first exchange. DOCKET CLOSED —
+         and no third boot is owed for it: the receipt was already on the drive when the report was read.
 
 76  THE WITNESS LOGS THE MATERIAL, NOT A FINGERPRINT  [OPEN — cheap, and a real secret-handling bug]
   cue:   ksd
@@ -667,7 +675,7 @@ BROWSER — READ THE WITNESS BEFORE TOUCHING THE BROWSER (KSD)   [2026-11-29]
          ready=false (renderer never spoke), or ready=true + a renderer load + a WebKit error (page/rootfs).
   klink: kidul-browser skill (§build & deploy) · CENSUS 2026-11-29 · kidulwm-input
 
-KDEV D — VERSION THE TREE BEFORE ANYTHING ELSE TOUCHES IT (HOST)
+KDEV D — DONE 2026-11-28, verified 2026-12-01 (ea11f85, signed B&B, pushed codeberg, tree clean)
   cue:   next
   why:   CENSUS 2026-11-28 22:00. kdevd Phase B1 is 1,514 lines in 13 files with NO git repo, written in the
          session that then killed the host session. Law (licensing.md) requires AGPL-3.0-or-later and a
@@ -686,6 +694,19 @@ RETIRED-WORDS PURGE — rkt-dashboard out of KSD (LAW 2026-11-28, docs/law/retir
          USB rulings, read-only).
   done:  grep -rn -i rkt over KidulWM/knetd/kushd/aig returns only RETIRED-marked history + the two ruling
          references; zig build -Doptimize=ReleaseSafe green.
+  VERIFY 2026-12-01 00:25 — still OPEN, and two facts that change the cut:
+         (a) src/dm/render.zig:75 loads the logo from
+             "/home/dad/dev/KidulWM/rkt-dashboard/assets/bobHat.png" — that directory NO LONGER EXISTS
+             (ls: no such file). drawLogo therefore always falls through to its gold-hexagon fallback, on
+             the host and on the drive alike. So the disposal is a VERDICT, not a rename: ship the mark as
+             a real asset in a shipped path, or declare the gold hexagon the mark and delete the dead
+             path. Today the machine draws the fallback and nobody wrote it down.
+         (b) the done: line above is UNSATISFIABLE as written: `grep -rn -i rkt` also matches
+             src/server.zig:4137 and src/input/keyboard.zig:510 — parkToggleFocused (pa-rkT-oggle) — two
+             live, innocent hits no purge can remove. Scope the criterion to the WORD (rkt-dashboard /
+             rkt_dashboard) or the next session chases a phantom.
+         Remaining real hits: README.md:10 (prototype reference), src/ui/notifications.zig:37 (comment,
+         "borrowed from rkt-dashboard's urgency dial") — both marked RETIRED in place, per the law.
   klink:  retired.md · notifications.md · device-proof.md
 
 FLASH DOCTRINE — DONE 2026-11-28, awaiting first use (docs/law/agent-team.md + skill:flash-workflow)

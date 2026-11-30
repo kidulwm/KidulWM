@@ -1,7 +1,15 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# NOW: 2026-11-30 23:30 AEST · bobdotrix · NET: BOOT 21 — THE DEADLINE RAN AND WAS SEEN 1.62 s LATE; ACCEPTANCE MET ON SHAPE, BOUND 15.30 s · KROUTER DOCTRINE WRITTEN
+# NOW: 2026-11-30 23:30 AEST · bobdotrix · DOCKET 75 CLOSED ON BOOT 22 — DETECT +53 ms (WAS +1620), BOUND 13.76 s (WAS 15.30) · WIDGETS LANE OPEN (docket 80: topLayer, peeks, the media ghost)
+#   BOOT 22 RECEIPT (2026-11-30 23:51:30, the boot after the 23:49:46 deploy): REQUEST 5467 -> close
+#   13520 = DETECT 8053 ms against an armed deadline of 13467 (+53 ms; boot 21 was +1620) · fresh
+#   DISCOVER 13525 (+5 ms) · ACK 13760 (+102 ms) · bound 13764 = 13.764 s boot-relative (boot 21:
+#   15.304 s) · assoc 3327, 4-way 2.07 s, resolv.conf 23:51:43. 7 pkts, no ACK (21 of 21 boots).
+#   The 100 ms slice is PROVEN on the drive; the 8 s price of asking is untouched by design.
+#   ALSO CLOSED this pass: KDEV D (ea11f85, verified). ALSO CORRECTED: the report's "media widget"
+#   line is a GHOST — the card has been the kmedia CLIENT since C2/R2 and src/server.zig:3169 calls the
+#   in-process widget "wired but unreachable"; only main.zig:52-54 still starts its capture thread.
 #   Boot read back: 2026-11-30 23:17:41 (kernel t0; rtc_cmos "setting system clock to 2026-11-30T13:17:42 UTC"
 #   at +863 ms; kboot anchor 23:17:43; last KSD write 23:18:33, so the whole session was ~52 s). Barticus's own
 #   read: "up in ~8 s, webpage in 12-15 s" — both numbers are explained below. Drive binary sha 9462985a… == tree
