@@ -18,9 +18,11 @@
 #   NEW docket 81: /usr/share/kidulwm does not exist on the drive, yet build.zig installs
 #   share/kidulwm/keybinds.conf and theme.zig searches it — /etc/kidulwm exists and is empty too.
 #   07:45 — GHOST CUT LANDED (2dd3a4b): main.zig no longer starts the in-process kmedia capture and no
-#   longer imports the module, so kmedia.zig is now fully unreferenced — the string "rc=-112" appears
-#   0 times in the built binary and kidulwm dropped 38,916,109 -> 32,696,810 B. NOT DEPLOYED: the drive
-#   still carries the pre-cut binary. Proof owed on a boot whose kushd-kidulwm.log has no rc=-112 line.
+#   longer imports the module. CORRECTION to the first read: kmedia.zig is NOT unreferenced — it keeps two
+#   importers (src/ui/media.zig:1210, inside the widget the toggle cannot reach, and src/test_kmedia.zig),
+#   but both sit in lazily-analyzed bodies, so Zig emits none of it: the string "rc=-112" appears 0 times
+#   in the built binary and kidulwm dropped 38,916,109 -> 32,696,810 B. NOT DEPLOYED: the drive still
+#   carries the pre-cut binary. Proof owed on a boot whose kushd-kidulwm.log has no rc=-112 line.
 #   07:45 — PROFILE FINDING, no ruling yet: the drive's kidulwm is a DEBUG build (38,711,669 B, carries
 #   .debug_info; a default `zig build` of this tree is the same family at 38.9 MB pre-cut, while
 #   -Doptimize=ReleaseSafe is 8,569,424 B). So the daily face runs unoptimised. Ask: ship Debug on
