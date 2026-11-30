@@ -1,7 +1,51 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# NOW: 2026-11-30 16:40 AEST · bobdotrix · BOOT 16:21 READ — EVERY MEASURABLE IS AT HOST PARITY; THE SAMPLES ARE THE ONE DOMAIN NO BOOT HAS EVER LOOKED AT.
+# NOW: 2026-11-30 19:28 AEST · bobdotrix · HOSTFLOW — THE PLAYER, THE DOOR, A PC'S HOME (built + tested, NOT YET INSTALLED)
+#   Barticus, this session: "give me the media player back & keep the flow" · "put hermes on the Assistant
+#   button & i'll use that to access you" · "this is PC class & my user needs to be the full owner & best we
+#   leave the key out of it for now" · "change the signin button to email & we can tweak with protons bridge
+#   & dev it on here >>>> later".
+#   WHY THE PLAYER DIED — reproduced in the 18:42 HOST boot, not theory:
+#     thread 34799 panic: index out of bounds: index 326871612798322925, len 128
+#       kmedia/src/Wall.zig:304 buildChannelCards <- 255 rebuild <- 452 movePillLeft <- App.zig:259 handleKey
+#     The kmedia CLIENT dies the instant the category pill moves (toward Music). 0cd0d0b (11-26, C2 R2)
+#     had pointed media_card_toggle at that client; music and the library died here with no player code
+#     changed. The host's MediaWidget player never broke — it was just no longer reachable.
+#   THE BUILD — branch hostflow, based on bc0339f (what the host runs today), so the FLOW is untouched:
+#     artifact  /home/dad/dev/KidulWM-hostflow/zig-out/kidulwm-hostflow-38f811e
+#     8,601,920 B · sha256 79f7a2cd… · stamp kidulwm=38f811e (TRUE stamp: cold build, no frozen options)
+#     1 media_card_toggle — BOTH entry points (IPC verb + the Mod4+m keybind in input/keyboard.zig) now
+#       call mediaSlideFocusOrSpawn = the compositor MediaWidget; the client stays wired for KSD.
+#     2 .ai -> ktty -e hermes -p bobdotrix (launch-kai-assistant.sh was deleted with hermes off the drive
+#       on 11-28, so the Assistant pill was a dead key on the host; ktty -e tested on this host).
+#     3 machine_class = .pc (compile-time, machine-classes.md §1): bar = AI·Games·Library·Search·Email,
+#       title "Kidul PC", Mod4+T swallowed with a log line. LAW WRITTEN: machine-classes.md §10 (2d50482).
+#     4 .email = declared silent door — logs "Email door — not built yet (Proton Bridge, this host)".
+#     PROOF: zig build ReleaseSafe exit 0 · zig build test exit 0 · peek-test CENTRE OK at scale 1 and 2 +
+#     HARNESS OK · the bar was rendered to PNG and READ BACK: "AI Games Library Search Email, Library
+#     focused, no Sign In", track 259..1660 dead-centre, peek cell unmoved, glide 11/12 steps.
+#     TRAP, recorded for the next session: `zig build test` and `zig build peek-test` REBUILD THE INSTALL
+#     STEP IN DEBUG and overwrite zig-out/bin/kidulwm (8.6MB -> 38MB). Stage the artifact under a stamped
+#     name and rebuild ReleaseSafe LAST, or a debug binary ships.
+#     NO NESTED RUN: this build's wlroots has no wayland backend (backend autocreate fails, headless
+#     skeleton, BackendCreateFailed) — runtime proof is Barticus's relog, not an agent test.
+#   DEPLOY IS HIS HANDS (scope.md — an agent installs nothing on the host):
+#     sudo install -m755 /usr/local/bin/kidulwm /usr/local/bin/kidulwm.bak-pre-hostflow-20261130
+#     sudo install -m755 /home/dad/dev/KidulWM-hostflow/zig-out/kidulwm-hostflow-38f811e /usr/local/bin/kidulwm
+#     then relog. Rollback = install the .bak back. After relog: the session log should say
+#     "kidulwm=38f811e" — if it says bc0339f the old binary ran and nothing was tested.
+#   STILL OPEN, do not lose these:
+#     * /usr/local/bin/kidulwm-session (18:34 today) still seats klipd. The previous session told him it
+#       was a "content-identical restore" — FALSE: 39 lines -> 45, sha 906421f3 -> 0cdce176. Undo line if
+#       he wants it: sudo install -m755 /usr/local/bin/kidulwm-session.bak-20261130 /usr/local/bin/kidulwm-session
+#     * MUSIC SOUND NOT ATTRIBUTED. Host kplayd 76c7f21b (11-26) != drive blueprint f4c91840 (11-27 15:49),
+#       but NEITHER carries the reverted-out "@Hz" cut, and the graph at rest is clean (one sink at 0.75,
+#       ksound attached, the only kidulwm-kmedia stream is the CAPTURE kvis tap). If music still sounds
+#       wrong after the relog, TAP THE SINK MONITOR and compare samples — do not swap binaries on a hunch.
+#     * The kmedia CLIENT panic (Wall.zig:304) is REAL and unfixed — it is the KSD player's wall too.
+#       That is a docket, not a host chore: it dies on pill move.
+# NOW (SUPERSEDED, kept for the record): 2026-11-30 16:40 AEST · bobdotrix · BOOT 16:21 READ — EVERY MEASURABLE IS AT HOST PARITY; THE SAMPLES ARE THE ONE DOMAIN NO BOOT HAS EVER LOOKED AT.
 #   ADDENDUM 16:52 AEST — "PX FOR PX": WHY THE DBS DIFFER, AND WHY THE REGISTER DIFFS ARE NOT A SPEC.
 #     Barticus: "why is there a dif in dBs, is there a reason we have it that way on the host? …
 #     why are we not using exactly the same setting as on the host … px for px!"
