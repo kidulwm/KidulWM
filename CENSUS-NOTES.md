@@ -10,6 +10,11 @@
 #     * ON THE HOST SIDE THERE IS NO REASON: 75% / -7.47 dB is remembered wireplumber state
 #       (~/.local/state/wireplumber/, per-route channelVolumes + stream-properties, restored every
 #       session). No config in this repo says 75%. It is a UI memory, not a specification.
+#       PRIMARY SOURCE, 17:02: Barticus — "about 75% would be about right, but for me it is just a
+#       dial!" So the host's 75% is his ear at one moment, not the sound's design. A dial position
+#       is a person, not a specification: never copy it as law, never treat a dB gap as drift.
+#       The invariant that DOES matter is that one thing owns loudness and the analog stage is
+#       never driven past what the hardware expects — not that the numbers match.
 #     * VOLUME-FOR-VOLUME HAS ALREADY BEEN RUN: the 12:06 probe was Master 77 = -7.50 dB, which is
 #       the host's 75% (-7.47 dB) to within 0.03 dB. Music was still awful at the host's own level,
 #       so level parity is genuinely falsified and not merely "quieter was tried".
