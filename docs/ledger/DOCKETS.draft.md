@@ -235,48 +235,62 @@ NEEDS ATTENTION — FOUND IN THE 09:49 LOGS, BEFORE ANY BOOT (evidence, not theo
 point of this boot is to prove the stack as it stands. They are the head of the next
 docket the moment this one is PASSED.
 
-KNETD — THE WITNESS AND THE FIELD MANUAL   [NOT URGENT · HARD GATE BEFORE PRODUCTION]
+KNETD — THE FIVE-SECOND FIRST CONNECTION   [GATE BEFORE PRODUCTION · cue: ksd]
   cue:   ksd (fires by name; needs no hardware, so it is also valid 'gr'-time work)
-  why:   Barticus 2026-11-29, after a good boot: "when it goes down even i have no clue
-         what to do & where to look & what to tweak — SO we will go hard on knetd later,
-         we will make the logs & a user manual." Two defects are PROVEN from the 16:43
-         boot, and neither is "the network is broken":
-         (1) WITNESS GAP — there is NO /var/log/knetd.log on the drive at all. kboot
-             execChild() runs knetd with envp={null} and redirects nothing, so every
-             DHCP/DNS milestone goes to the console and dies at power-off. The ONLY
-             persistent network evidence in kernel.log is "wlan0: authenticated /
-             associated" at ~4.8s. So "5 seconds to uptime" is half-proven: association
-             is timed, DHCP + resolv.conf are not.
-             watch.zig writes /var/log/knetd-incidents.log; that file has never appeared.
-         (2) NO PROBE — the rootfs ships no ping, no ip, no curl, no wget (259 coreutils
-             /util-linux binaries only). "ping it from ktty" is not a test that can be
-             RUN, which is why the knet tweaks were never actually verified.
-  land:  (1) kboot: fork knetd with stdout+stderr APPENDED to /var/log/knetd.log,
-             pre-created 0666 at deploy time (the browser-log witness law, same shape —
-             root owns /var/log, the daemon runs unprivileged, append is all it may do);
-             include a launch header (timestamp, iface, binary sha) like the browser's.
-         (2) knetd: a MILESTONE LADDER that names its stage on one line each — scan →
-             auth → assoc → wpa2 4-way → DHCP DISCOVER/OFFER/REQUEST/ACK → resolv.conf
-             written → first packet out. wpa2.zig already prints handshake stages to
-             stderr; this is the same treatment for the whole path.
-         (3) a STATUS surface readable with `cat`: /run/knet/status (iface, ssid, ip,
-             gateway, dns, lease age, wpa state, uptime-to-lease). Never make the
-             operator infer state from a log.
-         (4) ship a probe: a minimal ping (or a `knet` client that does ICMP + one DNS
-             lookup) — without it no future claim about the network can be tested at all.
-         (5) THE FIELD MANUAL: docs/guides/knetd.md, one page, written for an operator
-             who did not build it. Tabulate the three most likely failures → the exact
-             log line to look at → the knob to turn → and what NOT to touch. Must state
-             who supervises knetd (kboot, not kushd — knetd is not a kushd child and
-             survives it because the network is the recovery path) and that it NEVER
+  why:   Barticus 2026-11-30: "we have had 2 successful 5sec connections but it is flakey
+         at best, & one of the latest ones took about 30seconds." That is the requirement:
+         a first connection inside 5 s, every boot, or it is not a feature.
+         CENSUS (2026-11-30, the 18 boot blocks the daemon's own log now holds):
+           bound (lease applied): min 10035 / median 13021 / max 15024 ms
+           under 5000 ms: 0 of 18          first-cycle DHCP ACK: 0 of 18
+         Phase split, deterministic: scan+assoc 2.56-2.65 s or 3.31-3.50 s (BIMODAL, two
+         paths 0.7 s apart) · 4-way handshake a flat 2.07-2.09 s EVERY boot · DHCP
+         8.0-9.7 s EVERY boot (DISCOVER->OFFER 6-76 ms, then 3-4 unanswered REQUESTs,
+         run() restarts from DISCOVER, second cycle ACKs in ~190 ms).
+         So the "5 second connections" remembered were association-only: on this image the
+         LEASE has never landed inside 10 s.
+  STATUS CORRECTIONS (falsified in the field; kept so they are not re-derived):
+    - old item (1) "there is NO log on the drive" — CLOSED 2026-11-30 (8f642b3): the
+      daemon writes it itself, 0666, 851 lines, 18 boot blocks. The WITNESS IS GREEN.
+    - "NODAD on the offer-hook address answers the probe on the FIRST cycle" (cbf3d79) and
+      "one ARP answer, not two" (11e16f3) — both DEPLOYED (drive sha c34c9828 carries their
+      strings and the boot log prints them) and both FALSIFIED: 0 of 18 first-cycle ACKs.
+      The code ran; the premise is wrong. Do not re-apply either as the fix.
+    - "non-DHCP frames eat the attempt" — already fixed in code (256-packet window).
+    - old item (2) "no probe" — STILL OPEN: 11 probe-failed lines per boot while link,
+      DHCP and ARP were healthy. The probe is blind, not the network.
+  land:  (1) INSTRUMENT THE ACK WINDOW — one boot, no new image: log every packet received
+             in the REQUEST -> ACK window for BOTH cycles (index, ethertype, src/dst MAC,
+             and for BOOTP: op, xid, msg type, yiaddr, server id), plus the field that
+             rejected any candidate. That separates the only three live hypotheses:
+               nothing in the window      -> the ACK never arrives (CPE, or a unicast ACK
+                                             to an address the kernel had not applied yet)
+               ACK line then a reject     -> matching/parse bug; name the field
+               router ARP frame, no ACK   -> our probe ANSWER is read as the conflict
+             No fix ships before this boot. The last two were plausible, both deployed,
+             both false.
+         (2) then fix whichever hypothesis the boot names.
+         (3) 4-way 2.08 s -> under 0.5 s. The association EBUSY nack is 18/18 boots, so it
+             is structural, not a flaky race.
+         (4) the BIMODAL scan/assoc (2.6 vs 3.3 s): targeted scan for the known BSSID
+             instead of a full sweep, and break on a strong 2.4 GHz match.
+         (5) status surface readable with `cat`: /run/knet/status (iface, ssid, ip, gateway,
+             dns, lease age, wpa state, ms-to-lease). Never make the operator infer state
+             from a log.
+         (6) ship a probe the image can actually run (rootfs has no ping/ip/curl/wget).
+         (7) THE FIELD MANUAL: docs/guides/knetd.md, one page, for an operator who did not
+             build it: three most likely failures -> exact log line -> the knob -> what NOT
+             to touch. Must state who supervises the daemon (kboot, not the usher, and it
+             survives the usher because the network is the recovery path) and that it NEVER
              runs on the host (scope.md L2a).
-  done:  boot KSD and, with no shell knowledge, follow the manual: `cat /var/log/knetd.log`
-         shows the ladder from scan to DHCP ACK to the resolv.conf write, `cat
-         /run/knet/status` shows a live ip/gateway/dns, and the probe answers a ping +
-         a DNS lookup. The manual's first table answers "no network" for all three
-         failure shapes without opening a source file.
-  klink: kboot execChild · knetd dhcp.zig / wpa2.zig / watch.zig · witness law (the
-         kidul-browser.log precedent) · ktty · scope.md L2a · kidul-system-daemons
+  done:  ONE KSD boot, and `cat /var/log/knetd.log` shows bound <= 5000 ms on the daemon's
+         own t0 clock with every phase named in ms (scan -> assoc -> 4-way -> dhcp start ->
+         OFFER -> ACK -> bound); `cat /run/knet/status` shows a live ip/gateway/dns; the
+         probe answers; and the manual's first table answers "no network" for all three
+         failure shapes without opening a source file. Report the PHASE SPLIT, not the total.
+  klink: kboot execChild · dhcp.zig REQUEST/ACK window · wpa2.zig 4-way · nl80211.zig scan ·
+         witness law (the browser-log precedent) · ktty · scope.md L2a · kidul-system-daemons ·
+         skill knetd references/first-connection-budget.md (census + the separating test)
 
 KEYS — SPARES, THE HEALTH LINE, AND THE BENCH HATCH   [his ask 2026-11-29]
   cue:   ksd
