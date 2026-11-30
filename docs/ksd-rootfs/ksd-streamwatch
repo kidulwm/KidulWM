@@ -36,6 +36,7 @@ printf '=== watch start %ss (pw-cli census; pcm occupancy heartbeat)\n' "$up"
 last=-1
 tick=0
 lastpin=""
+lastmem=""
 while :; do
     # THE TICK MUST BLOCK. `read -r -t 2 -u 9 </dev/null` returns EOF at once, so
     # the "2s" wait was 0 and this loop ran ~300 Hz forking pw-cli every pass
@@ -184,4 +185,39 @@ while :; do
                 "$up" "$st" "${dly# }" "${av# }" "${avmax# }" "${hw# }" "$cnt"
         fi
     done
+
+    # ── 3. MEMORY: who is holding pages ────────────────────────────────────
+    # Added 2026-12-01 after "RAM at idle 600 -> 800-900MB" could not be
+    # answered from any log: NOTHING in the log set carried an RSS reading, so
+    # the only honest answer was a list of suspects. Only processes >= 8 MB,
+    # so the log stays bounded while naming every holder big enough to move
+    # the number. statm field 2 is resident pages (4 KB each on both boxes).
+    #
+    # GATED ON WALL CLOCK, NOT ON tick: measured on boot 23, the census fork
+    # below costs ~9 s per call while a stream is up (4 of every ~21 ticks
+    # print), so a tick%N gate would drift to one line every ~5 min and lie
+    # about its own cadence. /proc/uptime cannot drift.
+    memslot=$(( ${up%.*} / 60 ))
+    if [[ $memslot != "$lastmem" ]]; then
+        lastmem=$memslot
+        memavail=""; memtotal=""
+        while IFS= read -r l; do
+            case $l in
+                MemTotal:*)     memtotal=${l//[!0-9]/};;
+                MemAvailable:*) memavail=${l//[!0-9]/};;
+            esac
+        done < /proc/meminfo
+        tot=0; line=""
+        for d in /proc/[0-9]*; do
+            [[ -r $d/statm ]] || continue
+            read -r _ res _ < "$d/statm" || continue
+            kb=$((res * 4))
+            ((kb < 8192)) && continue
+            tot=$((tot + kb))
+            cm=""; read -r cm < "$d/comm"
+            line="$line ${cm:-?}=$((kb / 1024))M"
+        done
+        printf '=== %ss  MEM avail=%dM total=%dM big(RSS>=8M)=%dM:%s\n' \
+            "$up" $((memavail / 1024)) $((memtotal / 1024)) $((tot / 1024)) "$line"
+    fi
 done
