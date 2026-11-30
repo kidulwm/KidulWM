@@ -1,0 +1,61 @@
+#!/bin/bash
+# ksd-audio-tap — THE SAMPLE WITNESS (2026-11-30, bobdotrix).
+#
+# WHY THIS EXISTS: every instrument on this box reads the PLUMBING — graph
+# occupancy, DAC delay, codec registers, mixer values. All of them said "clean"
+# through a dozen boots while Barticus said "the worst sound I have ever heard".
+# A clean verdict from an occupancy meter is a statement about BUFFER LEVEL, not
+# about the numbers: a click train, a clipped block, a truncated resample or a
+# channel fault leaves the pacer untouched. Nothing on this image has ever
+# LOOKED at the samples — it ships no recorder at all. That is the blind spot.
+#
+# WHAT IT RECORDS: the ANALOG SINK's monitor — exactly what the graph hands the
+# hand-declared adapter, the one audio component on this box that is not the
+# host's (no udev here, so pipewire gets a context.objects adapter instead of an
+# ACP device profile). Bounded: 8 s, once per boot, launched by ksd-streamwatch
+# on the first 0 -> >0 stream transition, so it needs no new trigger.
+#
+# RECORDER: parec (pulse protocol), NOT pw-cat. Measured on the reference box
+# 2026-11-30 with a known s32le 0.5-peak 440 Hz tone:
+#   parec  -> peak 0.500000, 0 clipped, L/R identical, DC +0.000057   CORRECT
+#   pw-cat -> peak 1.000000, 206,068 clipped, L/R corr -0.048         BROKEN
+# so `pw-cat --record --target <sink>` does not capture the monitor honestly on
+# this stack. The player itself talks to the same pulse server, so the protocol
+# is already proven on this image.
+#
+# FORMAT IS PINNED TO s32le AND MUST STAY PINNED, and the reader must be told
+# the same: src/coreutils-length guesses are how a false "13% above full scale"
+# got printed once. Read with tools/ksd-audio-tap-report.py (int32 by default).
+#
+# Output: /var/log/ksd-audio-tap.f32   (8 s x 48000 x 2ch x 4 B = 3,072,000 B)
+#         /var/log/ksd-audio-tap.log   (start/done lines, boot-relative)
+PATH=/usr/local/bin:/usr/bin:/bin
+# pacat/parec carry a direct NEEDED on libpulsecommon-17.0.so, which this image
+# installs in /usr/lib/pulseaudio (libpulse.so finds it via its own RUNPATH;
+# the executable has none). Export it rather than copying a second copy of a
+# library the image already owns.
+LD_LIBRARY_PATH=/usr/lib/pulseaudio:/usr/lib
+export LD_LIBRARY_PATH
+OUT=/var/log/ksd-audio-tap.f32
+SINK=alsa_output.pci-0000_00_1f.3.analog-stereo
+SECS=8
+
+LOG=/var/log/ksd-audio-tap.log
+exec >>"$LOG" 2>&1 || exit 0
+
+read -r up _ < /proc/uptime
+printf '=== tap start %ss\n' "$up"
+
+# Pre-created 0666 on the drive: this runs as the audio uid and /var/log is
+# root-owned, so it cannot create the name itself.
+[ -e "$OUT" ] || { printf '=== tap ABORT: %s missing (pre-create 0666)\n' "$OUT"; exit 0; }
+
+/usr/local/bin/parec --device="$SINK.monitor" \
+    --format=s32le --rate=48000 --channels=2 --raw --file-format=raw "$OUT" &
+rec=$!
+sleep "$SECS" 2>/dev/null || sleep 8 2>/dev/null || printf '=== tap: no sleep binary\n'
+kill "$rec" 2>/dev/null
+wait "$rec" 2>/dev/null
+
+read -r up _ < /proc/uptime
+printf '=== tap done %ss\n' "$up"

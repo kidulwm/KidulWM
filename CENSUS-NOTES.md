@@ -1,7 +1,75 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# NOW: 2026-11-30 16:05 AEST · bobdotrix · THE MUSIC FAULT WAS AN UNRECORDED PLAYER BINARY — FOUND, REVERTED, ONE BOOT TO PROVE.
+# NOW: 2026-11-30 16:40 AEST · bobdotrix · BOOT 16:21 READ — EVERY MEASURABLE IS AT HOST PARITY; THE SAMPLES ARE THE ONE DOMAIN NO BOOT HAS EVER LOOKED AT.
+#   Barticus: "Sound stil really BAD … we have the perfect player BUT it is NOT on KSD … it is
+#   the worst sound i have ever heard 'coming from the best sound i have ever heard's player'";
+#   then steered the hunt: "the one we have on the host is perfect for sound & video, the only
+#   diff should be the kushd". The player is off the table by his word AND by measurement.
+#   THE 16:01 REVERT LANDED: /usr/local/bin/kplayd = 4,460,320 B sha f4c91840 (the 11-27
+#     15:49 build). Proof it RAN, not just that a copy happened: this boot's prints are back to
+#     the pre-cut form — "[player] audio out 2ch (sink 2ch via edid, source 2ch)" with NO "@Hz"
+#     field, which exists only in the reverted-out diff. Last block, music then a 6ch film.
+#   THE GRAPH, THIS BOOT (pipewire log 06:21:48 UTC = 16:21:48 AEST): kmedia-0 negotiated
+#     48000; hw:0,0p format S32_LE, rate 48000, period 1024, buffer 32768 (32 periods),
+#     headroom 2048; audioconvert F32P/2@48000 -> S32LE/2@48000, channelmix identity 1.000,
+#     resample-native in:48000 out:48000 (gcd 48000 = 1:1, no conversion anywhere).
+#     Watch log: pcm=RUNNING, delay 3487..4122 frames = 72.7..85.9 ms, in=1, every tick.
+#   THE JACK NOW WORKS — first witnessed proof on this image. PIN lines: 221.80s
+#     speaker[Amp-Out 0x00][Pin-ctls 0x40: OUT] jack[Amp-Out 0x80] = jack pulled, speakers live
+#     at 0.00 dB; 232.72s back to speaker[0x00][Pin-ctls 0x00] + jack[0x00]. The private line
+#     (phones cut the speakers, never both) is real, in the kernel, with no daemon.
+#   KILLED THIS BOOT, each by a NUMBER — do not re-assert any of these:
+#     * "the drive is carrying the wrong player" — it IS our 11-27 build and it prints the
+#       blueprint's own line. kmedia HEAD 3161a19; `git diff de5564e 3161a19 -- src/player/
+#       Player.zig` is EMPTY, so the audio code cannot differ from the host's 11-26 build.
+#     * "a library differs" — md5, this session: libpipewire-0.3.so.0.1609.0, libspa-alsa,
+#       libspa-audioconvert, libswresample.so.7 and libsoxr.so.0 are BYTE-IDENTICAL to the host's.
+#     * "a pipewire/wireplumber knob differs" — `diff -r /mnt/ksd/usr/share/pipewire
+#       /usr/share/pipewire` and the same for wireplumber are EMPTY. The drive carries exactly
+#       two drop-ins: 10-ksd-alsa.conf and 20-ksd-log.conf (log.level = 3, logging only).
+#     * "the kernel build is the delta" — PREEMPT=y, PREEMPT_DYNAMIC=y, HZ=1000,
+#       SND_HDA_POWER_SAVE_DEFAULT=10, SND_HDA_PREALLOC_SIZE=0 are IDENTICAL on the host
+#       (7.2.8-cachyos) and the drive (7.2.14 #6). The only SND/HZ differences are =m vs =y.
+#     * "the codec state differs" — node-by-node diff of the image's codec#0 census against this
+#       host's live codec#0 differs in THREE fields: DAC 0x02 0x57 vs 0x00, DAC 0x03 0x57 vs 0x4e
+#       (level — already falsified by the -7.50 dB probe at 12:06), and pin 0x14
+#       (0x00/not-out vs 0x80-muted/out = both silent, different mechanism). All else equal.
+#   WHAT IS LEFT IS THE SAMPLES. Every instrument on that box reads plumbing — buffer occupancy,
+#     DAC delay, codec registers, mixer values. None of them can see a click train, a clipped
+#     block, a truncated resample or a channel fault, because those leave the pacer untouched.
+#     And the image has never shipped a recorder (no pw-cat, parec, arecord, ffmpeg; /usr/bin has
+#     ffprobe only). That blind spot is what lets twelve "the graph is clean" boots coexist with
+#     "the worst sound I have ever heard".
+#   DEPLOYED (drive remounted rw LABEL=KSD-root, back to ro; repo == drive by sha256):
+#     /usr/local/bin/pacat (host pacat 17.0, 51,320 B) and /usr/local/bin/parec -> pacat.
+#       Closure is COMPLETE on the image: libpulse.so.0.24.3 + libpulsecommon-17.0.so (which
+#       lives in /usr/lib/pulseaudio, hence LD_LIBRARY_PATH in the act) + libsndfile. Proved in
+#       a chroot: "pacat 17.0-98-gb096 … Linked with libpulse 17.0.0".
+#     /usr/local/bin/ksd-audio-tap  sha256 c17d41cd94e151779544… (full: see repo copy)
+#       Records 8 s of the ANALOG SINK's MONITOR to /var/log/ksd-audio-tap.f32 as s32le, once per
+#       boot, launched from the watch script on the first 0->>0 stream transition, backgrounded
+#       so a slow recorder can never stall the DAC tick.
+#     /usr/local/bin/ksd-streamwatch  sha256 ab597eb6e7e1af9e9f2c…  (+9 lines: tapdone flag +
+#       one launch). Prior archived at
+#       /var/archive/ksd-audio-20261130-1630/ksd-streamwatch.pre-tap.
+#     /var/archive/ksd-audio-20261130-1630/pw-cat.broken-monitor-capture — pw-cat was installed
+#       first and then MEASURED OUT: with a known s32le 0.5-peak 440 Hz tone, `pw-cat --record
+#       --target <sink>` returned peak 1.000000, 206,068 clipped samples, L/R corr -0.048,
+#       while `parec --device=<sink>.monitor` returned peak 0.500000, 0 clipped, corr +1.000,
+#       DC +0.000057. A witness that fabricates a clip fault is worse than no witness.
+#     tools/ksd-audio-tap-report.py (host, sha256 0a449ebfee16a6b21458…) reads the capture as
+#       INT32 and reports peak/clips, longest exact-zero run (gap), max|delta| (click train),
+#       DC, and L/R correlation (mono-fold or inverted channels). It caught two faults in
+#       ITSELF: reading the capture as float32 prints a fake "13% above full scale" clip
+#       verdict, and a 1 s silent lead-in prints as a "gap". Read the numbers, not the word.
+#   THE NEXT BOOT PROVES ONE THING — play one 44.1k FLAC, then:
+#     python3 /home/dad/dev/KidulWM/tools/ksd-audio-tap-report.py /mnt/ksd/var/log/ksd-audio-tap.f32
+#   samples clean (no clip, no click train, no gap, L and R moving independently) => the numbers
+#     are right and the loss is DOWNSTREAM of the monitor: the hand-declared adapter's S32
+#     conversion or the DAC/amp — next instrument is the adapter, never the player.
+#   samples dirty => the fault is IN the numbers on this box, and the report names which.
+# 2026-11-30 16:05 AEST · bobdotrix · THE MUSIC FAULT WAS AN UNRECORDED PLAYER BINARY — FOUND, REVERTED, ONE BOOT TO PROVE.
 #   Barticus: "movies sound great >>> but the sound by itself is horrible >>>> & it only happened after the
 #   'work on the jack' >>>> it really doesnt make sense UNLESS you changed something & didnt record it".
 #   He was right, and it is answerable from git + the drive, not from memory.

@@ -23,6 +23,7 @@
 # Bash builtins only (KSD ships no coreutils: no date/grep/wc/sleep).
 PATH=/usr/local/bin:/usr/bin:/bin
 LOG=/var/log/kushd-streamwatch.log
+tapdone=0
 if ! : >>"$LOG" 2>/dev/null; then
     LOG="${XDG_RUNTIME_DIR:-/tmp}/ksd-streamwatch.log"
     : >>"$LOG" 2>/dev/null || exit 0
@@ -90,6 +91,17 @@ while :; do
         # Reached from /proc only — no binary, nothing to ship.
         if ((cnt > 0)) && ((prev <= 0)); then
             printf -- '--- LIVE ANALOG (a stream is running):\n'
+            # ── 1a-2. SAMPLE TAP: the one domain no boot has ever measured ─
+            # Every other trace here describes BUFFER OCCUPANCY and REGISTERS;
+            # none of them can see a click train, a clipped block or a
+            # truncated resample, because those leave the pacer untouched.
+            # Once per boot, bounded, in the background so a slow recorder can
+            # never stall the DAC tick. Reached at the transition this loop
+            # already detects — no second trigger, no per-tick fork.
+            if ((tapdone == 0)); then
+                tapdone=1
+                /usr/local/bin/ksd-audio-tap &
+            fi
             for p in /proc/asound/card0/pcm0p/sub0/hw_params; do
                 [[ -f $p ]] || continue
                 while IFS= read -r line; do
