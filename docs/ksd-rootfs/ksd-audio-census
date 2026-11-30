@@ -102,13 +102,25 @@ for p in /proc/asound/card*/pcm*c/sub0/status /proc/asound/card*/pcm*p/sub0/stat
     printf '%s: %s\n' "$p" "${line:-?}"
 done
 
-printf -- '--- codec amps (bit7 = mute; 0x80 = muted at 0 dB):\n'
+printf -- '--- codec state (amps + pin-ctls + EAPD + which DAC feeds the pin):\n'
+# THE FILTER IS THE INSTRUMENT (2026-11-30, after the music boot). This loop
+# already reads the WHOLE codec file and used to print only Amp-* and Pin
+# Default — i.e. it threw away Pin-ctls (is the pin OUT?), EAPD (is the amp
+# powered?), Connection (which DAC feeds the pin) and Converter (is the DAC
+# attached to a PCM). Those four ARE the analog-stage question the music fault
+# ends on, so a census that drops them cannot answer it however many boots we
+# take. Control: is printed too: it names the ALSA control the driver gives each
+# amp, and the generic parser and the real driver name it DIFFERENTLY ('PCM' vs
+# 'Speaker/Headphone Playback Volume') — that rename is why a mixer line can
+# silently become a no-op.
 for c in /proc/asound/card*/codec#*; do
     [[ -f $c ]] || continue
     printf '== %s\n' "$c"
     while IFS= read -r l; do
         case $l in
-            'Codec: '*|'Node 0x'*'[Pin Complex]'*|'Node 0x'*'[Audio Output]'*|'  Amp-'*|'  Pin Default '*) printf '%s\n' "$l";;
+            'Codec: '*|'Node 0x'*'[Pin Complex]'*|'Node 0x'*'[Audio Output]'*) printf '%s\n' "$l";;
+            '  Control: '*|'  Amp-'*|'  Pin Default '*|'  Pin-ctls:'*|'  EAPD'*|'  Pincap'*) printf '%s\n' "$l";;
+            '  Connection:'*|'     0x'*|'  Converter: '*|'  Unsolicited:'*|'  Power: '*) printf '%s\n' "$l";;
         esac
     done < "$c"
 done
