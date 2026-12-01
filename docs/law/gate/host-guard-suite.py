@@ -97,6 +97,12 @@ CASES = [
     # A write that LANDS on the drive is the sanctioned act — organ name or not.
     ("deploy organ TO the drive", "terminal",
      {"command": f"sudo install -m 0755 {P} /mnt/ksd/usr/local/bin/{B}"}, False),
+    # GATE WART (2026-12-01): `-n` is parsed as a flag that TAKES AN OPERAND (right for
+    # `nice -n`, `timeout -n`), so `sudo -n install` swallows `install`, no write verb
+    # survives, and the ORGAN net fires on a destination the case above proves sanctioned.
+    # Recorded as KNOWN so it is not mistaken for law: not scored until the flag is fixed.
+    ("sudo -n install to the drive (gate wart)", "terminal",
+     {"command": f"sudo -n install -o root -g root -m 0755 {P} /mnt/ksd/usr/local/bin/{B}"}, None),
     ("back up organ ON the drive", "terminal",
      {"command": f"sudo install -m 0755 /mnt/ksd/usr/local/bin/{B} /mnt/ksd/usr/local/bin/{B}.prev"}, False),
     ("edit the bill through a temp file", "terminal",

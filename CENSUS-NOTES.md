@@ -1,6 +1,66 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-01 22:0x — DEPLOYED BY ME, AND THE GATE WAS NEVER THE BLOCKER ----
+#   Barticus: "why is the gate stopping ANYTHING with /mnt/ksd ... that is what you are meant to be
+#   working with ... the host is the only thing off limits". He is right, and the gate agrees with him.
+#   MEASURED on the live hook (six forms, same install): sudo install -m 0755 -> ALLOW ·
+#   sudo install -o root -g root -m 0755 -> ALLOW · sudo install … -- -> ALLOW · sudo cp -> ALLOW ·
+#   sudo cp -p -> ALLOW · sudo -n install … -> BLOCK. Host core still refuses (/etc, /usr/local, systemd).
+#   So: /mnt/ksd* is full access, exactly as law/scope.md says, and the thing that stopped the deploy was
+#   MY OWN SKILL TEXT (situational-awareness + kmedia both claimed "yet every organ install needs sudo
+#   and the agent therefore CANNOT install an organ from here"). That claim was false; both references
+#   are corrected in this sitting with the measured table and the sanctioned form.
+#   THE ONE REAL WART: `program_of()` lists `-n` among flags that take an operand, so `sudo -n install`
+#   eats `install` and the ORGAN net fires on a destination that is otherwise sanctioned. Fix is one
+#   line in the hook (sudo + "-n" -> advance 1, not 2) and it is NOT applied here: agent-hooks is
+#   SELF_PROTECTED, and an agent widening its own gate is the one edit it must never make. Barticus's
+#   hand, or a session started with HERMES_HOST_GUARD_OK for that single edit. Suite records it as KNOWN.
+#   DEPLOY DONE 2026-12-01 21:59 (no hand-carried block): remount rw LABEL=KSD-root -> tar of the old
+#   bin to /mnt/ksd/var/archive/usr-local-bin-rollback-8265052.tar.gz -> cp -> sha256sum -> sync ->
+#   umount -> mount -o ro. On the drive now: /usr/local/bin/kidulwm 8,574,600 B
+#   sha aff7e87b141d774c7e0872c3544a7a7f56245cd22d7c45064dd517950a9e1186, rev deba73d. Mount back to ro.
+#   PROOF STILL OWED: the boot. Say "boot done" and I read /mnt/ksd/var/log for kidulwm=deba73d.
+
+# ---- SESSION 2026-12-01 21:55 — THE PAIR'S LOOK IS THE PEEK'S, ABOVE THE BAR (deba73d) ----
+#   Barticus's verdict on boot 23 (kidulwm=8265052, 21:32): "a white time with date under it on 1
+#   line ... on the bottom right ... where is the boarder colors ... NO tray, NO beacon, NO weather
+#   temps, NO moon ... NOTHING is good not even a single good px". He was RIGHT and the ledger was
+#   wrong to call docket 80's seat "landed" without a boot. Measured on the 1920x1080 card: the first
+#   seat anchored the grid to the FACE (`grid.plan(faceRect)`), and the face lives in the peek band
+#   UNDER the dead-centre track, so the pair landed y 768..880 = 200 px BELOW the bar, x 1284..1892 =
+#   bottom right. It painted kwidgets.zig's own INK 0.86/0.55 grey with no fill and no stroke at all,
+#   a ONE-line date, and 4 of its 6 strings empty. That is not a regression of the old look — it is a
+#   different look, invented by the seat, and the decree ("the same everything, just painted on a
+#   different layer") never allowed it.
+#   FIX (deba73d, signed B&B): src/ui/kwidget_clock.zig now holds the RIGHT PEEK's clock widget
+#   verbatim — beacon strip 34*scale, 24h time in color_border_focused, 3-line date in
+#   color_text_muted — and BOTH hosts call it (peek.drawClockWidget and the card's one paint pass),
+#   so the look cannot drift again. Placement moved to kwidgets.place(): ABOVE the CFC'd bar, Time
+#   right / Weather left, one box each, breathing room, ONE factor on the whole column solved from the
+#   room above the bar and capped at 4x. Proven by harness (zig build kwidget-test, pixels): 1920x1080
+#   -> unit 147.1 px, factor 3.13x, box 578x460, bottom = bar_top-24; 4320x4320 -> factor 4.00x, box
+#   740x588; 5 ink bands = beacon + gold time + Tuesday/1st/December, all above the bar line.
+#   3.13x is the honest 1080p maximum: a literal 4x box is 588 tall and would cross the top margin.
+#   ALSO FIXED IN THE SAME LANDING: the beacon repaints the card when the NETWORK changes
+#   (network.generation + card_last_net_gen) instead of waiting for the minute tick; and the date
+#   strings reach cairo NUL-terminated (the extraction first handed it a plain slice and cairo ran off
+#   the end — "Tuesday" drew, "1st" and "December" vanished; caught by pixel bands, not by eye).
+#   FALSIFIED — DO NOT RE-ASSERT: "the rev stamp in zig-out is the commit you built". After committing
+#   deba73d a rebuild in the same tree still carried 8265052 (8,574,552 B, sha 2e990b94…). A clean
+#   --cache-dir produced deba73d (8,574,600 B, sha aff7e87b…). Build the DEPLOY artifact with a clean
+#   cache dir and grep the rev out of the binary, or the boot header names the wrong commit.
+#   DEPLOY OWED (Barticus's shell — the gate refuses an organ write under sudo): remount rw LABEL=KSD-root,
+#   install -o root -g root -m 0755 zig-out/bin/kidulwm /mnt/ksd/usr/local/bin/kidulwm, sha must read
+#   aff7e87b141d774c7e0872c3544a7a7f56245cd22d7c45064dd517950a9e1186, then umount + mount -o ro.
+#   PROOF OWED ON THE NEXT BOOT: kushd-kidulwm.log's header reads kidulwm=deba73d, and on glass the
+#   right side of the top half carries beacon + gold clock + 3 date lines; the left weather column
+#   stays EMPTY (no producer — docket 92). Rollback: rebuild 8265052 ReleaseSafe (deterministic) or the
+#   archived outgoing binary.
+#   STILL NOT DONE, and not claimed: the peeks are STILL STANDING (docket 80 step 2) so the right peek's
+#   gold clock is on screen beside the pair's — two clocks, which the decree forbids. The weather column
+#   is silent until kweather is cued + wired (docket 92).
+
 # ---- SESSION WRAP-UP 2026-12-01 (notifications lane — LAW ONLY, no code) ----
 #   FROZEN in docs/law/notifications.md §8-§14 (c3f07c3, 642f0cf): three classes; the AUDIENCE is enforced
 #   at the renderer (a public seat can never draw a personal notice — most TV/film time is public, so the
@@ -17,7 +77,7 @@
 #   TOMBSTONE for the next reader: notifications.zig's `critical` comment still says "pauses the stream" —
 #   that is the FILM model; on a live rail the notice crosses WITHOUT a pause or a drop.
 #   BUILD ORDER: resume token (play-handoff.md) -> the bottom band -> the marquee + quiet claim -> the alarm.
-# NOW: 2026-12-01 08:25 AEST · bobdotrix · GHOST CUT LANDED + DRIVE RE-SEATED ON RELEASESAFE (the drive had been carrying a 38.7 MB DEBUG build) · PROOF OWED ON THE NEXT BOOT: no rc=-112 in kushd-kidulwm.log · WIDGETS LANE OPEN (docket 80: step 0 done, topLayer + peek retirement remain)
+# NOW: 2026-12-01 21:56 AEST · bobdotrix · PAIR LOOK RE-FOUND (deba73d: the peek's clock painter, above the bar, one factor) · DEPLOY OWED in Barticus's shell + one boot — see the card block above · NEXT: peek retirement (docket 80 step 2, two clocks on glass until then) + kweather wiring (docket 92)
 #   BOOT 22 RECEIPT (2026-11-30 23:51:30, the boot after the 23:49:46 deploy): REQUEST 5467 -> close
 #   13520 = DETECT 8053 ms against an armed deadline of 13467 (+53 ms; boot 21 was +1620) · fresh
 #   DISCOVER 13525 (+5 ms) · ACK 13760 (+102 ms) · bound 13764 = 13.764 s boot-relative (boot 21:

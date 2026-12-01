@@ -28,7 +28,7 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW: KDEV D VERSIONED — DONE 2026-11-28 (ea11f85, signed B&B, pushed, clean; verified 2026-12-01); then RETIRED-WORDS PURGE — DONE 2026-12-01 (mark compiled in, `zig build mark-test` PASS, vocabulary marked RETIRED, dead path gone). 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
-92  THE WEATHER HALF — KWEATHER TO THE PAIR, AND THE TRAY THAT IS AN ICON  [OPEN — 0 of 3: nothing built]
+92  THE WEATHER HALF — KWEATHER TO THE PAIR, AND THE TRAY THAT IS AN ICON  [OPEN — 1 of 3: the tray/beacon row is SEATED (deba73d); moon / temps / icons still have no producer]
          cue: ksd
          WHY. The pair is seated and half-lit: time and date paint, moon / temps / icons are blank.
          The weather pill and its poller were removed 2026-09-17 ("just remove ASAP") and nothing
@@ -38,9 +38,10 @@ Cue words (the aliases — Layer 1, kept small):
          OPEN QUESTIONS FOR BARTICUS (UI calls, not mine):
            (1) temps / icons come from kweather over IPC — which shape, and is the moon a phase glyph
                or a drawn shape?
-           (2) the tray/beacon row: the live beacon is a cairo ICON, the pair paints TEXT. Do we give
-               kwidgets.paint an icon hook, or does the beacon stay an overlay and the tray cell stay
-               empty in the pair?
+           (2) the tray/beacon row: ANSWERED (deba73d) — it is not a text cell. The clock
+               painter draws the LIVE network widget in its 34*scale strip (the same
+               renderPeek the peek calls), and the card repaints when network.generation
+               moves, so the beacon is the real icon set with no second drawing of it.
          GATE. Nothing here may invent a number. A blank cell is honest; a plausible 18° is a lie.
          Note also: the network 2s scan still has only the beacon icon as a reader — it dies when this
          docket seats the tray, not before.
@@ -181,7 +182,7 @@ Cue words (the aliases — Layer 1, kept small):
          - unverified: the glass. Card pixels, the per-minute repaint hitch, and whether the pair reads
            as the house beside the face are all unproven without a boot.
 
-80  WIDGETS — SEAT THE PAIR ON TOP (THERE IS NO LAYER), RETIRE THE PEEKS AND THE GHOST  [OPEN — 1 of 2: seat LANDED 2026-12-01 (0204894 + d63fa4c), no boot proof yet; the peek retirement remains]
+80  WIDGETS — SEAT THE PAIR ON TOP (THERE IS NO LAYER), RETIRE THE PEEKS AND THE GHOST  [OPEN — 1 of 2: seat RE-SEATED 2026-12-01 (deba73d) after boot 23 failed the eye — 0204894+d63fa4c drew a DIFFERENT look (bottom-right, flat grey ink, no fill or stroke, one-line date); the pair is now the PEEK'S OWN clock painter above the bar at one factor; boot proof owed again; the peek retirement remains]
   cue:   ksd
   why:   Barticus 2026-12-01: "there is no media widget any more ... it shouldnt exist" — and the code
          agrees with him against the logs. src/server.zig:3169-3170 already calls src/ui/media.zig plus
