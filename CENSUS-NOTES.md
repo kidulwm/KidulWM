@@ -1,6 +1,26 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-01 23:45 — THE DEAD CLI SURFACE FOLLOWS (8d8eb7a) ----
+#   "go for it ... its cleaning day". kidulwm-control's three gauge setters (set-show-temp, set-show-ram,
+#   set-temp-threshold) and fn setGaugeFlag (74 lines) are gone: they wrote ~/.config/kidulwm/gauges.toml,
+#   a file nothing in the tree has EVER read. 352 -> 254 lines; the control binary 3,933,664 -> 3,881,024 B
+#   (52 KB of real fat — unlike the painters, this one WAS linked). set-boot-target untouched.
+#   KNOWN_CMDS.md's gauge section is now a retirement note pointing at the archive folder and naming the
+#   wall-panel exception, so an old alias fails loudly instead of silently writing a dead file.
+#   DEPLOY GAP FOUND AND CLOSED: /mnt/ksd/usr/local/bin/kidulwm-control had not been carried since
+#   2026-11-26 — five days of drift on a binary the build installs every time. Both binaries shipped
+#   tonight from ONE staged pair (/tmp/deploy-8d8eb7a), staged BEFORE the test run so the test's Debug
+#   re-install could not touch them (the skill's own trap).
+#   DEPLOYED 2026-12-01 23:45: kidulwm sha 81bb31e1… rev 8d8eb7a (1 hit on the MOUNTED drive);
+#   kidulwm-control sha ce01abb9…, and 'set-show-temp' returns ZERO hits on the mounted binary — the dead
+#   command is provably absent, not merely absent from source. Rollback dir archived
+#   /var/archive/usr-local-bin-20261201-2345.tar.gz. Drive back to ro.
+#   zig build test PASS; fresh --cache-dir for the deploy build, stamp checked BEFORE the copy.
+#   FOSSILS STILL IN THE BIN DIR, his call: kidulwm.bak-20261130-preblueprint (38,916,098 B — Debug size,
+#   Nov 29) and kidulwm.prev (8,572,288 B, Nov 30). kidulwm-session execs /usr/local/bin/kidulwm directly
+#   so neither is READ, but two names, two sizes, one live is exactly the shape that has fooled us before.
+#   Proposed: move both into /var/archive/ — archive, never delete.
 # ---- 2026-12-01 23:14 — THE GAUGES FOLLOW THE PEEKS OUT (ba8eb89) ----
 #   "great news for the minimalist in me ... cut the fat". The gauge family moved to the archive:
 #   ui/gauge.zig (353 lines, its only importer was its own test), ui/drives.zig (226 lines, imported by
