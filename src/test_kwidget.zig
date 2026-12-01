@@ -167,6 +167,25 @@ pub fn main() !void {
     var net = network.NetworkWidget.init(std.heap.page_allocator);
     net.status.network = .connected;
 
+    // A FRESH FIXTURE for the weather column. This is a render harness, not the glass:
+    // the numbers below exist so the paint path (temp, min/max, glyph) is exercised at
+    // both factors. The product draws those ONLY from a fresh cache file, and the
+    // installed KSD tree has none — a real boot paints the moon alone until a producer
+    // writes one (docket 92). Written with a current mtime so the freshness gate passes.
+    const fixture = "/tmp/kwidget_weather_fixture.json";
+    {
+        const cfile = @import("c");
+        const json =
+            \\{"location_name":"fixture","current":{"temp":23.4,"weather_code":2,"is_day":1,"wind_speed":12.0,"wind_dir":90},
+            \\ "daily":[{"temp_min":15.1,"temp_max":27.8}],"hourly":[{"wave_height":1.2,"swell_height":0.9,
+            \\ "swell_dir":120,"swell_period":9.0}]}
+        ;
+        const f = cfile.fopen(fixture, "w") orelse return error.FixtureOpenFailed;
+        defer _ = cfile.fclose(f);
+        _ = cfile.fwrite(json.ptr, 1, json.len, f);
+    }
+    _ = @import("c").setenv("KIDULWM_WEATHER_CACHE", fixture, 1);
+
     const style_ = Style{};
 
     try run(.{ .w = 1920, .h = 1080, .scale = 1, .path = "/tmp/kwidget_pair_1080.png", .cap = false }, style_, &net);

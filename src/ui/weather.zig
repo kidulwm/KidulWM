@@ -236,6 +236,18 @@ pub const WeatherWidget = struct {
             std.log.warn("KidulWM: weather cache size out of range: {}", .{st.st_size});
             return;
         }
+        // FRESHNESS — a reading older than this is the same lie as an invented number:
+        // a September file rendered in December reads as "now" on the glass. The fetcher
+        // polls every 10 min and the file lives on tmpfs under /run, so six hours is
+        // already generous (a boot that never got a network reading draws the moon only).
+        const stale_after_s: i64 = 6 * 60 * 60;
+        const now_s: i64 = @intCast(c_std.time(null));
+        const mtime_s: i64 = @intCast(st.st_mtim.tv_sec);
+        if (mtime_s > 0 and now_s - mtime_s > stale_after_s) {
+            self.cached_state.available = false;
+            std.log.warn("KidulWM: weather cache is stale ({}s old) — nothing drawn", .{now_s - mtime_s});
+            return;
+        }
         const size: usize = @intCast(st.st_size);
 
         const json_text = self.allocator.alloc(u8, size) catch |err| {
