@@ -279,6 +279,34 @@ failure mode is a death and the cost of waiting is nothing.
     standard; a supply partnership that owns the claim; and a certification path
     so the promise is auditable. Until then, assertion only.
 
+NEW §16 — THE WIRED ENTRY (decided in principle 2026-12-01; build postponed). Barticus,
+future-me: "we hardwire the alarms into the krouter & that sends the signal to the
+machines on a hardwired connection when it is activated ... with krouters job as the
+Boss of connections & always on ... that can send a wake on lan to all the machines it
+is a boss of ... that way no signal crossovers, just a hardwired trigger". This is the
+shape 88B takes when it is built, and it is the best one available, because it replaces
+inference with a CONTACT: the detector's own certified electronics make the decision, a
+dry contact closes, and we READ THE CONTACT. Nothing on the life-safety path is
+inferred by us, at any point.
+
+  - READ THE RELAY, NEVER THE SOUNDER. Use the dry-contact / relay output of the detector,
+    panel or interlink line. Never tap the sounder wiring: that is galvanic coupling into
+    a certified device and voids its approval.
+  - THE DETECTOR'S OWN SIREN REMAINS THE PRIMARY ALARM. KSD is an ADDITIONAL, richer
+    announcer — a second voice, never the only one. We never claim to replace a certified
+    detector, and no household ever depends on our speaker to be warned.
+  - ONE TRIGGER, ONE FAN-OUT. The krouter is always on and already holds the roster, so the
+    alarm requires no discovery at fire time: it iterates the machines it is boss of. No
+    cloud, no internet, no acoustics, no crossovers.
+  - A MAGIC PACKET IS A DOORBELL, NOT A LETTER. WoL carries no payload: machines already
+    awake take the bus event immediately; a sleeping machine gets the packet, wakes, and
+    pulls the event. WoL is best-effort by nature (S3-S5, firmware and NIC enabled, no
+    ErP/EuP standby cut), so the alarm must never DEPEND on a wake — which is exactly why
+    the detector's own siren is the primary.
+  - LOCKED NOW, because it is cheap and prevents a wrong build: the krouter roster carries
+    each machine's MAC and WoL capability, and the alarm event accepts a krouter assertion
+    as a legitimate source.
+
 Geometry, queue discipline and the boot pass are docket 87 — the locked facts
 here are: BOTTOM, curtain band, right-to-left, announce-not-ask, motion is a
 setting, one bus with braille parity, three classes, the audience enforced at

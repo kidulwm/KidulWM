@@ -4222,6 +4222,14 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          88B THE EVENT — POSTPONED INDEFINITELY. Code-level placeholder plus a docket; NOTHING on the glass.
              Entry is ASSERTION-ONLY, three legitimate sources: a paired certified device reporting a state
              it already decided, a person pressing the alarm key, a partner integration. Never acoustics.
+             THE SHAPE IT WILL TAKE (notifications.md §16, Barticus' future-me): hardwire the alarm's
+             dry-contact relay into the KROUTER, which is always on and already holds the roster — one
+             trigger, one fan-out to every machine it is boss of, WoL as a doorbell (magic packet carries
+             nothing; the machine wakes and PULLS the event). No cloud, no acoustics, no crossovers. Read
+             the relay, never the sounder line (galvanic coupling voids the device's certification), and
+             the detector's own siren stays the PRIMARY alarm — KSD is a second voice, never the only one.
+             LOCKED NOW because it is cheap and prevents a wrong build: the krouter roster carries each
+             machine's MAC and WoL capability, and the alarm event accepts a krouter assertion.
              GATES (all four): the standard for every country we sell in; the tone and speech patterns
              written down per standard; a supplier partnership that owns the claim; a certification path.
              notifications.md §15. Not the same signal anywhere: EN 14604 / UL 217 / AS 3786 / GB 20517,
