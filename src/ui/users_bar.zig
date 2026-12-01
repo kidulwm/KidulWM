@@ -39,7 +39,7 @@ pub fn appLabel(app: UsersBarApp) [:0]const u8 {
 /// Search button of the usersHome to open on a down from the button". The pill
 /// keeps saying Search because the bar is the apps list; the BAND under it
 /// advertises what Search actually does — the browser. Down/Return already
-/// spawns /usr/local/bin/launch-kidul-browser.sh (server.userHomeKey), so this
+/// spawns /usr/local/bin/launch-kbrowser.sh (server.userHomeKey), so this
 /// is the visible half of a door that was already cut.
 pub fn peekLabel(app: UsersBarApp) [:0]const u8 {
     return switch (app) {

@@ -2989,7 +2989,7 @@ pub const Server = struct {
                     // agent lives on the workstation, reached later over ssh. The
                     // face never forks it: a fork would inherit the conductor.
                     .ai => self.cueKushd("kassistant"),
-                    .search => self.spawnCommand("/usr/local/bin/launch-kidul-browser.sh"),
+                    .search => self.spawnCommand("/usr/local/bin/launch-kbrowser.sh"),
                     .library => self.spawnCommand("/usr/local/bin/kmedia"),
                     else => {},
                 }
