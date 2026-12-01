@@ -76,7 +76,7 @@ fn drawCell(cr: *c.cairo_t, cell: grid.Rect, baseline: f64, s: []const u8, size:
 
 /// Paint the pair. Returns the number of cells that actually stroked (0 when the plan
 /// is hidden, which the harness uses to prove nothing is drawn on museum panels).
-pub fn paint(cr: *c.cairo_t, plan: grid.Plan, model: Model, style_font: f64, alpha: f64) usize {
+pub fn paint(cr: *c.cairo_t, plan: grid.Plan, model: Model, alpha: f64) usize {
     const g = plan.grid orelse return 0;
     c.cairo_select_font_face(cr, FONT_FAMILY, c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_NORMAL);
     c.cairo_push_group(cr);
@@ -85,9 +85,11 @@ pub fn paint(cr: *c.cairo_t, plan: grid.Plan, model: Model, style_font: f64, alp
         c.cairo_paint_with_alpha(cr, alpha);
     }
 
-    // The face size is the authored one (never the compressed one): if a slot squeezes
-    // the grid, the type squeezes with it uniformly — that is the only allowed shrink.
-    const unit: f64 = style_font * g.compress;
+    // The type ladder comes from the GRID, never from this file: one place decides the
+    // sizes, so the MIN_TYPE floor cannot be re-derived or forgotten here. The face size
+    // is never used for the pair — if a slot squeezes the grid, the squeeze is already
+    // inside the row heights and the floor has already been enforced.
+    const t = grid.typeLadder(g.rows);
 
     var drawn: usize = 0;
     for (0..grid.ROWS) |i| {
@@ -95,42 +97,36 @@ pub fn paint(cr: *c.cairo_t, plan: grid.Plan, model: Model, style_font: f64, alp
         const left = g.weather[i];
         const right = g.time[i];
 
-        // Row 0 — glyphs, same box on both sides. Sized to the row, so a moon and a
-        // tray mark stand the same height by definition.
-        const glyph_size = row.h * 0.74;
-        // Rows 1 and 2 — text, one size per row, shared by both columns.
-        const text_size = row.h * if (i == 1) @as(f64, 0.62) else @as(f64, 0.55);
-
         switch (i) {
             0 => {
                 if (model.moon.len > 0) {
-                    drawCell(cr, left, row.baseline, model.moon, glyph_size, INK, false, 1.0);
+                    drawCell(cr, left, row.baseline, model.moon, t.glyph, INK, false, 1.0);
                     drawn += 1;
                 }
                 if (model.tray.len > 0) {
-                    drawCell(cr, right, row.baseline, model.tray, glyph_size, INK, true, 1.0);
+                    drawCell(cr, right, row.baseline, model.tray, t.glyph, INK, true, 1.0);
                     drawn += 1;
                 }
             },
             1 => {
                 if (model.temps.len > 0) {
-                    drawCell(cr, left, row.baseline, model.temps, unit * 0.9, INK, false, 1.0);
+                    drawCell(cr, left, row.baseline, model.temps, t.numbers, INK, false, 1.0);
                     drawn += 1;
                 }
                 if (model.time.len > 0) {
-                    // The time is the one thing that may be larger — it is the pair's
+                    // The time is the one thing that may be a size up — it is the pair's
                     // anchor — but it still sits on the row's shared baseline.
-                    drawCell(cr, right, row.baseline, model.time, unit * 1.15, INK, true, 1.0);
+                    drawCell(cr, right, row.baseline, model.time, t.anchor, INK, true, 1.0);
                     drawn += 1;
                 }
             },
             else => {
                 if (model.icons.len > 0) {
-                    drawCell(cr, left, row.baseline, model.icons, text_size, INK_DIM, false, 1.0);
+                    drawCell(cr, left, row.baseline, model.icons, t.dim, INK_DIM, false, 1.0);
                     drawn += 1;
                 }
                 if (model.date.len > 0) {
-                    drawCell(cr, right, row.baseline, model.date, text_size, INK_DIM, true, 1.0);
+                    drawCell(cr, right, row.baseline, model.date, t.dim, INK_DIM, true, 1.0);
                     drawn += 1;
                 }
             },

@@ -135,7 +135,7 @@ fn renderPair(w_u: u32, h_u: u32, path: [:0]const u8, with_face: bool) !grid.Pla
         c.cairo_fill(sf.cr);
     }
 
-    _ = kw.paint(sf.cr, p, sampleModel(), 18.0, 1.0);
+    _ = kw.paint(sf.cr, p, sampleModel(), 1.0);
     sf.writePng(path);
     return p;
 }
@@ -184,7 +184,7 @@ pub fn main() !void {
         const g = p.grid.?;
         const sf = try Surface.create(cse.w, cse.h);
         defer sf.destroy();
-        const drawn = kw.paint(sf.cr, p, sampleModel(), 18.0, 1.0);
+        const drawn = kw.paint(sf.cr, p, sampleModel(), 1.0);
         try std.testing.expectEqual(@as(usize, 6), drawn);
         // Ink exists and stays inside the grid's own box (plus a hair for antialiasing).
         const box = sf.inkBox(cse.w, cse.h) orelse return error.NoInkAtAll;
@@ -209,7 +209,7 @@ pub fn main() !void {
     {
         const sf = try Surface.create(800, 600);
         defer sf.destroy();
-        const drawn = kw.paint(sf.cr, small, sampleModel(), 18.0, 1.0);
+        const drawn = kw.paint(sf.cr, small, sampleModel(), 1.0);
         try std.testing.expectEqual(@as(usize, 0), drawn);
         try std.testing.expect(sf.inkBox(800, 600) == null);
     }

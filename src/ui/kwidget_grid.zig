@@ -132,7 +132,62 @@ pub const FACE_MIN: f64 = 0.55;
 /// Below this short edge we do not even try: the panel is museum equipment.
 pub const MIN_EDGE: f64 = 700.0;
 
-pub const Visible = enum { full, face_shrunk, hidden_below_floor, hidden_no_room };
+pub const Visible = enum { full, face_shrunk, hidden_below_floor, hidden_no_room, hidden_type_floor };
+
+// ── THE TYPE FLOOR ─────────────────────────────────────────────────────────────────
+//
+// Barticus 2026-12-01: "when I say all scales I mean Grannys 'size 17-25' as the eyes go as
+// you get older, so she will have it large to extra large ... & some kids may want size 10,
+// BUT I never want to see a size 10 anywhere. The reason is 4K screens: when you put a 10 on
+// a 4K with no upscaling it is stupid, and makes booting a fresh OS a physical nightmare in
+// the terminal. SO we ship Granny sized & the 4K issue is gone for good."
+//
+// So this is not a preference, it is a floor with a hiding rule attached: the pair is never
+// drawn with type smaller than MIN_TYPE logical px. If a host slot cannot hold the grid at
+// that size, the pair does not appear at all — the same law as "never shoved in there", now
+// applied to size instead of to width. Nothing in KSD ships 10 px, so nothing in KSD has to
+// solve the tiny-on-4K problem: 4K is handled by SCALE, never by shrinking type.
+
+/// The smallest type anywhere in the pair, logical px. Granny's ladder starts at 17.
+pub const MIN_TYPE: f64 = 17.0;
+/// Row 1 (the numbers) at unit scale.
+pub const TYPE_ROW1_F: f64 = 0.62;
+/// Row 2 (the dim line) at unit scale — this is the pair's smallest text.
+pub const TYPE_ROW2_F: f64 = 0.55;
+/// The time is the anchor and may be a size up, still inside its row.
+pub const TYPE_TIME_BUMP: f64 = 1.15;
+
+pub fn rowHeight() f64 {
+    return gridHeight() / @as(f64, @floatFromInt(ROWS));
+}
+
+/// The compression below which the pair would break the type floor.
+pub fn minCompress() f64 {
+    return MIN_TYPE / (rowHeight() * TYPE_ROW2_F);
+}
+
+/// The pair's own type ladder, from the row heights. The painter reads THIS, so the floor
+/// is enforced once and cannot be re-derived (or forgotten) somewhere downstream.
+pub const TypeLadder = struct {
+    glyph: f64,
+    numbers: f64,
+    anchor: f64,
+    dim: f64,
+
+    pub fn smallest(self: TypeLadder) f64 {
+        return @min(@min(self.numbers, self.anchor), @min(self.dim, self.glyph));
+    }
+};
+
+pub fn typeLadder(rows: [ROWS]Row) TypeLadder {
+    const h = rows[0].h;
+    return .{
+        .glyph = h * 0.74,
+        .numbers = h * TYPE_ROW1_F,
+        .anchor = h * (TYPE_ROW1_F * TYPE_TIME_BUMP),
+        .dim = h * TYPE_ROW2_F,
+    };
+}
 
 pub const Plan = struct {
     visible: Visible,
@@ -156,6 +211,12 @@ pub fn plan(w_log: f64, h_log: f64, face: Rect, slot_h: f64) Plan {
 
     if (edge < MIN_EDGE) {
         return .{ .visible = .hidden_below_floor, .face_scale = 1.0, .face = face, .grid = null };
+    }
+
+    // The type floor outranks everything: a slot that cannot hold the grid at MIN_TYPE
+    // gets no pair rather than a shrunken one. Granny sized, or silent.
+    if (slot_h > 0 and compress < minCompress()) {
+        return .{ .visible = .hidden_type_floor, .face_scale = 1.0, .face = face, .grid = null };
     }
 
     const sx = widthGrowth(w_log, h_log);
@@ -460,4 +521,57 @@ test "no half-drawn state: a hidden plan carries no grid at all" {
             for (0..ROWS) |i| try std.testing.expectApproxEqAbs(g.weather[i].y, g.time[i].y, 1e-9);
         }
     }
+}
+
+// ── the type floor: Granny sized, or silent. No 10 px anywhere, ever. ──
+
+test "no size-10 anywhere: the pair's smallest type is at least MIN_TYPE on every panel" {
+    const panels = [_][2]f64{
+        .{ 1280, 720 },  .{ 1366, 768 },  .{ 1920, 1080 }, .{ 2560, 1440 },
+        .{ 3440, 1440 }, .{ 3840, 2160 }, .{ 1080, 1920 }, .{ 5120, 1440 },
+    };
+    for (panels) |p| {
+        const w = p[0];
+        const h = p[1];
+        const face = Rect{ .x = (w - h * 0.37) * 0.5, .y = h * 0.42, .w = h * 0.37, .h = h * 0.28 };
+        const plan_ = plan(w, h, face, 0);
+        if (plan_.grid) |g| {
+            const t = typeLadder(g.rows);
+            try std.testing.expect(t.smallest() >= MIN_TYPE - 1e-9);
+        }
+    }
+}
+
+test "a host slot too tight for Granny type gets no pair, never a shrunken one" {
+    const face = Rect{ .x = 860, .y = 900, .w = 200, .h = 160 };
+
+    // ~93 logical px of slot is the threshold: rowHeight * 0.55 * compress must stay >= 17.
+    const need = gridHeight() * minCompress();
+    try std.testing.expectApproxEqAbs(@as(f64, 92.7), need, 0.5);
+
+    const ok = plan(1920, 1080, face, need + 2.0);
+    try std.testing.expect(ok.shown());
+    try std.testing.expect(typeLadder(ok.grid.?.rows).smallest() >= MIN_TYPE - 1e-9);
+
+    const too_tight = plan(1920, 1080, face, need - 12.0);
+    try std.testing.expect(!too_tight.shown());
+    try std.testing.expectEqual(Visible.hidden_type_floor, too_tight.visible);
+
+    // Sweep: for EVERY slot, the pair is either absent or Granny sized. Never 10 px.
+    var slot: f64 = 40.0;
+    while (slot <= 140.0) : (slot += 1.0) {
+        const p = plan(1920, 1080, face, slot);
+        if (p.grid) |g| try std.testing.expect(typeLadder(g.rows).smallest() >= MIN_TYPE - 1e-9);
+        if (slot < need - 1.0) try std.testing.expect(!p.shown());
+    }
+}
+
+test "the ladder: numbers bigger than the dim line, the anchor biggest, all inside their row" {
+    const face = Rect{ .x = 760, .y = 640, .w = 400, .h = 300 };
+    const g = plan(1920, 1080, face, 0).grid.?;
+    const t = typeLadder(g.rows);
+    try std.testing.expect(t.anchor > t.numbers);
+    try std.testing.expect(t.numbers > t.dim);
+    try std.testing.expect(t.glyph < g.rows[0].h);
+    try std.testing.expect(t.anchor <= g.rows[1].h);
 }

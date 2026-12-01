@@ -104,6 +104,48 @@ So the face ships in two layers:
     asserts on pixels. The font QA gets the same treatment — a renderer, a corpus, a report,
     no compositor.
 
+## THE TYPE FLOOR — "Granny sized, or silent" (Barticus, 2026-12-01)
+
+Barticus, 2026-12-01: "when I say all scales I mean Grannys 'size 17-25' as the eyes go as you
+get older, so she will have it large to extra large ... & some kids may want size 10, BUT I
+never want to see a size 10 anywhere. The reason is 4K screens: when you put a 10 on a 4K with
+no upscaling it is stupid, and makes booting a fresh OS a physical nightmare in the terminal.
+SO we ship Granny sized & the 4K issue is gone for good, & the kids can get in there & tweak
+till their hearts content."
+
+So "all scales" never meant "every size down to 10". It meant the opposite: the system ships
+SIZED FOR OLD EYES, and the 4K problem is designed out instead of solved per-screen.
+
+  MIN_TYPE = 17 logical px, everywhere, always. Granny's ladder is 17-25 and she gets large to
+  extra large by default; a kid who wants 10 is welcome to tweak their own machine, but KSD
+  never SHIPS a 10 and no KSD surface may render one.
+  4K IS A SCALE FACTOR, NEVER A SHRINK. A 4K panel is driven at 2x so it is logically
+  1920x1080 and looks exactly like the laptop. That is why the kwidget spread of 1.7x only
+  ever appears on an UNSCALED big panel — that configuration is not a KSD default, it is the
+  case the spread exists to survive.
+  TYPE FLOOR OUTRANKS FIT. When a host slot cannot hold something at 17 px, the thing is not
+  drawn. Silence beats a shrunken widget, exactly as silence beats a "shoved in there" pair.
+  Consequence already visible in code: the bobPI slot needs ~93 logical px of vertical room
+  for the three-row grid, or bobPI shows the face with no pair. Either that slot grows or
+  bobPI runs without kwidgets — that is a layout decision for bobPI, not a font compromise.
+
+Enforced in src/ui/kwidget_grid.zig: MIN_TYPE, minCompress(), typeLadder() (the painter reads
+the ladder from the grid, so the floor cannot be re-derived or forgotten downstream), and
+Visible.hidden_type_floor. Tests sweep every slot from 40-140 logical px and assert the pair is
+either absent or Granny sized — never 10 px.
+
+## The name (resolved)
+
+Barticus, 2026-12-01: "KSans, Kmono, Knerd? KidulSans is fine too, BUT NOT just 'Kidul' as we
+already use that as the overall system's name."
+
+  KidulSans    the text face (variable: optical size + weight). Reserved Font Name.
+  KidulMono    the monospace (dotted zero here, and only here).
+  KidulIcons   the glyph font (moon, tray, weather marks) — never inside the text cmap.
+  Kidul        the SYSTEM. Never a font name, never an RFN: the reserved name exists precisely
+               so that nobody ships a modified font under a name we own, and we must not
+               spend our own system name on that job either.
+
 ## Staging (this is the part that matters today)
 
   Phase 0    NOW — the widgets keep what they are drawn with today. No font work blocks the
@@ -129,9 +171,14 @@ which families it actually ships.
 
 ## Open questions for Barticus
 
-  1. Reserve the OFL name as "Kidul" or "KidulSans"? (the RFN is the family name downstream
-     must not reuse — it should match the product's public name)
-  2. ss01 K by default in the LOGO only, or also in bobPI's labels?
-  3. Does the TV (kmedia, marketing surfaces) get Display by default, or Text everywhere?
-  4. Which two fun families for Phase 0.5 — Fantasque plus a Nerd-patched mono, or two
+  1. ss01 K by default in the LOGO only, or also in bobPI's labels?
+  2. Does the TV (kmedia, marketing surfaces) get Display by default, or Text everywhere?
+  3. Which two fun families for Phase 0.5 — Fantasque plus a Nerd-patched mono, or two
      Nerd-patched faces with different character?
+  4. bobPI: grow its slot to ~93 logical px so the pair fits at Granny size, or let bobPI run
+     face-only? (a layout call, not a font one — but it decides whether the pair ever appears
+     on the little host)
+
+Resolved already: base font and licence (Arimo / OFL + RFN), the names (KidulSans, KidulMono,
+KidulIcons — never bare "Kidul"), the type floor (MIN_TYPE 17, no 10 px anywhere, 4K by scale),
+the flare mechanism (stylistic sets, off by default), and the interim face (Noto Sans Mono).
