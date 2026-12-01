@@ -4102,16 +4102,27 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          advertisement, and this bus is not an ad rail.
   what it never becomes: a news channel, a world feed, a scrolling badge for app badges, or a permanent
          bar. It announces; it never asks (a decision-capable notice belongs in CFC-pending).
-  OPENING A NOTICE (proposal, awaiting his word) — his idea was "the middle button for 2 or 3 seconds so
-         stop the marquee at a point ... ONLY for those 2 seconds the enter button opens where the notif
-         points to". The goal is right and the pointer already exists in code (`action_id` on the card,
-         nullable). The TIMED REBINDING of Enter is the trap: Enter is the primary select key, wrapped
-         in a wall-clock window that is invisible until it is over — the definition of a remote that
-         feels broken, and it collides with notifications.md §4 (the marquee must never steal input from
-         the focused slide). RECOMMENDED INSTEAD, same goal, no mode: a DEDICATED notice key (`i`/info,
-         or a coloured key) that is ALWAYS the notice key — with a ticker up it opens that notice's
-         action_id, with nothing up it opens the pending list. The affordance appears while the ticker is
-         paused ("i = open") but the binding never changes. A notice with no action_id shows no hint.
+  OPENING A NOTICE — THE FIRST-TOUCH CLAIM (Barticus 2026-12-01: "the middle button ... the first thing
+         everyone touches to orientate the hand with the controller ... grab the remote, tap the button ...
+         even if you have never touched a remote before". His requirement: Enter keeps the job, and it may
+         never be un-true that Enter is the way back to normal). The pointer already exists (`action_id`,
+         nullable, src/ui/notifications.zig, with Priority + priorityRank + group_count). The swap works
+         because the CLAIM IS NOT A CLOCK, IT IS A FIRST TOUCH:
+           1. During a TAKEOVER (alarm) Enter is unconditional and consumed by the compositor before any
+              seat sees it. Never timed, never shadowed. "Grab & press" is always true here.
+           2. During a mere TICKER, Enter claims the notice ONLY IF (a) Enter is the FIRST input event since
+              the ticker appeared, and (b) the ticker is still in its visible entry dwell with the hint up.
+              ANY other input — arrow, pointer, another key — revokes the claim instantly, because that is
+              proof the person is driving the app and not reading the notice.
+           3. Selection requires navigation, so the collision case is genuinely rare: a person selecting a
+              card almost always presses an arrow first, which revokes the claim before they can select.
+           4. THE WRONG ACTION MUST BE CHEAP: opening a notice is an OVERLAY over the current slide, and
+              closing it restores the exact focus that was there before. A collision therefore costs one
+              Back, not a lost film, a lost place or a lost song. Flawless = rare AND reversible.
+         The hint ("ENTER = open") is only up while the claim is live, so the state and the binding can
+         never disagree; when the hint fades, Enter is the app's again — deterministically, at a moment
+         the user can see. A dedicated `i`/info key stays available as an alternative, never a
+         requirement.
   STATIC LEAD, SCROLLING DETAIL (proposal) — his "stop at the point that gives Granny the most info" is
          better solved structurally than by timing: every actionable notice carries a short NON-SCROLLING
          lead ("Update ready — i to install") that fits without moving, and only the detail scrolls. The

@@ -129,10 +129,36 @@ anybody ill). While the alarm holds the slot the remote belongs to it: ENTER
 dismisses and returns normal viewing — a visible takeover may own a key; a
 clock may never.
 
+NEW §12 — ENTER IS THE PANIC BUTTON, AND THE CLAIM IS A TOUCH, NOT A CLOCK.
+Barticus: "the middle button — the first thing everyone touches to orientate the
+hand with the controller ... grab the remote, tap the button ... even if you
+have never touched a remote before". So Enter keeps the job, and there must
+never be a moment when Enter is not the way back to normal. The swap is made
+flawless by three rules, not by a timer:
+
+  - TAKEOVER (alarm): Enter is UNCONDITIONAL. The compositor consumes it before
+    any seat sees it. Never timed, never shadowed, never app-optional.
+  - TICKER: Enter claims the notice only while it is the FIRST input event since
+    the ticker appeared, and only while the hint ("ENTER = open") is on the
+    glass. Any other key or pointer event revokes the claim on the spot — that
+    input is proof the person is driving the app, not reading the notice.
+  - THE HINT IS THE CONTRACT: the binding is live exactly while the hint is
+    visible, so state and behaviour can never disagree, and the hand-over back
+    to the app is a thing the user can see.
+  - THE WRONG ACTION IS CHEAP: opening a notice is an OVERLAY, and closing it
+    restores the exact prior focus. The worst collision costs one Back — never a
+    lost place, a lost film or a lost song. Flawless means rare AND reversible.
+
+Selection requires navigation, so a person about to select a card presses an
+arrow first, which revokes the claim before they can select — that is why the
+claim is safe for the key everyone taps blind.
+
 Geometry, queue discipline and the boot pass are docket 87 — the locked facts
 here are: BOTTOM, curtain band, right-to-left, announce-not-ask, motion is a
 setting, one bus with braille parity, three classes, the audience enforced at
-the glass, and life-safety crossing everything.
+the glass, life-safety crossing everything, the alarm taking the one slot and
+handing it back, and ENTER as the panic button whose claim is a touch, not a
+clock.
 
 ## What stays / what dies
 
