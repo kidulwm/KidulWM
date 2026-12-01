@@ -28,16 +28,22 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW: KDEV D VERSIONED — DONE 2026-11-28 (ea11f85, signed B&B, pushed, clean; verified 2026-12-01); then RETIRED-WORDS PURGE — DONE 2026-12-01 (mark compiled in, `zig build mark-test` PASS, vocabulary marked RETIRED, dead path gone). 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
-92  THE WEATHER HALF — KWEATHER TO THE PAIR, AND THE TRAY THAT IS AN ICON  [OPEN — 1 of 3: the tray/beacon row is SEATED (deba73d); moon / temps / icons still have no producer]
+92  THE WEATHER HALF — KWEATHER TO THE PAIR, AND THE TRAY THAT IS AN ICON  [OPEN — 2 of 3 SEATED: the tray/beacon row (deba73d) AND the weather column (318fda9, painter restored from db3103f, left box, 3/4 size). The only open half is the PRODUCER]
          cue: ksd
-         WHY. The pair is seated and half-lit: time and date paint, moon / temps / icons are blank.
-         The weather pill and its poller were removed 2026-09-17 ("just remove ASAP") and nothing
-         replaced them, so there is no producer in the compositor — /home/dad/dev/kweather exists as a
-         daemon and is NOT wired to it. Barticus: the pair is "face · time · weather · balls", so half
-         a pair is a docket, not a finished seat.
+         WHY. The pair was seated and half-lit; since 318fda9 BOTH columns have a painter (clock 34*scale
+         beacon strip + gold time + 3-line date on the right, moon + temp + min/max + glyph on the left)
+         and the weather column is the left peek's own pill, restored. What is still missing is the
+         PRODUCER of the numbers, not the look.
+         The pill's poller died with it, so nothing in the compositor writes a reading — /home/dad/dev/kweather
+         exists as a daemon and CONSUMES the same cache, it does not produce it. Barticus: the pair is
+         "face · time · weather · balls", so a column with a moon and no numbers is a docket, not a
+         finished seat.
          OPEN QUESTIONS FOR BARTICUS (UI calls, not mine):
            (1) temps / icons come from kweather over IPC — which shape, and is the moon a phase glyph
-               or a drawn shape?
+               or a drawn shape?  ANSWERED BY THE RESTORE (2026-12-01): the moon is a DRAWN shape
+               (src/util/moon.zig, phase computed from the clock — no producer needed), and the
+               numbers arrive as the CACHE FILE the pill always read, not over IPC. The only open
+               question left is WHO WRITES THAT FILE on KSD (see STATE below).
            (2) the tray/beacon row: ANSWERED (deba73d) — it is not a text cell. The clock
                painter draws the LIVE network widget in its 34*scale strip (the same
                renderPeek the peek calls), and the card repaints when network.generation
@@ -45,6 +51,20 @@ Cue words (the aliases — Layer 1, kept small):
          GATE. Nothing here may invent a number. A blank cell is honest; a plausible 18° is a lie.
          Note also: the network 2s scan still has only the beacon icon as a reader — it dies when this
          docket seats the tray, not before.
+         STATE 2026-12-01 22:35 (318fda9, deployed, ro again): THE COLUMN IS SEATED. The painter was
+         never lost — 46757df deleted the pill on 2026-09-17 and db3103f is the state immediately
+         before it, so src/ui/weather.zig + src/util/moon.zig came back from there and
+         src/ui/kwidget_weather.zig hosts them in the pair's LEFT box at the pair's one factor (same
+         adapter shape as the clock column). Boot verdict on deba73d also moved the pair: PAIR_TRIM
+         0.75, PAIR_MARGIN 28 -> 16. An unavailable reading now paints the MOON ONLY — the old
+         fall-through drew a gold 0° from current_temp = 0, the exact lie this GATE forbids, and it is
+         dead. WHAT REMAINS IS THE PRODUCER: KSD has no python3, the old fetch timer died with the
+         pill, and the reader now tries $KIDULWM_WEATHER_CACHE -> /run/kidulwm/weather/home.json
+         (system-owned, root-writable, fixed — never $HOME-derived) -> $HOME/.cache/kidulwm/weather/
+         home.json. A fetcher running as a root act and reaching the internet is a krouter-stance
+         question (docs/law/krouter.md), so it needs Barticus's word before code: (a) a root body act
+         looping every 15 min, (b) the cued app doing the fetch, or (c) the host doing it before every
+         deploy (rejected: a stale number on the glass is still a lie).
 
 91  THE KIDULBAR — ONE ATOM FOR EVERY SETTING  [OPEN — 0 of 3: law drafted, nothing built]
   cue:   ksd
@@ -182,7 +202,7 @@ Cue words (the aliases — Layer 1, kept small):
          - unverified: the glass. Card pixels, the per-minute repaint hitch, and whether the pair reads
            as the house beside the face are all unproven without a boot.
 
-80  WIDGETS — SEAT THE PAIR ON TOP (THERE IS NO LAYER), RETIRE THE PEEKS AND THE GHOST  [OPEN — 1 of 2: seat RE-SEATED 2026-12-01 (deba73d) after boot 23 failed the eye — 0204894+d63fa4c drew a DIFFERENT look (bottom-right, flat grey ink, no fill or stroke, one-line date); the pair is now the PEEK'S OWN clock painter above the bar at one factor; boot proof owed again; the peek retirement remains]
+80  WIDGETS — SEAT THE PAIR ON TOP (THERE IS NO LAYER), RETIRE THE PEEKS AND THE GHOST  [OPEN — 1.5 of 2: seat BOOT-PROVED (deba73d on glass, Barticus 2026-12-01: right side shows, beacon changes on connect), weather column 318fda9; the PEEK RETIREMENT is the only half left and it is QUEUED, not skipped]
   cue:   ksd
   why:   Barticus 2026-12-01: "there is no media widget any more ... it shouldnt exist" — and the code
          agrees with him against the logs. src/server.zig:3169-3170 already calls src/ui/media.zig plus

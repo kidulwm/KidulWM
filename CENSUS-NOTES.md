@@ -1,6 +1,36 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-01 22:35 — THE WEATHER COLUMN IS BACK, 3/4 SIZE, FURTHER RIGHT (318fda9) ----
+#   Barticus on boot 24 (rev deba73d): the right side shows "Time & beacon/tray" and the beacon
+#   changes colour on connection — the pair's first GOOD boot. His three corrections: "too big ...
+#   3/4 of what it is now & further to the right", and "the elephant in the room: where is the
+#   weather Kwidget?"
+#   FOUND, NOT RE-DERIVED: the weather painter was never lost. 46757df deleted it 2026-09-17; the
+#   state BEFORE that commit is db3103f ("weather pill pinned to peek top, moon unclipped — WEATHER
+#   TOP LAW"), and that is the perfect one he remembers. src/ui/weather.zig + src/util/moon.zig are
+#   restored from db3103f and hosted by a new src/ui/kwidget_weather.zig — the same adapter shape as
+#   kwidget_clock.zig — so the LEFT box now paints the left peek's own pill at the pair's factor.
+#   LOOK PROOF IN PIXELS, not prose: zig build kwidget-test -> 1080p factor 2.41x (was 3.13x = 0.77
+#   of it), box 445x354, painted 2. LEFT column = moon, 18°, 8° / 21°, sun glyph. RIGHT = beacon,
+#   22:28, Tuesday / 1st / December. Twins level, same height, nothing crosses the bar line.
+#   SIZE KNOBS: PAIR_TRIM 0.75 (applied after the 4x ceiling) and PAIR_MARGIN 28 -> 16.
+#   HONESTY: an unavailable reading now draws NOTHING but the moon. The old fall-through painted a
+#   gold "0°" from current_temp = 0 — the docket-92 gate's exact sin, killed at the painter.
+#   DEPLOYED 2026-12-01 22:32: ReleaseSafe, 8,799,952 B, 0755 root:root, sha 067e778c…, rev 318fda9
+#   in the binary, old bin dir archived /var/archive/usr-local-bin-20261201-2233.tar.gz, drive ro.
+#   PROOF OWED ON THE NEXT BOOT: kushd-kidulwm.log header reads 318fda9, and on glass the weather
+#   column stands on the LEFT, level with the clock.
+#   STILL OWED — a Barticus call, not mine: THE PRODUCER (docket 92's remaining half). KSD has no
+#   python; the old fetch timer died with the pill; the cache path now tries $KIDULWM_WEATHER_CACHE
+#   -> /run/kidulwm/weather/home.json (system-owned, for a root fetcher) -> $HOME/.cache/kidulwm/
+#   weather/home.json. Until a fetcher exists the left column paints the MOON ONLY, by design. A root
+#   act reaching the internet is a krouter-stance question, so it waits for his word.
+#   PEEKS: he said "you can probably remove the peeks now as it works". NOT DONE IN THIS DEPLOY, and
+#   deliberately: peek.zig still owns the EXIT dot-matrix, the slide counts and the click-to-walk
+#   router, and it is a ~40-site lifetime cut that only a boot can prove. Cutting it blind, in the
+#   same deploy as his first look at the weather column, risks the chrome that now works. Next cut —
+#   and the EXIT dots' new home gets named before the file goes.
 # ---- 2026-12-01 22:0x — DEPLOYED BY ME, AND THE GATE WAS NEVER THE BLOCKER ----
 #   Barticus: "why is the gate stopping ANYTHING with /mnt/ksd ... that is what you are meant to be
 #   working with ... the host is the only thing off limits". He is right, and the gate agrees with him.
