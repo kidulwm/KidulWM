@@ -3,22 +3,27 @@
 //! Law: docs/law/users-home.md §7 (the filter layer) and
 //!      docs/design/kwidgets-toplayer.draft.md §8 (the grid, the scale, the stack).
 //!
-//! Barticus 2026-12-01, on the scale: "1.7 x is what should be seen on the 4K monitor
-//! here as to the laptop" ... "base it off the height of the edge of screen in
-//! comparison >>>>> i feel that is the key to scaling".
+//! Barticus 2026-12-01, on the scale, in three passes that only make sense together:
+//!   "1.7 x is what should be seen on the 4K monitor here as to the laptop"
+//!   "base it off the height of the edge of screen in comparison — i feel that is the key to scaling"
+//!   "as its ok to stretch out width BUT when you change the 'height' in %'s that is when it looks odd"
 //!
-//! So the unit is a function of the panel's SHORT EDGE — the height of the screen in
-//! landscape, the width of it in portrait. That is the edge that decides how tall
-//! furniture can be, and it is the only measure that survives aspect ratios: an
-//! ultrawide 3440x1440 gets the same furniture as a 2560x1440, because both have the
-//! same 1440 edge. A width-based law would inflate the furniture on an ultrawide and
-//! leave it small on a portrait panel — the same "awfull if not calculated correctly"
-//! he warned about.
+//! So there are TWO factors and they are not the same factor:
 //!
-//! The laptop here is 1920x1080 (edge 1080, unit 1.0) and the 4K is 3840x2160 (edge
-//! 2160, ruled 1.7). A proportional law would give 2.0, so the growth is SUBLINEAR:
-//! extra panel goes to breathing room, never to proportion. The grid is identical on
-//! every host; only the unit moves.
+//!   WIDTH  grows with the panel. Basis = the panel's SHORT EDGE (the height in
+//!          landscape, the width in portrait) in logical px — the only measure that
+//!          survives aspect ratios, so an ultrawide 3440x1440 spreads exactly like a
+//!          2560x1440. Laptop edge 1080 = 1.0; the 4K's 2160 = 1.7 by ruling, so the
+//!          curve is SUBLINEAR and the extra panel goes into span and breathing room.
+//!
+//!   HEIGHT DOES NOT GROW. A percentage on the height is what looks odd, so the rows,
+//!          the type and the glyph boxes keep the laptop's logical px on every panel.
+//!          The only thing that may ever shrink them is a SLOT (bobPI between the small
+//!          logo and the CFC'd pillsBar), and that is a fit, not a growth law.
+//!
+//! DPI is the third thing and is not here: the output's scale turns logical px into
+//! physical px, and the render buffer applies it. Conflating DPI with design growth is
+//! the "awfull if not calculated correctly" failure mode.
 //!
 //! THE GRID (his words: "Moon/Temps/icons = Tray/Time/Date ... all level"):
 //!
@@ -29,67 +34,73 @@
 //!
 //! ONE row table, TWO columns. A row's height and baseline are computed once and
 //! handed to both cells, so "matched down to the px" is structural: it cannot drift
-//! when one side's string gets longer, the font changes, or the panel scales.
+//! when one side's string gets longer, the font changes, or the panel spreads.
 
 const std = @import("std");
 
-/// The authored reference edge: the laptop panel, 1920x1080, short edge 1080. Unit 1.0.
+/// The authored reference edge: the laptop panel, 1920x1080, short edge 1080. Width 1.0.
 pub const REF_EDGE: f64 = 1080.0;
 
-/// The design growth exponent. p = ln(1.7) / ln(2160/1080) = ln(1.7)/ln(2), chosen so
-/// the 4K panel's short edge shows exactly 1.7x the laptop's — Barticus's ruling —
+/// The width-growth exponent. p = ln(1.7) / ln(2160/1080) = ln(1.7)/ln(2), chosen so
+/// the 4K panel's short edge spreads exactly 1.7x the laptop's — Barticus's ruling —
 /// while every other resolution lands on the same curve instead of a lookup table.
 pub const GROWTH_EXP: f64 = 0.7655347467095; // ln(1.7)/ln(2)
 
-/// No host may shrink the furniture below this fraction of the reference.
-pub const MIN_SCALE: f64 = 0.80;
-/// Ceiling: past this the grid stops growing and the panel keeps the extra room.
-pub const MAX_SCALE: f64 = 2.20;
+/// No host may spread below this fraction of the reference.
+pub const MIN_W: f64 = 0.80;
+/// Ceiling: past this the grid stops spreading and the panel keeps the extra room.
+pub const MAX_W: f64 = 2.20;
 
 pub const ROWS = 3;
 pub const COLS = 2;
 
-/// Row heights at scale 1 — moon/tray, temps/time, icons/date. The sum (100) plus the
-/// two gaps (12) is 112, deliberately inside the old peek band (PEEK_H 120), so
-/// "exactly how you have it" is true at the laptop reference.
+/// Row heights — moon/tray, temps/time, icons/date. FIXED logical px at every
+/// resolution and every panel: height is never percentage-scaled ("that is when it
+/// looks odd"). Sum 100 + two gaps 12 = 112, inside the old peek band (PEEK_H 120),
+/// so "exactly how you have it" is true at the laptop reference.
 pub const ROW_H: [ROWS]f64 = .{ 40.0, 34.0, 26.0 };
 pub const ROW_GAP: f64 = 6.0;
-/// The horizontal gap between the two cells of a row (never used for level-ness).
+
+/// Horizontal gap between the two columns at width 1.0 — spread by the width factor.
 pub const COL_GAP: f64 = 24.0;
-/// Breathing room floor from any screen edge — the peeks were edge-flush, the
-/// kwidgets are PLACED, and this margin is what says so.
-pub const EDGE_MARGIN: f64 = 28.0;
+/// Horizontal breathing room at width 1.0 — spread by the width factor. The peeks
+/// were edge-flush; the kwidgets are PLACED, and this margin is what says so.
+pub const EDGE_MARGIN_X: f64 = 28.0;
+/// Vertical breathing room. Never spreads, only the slot may compress it.
+pub const EDGE_MARGIN_Y: f64 = 28.0;
 
 /// The panel's short edge, in logical px — the scaling basis.
 pub fn panelEdge(w_log: f64, h_log: f64) f64 {
     return @min(w_log, h_log);
 }
 
-pub fn gridHeightAt(s: f64) f64 {
+/// The grid's height. Constant by design — see the header. Never a function of the panel.
+pub fn gridHeight() f64 {
     var h: f64 = 0.0;
-    for (ROW_H) |r| h += r * s;
-    return h + ROW_GAP * s * @as(f64, @floatFromInt(ROWS - 1));
+    for (ROW_H) |r| h += r;
+    return h + ROW_GAP * @as(f64, @floatFromInt(ROWS - 1));
 }
 
-/// The design growth for a given short edge. Sublinear, monotonic, clamped.
-pub fn unitScaleEdge(edge_logical: f64) f64 {
-    if (edge_logical <= 1.0) return MIN_SCALE;
+/// The WIDTH growth for a given short edge. Sublinear, monotonic, clamped.
+pub fn widthGrowthEdge(edge_logical: f64) f64 {
+    if (edge_logical <= 1.0) return MIN_W;
     const raw = std.math.pow(f64, edge_logical / REF_EDGE, GROWTH_EXP);
-    return std.math.clamp(raw, MIN_SCALE, MAX_SCALE);
+    return std.math.clamp(raw, MIN_W, MAX_W);
 }
 
-/// The design growth for a panel, measured on its short edge.
-pub fn unitScale(w_log: f64, h_log: f64) f64 {
-    return unitScaleEdge(panelEdge(w_log, h_log));
+/// The WIDTH growth for a panel, measured on its short edge.
+pub fn widthGrowth(w_log: f64, h_log: f64) f64 {
+    return widthGrowthEdge(panelEdge(w_log, h_log));
 }
 
-/// The tightest host (bobPI: between the small top logo and the CFC'd pillsBar) caps
-/// the unit. Takes the smaller of the design growth and the slot fit, so a cramped
-/// host shows the SAME grid, only smaller — never a rearranged one.
-pub fn fitToSlot(design_scale: f64, slot_h_logical: f64) f64 {
-    if (slot_h_logical <= 1.0) return design_scale;
-    const fit = slot_h_logical / gridHeightAt(1.0);
-    return @min(design_scale, @max(MIN_SCALE * 0.5, fit));
+/// The tightest host (bobPI: between the small top logo and the CFC'd pillsBar) may
+/// COMPRESS the grid to fit. A compression is uniform — the same three rows at the same
+/// proportions, only smaller — never a rearrangement and never a percentage on height
+/// for a bigger panel.
+pub fn fitToSlot(slot_h_logical: f64) f64 {
+    if (slot_h_logical <= 1.0) return 1.0;
+    const fit = slot_h_logical / gridHeight();
+    return @min(1.0, @max(0.40, fit));
 }
 
 pub const Rect = struct { x: f64, y: f64, w: f64, h: f64 };
@@ -100,7 +111,7 @@ pub const Rect = struct { x: f64, y: f64, w: f64, h: f64 };
 pub const Row = struct {
     /// Row top, in logical px, relative to the grid's top-left.
     y: f64,
-    /// Row height at this scale.
+    /// Row height (fixed logical px).
     h: f64,
     /// Text baseline offset from the row top (rows 1 and 2 draw text; row 0 is a glyph
     /// whose box is `h` tall by definition, so its baseline is unused there).
@@ -110,8 +121,10 @@ pub const Row = struct {
 };
 
 pub const Grid = struct {
-    /// Logical px per design unit (unitScale, possibly clamped by a slot).
-    scale: f64,
+    /// The width factor used (widthGrowth, possibly with a slot compression applied).
+    spread: f64,
+    /// The uniform compression applied for a slot (1.0 = none).
+    compress: f64,
     /// The grid's own box, in the output's logical space.
     x: f64,
     y: f64,
@@ -124,33 +137,43 @@ pub const Grid = struct {
 
     /// Build the grid over an output of `w_log x h_log` logical px, with the face box
     /// given in the same space. The columns flank the face; nothing overlaps it and
-    /// nothing touches an edge by less than EDGE_MARGIN.
-    pub fn layout(w_log: f64, h_log: f64, face: Rect, scale_in: f64) Grid {
-        const s = scale_in;
+    /// nothing touches an edge by less than the margin.
+    ///
+    /// `spread` is the WIDTH factor (widthGrowth). `compress` is the optional slot fit
+    /// (fitToSlot) and is the ONLY thing that may change a row's height.
+    pub fn layout(w_log: f64, h_log: f64, face: Rect, spread_in: f64, compress_in: f64) Grid {
+        const sx = spread_in; // horizontal only
+        const c = compress_in; // uniform, slot-driven only
 
-        // Column widths: whatever is left either side of the face, minus the gap and
-        // the edge margin. Weather and Time get the SAME width — the pair is symmetric
-        // and the face is centred.
-        const side_w = @max(1.0, (w_log - face.w) * 0.5 - COL_GAP - EDGE_MARGIN);
+        const gap = COL_GAP * sx;
+        const m_x = EDGE_MARGIN_X * sx;
+        const m_y = EDGE_MARGIN_Y;
+
+        // Column widths: the space between the face and the panel edge, either side,
+        // minus the gap and the edge margin. Weather and Time take the SAME width — the
+        // pair is symmetric — so the narrower side wins and neither can ever overlap the
+        // face (a face that is not centred must not push a column into it).
+        const avail_l = @max(1.0, face.x - gap - m_x);
+        const avail_r = @max(1.0, w_log - face.x - face.w - gap - m_x);
+        const side_w = @min(avail_l, avail_r);
 
         var rows: [ROWS]Row = undefined;
         var yy: f64 = 0.0;
         for (ROW_H, 0..) |rh, i| {
-            const h = rh * s;
+            const h = rh * c;
             rows[i] = .{ .y = yy, .h = h, .baseline = h * 0.78, .band = h };
-            yy += h + ROW_GAP * s;
+            yy += h + ROW_GAP * c;
         }
-        const grid_h = yy - ROW_GAP * s;
+        const grid_h = gridHeight() * c;
 
         // Vertically centred on the face, but never off the panel: this clamp is the
-        // "different monitors" guard — a short panel shrinks nothing, it just places
-        // the grid where it can fit.
+        // "different monitors" guard — a short panel relocates the grid, it never clips it.
         const centred = face.y + (face.h - grid_h) * 0.5;
-        const max_y = @max(EDGE_MARGIN, h_log - grid_h - EDGE_MARGIN);
-        const grid_y = std.math.clamp(centred, EDGE_MARGIN, max_y);
+        const max_y = @max(m_y, h_log - grid_h - m_y);
+        const grid_y = std.math.clamp(centred, m_y, max_y);
 
-        const left_x = @max(EDGE_MARGIN, face.x - COL_GAP - side_w);
-        const right_x = @min(w_log - EDGE_MARGIN - side_w, face.x + face.w + COL_GAP);
+        const left_x = @max(m_x, face.x - gap - side_w);
+        const right_x = @min(w_log - m_x - side_w, face.x + face.w + gap);
 
         var weather: [ROWS]Rect = undefined;
         var time: [ROWS]Rect = undefined;
@@ -160,7 +183,8 @@ pub const Grid = struct {
         }
 
         return .{
-            .scale = s,
+            .spread = sx,
+            .compress = c,
             .x = left_x,
             .y = grid_y,
             .w = (right_x + side_w) - left_x,
@@ -172,83 +196,107 @@ pub const Grid = struct {
     }
 };
 
-// ── tests: the two numbers he gave, plus the invariants the grid must never lose ──
+// ── tests: his numbers, and the invariants the grid must never lose ──
 
 test "laptop reference is 1.0" {
-    try std.testing.expectApproxEqAbs(@as(f64, 1.0), unitScale(1920, 1080), 1e-9);
+    try std.testing.expectApproxEqAbs(@as(f64, 1.0), widthGrowth(1920, 1080), 1e-9);
 }
 
-test "the 4K panel shows 1.7x the laptop — Barticus's ruling" {
-    try std.testing.expectApproxEqAbs(@as(f64, 1.7), unitScale(3840, 2160), 1e-3);
+test "the 4K panel spreads 1.7x the laptop — Barticus's ruling" {
+    try std.testing.expectApproxEqAbs(@as(f64, 1.7), widthGrowth(3840, 2160), 1e-3);
 }
 
-test "the basis is the SHORT edge: aspect ratio never inflates the furniture" {
-    // Ultrawide 3440x1440 and 16:9 2560x1440 share the 1440 edge -> identical unit.
-    try std.testing.expectApproxEqAbs(unitScale(3440, 1440), unitScale(2560, 1440), 1e-12);
-    // Portrait 1080x1920 is the laptop's 1080 edge -> identical unit, not a huge one.
-    try std.testing.expectApproxEqAbs(unitScale(1080, 1920), unitScale(1920, 1080), 1e-12);
+test "HEIGHT NEVER PERCENTAGE-SCALES between panels" {
+    const face1080 = Rect{ .x = 760, .y = 640, .w = 400, .h = 300 };
+    const face2160 = Rect{ .x = 1520, .y = 1280, .w = 400, .h = 300 };
+    const g1 = Grid.layout(1920, 1080, face1080, widthGrowth(1920, 1080), 1.0);
+    const g2 = Grid.layout(3840, 2160, face2160, widthGrowth(3840, 2160), 1.0);
+
+    // The exact thing he said looks odd: a taller panel must NOT make the rows taller.
+    try std.testing.expectApproxEqAbs(g1.h, g2.h, 1e-9);
+    for (0..ROWS) |i| {
+        try std.testing.expectApproxEqAbs(g1.weather[i].h, g2.weather[i].h, 1e-9);
+        try std.testing.expectApproxEqAbs(g1.rows[i].baseline, g2.rows[i].baseline, 1e-9);
+    }
+}
+
+test "WIDTH DOES SPREAD: the extra panel goes into the columns and the gap" {
+    const face1080 = Rect{ .x = 760, .y = 640, .w = 400, .h = 300 };
+    const face2160 = Rect{ .x = 1720, .y = 1280, .w = 400, .h = 300 };
+    const g1 = Grid.layout(1920, 1080, face1080, widthGrowth(1920, 1080), 1.0);
+    const g2 = Grid.layout(3840, 2160, face2160, widthGrowth(3840, 2160), 1.0);
+
+    // The gap either side of the face spreads by the ruled 1.7.
+    const gap1 = face1080.x - (g1.weather[0].x + g1.weather[0].w);
+    const gap2 = face2160.x - (g2.weather[0].x + g2.weather[0].w);
+    try std.testing.expectApproxEqAbs(1.7, gap2 / gap1, 1e-2);
+
+    // And the columns themselves stretch — that is the part that is allowed to grow.
+    try std.testing.expect(g2.weather[0].w > g1.weather[0].w * 1.5);
+
+    // Never into the face, on either side.
+    try std.testing.expect(g2.weather[0].x + g2.weather[0].w <= face2160.x + 1e-9);
+    try std.testing.expect(g2.time[0].x >= face2160.x + face2160.w - 1e-9);
+}
+
+test "the basis is the SHORT edge: aspect ratio never inflates the spread" {
+    // Ultrawide 3440x1440 and 16:9 2560x1440 share the 1440 edge -> identical spread.
+    try std.testing.expectApproxEqAbs(widthGrowth(3440, 1440), widthGrowth(2560, 1440), 1e-12);
+    // Portrait 1080x1920 is the laptop's 1080 edge -> identical spread.
+    try std.testing.expectApproxEqAbs(widthGrowth(1080, 1920), widthGrowth(1920, 1080), 1e-12);
     // 4K portrait is not allowed to blow past the ceiling.
-    try std.testing.expect(unitScale(2160, 3840) <= MAX_SCALE);
+    try std.testing.expect(widthGrowth(2160, 3840) <= MAX_W);
 }
 
-test "growth is sublinear and monotonic" {
+test "spread is sublinear and monotonic" {
     var prev: f64 = 0.0;
     var e: f64 = 600.0;
     while (e <= 4320.0) : (e += 60.0) {
-        const s = unitScaleEdge(e);
+        const s = widthGrowthEdge(e);
         try std.testing.expect(s >= prev - 1e-12);
         prev = s;
     }
-    // 1440p lands on the curve between the two anchors, not on a table entry.
-    const s1440 = unitScaleEdge(1440.0);
+    const s1440 = widthGrowthEdge(1440.0);
     try std.testing.expect(s1440 > 1.0 and s1440 < 1.7);
 }
 
-test "same grid on every host: proportions invariant, only the unit moves" {
-    const face1080 = Rect{ .x = 760, .y = 700, .w = 400, .h = 300 };
-    const face2160 = Rect{ .x = 1520, .y = 1400, .w = 800, .h = 600 };
-    const g1 = Grid.layout(1920, 1080, face1080, unitScale(1920, 1080));
-    const g2 = Grid.layout(3840, 2160, face2160, unitScale(3840, 2160));
-
-    // Every column keeps its width to the other column of the same grid.
-    try std.testing.expectApproxEqAbs(g1.weather[0].w, g1.time[0].w, 1e-9);
-    try std.testing.expectApproxEqAbs(g2.weather[0].w, g2.time[0].w, 1e-9);
-
-    // Rows are level: identical y and h on both columns, and rows never overlap.
+test "rows are level on both columns and never overlap" {
+    const face = Rect{ .x = 760, .y = 640, .w = 400, .h = 300 };
+    const g = Grid.layout(1920, 1080, face, widthGrowth(1920, 1080), 1.0);
     for (0..ROWS) |i| {
-        try std.testing.expectApproxEqAbs(g1.weather[i].y, g1.time[i].y, 1e-9);
-        try std.testing.expectApproxEqAbs(g1.weather[i].h, g1.time[i].h, 1e-9);
+        try std.testing.expectApproxEqAbs(g.weather[i].y, g.time[i].y, 1e-9);
+        try std.testing.expectApproxEqAbs(g.weather[i].h, g.time[i].h, 1e-9);
+        try std.testing.expectApproxEqAbs(g.weather[i].w, g.time[i].w, 1e-9);
     }
     for (1..ROWS) |i| {
-        try std.testing.expect(g1.weather[i].y >= g1.weather[i - 1].y + g1.weather[i - 1].h);
+        try std.testing.expect(g.weather[i].y >= g.weather[i - 1].y + g.weather[i - 1].h);
     }
-
-    // The 4K grid is the 1080 grid times ONE number: 1.7.
-    try std.testing.expectApproxEqAbs(1.7, g2.h / g1.h, 1e-3);
 }
 
-test "a cramped host (bobPI slot) shrinks the SAME grid, never rearranges it" {
-    const design = unitScale(1920, 1080); // 1.0
+test "a cramped host (bobPI slot) compresses uniformly, never rearranges" {
     const slot_h = 96.0;
-    const s = fitToSlot(design, slot_h);
-    try std.testing.expect(s < design);
-    try std.testing.expect(gridHeightAt(s) <= slot_h + 1e-9);
+    const c = fitToSlot(slot_h);
+    try std.testing.expect(c < 1.0);
+    try std.testing.expect(gridHeight() * c <= slot_h + 1e-9);
 
-    // And it is still the same three rows at the same proportions.
     const face = Rect{ .x = 200, .y = 120, .w = 240, .h = 160 };
-    const g = Grid.layout(600, 400, face, s);
-    for (0..ROWS) |i| try std.testing.expectApproxEqAbs(g.weather[i].h, g.time[i].h, 1e-9);
+    const g = Grid.layout(600, 400, face, 1.0, c);
+    for (0..ROWS) |i| {
+        try std.testing.expectApproxEqAbs(g.weather[i].h, g.time[i].h, 1e-9);
+        // The row table itself is the same shape, only scaled.
+        try std.testing.expectApproxEqAbs(g.rows[i].h, ROW_H[i] * c, 1e-9);
+    }
 }
 
-test "breathing room: nothing touches an edge, on a tall and a short panel" {
+test "breathing room: nothing touches an edge, tall or short panel" {
     const face = Rect{ .x = 700, .y = 200, .w = 520, .h = 300 };
-    const g = Grid.layout(1920, 1080, face, unitScale(1920, 1080));
-    try std.testing.expect(g.weather[0].x >= EDGE_MARGIN - 1e-9);
-    try std.testing.expect(g.time[0].x + g.time[0].w <= 1920.0 - EDGE_MARGIN + 1e-9);
-    try std.testing.expect(g.y >= EDGE_MARGIN - 1e-9);
+    const g = Grid.layout(1920, 1080, face, widthGrowth(1920, 1080), 1.0);
+    try std.testing.expect(g.weather[0].x >= EDGE_MARGIN_X - 1e-9);
+    try std.testing.expect(g.time[0].x + g.time[0].w <= 1920.0 - EDGE_MARGIN_X + 1e-9);
+    try std.testing.expect(g.y >= EDGE_MARGIN_Y - 1e-9);
 
     // A panel barely taller than the grid: still inside, still level, nothing clipped.
-    const tight = Grid.layout(1000, 260, Rect{ .x = 380, .y = 60, .w = 200, .h = 140 }, 1.0);
-    try std.testing.expect(tight.y >= EDGE_MARGIN - 1e-9);
-    try std.testing.expect(tight.y + tight.h <= 260.0 - EDGE_MARGIN + 1e-6);
+    const tight = Grid.layout(1000, 260, Rect{ .x = 380, .y = 60, .w = 200, .h = 140 }, 1.0, 1.0);
+    try std.testing.expect(tight.y >= EDGE_MARGIN_Y - 1e-9);
+    try std.testing.expect(tight.y + tight.h <= 260.0 - EDGE_MARGIN_Y + 1e-6);
 }

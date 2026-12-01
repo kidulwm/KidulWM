@@ -145,21 +145,30 @@ be the same 'same size beacon & moon' ... Same Text size for the Time & Temps ..
   scale the cells differently; it gives the same grid more empty space around it. The difference between hosts
   is MARGIN, never proportion, never an independent cell.
 
-  THE SCALE LAW (settled 2026-12-01 — Barticus: "1.7 x is what should be seen on the 4K monitor here as to
-  the laptop" ... "base it off the height of the edge of screen in comparison — i feel that is the key to
-  scaling"). Basis = the panel's SHORT EDGE in logical px (the height in landscape, the width in portrait),
-  because that is the edge that decides how tall furniture can be and it is the only measure that survives
-  aspect ratios — an ultrawide 3440x1440 gets the same furniture as a 2560x1440. Reference edge 1080 (the
-  laptop) = unit 1.0; the 4K panel's 2160 edge = 1.7 by ruling, so the growth is sublinear:
+  THE SCALE LAW (settled 2026-12-01, three rulings that only work together): "1.7 x is what should be seen
+  on the 4K monitor here as to the laptop" · "base it off the height of the edge of screen in comparison — i
+  feel that is the key to scaling" · "as its ok to stretch out width BUT when you change the 'height' in %'s
+  that is when it looks odd".
 
-        unit = clamp( (edge / 1080) ^ (ln 1.7 / ln 2), 0.80, 2.20 )      ln1.7/ln2 = 0.7655
+  TWO FACTORS, NOT ONE:
+    WIDTH grows with the panel. Basis = the panel's SHORT EDGE in logical px (height in landscape, width in
+    portrait) — the only measure that survives aspect ratios, so an ultrawide 3440x1440 spreads exactly like
+    a 2560x1440. Reference edge 1080 (the laptop) = 1.0; the 4K's 2160 = 1.7 by ruling; sublinear, so the
+    extra panel becomes column width and gap, not proportion:
 
-  TWO FACTORS, NEVER ONE: DPI (the output's scale, turning logical px into physical px — the render buffer's
-  job, not this law's) and DESIGN GROWTH (this law: a bigger panel gets bigger furniture, but the extra room
-  goes to breathing space). Conflating them is the "awfull if not calculated correctly" failure mode.
-  BUILT AND TESTED: src/ui/kwidget_grid.zig — 7 tests wired into `zig build test`, asserting 1080 -> 1.0,
-  2160 -> 1.7, the short-edge basis, sublinear monotonic growth, rows level on both columns, the whole grid
-  at the 1.7 ratio, the bobPI slot clamp, and edge margins on both a tall and a short panel.
+        spread = clamp( (edge / 1080) ^ (ln 1.7 / ln 2), 0.80, 2.20 )      ln1.7/ln2 = 0.7655
+
+    HEIGHT DOES NOT GROW. Rows, type and glyph boxes keep the laptop's logical px on every panel — a
+    percentage on the height is exactly what looks odd. The only thing that may ever shrink them is a SLOT
+    (bobPI between the small logo and the CFC'd pillsBar), and that is a fit, not a growth law.
+    DPI is the third and separate thing: the output's scale turns logical px into physical px and the render
+    buffer applies it. Conflating DPI with design growth is the "awfull if not calculated correctly" mode.
+
+  BUILT AND TESTED: src/ui/kwidget_grid.zig — 9 tests wired into `zig build test` (all green): laptop 1.0,
+  4K 1.7, short-edge basis (ultrawide == 2560x1440, portrait == laptop), sublinear monotonic spread, HEIGHT
+  identical across panels, width spread 1.7 in the gap with wider columns, rows level on both columns and
+  never overlapping, no column ever reaching into the face, uniform bobPI compression, and edge margins on
+  a tall and on a short panel.
 
   THE VERTICAL STACK (top to bottom): kwidget grid (on the layer) · CFC'd pillsBar · the app's own topPillsBar
   · content. "Above the CFC'd bar" therefore means the grid's row 3 sits in the gap — never overlapping.
