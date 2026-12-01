@@ -94,9 +94,28 @@ household owns — docket 86 — and never ahead of a system notice and never ov
 content). A promiscuous artist feed is an advertisement; this law is why ours
 is not.
 
+NEW §9 — THE AUDIENCE IS ENFORCED AT THE GLASS. Every notice carries an
+AUDIENCE (house / this user). The renderer refuses a notice whose audience is
+not the seat it is drawing — a personal notice can never appear in the public
+user's home even if something upstream is broken. This is ENFORCEMENT, not
+convention ("defence by architecture"): the public seat is where most TV and
+film time is spent, so it must be structurally incapable of showing an email
+subject, a phone message or a name. The HOUSE audience (power, network,
+updates, and above all life-safety) is visible in every seat.
+
+NEW §10 — LIFE-SAFETY CROSSES EVERYTHING. A critical, house-audience notice
+(smoke, fire, intrusion, power) crosses every surface, film included, because
+it is not a notification — the alarm is the house talking. Nothing else earns
+that right; the crossing rights for the other three priorities are docket 87
+(proposed: HIGH crosses live TV and the home but never a film; NORMAL and LOW
+stay in the home/ticker lane). Note for the implementer: notifications.zig's
+`critical` comment says "pauses the stream" — that is the FILM model and must
+never be applied to a live rail, which drops and re-tunes (fullscreen.md §3).
+
 Geometry, queue discipline and the boot pass are docket 87 — the locked facts
 here are: BOTTOM, curtain band, right-to-left, announce-not-ask, motion is a
-setting, one bus with braille parity, three classes.
+setting, one bus with braille parity, three classes, the audience enforced at
+the glass, and life-safety crossing everything.
 
 ## What stays / what dies
 

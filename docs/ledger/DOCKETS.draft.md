@@ -4102,6 +4102,33 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          advertisement, and this bus is not an ad rail.
   what it never becomes: a news channel, a world feed, a scrolling badge for app badges, or a permanent
          bar. It announces; it never asks (a decision-capable notice belongs in CFC-pending).
+  OPENING A NOTICE (proposal, awaiting his word) — his idea was "the middle button for 2 or 3 seconds so
+         stop the marquee at a point ... ONLY for those 2 seconds the enter button opens where the notif
+         points to". The goal is right and the pointer already exists in code (`action_id` on the card,
+         nullable). The TIMED REBINDING of Enter is the trap: Enter is the primary select key, wrapped
+         in a wall-clock window that is invisible until it is over — the definition of a remote that
+         feels broken, and it collides with notifications.md §4 (the marquee must never steal input from
+         the focused slide). RECOMMENDED INSTEAD, same goal, no mode: a DEDICATED notice key (`i`/info,
+         or a coloured key) that is ALWAYS the notice key — with a ticker up it opens that notice's
+         action_id, with nothing up it opens the pending list. The affordance appears while the ticker is
+         paused ("i = open") but the binding never changes. A notice with no action_id shows no hint.
+  STATIC LEAD, SCROLLING DETAIL (proposal) — his "stop at the point that gives Granny the most info" is
+         better solved structurally than by timing: every actionable notice carries a short NON-SCROLLING
+         lead ("Update ready — i to install") that fits without moving, and only the detail scrolls. The
+         most informative point is then permanently on screen, for every notice, instead of a 2-second
+         window the reader has to catch.
+  PRIORITY x MEDIUM (proposal awaiting his word; he asked "urgent things should or shouldn't come over a
+         movie?"). The enum already exists and already ranks: critical / high / normal / low
+         (src/ui/notifications.zig, priorityRank 0-3, plus group_count for burst collapsing). Recommend:
+           critical  crosses EVERYTHING, film included — it is house life-safety (notifications.md §10).
+                     House audience only; never scoped to a person.
+           high      crosses LIVE TV and the home screens, never a film. A film is a cinema; a delay of
+                     one film is the price of the promise.
+           normal    home / ticker lane only, never over content.
+           low       only when nothing higher waits, home only.
+         ALSO: the code's critical comment says "pauses the stream" — the FILM model. On a live rail that
+         would mean a drop, so a smoke alarm would black the channel. Over live TV a critical notice
+         CROSSES and the stream keeps playing; it never pauses or drops it.
   klink: notifications.md (amendment), fullscreen.md §3/§10, chrome.md, theme.md, curtain rendering,
          input-trust.md, docket 86 (artist index), docket 84 (the hub that can also show the same info
          stationary), braille line (kbrain/ktty parity path)
