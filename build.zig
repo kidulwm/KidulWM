@@ -41,8 +41,17 @@ pub fn build(b: *std.Build) void {
     // and redeployed. Stamp both HEADs into the binary so session.log can
     // always prove which player code is actually running (2026-09-09: the
     // census hunt lost a morning to "deployed" probes that weren't).
-    const kidulwm_rev = b.run(&.{ "git", "-C", b.root.toString(b.allocator) catch @panic("OOM"), "rev-parse", "--short", "HEAD" });
-    const kmedia_rev = b.run(&.{ "git", "-C", b.root.joinString(b.allocator, "../kmedia") catch @panic("OOM"), "rev-parse", "--short", "HEAD" });
+    // THE STAMP MUST NEVER BE A CACHED ANSWER. `zig build` replays its configuration
+    // when build.zig is unchanged, so the replayed `git rev-parse` stamps the PREVIOUS
+    // commit onto a binary built from the new one — caught 2026-12-02: an artifact
+    // carrying 1b7079b held aeea9b9's code, and the boot header would have lied about
+    // which bytes were on the glass. A deploy passes -Drev/-Dkmedia-rev explicitly (the
+    // value is part of the build graph, so the compile is genuinely new); the git
+    // fallback is for a one-off dev build.
+    const kidulwm_rev_opt = b.option([]const u8, "rev", "kidulwm provenance rev (default: git HEAD)");
+    const kmedia_rev_opt = b.option([]const u8, "kmedia-rev", "kmedia provenance rev (default: git HEAD)");
+    const kidulwm_rev: []const u8 = kidulwm_rev_opt orelse b.run(&.{ "git", "-C", b.root.toString(b.allocator) catch @panic("OOM"), "rev-parse", "--short", "HEAD" });
+    const kmedia_rev: []const u8 = kmedia_rev_opt orelse b.run(&.{ "git", "-C", b.root.joinString(b.allocator, "../kmedia") catch @panic("OOM"), "rev-parse", "--short", "HEAD" });
     const stamp = b.addOptions();
     stamp.addOption([]const u8, "kidulwm_rev", std.mem.trim(u8, kidulwm_rev, " \n\r"));
     stamp.addOption([]const u8, "kmedia_rev", std.mem.trim(u8, kmedia_rev, " \n\r"));
