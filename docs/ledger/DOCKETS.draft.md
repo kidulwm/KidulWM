@@ -4068,3 +4068,45 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          check is one request at card open (or zero, when offline), the request is byte-identical for two
          different households (option b), no library path is ever sent, and a changed bundle downloads
          once and then renders from cache forever.
+
+87  THE TICKER — ONE BOTTOM MARQUEE BUS, ITS QUEUE, AND THE BOOT PASS  [OPEN — visual cut + bus]
+  cue:   ksd (chrome) + kmedia (artist class)
+  why:   Barticus 2026-12-01: "should be just like a real TV — info marquees from right to left across the
+         bottom of the screen ... like a 'Breaking News' on a broadcast", and the same surface carries
+         artist promos ("up coming tour dates & anything the artist wants to promote") and system
+         notices; "never a permanent bar but whatever the user time frame ... only if new info is
+         available"; a switch to turn it off; and for Granny it may cross over live TV. Law amended the
+         same day: notifications.md AMENDMENT 2026-12-01 (bottom, curtain band, announce-never-ask,
+         motion is a setting, one bus + braille parity, three classes).
+  geometry: the marquee lives on the CURTAIN band — the same black plane the cinema masking already
+         owns — full width, hairline accent border, no coloured text background (theme.md). It is a
+         layer, not a layout change: no slide resizes, no input region moves.
+  motion (his sketch, made exact): right to left at a CONSTANT px/s (so long text is not a blur); a
+         short dwell at entry (his "pause the marquee for a second or 2"); a minimum dwell before it
+         leaves; the whole pass never longer than the user's notification time frame; and the ticker
+         YIELDS — it must never gate a keypress, a pointer hit or a focus change (INPUT LAW, fullscreen.md
+         §10: nothing in the chrome may sit on the press-to-first-frame path).
+  queue discipline: one item per pass by default; coalesce ("3 updates available" beats three
+         crossings); dedupe by event id; a repeat window so the same notice cannot loop; system before
+         household before artist; and a hard cap — a ticker that becomes a feed is a ticker that failed.
+  boot pass: after the system is up AND the checks are done, ONE crossing over the users' home screens
+         and the landing — then gone (his words: "we can do it at boot, after full system is up & done
+         any checks it needs"). Never an empty ticker, never a permanent bar, never on every boot with
+         nothing to say.
+  parity: every event is one bus with two faces — the sighted marquee and the braille line (optional
+         chime). Same event, same instant, one source; a notification that exists only as pixels breaks
+         a locked promise (blind-usable KSD).
+  artist class: promos are tagged as such, only for artists the household owns (docket 86's receipt +
+         index), never ahead of a system notice, never over content, and off by one switch. The
+         anti-Spotify position is the reason: a promo that can be bought into a household's glass is an
+         advertisement, and this bus is not an ad rail.
+  what it never becomes: a news channel, a world feed, a scrolling badge for app badges, or a permanent
+         bar. It announces; it never asks (a decision-capable notice belongs in CFC-pending).
+  klink: notifications.md (amendment), fullscreen.md §3/§10, chrome.md, theme.md, curtain rendering,
+         input-trust.md, docket 86 (artist index), docket 84 (the hub that can also show the same info
+         stationary), braille line (kbrain/ktty parity path)
+  done:  a system notice crosses the bottom once over the home screens after boot, is read cleanly from
+         the lounge at 3 m, never blocks a keypress, and appears in the braille line in the same instant;
+         the same notice crosses over LIVE TV but never over a film; a promo for an artist the household
+         does not own never crosses at all; the motion setting (marquee / static / off) is honoured per
+         class; and with the time frame expired nothing is on the glass.
