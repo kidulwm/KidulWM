@@ -28,7 +28,34 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW: KDEV D VERSIONED — DONE 2026-11-28 (ea11f85, signed B&B, pushed, clean; verified 2026-12-01); then RETIRED-WORDS PURGE — DONE 2026-12-01 (mark compiled in, `zig build mark-test` PASS, vocabulary marked RETIRED, dead path gone). 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
-WIDGETS — THE TOPLAYER, THE PEEKS AND THE GHOST (opened 2026-12-01 00:08)
+89  TYPE FLOOR — GRANNY SIZED, AND A TEST THAT KEEPS IT  [OPEN — 0 of 2: law in KidulWM, ktty guard owed]
+  cue:   ksd
+  why:   Barticus 2026-12-01, naming the real nightmare rather than a preference: "some kids may
+         want size 10 BUT I never want to see a size 10 anywhere. The reason is 4K screens: when
+         you put a 10 on a 4K with no upscaling it is stupid, and makes booting a fresh OS a
+         physical nightmare in the terminal. SO we ship Granny sized & the 4K issue is gone for
+         good." The law is now in the compositor: kwidget_grid.MIN_TYPE = 17, minCompress()
+         derived from the floor, typeLadder() the single source of sizes, Visible.hidden_type_floor
+         — the pair hides rather than shrinking (tests sweep 720p..5K and slots 40..140 logical px,
+         b29260b). What is NOT yet true is the terminal half. ktty already ships the right VALUE:
+         Config.zig:271 sets font-size = 20 with Barticus's 2026-10-29 comment "we ship big on
+         purpose: 20pt terminal text reads from the lounge couch without squinting ... let
+         sysadmins take their glasses off". But the value has NO GUARD, and UPSTREAM GHOSTTY'S
+         DEFAULT IS 12 — so the next rebase or fork-merge quietly reinstates exactly the 10-px-4K
+         nightmare he named, with a green build. Worse, the tree still TEACHES 12: src/cli/help.zig:46
+         offers `--font-size=12` as its example, and src/apprt/embedded.zig:474 documents "if 0,
+         default font size will be used" — documentation that argues against the law in the same
+         voice as the law.
+  klink: docs/design/font.draft.md (the written law) · src/ui/kwidget_grid.zig MIN_TYPE ·
+         ktty src/config/Config.zig:271 (the value) · ktty src/config/Config.zig "changed" test
+         (where the guard goes) · ktty src/cli/help.zig:46 (teaches 12) · ktty
+         src/apprt/embedded.zig:474 (inherit path) · docs/law/users-home.md (the pair on glass) ·
+         skill ktty · bobPI slot call (open question 4 in the font draft: grow to ~93 logical px or
+         run face-only).
+  done:  ktty carries a guard test that fails the build if the shipped font-size default drops
+         below 17, the CLI help no longer teaches 12, and a forced 12 (simulating an upstream
+         rebase) goes red.
+
 
 80  WIDGETS — BIRTH THE TOPLAYER, RETIRE THE PEEKS AND THE GHOST  [OPEN — 0 of 3: ghost landed + deployed 08:05, proof owed on the next boot; topLayer and the peek retirement remain]
   cue:   ksd
