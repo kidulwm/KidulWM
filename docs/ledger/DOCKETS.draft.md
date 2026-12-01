@@ -4481,3 +4481,19 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          block can be read without opening the source. Audited in a census table when swept.
   also:  the .home card's SIGNALS section still prints the v1 "no data" stub beside the beacon (the WEATHER
          half was wired in dd95d75). Retire it or wire it when the beacon has a feed — do not wire it to a lie.
+
+93  THE DOWNLOADS BALL MARK — VERTICAL, ONE LIT, THE BROWSER'S TURN  [PARKED — kbrowser has no downloads surface yet]
+  cue:  ksd
+  why:  Barticus retired the balls from the weather column (2026-12-02: "the balls are too much for there
+        … the moon border color in the warning color is more our style, simple & obvious") but kept the
+        mark FOR DOWNLOADS: "for downloads they should start small at the top & big at the bottom virtically
+        … 1,2,3 displays ONLY the one in focus". The reference implementation was MOVED, not deleted:
+        KidulWM/src/util/load_balls.zig — VERTICAL, small at the top and big at the bottom, exactly ONE
+        lit at a time, the other two not painted at all. Proven headless in KidulWM (`zig build
+        kwidget-test`: 6.4 / 9.9 / 14.1 px small->large, exactly one lit, pan phase walks on a 420 ms step).
+  klink: kbrowser's downloads surface (its OWN repo — copy the four numbers, not the module), Bob's Dot
+         (the sibling lit-crumb primitive, skill bobs-dot), the archive drawer's roster, and GRANNY: a
+         download must read as downloading / done / failed with no number and no text.
+  done:  a kbrowser download (start, progress, complete, fail) draws the vertical three-ball mark on the
+         house's own timing, exactly one lit at a time, and the state change is legible on a 4K without
+         reading anything.
