@@ -1,6 +1,48 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 09:52 — BOOT 31: THE WEATHER BEAT THE BEACON (it was polled once a minute) + THE
+#      KWIDGETS MOVE TO THE TOP CORNERS + A 15 fps BREATH WITH A WITNESS ----
+#   His report on boot 31 (start 2026-12-02 09:34:19 AEST, header kidulwm=0d46a35): the moon+amber
+#   warning wait is RIGHT ("simple elegant classy & no BS", "very Kidul like") but "a bit stuttery
+#   the glow sequence could be a lot smoother"; "the weather beat the beacon" (unexpected); and
+#   "both kwidgets need to be up & in closer to the top corners ... both top&side gaps 1/2'd may
+#   actually be perfect, but i wont know till i see it".
+#   WHAT THIS BOOT SHOWS (all read from /mnt/ksd/var/log, drive ro):
+#     usher   [2123] bill: 16 acts seated (the 16th is kweather-fetch — the report's WARN "expected
+#             15" is a stale expectation in the tool, not a fault).
+#     net     DHCP bound 192.168.1.101 at kernel+13567 ms (first DISCOVER cycle un-ACKed, 2 REQUESTs).
+#     weather producer: 20.3C code 1 min 13.7 max 25.1 -> /run/kidulwm/weather/home.json, and the
+#             compositor read it "file 0s old" — the 2 s loader tick of 0d46a35 IS the fastest
+#             correct display, and the "ages" cure holds.
+#   THE BEACON, ANSWERED FROM THE CODE, NOT GUESSED: the network scan (home_widgets.update) was
+#   reached ONLY from handleWidgetTimer — the MINUTE tick. The pair's fast path (weatherLoadTick,
+#   2 s) repainted the card, so on boot the weather could land and draw while the beacon still
+#   showed its pre-boot state until the next minute boundary. Nothing was wrong with the beacon's
+#   plumbing (the /sys scan and the net generation were already wired into the card's repaint
+#   guard); it was simply never polled during the boot. FALSIFIED — DO NOT RE-ASSERT: "the beacon
+#   renders a stale picture" (it renders at paint time) and "knetd reported connected late" (the
+#   interface was up long before the reading; no witness for the beacon exists in the log at all —
+#   the widget does not log, so this is a code-path finding, not a log finding).
+#   DEPLOYED 09:52 — 4a1a48d, ReleaseSafe, sha256 fe52ace6f97efc474732179aa848dedd5f6137a3757a8b1
+#   0588f4f32e3aa1dca (built with --cache-dir in scratch AND -Drev=4a1a48d -Dkmedia-rev=3161a19;
+#   `strings -a` = 2 new rev / 0 old). Drive back ro, sha on /usr/local/bin/kidulwm equals the
+#   artifact. Three changes: (1) kwidgets.place — PAIR_MARGIN 16->8 and PAIR_RISE 0.5 (top gap is
+#   half the bar-anchored solve: 128 -> 64 logical px; the pair now clears the bar by 88 px instead
+#   of hugging it at 24; box unchanged 449.6x360 logical on the 1080 logical panel); (2) breath
+#   step 150 -> 66 ms (36 steps a 2.4 s cycle); (3) the beacon gets its own 2 s tick, painting only
+#   when network.generation moves, and BOTH ticks repaint through one pairRepaintAll().
+#   PROOF OWED NEXT BOOT (all four, in kushd-kidulwm.log's boot block):
+#     a. header reads kidulwm=4a1a48d;
+#     b. ONE line "KidulWM: weather loader: N frame(s), worst gap X ms, worst paint Y ms" — X near
+#        66-80 says the cadence is real, Y near the step means the paint itself is the limit (then
+#        the breath needs a cheaper surface, not a shorter tick);
+#     c. the beacon is lit BEFORE the numbers, within a tick or two of the interface coming up
+#        (no beacon log line exists — judge it on glass against the clock's second hand);
+#     d. on glass: both columns up in the top corners, top gap 64 / side gap 8 logical px.
+#   Rollback: rebuild 0d46a35 ReleaseSafe with a clean cache dir (deterministic) or the archived
+#   outgoing binary. NOT changed tonight, and NOT claimed: the dormant kwidget_grid.zig margins
+#   (28) — that file's plan() is not in the live paint path (users_bar uses it only for faceRect).
 # ---- 2026-12-02 09:30 — BOOT 30: THE WAIT IS THE RIM (BALLS RETIRED TO DOWNLOADS) + THE "AGES" ANSWER ----
 #   His report: "it took ages to load compared to the beacon this time — not sure if that is
 #   'setting up again in the new code' or that is how long it takes ... the balls are too much
