@@ -237,9 +237,23 @@ pub fn paintCard(
             }
             y += house_gap - block_gap;
         } else {
-            cairo.cairo_text_extents(cr, section.line.ptr, &ext);
+            // WEATHER is wired to the same column the pair draws (the ledger's own
+            // "wants retiring or wiring"): a live reading prints its numbers, and the
+            // "no data" placeholder stays only for a boot with no producer. It used to
+            // sit there beside real temps — two statements, one false.
+            var line_slice: []const u8 = section.line;
+            var wx_buf: [48]u8 = undefined;
+            if (std.mem.eql(u8, section.label, "WEATHER") and wx.hasReading()) {
+                const wxs = wx.inner.state();
+                line_slice = std.fmt.bufPrint(&wx_buf, "{d:.0}°  {d:.0}°/{d:.0}°", .{ wxs.current_temp, wxs.temp_min, wxs.temp_max }) catch "";
+            }
+            var zbuf: [64:0]u8 = undefined;
+            @memcpy(zbuf[0..line_slice.len], line_slice);
+            zbuf[line_slice.len] = 0;
+            const z: [*:0]const u8 = @ptrCast(&zbuf);
+            cairo.cairo_text_extents(cr, z, &ext);
             cairo.cairo_move_to(cr, (w - ext.width) / 2.0 - ext.x_bearing, y + line_size);
-            cairo.cairo_show_text(cr, section.line.ptr);
+            cairo.cairo_show_text(cr, z);
             y += line_size + house_gap;
         }
     }
