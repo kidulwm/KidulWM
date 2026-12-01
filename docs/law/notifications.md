@@ -122,8 +122,8 @@ where it was; a film resumes from its pause; a live rail is never touched (no
 verb, it keeps decoding, the sound simply comes back to it); a video in a
 browser resumes like a film. NOTICES NEVER TAKE THE SOUND. A failed update is
 not a house alarm; `critical` in the enum is a notice priority, never a siren.
-An alarm announces on four channels at once — screen flash, banner, its own
-sound, braille line — from one event. Flash is capped at 3 Hz and can be
+An alarm announces on four channels at once — edge-logo flash (§13), banner, its
+own sound, braille line — from one event. Flash is capped at 3 Hz and can be
 switched off while the sound and banner stay (a safety feature must not make
 anybody ill). While the alarm holds the slot the remote belongs to it: ENTER
 dismisses and returns normal viewing — a visible takeover may own a key; a
@@ -136,8 +136,10 @@ have never touched a remote before". So Enter keeps the job, and there must
 never be a moment when Enter is not the way back to normal. The swap is made
 flawless by three rules, not by a timer:
 
-  - TAKEOVER (alarm): Enter is UNCONDITIONAL. The compositor consumes it before
-    any seat sees it. Never timed, never shadowed, never app-optional.
+  - TAKEOVER (alarm): once ARMED (§13 — the edge logos flash), Enter is
+    UNCONDITIONAL. The compositor consumes it before any seat sees it. Never
+    timed, never shadowed, never app-optional — except in a seat that holds a
+    job reading keys, which keeps its Enter (§14).
   - TICKER: Enter claims the notice only while it is the FIRST input event since
     the ticker appeared, and only while the hint ("ENTER = open") is on the
     glass. Any other key or pointer event revokes the claim on the spot — that
@@ -153,12 +155,58 @@ Selection requires navigation, so a person about to select a card presses an
 arrow first, which revokes the claim before they can select — that is why the
 claim is safe for the key everyone taps blind.
 
+NEW §13 — ARMING: THE LOGOS FLASH, AND THEN THE TAKEOVER IS ON. Barticus: "it
+will take the user a second or 2 to register what is happening ... anything
+before the logo flashes gets entered & once the logos flash the takeover is on".
+So a takeover has an ARMING moment, and it is visible:
+
+  - ONSET (t=0): the sound starts, the banner is up, the braille line is
+    writing. No input is claimed. THE BANNER IS THE FOREWARNING — "something is
+    about to happen" — and it is what a person registers first.
+  - REGISTRATION (1-2 s): input still passes through untouched. A press made by
+    someone who has not yet understood what just happened goes where they aimed
+    it.
+  - ARMING: the two edge logos begin to pulse — "full takeover in place" — and
+    from that frame the input claim of §12 is live, until dismissal and the
+    hand-back of §11. Barticus: "the logos indicating the takeover help the user
+    know 'if i push enter now' it will be for the takeover & not what they were
+    working on". THE LOGOS ARE THE INPUT-TRUTH INDICATOR, not decoration: banner
+    = what is happening, logos = who owns your keys now.
+  - BECAUSE THE LOGOS ARE A CONTRACT THEY MAY ONLY BE USED HONESTLY: they appear
+    on a takeover and nowhere else. A mere ticker never shows them (it has its
+    text hint), because a signal that sometimes means "keys are mine" and
+    sometimes means nothing means nothing.
+  - THE LOGOS ARM LAST AND RELEASE FIRST: banner in, then logos; on dismissal the
+    logos stop BEFORE the banner clears and input returns, so the person sees
+    that their keys are theirs again before the screen settles.
+  - THE FLASH IS THE LOGOS, NOT THE SCREEN: two marks at the left and right
+    edges pulsing is the arming signal AND the attention stroke in one. A
+    whole-screen strobe is the most seizure-provoking thing we could do; edge
+    marks are unmistakable and far safer. One flash budget for the entire
+    takeover, never above 3 Hz — the logos count against it, so nothing else
+    may stroke.
+  - ON DISMISS: the logos stop, the banner clears, input returns, the resume
+    token of §11 plays.
+
+NEW §14 — A TAKEOVER NEVER TOUCHES A JOB. Barticus: "make sure we dont cut
+someone off mid code push as that could corrupt things BUT that would be a
+background task & they should NOT be effected by the takeover". The alarm claims
+the SOUND, the GLASS and the BRAILLE — never a process. No signal, no stop, no
+pause, no interrupt is ever delivered to anything that is not a media player
+exercising §11's pause verb; a code push, a build, a backup, an upload, a copy
+runs to completion in the background, deaf to the takeover. And ENTER IS NEVER
+STOLEN FROM A SEAT IN TEXT ENTRY: where a seat holds a job that reads keys (a
+terminal with a foreground command, a password field, a confirmation prompt),
+the alarm still sounds and still draws, but Enter keeps going to the work and
+the notice key dismisses. The tap-to-stop promise is kept everywhere the person
+is watching; it is never paid for by corrupting what they were doing.
+
 Geometry, queue discipline and the boot pass are docket 87 — the locked facts
 here are: BOTTOM, curtain band, right-to-left, announce-not-ask, motion is a
 setting, one bus with braille parity, three classes, the audience enforced at
 the glass, life-safety crossing everything, the alarm taking the one slot and
-handing it back, and ENTER as the panic button whose claim is a touch, not a
-clock.
+handing it back, ENTER as the panic button whose claim is a touch and not a
+clock, ARMING by the edge logos, and a takeover that never touches a job.
 
 ## What stays / what dies
 

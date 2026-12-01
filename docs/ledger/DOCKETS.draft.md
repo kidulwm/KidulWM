@@ -4175,6 +4175,11 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
   four channels, one event: screen flash + bottom banner + the alarm's own sound + the braille line. The
          banner is where the words go ("Kitchen smoke alarm"); the sound and flash are the attention, the
          banner is the story, the braille is the parity.
+  choreography (three stages, never two): BANNER IN (forewarning, "something is about to happen", input
+         untouched) -> LOGOS ARMED (the two edge marks pulse = input is the takeover's now; this is the
+         moment "if I push enter now it is for the takeover") -> DISMISS (logos stop FIRST, then the banner
+         clears, then input returns and the resume token plays). The logos arm last and release first, and
+         they are reserved for takeovers — a ticker never shows them, so the signal stays honest.
   bounds (so it is an alarm and not a terror device):
            - flash capped at 3 Hz (WCAG 2.3.1) and switchable off with sound + banner kept.
            - volume: the alarm may raise to a safety FLOOR even when the set is muted (an alarm that obeys
