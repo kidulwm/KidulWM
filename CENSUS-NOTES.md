@@ -17,10 +17,17 @@
 #   SIZE KNOBS: PAIR_TRIM 0.75 (applied after the 4x ceiling) and PAIR_MARGIN 28 -> 16.
 #   HONESTY: an unavailable reading now draws NOTHING but the moon. The old fall-through painted a
 #   gold "0°" from current_temp = 0 — the docket-92 gate's exact sin, killed at the painter.
-#   DEPLOYED 2026-12-01 22:32: ReleaseSafe, 8,799,952 B, 0755 root:root, sha 067e778c…, rev 318fda9
-#   in the binary, old bin dir archived /var/archive/usr-local-bin-20261201-2233.tar.gz, drive ro.
-#   PROOF OWED ON THE NEXT BOOT: kushd-kidulwm.log header reads 318fda9, and on glass the weather
-#   column stands on the LEFT, level with the clock.
+#   DEPLOYED 2026-12-01 22:36: ReleaseSafe, 8,803,696 B, 0755 root:root, sha 1e0c1f9d…, rev 16e8168
+#   in the binary. (318fda9 landed at 22:32 and was superseded the same sitting by the freshness gate;
+#   its binary is not on the glass.) Rollback dir archived /var/archive/usr-local-bin-20261201-2233.tar.gz
+#   (carries deba73d). Drive back to ro.
+#   FRESHNESS IS PART OF THE GATE: "available" used to mean only "a file was there and parsed", which
+#   would render a September cache as 23° in December. The reader now rejects an mtime older than six
+#   hours and paints the moon alone. The harness therefore writes its own fixture and points
+#   $KIDULWM_WEATHER_CACHE at it, so the numbers in the proof PNG are declared fixture data.
+#   PROOF OWED ON THE NEXT BOOT: kushd-kidulwm.log header reads 16e8168, and on glass the weather
+#   column stands on the LEFT, level with the clock — MOON ONLY, because the drive carries no cache and
+#   no fetcher yet. That is the designed result, not a failure; the numbers are docket 92's producer.
 #   STILL OWED — a Barticus call, not mine: THE PRODUCER (docket 92's remaining half). KSD has no
 #   python; the old fetch timer died with the pill; the cache path now tries $KIDULWM_WEATHER_CACHE
 #   -> /run/kidulwm/weather/home.json (system-owned, for a root fetcher) -> $HOME/.cache/kidulwm/
