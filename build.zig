@@ -408,7 +408,16 @@ pub fn build(b: *std.Build) void {
             .link_libc = true,
         }),
     });
+    const kwidget_grid_tests = b.addTest(.{
+        .name = "kwidget-grid-test",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/ui/kwidget_grid.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
     const test_step = b.step("test", "Run layout tests");
     test_step.dependOn(&layout_tests.step);
     test_step.dependOn(&boot_config_tests.step);
+    test_step.dependOn(&kwidget_grid_tests.step);
 }
