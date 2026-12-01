@@ -416,7 +416,13 @@ pub const WeatherWidget = struct {
         // poll and the reading that landed — the proof is in the block, not in a mtime.
         if (self.cached_state.available) {
             self.reported_absent = false;
-            std.log.info("KidulWM: weather reading loaded from {s}: {d:.1}° code {d}", .{ path, self.cached_state.current_temp, self.cached_state.weather_code });
+            // The line carries the FILE'S AGE, so the next boot proves the wait's length
+            // without a second instrument: "0s old" means the reading was on the glass the
+            // moment it landed; a 45 s age would mean a poll missed it (Barticus,
+            // 2026-12-02: "it took ages compared to the beacon ... the fastest CORRECT
+            // temp display we can get").
+            const age_s: i64 = if (mtime_s > 0) now_s - mtime_s else 0;
+            std.log.info("KidulWM: weather reading loaded from {s}: {d:.1}° code {d} (file {d}s old)", .{ path, self.cached_state.current_temp, self.cached_state.weather_code, age_s });
         }
     }
 
