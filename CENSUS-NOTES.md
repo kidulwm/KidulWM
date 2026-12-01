@@ -1,6 +1,56 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 08:40 — BOOTS 28/29: WEATHER IS ON THE GLASS, AND THE WAIT NOW SAYS SO ----
+#   His report: "WE have the weather!!!! ... it doesn't show anything if the network is connected
+#   ... we need a something to show Granny 'your weather is coming' ... a couple of loading balls
+#   & the moon goes warning color just like the beacon".
+#   THE LOGS ANSWER THE aeea9b9 CARD, exactly as it predicted (this boot = the compositor block at
+#   line 89668 of its log, header `KidulWM boot (kidulwm=dd95d75 kmedia=3161a19)`):
+#     (1) header rev dd95d75 — YES. (2) ONE "no weather reading at /var/lib/kidulwm/.cache/..." warn
+#     at block+14 — YES (two in the whole 34-block file: @89352 = boot 28, @89682 = boot 29).
+#     (3) ONE "weather reading loaded from /run/kidulwm/weather/home.json: 18.3° code 1" at block+77,
+#     SAME block — YES. (4) his verdict: "it works a treat". The 15 s retry beat the network.
+#   THE PRODUCER'S OWN BLOCK (fetch log, 15 lines total): conf → NameServerFailure →
+#   NetworkUnreachable → "Toowoomba: 18.3C code 1 min 13.7 max 25.1". So the FIRST attempt is the
+#   slow one — DHCP + DNS + TLS — and the second is instant. He called it: "that was just it setting
+#   up". Nothing to fix in the reader.
+#   COSMETIC, RECORDED: the warn names the $HOME fallback (/var/lib/kidulwm/.cache/...) because the
+#   system-copy stat missed at that instant and cachePath returned its second choice — the line names
+#   the path it FELL BACK to, not the one it tried first. The recovery line names the real one.
+#   DEPLOYED 08:34 (19a056a, "wait: bob's balls + the moon in the beacon's amber"): 8,701,968 B,
+#   root:root 0755, sha bc924723… BOTH sides, stamp 19a056a ×1 / dd95d75 ×0 IN the drive's own
+#   bytes, drive left ro.
+#     WHAT: style.color_warning = #d9722e @ 0.85 — the beacon's amber, now ONE constant (the literal
+#     in network.zig is deleted, so the two "not ready" marks cannot drift). The moon paints amber
+#     whenever there is NO reading (a STANDING state, the beacon's own shape) and gold with a reading.
+#     BOB'S BALLS: three filled balls ASCENDING in size (small, medium, large = "1, 2, 3"), the gold
+#     stepping 1→2→3 on a 420 ms beat and looping; the phase is DERIVED from the clock, never
+#     accumulated. The balls are the CLAIM and they expire at 90 s; the amber moon stays.
+#     TICK: server.weather_load_timer — armed only while the column is waiting, DISARMS ITSELF on the
+#     first tick after a reading lands (the eye timer's shape), and repaints exactly what the minute
+#     tick repaints. With numbers on file it costs one isWaiting() check a minute and zero frames.
+#   PROOF, NO BOOT: `zig build test` pass; `zig build kwidget-test` pass — the race walk, 3 wait
+#   frames + expiry, the moon's amber COUNTED in pixels (239 warning px, 0 gold at 2.41x), the lit
+#   ball matched against the phase, and the reading case asserting 0 amber. PNGs:
+#   /tmp/kwidget_wait_{1,2,3}.png, /tmp/kwidget_wait_expired.png, /tmp/kwidget_pair_{1080,4k,720}.png.
+#   KILLS: (1) "the loader needs its own animation state" — no, the phase is now_ms; a remembered
+#   phase drifts and dies across a suspend. (2) "amber only while the balls run" — no: amber is the
+#   STANDING no-reading state, the balls are the timed claim. (3) "the moon is a bright gold disc"
+#   — no: its normal ink is border gold #696555 and the ring is 1.5 DEVICE px (unscaled in moon.zig),
+#   so the warning reads as an amber rim + lit cap. If it is too quiet on the TV the ONE knob is the
+#   ring width in the warning state — do not touch moon.zig's normal look (it is the peek's).
+#   HARNESS BUG FOUND AND FIXED IN THE SAME COMMIT: the race walk ran on a synthetic 4 s clock, and
+#   the retry gate is a subtraction from last_cache_read_ms = 0 — so 4 s was INSIDE the 15 s gate and
+#   "the first poll" had never run. The proof was walking boot 27's timeline with a clock that could
+#   not ask. It uses a wallclock base now.
+#   PROOF NEXT BOOT (no guessing): (1) header says kidulwm=19a056a; (2) before a reading, the LEFT
+#   column shows the amber moon + three balls walking 1→2→3 (watch 3 s); (3) the moment the reading
+#   lands the balls vanish and the moon returns gold; (4) `grep -a 'weather reading loaded'` = one
+#   line in this boot's block.
+#   KNOWN, DELIBERATELY NOT TOUCHED: "weather icons WAY too small" (his words). The condition-icon
+#   radius is 34*scale clamped by max_r_bottom; the polish pass is his call, not a rider on this one.
+#
 # ---- 2026-12-02 02:00 — BOOT 27: THE READER CHARGED A MISS THE TEN-MINUTE GATE (HIS CALL: "DOUBLE CHECK THE BINARIES") ----
 #   Report after boot 27: "Still no temps or icons showing in the weather kwidget ... in your report you said the
 #   'no data' label was showing SO that tells me you have it working in the VM but it didn't get deployed ...
