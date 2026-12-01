@@ -93,7 +93,7 @@ NET — THE FIRST-CONNECTION LANE (opened 2026-11-30 23:30 by the boot-21 read)
   These are the four facts boot 21 handed us, each with a number, none of them guesses.
   The lane's law file is docs/law/krouter.md (docket 78) — read it before touching router stance.
 
-75  DHCP DEADLINE-DETECT LATENCY — 1.62 s LOST AFTER AN ABSOLUTE DEADLINE  [PASSED 2026-12-01 on boot 22: detect +53 ms (was +1620), bound 13.76 s (was 15.30)]
+75  DHCP DEADLINE-DETECT LATENCY — 1.62 s LOST AFTER AN ABSOLUTE DEADLINE  [DONE — PASSED 2026-12-01 on boot 22: detect +53 ms (was +1620), bound 13.76 s (was 15.30)]
   cue:   ksd
   why:   Boot 21 (2026-11-30 23:17:41, drive sha 9462985a == HEAD 7269757) finally carried the absolute
          deadline, and it worked — one close line, 8 pkts, no ACK, fresh cycle in +4 ms. But the deadline
