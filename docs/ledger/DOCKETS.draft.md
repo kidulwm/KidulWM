@@ -4000,3 +4000,71 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          usersBar showing it, reopening the card lands on the hub face with cached artist data, the
          usersBar keeps playing while work continues, and a signed bundle fetched once renders offline
          with no request made on the second play.
+
+85  THE LIBRARY IS A NETWORK DRIVE — MOUNT, CACHE, AND THE TV THAT NEEDS ANOTHER BOX  [OPEN — gate before
+                                                                                     any mount code]
+  cue:   kmedia (reader side) + the boot/mount owner
+  why:   Barticus 2026-12-01: "our music will be on a server 'this machine for my TV' so it will need to
+         be a 'network Drive' & permanently attached 'same for the movies'". Today the library is local
+         (HOST sda1 /mnt/sda_backup/Jelly). Making it a share changes the failure surface of every
+         media verb, so it gets a gate.
+  the traps, named before the code:
+         - A BOOT-BLOCKING HARD MOUNT IS THE ONE FAILURE THAT CAN WRECK THE EXPERIENCE. KSD runs its own
+           init, so the mount owner is ours and it must be an ON-DEMAND automount with a timeout and a
+           retry/backoff — never a synchronous mount at boot. A television that will not come up because
+           a NAS is asleep is worse than a television with no films tonight.
+         - THE LINK IS THE SLOWEST THING IN THE BOOT. The net lane's own numbers (docket 75: 1.62 s
+           DHCP detect lost; docket 79: ~18 s first byte) say the network is not ready when the wall is.
+           §10 (fast start) means the library must never be on the critical path of a press: the wall,
+           the grid and the card render from local database/cache, and only the actual open touches the
+           share.
+         - A DROPPED LINK MID-FILM. The share must be read through a small local cache/prefetch of the
+           current item (and the next), so a flapping link is a hiccup, not a dead film — and so a second
+           play of the same thing can be local.
+         - A TV THAT NEEDS ANOTHER COMPUTER ON IS A PRODUCT DECISION, NOT A CODE DECISION. At home it is
+           a NAS; for a sold TV it means either the box ships with the TV, or purchases live on the
+           server (docket 86) and the library share is the household's own. Decide that before the
+           mount, because it is the difference between KSD-as-hack and KSD-as-product.
+         - LIBRARY UNAVAILABLE IS A STATE, NOT AN ERROR BOX. One face: the wall still works, purchases
+           still play from the local copy, and the reason is one line ("library not reachable"), never a
+           dialog stack.
+  done:  a cold boot with the share OFF comes up to the wall in the same time as with it on; opening a
+         film or a track with the share ON starts within the §10 budget; unplugging the link mid-film
+         stops playback with a named library-unavailable state and no hang; reconnecting plays the same
+         item from cache without a second network read.
+
+86  PURCHASE RECEIPTS, RESTORE, AND THE ARTIST INDEX THAT ASKS EVERYONE THE SAME QUESTION  [OPEN — law
+                                                                                            gate]
+  cue:   kmedia + identity/brand
+  why:   Barticus 2026-12-01: the artists a user bought from are held on our server for two reasons —
+         "we can be the user's backup" (unlimited re-download; system blows up, "we got their back") and
+         "we can check the users artist list & if any of their artist have new info we download/give
+         access to the fanArt & info". With the hard boundary he set: "this is NOT scan their library.
+         we should never do that."
+  the shape it takes, and it is better than the ask:
+         - THE PURCHASE IS A RECEIPT, NOT A DEVICE LOCK. Bound to the kID hash (identity.md/kid.md —
+           zero PII by construction, the name is a key-derived hash), so "sign in online and all their
+           media is sitting there" is: present the kID, receive the receipt list, receive download
+           pointers. No email, no name, no device binding, no DRM. Unlimited re-download is the promise.
+           Unlinkability law is untouched: the shop learns "this kID owns these albums", never a person —
+           a receipt you can read is the point of a receipt.
+         - SCOPE THE BACKUP HONESTLY. The server holds masters + receipts for what was bought FROM US.
+           It is not a backup of their own rips and imports unless we ship an upload/export bundle
+           (worth having, separate rung). Do not promise more in the brand line than the receipt covers.
+         - THE CLIENT NEVER SENDS ITS LIBRARY. Two options, both honour "never scan":
+           (a) the client asks nothing about itself — the server computes "your artists" from the receipt
+           and returns only the diff; or (b) brighter: ONE GLOBAL INDEX of the whole catalogue (artist →
+           bundle version + hash), updated nightly, fetched by everyone. Every household's traffic is
+           then IDENTICAL — the server cannot tell who asked — and the client diffs locally against the
+           bundles it already holds. Recommend (b); it costs one static file and buys genuine
+           indistinguishability.
+         - ONE CHECK, AT CARD OPEN, NEVER PER PLAY. Coalesced and rate-limited; silent when offline;
+           nothing renders a spinner over the wall; the engine never makes a request (kplayd stays
+           network-blind — it plays what it is told).
+  klink: identity.md, kid.md, kid-unlinkability.md, licensing.md (commerce split), docket 84 (the hub the
+         index feeds), docket 85 (the library share), KWEB/mesh (an artist page that can also be served
+         from a household's own box)
+  done:  a fresh box with only the kID restores the receipt list and re-downloads a purchase; the artist
+         check is one request at card open (or zero, when offline), the request is byte-identical for two
+         different households (option b), no library path is ever sent, and a changed bundle downloads
+         once and then renders from cache forever.
