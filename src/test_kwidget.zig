@@ -19,6 +19,7 @@ const kwc = @import("ui/kwidget_clock.zig");
 const kwx = @import("ui/kwidget_weather.zig");
 const ktext = @import("ui/kwidget_text.zig");
 const network = @import("ui/network.zig");
+const wmod = @import("ui/weather.zig");
 
 const BG: [3]f64 = .{ 0.06, 0.06, 0.07 };
 const BAR_INK: [3]f64 = .{ 0.29, 0.28, 0.24 };
@@ -80,6 +81,57 @@ const Surface = struct {
             var xx = x0;
             while (xx < x1) : (xx += 1) {
                 if (data[@as(usize, @intCast(yy)) * stride + @as(usize, @intCast(xx)) * 4 + 3] != 0) n += 1;
+            }
+        }
+        return n;
+    }
+
+    /// One pixel's RGB — the loader's proof samples the ball centres, because alpha is
+    /// opaque for both the lit and the dim ball and only the COLOUR says which is which.
+    fn px(self: Surface, x: f64, y: f64) [3]u8 {
+        c.cairo_surface_flush(self.s);
+        const data = c.cairo_image_surface_get_data(self.s) orelse return .{ 0, 0, 0 };
+        const stride: usize = @intCast(c.cairo_image_surface_get_stride(self.s));
+        const W: i64 = @intCast(c.cairo_image_surface_get_width(self.s));
+        const H: i64 = @intCast(c.cairo_image_surface_get_height(self.s));
+        const xi: i64 = std.math.clamp(@as(i64, @intFromFloat(x)), 0, W - 1);
+        const yi: i64 = std.math.clamp(@as(i64, @intFromFloat(y)), 0, H - 1);
+        const i = @as(usize, @intCast(yi)) * stride + @as(usize, @intCast(xi)) * 4;
+        // cairo ARGB32 on little-endian: B, G, R, A in memory.
+        return .{ data[i + 2], data[i + 1], data[i] };
+    }
+
+    /// Which ink a rect holds — the moon's colour is a CLAIM, so the harness counts
+    /// pixels instead of trusting the call. The moon's normal ink is the border gold
+    /// #696555 (105,101,85); the warning amber is #d9722e (217,114,46). Blue is the
+    /// tell: the amber drops it to 46 while every gold on the glass keeps 60+.
+    const Hue = enum { warning, moon };
+    fn countHue(self: Surface, x: f64, y: f64, w: f64, h: f64, hue: Hue) usize {
+        c.cairo_surface_flush(self.s);
+        const data = c.cairo_image_surface_get_data(self.s) orelse return 0;
+        const stride: usize = @intCast(c.cairo_image_surface_get_stride(self.s));
+        const W: i64 = @intCast(c.cairo_image_surface_get_width(self.s));
+        const H: i64 = @intCast(c.cairo_image_surface_get_height(self.s));
+        const x0: i64 = std.math.clamp(@as(i64, @intFromFloat(x)), 0, W);
+        const y0: i64 = std.math.clamp(@as(i64, @intFromFloat(y)), 0, H);
+        const x1: i64 = std.math.clamp(@as(i64, @intFromFloat(x + w)), 0, W);
+        const y1: i64 = std.math.clamp(@as(i64, @intFromFloat(y + h)), 0, H);
+        var n: usize = 0;
+        var yy = y0;
+        while (yy < y1) : (yy += 1) {
+            var xx = x0;
+            while (xx < x1) : (xx += 1) {
+                const i = @as(usize, @intCast(yy)) * stride + @as(usize, @intCast(xx)) * 4;
+                const r = data[i + 2];
+                const g = data[i + 1];
+                const b = data[i];
+                n += switch (hue) {
+                    // Amber keeps red high and blue LOW relative to it (46/217 = 0.21);
+                    // every gold on the glass holds blue at ~0.8 of red. Ratios survive
+                    // the antialiasing that a 1.5 px ring is mostly made of.
+                    .warning => @intFromBool(r > 45 and @as(u32, b) * 100 < @as(u32, r) * 62 and @as(u32, r) * 100 > @as(u32, g) * 135),
+                    .moon => @intFromBool(r > 70 and @as(u32, b) * 100 > @as(u32, r) * 70),
+                };
             }
         }
         return n;
@@ -151,6 +203,13 @@ fn run(p: Panel, style_: Style, net: *const network.NetworkWidget) !void {
     try std.testing.expect(surf.inkIn(place.time.x, place.time.y, place.time.w, place.time.h) > 0);
     try std.testing.expect(place.weather.x + place.weather.w <= w_d * 0.5);
     try std.testing.expect(surf.inkIn(place.weather.x, place.weather.y, place.weather.w, place.weather.h) > 0);
+    // A READING IS A GOLD MOON — the warning amber belongs to the WAIT. Same count,
+    // opposite answer: a column with numbers must not also be shouting.
+    {
+        const strip_h: f64 = 34.0 * p.scale * place.k;
+        try std.testing.expect(surf.countHue(place.weather.x, place.weather.y, place.weather.w, strip_h, .moon) > 0);
+        try std.testing.expectEqual(@as(usize, 0), surf.countHue(place.weather.x, place.weather.y, place.weather.w, strip_h, .warning));
+    }
     // The twins are level and the same size — the moon is the beacon's twin.
     try std.testing.expectApproxEqAbs(place.time.y, place.weather.y, 1e-9);
     try std.testing.expectApproxEqAbs(place.time.h, place.weather.h, 1e-9);
@@ -178,12 +237,19 @@ pub fn main() !void {
         _ = cfile.unlink(race_path);
         _ = cfile.setenv("KIDULWM_WEATHER_CACHE", race_path, 1);
 
+        // A REALISTIC CLOCK BASE. The gate is a subtraction from `last_cache_read_ms`,
+        // which starts at 0, so a synthetic 4 s clock (now-0 = 4 s) is INSIDE the 15 s
+        // retry gate and the "first poll" never ran — the harness was walking boot 27's
+        // timeline with a clock that could not ask. Wallclock-ish ms fixes it and keeps
+        // every stamp the same shape the product stamps.
+        const t0: u64 = 1_700_000_000_000;
+
         var race = kwx.Column.init(std.heap.page_allocator);
         defer race.deinit();
 
-        race.updateAt(4_000); // the init poll: nothing on disk yet
+        race.updateAt(t0 + 4_000); // the init poll: nothing on disk yet
         if (race.hasReading()) return error.RaceFixtureWasPresent;
-        race.updateAt(19_000); // 15 s later, still absent — the short gate retries quietly
+        race.updateAt(t0 + 19_000); // 15 s later, still absent — the short gate retries quietly
         if (race.hasReading()) return error.RaceFixtureWasPresent;
 
         {
@@ -195,7 +261,7 @@ pub fn main() !void {
             ;
             _ = cfile.fwrite(json.ptr, 1, json.len, f);
         }
-        race.updateAt(36_000); // the next minute tick, 32 s after the miss
+        race.updateAt(t0 + 36_000); // the next minute tick, 32 s after the miss
         if (!race.hasReading()) return error.NoRetryAfterAbsentRead;
         const st = race.inner.state();
         if (st.weather_code != 1) return error.RaceCodeNotParsed;
@@ -205,8 +271,107 @@ pub fn main() !void {
 
         // A GOOD reading still holds the ten-minute gate: no re-read, no flicker to blank.
         _ = cfile.unlink(race_path);
-        race.updateAt(96_000); // 60 s after the read — inside the long gate
+        race.updateAt(t0 + 96_000); // 60 s after the read — inside the long gate
         if (!race.hasReading()) return error.LongGateNotHeld;
+    }
+
+    // ── BOB'S BALLS: the wait, proved frame by frame (2026-12-02) ────────────────
+    // Barticus, after the first boot that showed weather: "we need a something to show
+    // Granny 'your weather is coming' ... a couple of loading balls & the moon goes
+    // warning color just like the beacon". The wait is the producer's twenty seconds,
+    // so it is walked here as boot 27 lived it: no file at the first poll, no reading
+    // for ninety seconds after. The loader is a pure function of the clock, so the
+    // three frames can be RENDERED, not waited for.
+    {
+        const cfile = @import("c");
+        const wait_path = "/tmp/kwidget_wait_missing.json";
+        _ = cfile.unlink(wait_path);
+        _ = cfile.setenv("KIDULWM_WEATHER_CACHE", wait_path, 1);
+
+        var wait = kwx.Column.init(std.heap.page_allocator);
+        defer wait.deinit();
+
+        // Same wallclock base as the race walk above: the gate subtracts from 0.
+        const t0: u64 = 1_700_000_000_000;
+
+        // A loader before the first question is theatre: the column has not asked yet.
+        if (wait.isWaiting()) return error.LoaderBeforeFirstPoll;
+        wait.updateAt(t0 + 4_000); // the boot's init poll — nothing on disk
+        if (!wait.inner.isWaitingAt(t0 + 4_000)) return error.LoaderDidNotStart;
+        // The promise has an expiry, or it is not a promise but a decoration.
+        if (!wait.inner.isWaitingAt(t0 + 64_000)) return error.LoaderDiedEarly;
+        if (wait.inner.isWaitingAt(t0 + 95_000)) return error.LoaderOutlivedItsPromise;
+
+        const style_ = Style{};
+        var surf = try Surface.create(1920, 1080);
+        defer surf.destroy();
+        const w_d: f64 = 1920;
+        const h_d: f64 = 1080;
+        surf.fillBg(w_d, h_d);
+        var clock_buf: [8]u8 = undefined;
+        const unit_h = kwc.metrics(surf.cr, style_, 1, ktext.formatClock(&clock_buf)).total_h;
+        const place = kw.place(w_d, h_d, 1, unit_h);
+        const bw: i32 = @intFromFloat(place.weather.w);
+        const bh: i32 = @intFromFloat(place.weather.h);
+        const sc: f64 = place.k;
+        // The PAINTER's geometry, asked for — the test samples what was drawn.
+        const g = wmod.WeatherWidget.loaderGeom(@floatFromInt(bw), @floatFromInt(bh), 34.0 * sc, sc);
+
+        const paths = [3][:0]const u8{
+            "/tmp/kwidget_wait_1.png",
+            "/tmp/kwidget_wait_2.png",
+            "/tmp/kwidget_wait_3.png",
+        };
+        var lit_seen: [3]usize = undefined;
+        for (0..3) |f| {
+            const now = t0 + 4_000 + f * kwx.Column.LOADER_STEP_MS;
+            surf.fillBg(w_d, h_d);
+            c.cairo_save(surf.cr);
+            c.cairo_translate(surf.cr, place.weather.x, place.weather.y);
+            _ = wait.paintAt(surf.cr, bw, bh, style_, sc, now);
+            c.cairo_restore(surf.cr);
+            surf.writePng(paths[f]);
+
+            // THE MOON IS THE WARNING — counted here, not claimed in a comment.
+            const strip_h = 34.0 * sc;
+            if (surf.countHue(place.weather.x, place.weather.y, place.weather.w, strip_h, .warning) < 20) return error.MoonNotWarning;
+            if (surf.countHue(place.weather.x, place.weather.y, place.weather.w, strip_h, .moon) > 0) return error.MoonGoldWhileWaiting;
+
+            const lit = wmod.WeatherWidget.loaderPhaseAt(now);
+            lit_seen[f] = lit;
+            var found_lit: ?usize = null;
+            for (0..3) |i| {
+                const p = surf.px(place.weather.x + g.x[i], place.weather.y + g.cy);
+                // gold #948e7b (r=148) is the lit ball; dim #5e5a4c (r=94) the others.
+                const is_lit = p[0] > 120;
+                if (is_lit) {
+                    if (found_lit != null) return error.TwoBallsLitAtOnce;
+                    found_lit = i;
+                }
+            }
+            if (found_lit == null) return error.NoBallLit;
+            if (found_lit.? != lit) return error.LitBallDoesNotMatchPhase;
+            std.debug.print("wait frame {d}: ball {d} gold, radii {d:.1}/{d:.1}/{d:.1} at scale {d:.2}\n", .{ f, lit, g.r[0], g.r[1], g.r[2], sc });
+        }
+        // The walk is a WALK: three frames, three different balls. A stuck phase would
+        // pass every single-frame check above and still be a still picture.
+        if (!(lit_seen[0] != lit_seen[1] and lit_seen[1] != lit_seen[2])) return error.LoaderPhaseStuck;
+
+        // THE PROMISE EXPIRES: past loader_max_ms the balls are gone and the amber moon
+        // stands alone — "no weather yet", never "coming" forever.
+        {
+            surf.fillBg(w_d, h_d);
+            c.cairo_save(surf.cr);
+            c.cairo_translate(surf.cr, place.weather.x, place.weather.y);
+            _ = wait.paintAt(surf.cr, bw, bh, style_, sc, t0 + 95_000);
+            c.cairo_restore(surf.cr);
+            surf.writePng("/tmp/kwidget_wait_expired.png");
+            if (surf.countHue(place.weather.x, place.weather.y, place.weather.w, 34.0 * sc, .warning) < 20) return error.MoonStoppedWarningAfterExpiry;
+            for (0..3) |i| {
+                if (surf.px(place.weather.x + g.x[i], place.weather.y + g.cy)[0] > 60) return error.BallSurvivedItsPromise;
+            }
+        }
+        std.debug.print("wait: gold walks {d} -> {d} -> {d}, the moon is amber on all three, and after 90 s the balls are gone and it is STILL amber\n", .{ lit_seen[0], lit_seen[1], lit_seen[2] });
     }
 
     // A FRESH FIXTURE for the weather column. This is a render harness, not the glass:

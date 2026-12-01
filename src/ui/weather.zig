@@ -19,6 +19,11 @@ pub const WeatherWidget = struct {
     last_cache_read_ms: u64 = 0,
     /// One line per absence, not one per retry — see tryReadCache's stat branch.
     reported_absent: bool = false,
+    /// WHEN THE WAIT BEGAN. Stamped by the first miss of an absence and cleared by
+    /// the first reading, so "waiting" is a property of the RACE, not of the paint.
+    /// A column that has never polled is NOT waiting — it has simply not asked yet,
+    /// and a loader that appears before the first question would be theatre.
+    waiting_since_ms: u64 = 0,
 
     pub const WeatherState = struct {
         available: bool = false,
@@ -52,7 +57,7 @@ pub const WeatherWidget = struct {
     /// ten minutes for a test to become true.
     pub fn updateAt(self: *WeatherWidget, now_ms: u64) void {
         if (now_ms -% self.last_cache_read_ms < self.gateMs()) return;
-        self.tryReadCache();
+        self.tryReadCache(now_ms);
         self.last_cache_read_ms = now_ms;
     }
 
@@ -76,6 +81,78 @@ pub const WeatherWidget = struct {
         return &self.cached_state;
     }
 
+    // ── THE WAIT, SAID OUT LOUD (2026-12-02, Barticus) ──────────────────────────
+    //
+    // "it doesn't show anything if the network is connected ... we need a something
+    // to show Granny 'your weather is coming' ... a couple of loading balls & the
+    // moon goes warning color just like the beacon".
+    //
+    // The wait is REAL and unavoidable: knetd's DHCP binds at ~13 s and the fetcher's
+    // reading lands at ~22 s, while the pair is painted from the first frame. A blank
+    // column for twenty seconds reads as broken, so the glass says "coming":
+    //   - the moon carries the beacon's warning amber (one constant, style.color_warning),
+    //   - BOB'S BALLS walk beneath it — three filled balls in ASCENDING size (small,
+    //     medium, large = "1, 2, 3") with the gold stepping 1 → 2 → 3 on a loop.
+    // Honesty rules this loader obeys, because a loader is a claim:
+    //   (a) it only runs on a MISS that we actually retried (never before the first
+    //       poll), so it is the producer's absence being drawn, not our impatience;
+    //   (b) it stops after `loader_max_ms` — past that, "coming" is a promise we
+    //       cannot keep. The amber moon stays (no reading IS a standing warning, the
+    //       beacon's own shape); the BALLS are the claim, and the claim expires;
+    //   (c) the phase is DERIVED from the clock, never accumulated, so a frame drop
+    //       or a suspend cannot desync it and the harness can render any frame.
+
+    /// One ball step. Three steps ≈ 1.26 s a cycle: alive at a glance, calm enough
+    /// not to twitch on a TV three metres away.
+    pub const loader_step_ms: u64 = 420;
+    /// How long "coming" may be claimed. Both boots that ever showed weather had the
+    /// reading inside 25 s; 90 s is generous room for a slow DHCP before the balls
+    /// give up and leave the amber moon alone.
+    pub const loader_max_ms: u64 = 90 * 1000;
+
+    /// The loader's geometry — ONE source for the painter and the harness, so a test
+    /// samples the balls the painter actually drew instead of re-deriving them.
+    pub const LoaderGeom = struct { cy: f64, cx: f64, r: [3]f64, x: [3]f64 };
+    pub fn loaderGeom(w_d: f64, h_d: f64, strip_h: f64, scale_f: f64) LoaderGeom {
+        const r0: f64 = 3.2 * scale_f;
+        const radii = [3]f64{ r0, r0 * 1.55, r0 * 2.2 };
+        const gap: f64 = r0 * 1.15; // edge-to-edge, so the row breathes
+        var total: f64 = 0;
+        for (radii, 0..) |r, i| {
+            total += r * 2.0;
+            if (i < 2) total += gap;
+        }
+        // Same -7*scale column shift the moon and every other element uses (the
+        // 2026-09-17 mirror law): the row is under the moon, not beside it.
+        const cx = w_d * 0.5 - 7.0 * scale_f;
+        var x: [3]f64 = undefined;
+        var cursor = cx - total * 0.5;
+        for (radii, 0..) |r, i| {
+            x[i] = cursor + r; // centre of each ball
+            cursor += r * 2.0 + gap;
+        }
+        // Centred in the free area BELOW the status strip — the space the big temp
+        // will occupy the moment a reading lands, so nothing jumps when it does.
+        const cy = strip_h + (h_d - strip_h) * 0.42;
+        return .{ .cy = cy, .cx = cx, .r = radii, .x = x };
+    }
+
+    /// Which ball the gold is on, 0..2, derived from the clock.
+    pub fn loaderPhaseAt(now_ms: u64) usize {
+        return @intCast((now_ms / loader_step_ms) % 3);
+    }
+
+    pub fn isWaitingAt(self: *const WeatherWidget, now_ms: u64) bool {
+        if (self.cached_state.available) return false;
+        if (self.waiting_since_ms == 0) return false;
+        return now_ms -% self.waiting_since_ms < loader_max_ms;
+    }
+
+    /// The paint/arming question, on the real clock.
+    pub fn isWaiting(self: *const WeatherWidget) bool {
+        return self.isWaitingAt(nowMs());
+    }
+
     pub fn renderMoonTest(self: *const WeatherWidget, path: []const u8, theme: *const theme_mod.Theme) !void {
         _ = self;
         const outline = theme.style.color_border_focused.toF64();
@@ -86,6 +163,12 @@ pub const WeatherWidget = struct {
     pub const PeekBox = struct { x: i32, y: i32, width: i32, height: i32 };
 
     pub fn renderPeek(self: *const WeatherWidget, cr: *c_cairo.cairo_t, box: PeekBox, style_: style.Style, scale: f32) void {
+        renderPeekAt(self, cr, box, style_, scale, nowMs());
+    }
+
+    /// The same paint with the clock handed in — the harness walks the wait frame by
+    /// frame (0 / 420 / 840 ms) so the loader's step is provable without a boot.
+    pub fn renderPeekAt(self: *const WeatherWidget, cr: *c_cairo.cairo_t, box: PeekBox, style_: style.Style, scale: f32, now_ms: u64) void {
         const w_d: f64 = @floatFromInt(box.width);
         const h_d: f64 = @floatFromInt(box.height);
         if (w_d < 8.0 or h_d < 8.0) return;
@@ -95,6 +178,7 @@ pub const WeatherWidget = struct {
         const bg = style_.color_background.toF64();
         const state_ = self.state();
         const scale_f: f64 = @as(f64, scale);
+        const waiting = self.isWaitingAt(now_ms);
 
         // Nothing — glyph strokes, wind barbs, sun rays — ever paints
         // outside the pill rect (2026-09-17 overflow law).
@@ -119,7 +203,11 @@ pub const WeatherWidget = struct {
         // "pinned to the bottom".)
         const moon_cy_top = moon_r + 1.0 * scale_f;
         const phase = moon.phaseForUnixSeconds(@intCast(c_std.time(null)));
-        moon.renderMoon(cr, moon_cx, moon_cy_top, moon_r, phase, gold, bg);
+        // WHILE THERE IS NO READING THE MOON IS THE WARNING — the beacon's own amber, a
+        // STANDING state exactly like the beacon's (it is amber while the network is not
+        // connected, not for a timed window). The balls below are the part that expires.
+        const moon_ink = if (state_.available) gold else style_.color_warning.toF64();
+        moon.renderMoon(cr, moon_cx, moon_cy_top, moon_r, phase, moon_ink, bg);
 
         // NO PRODUCER, NO NUMBER (docket 92's gate). The moon above is computed from
         // the clock, so it is always real; the temp / min-max / glyph come from the
@@ -127,6 +215,8 @@ pub const WeatherWidget = struct {
         // used to fall through with current_temp = 0 and paint a gold "0°" — a lie
         // of exactly the shape the gate forbids.
         if (!state_.available) {
+            // ...and while the producer is still coming, say so: BOB'S BALLS.
+            if (waiting) renderLoader(cr, w_d, h_d, status_strip_h, scale_f, now_ms, style_);
             c_cairo.cairo_restore(cr);
             return;
         }
@@ -197,6 +287,24 @@ pub const WeatherWidget = struct {
         c_cairo.cairo_restore(cr);
     }
 
+    /// BOB'S BALLS — the wait, drawn. Three filled balls ascending in size (small,
+    /// medium, large — "1, 2, 3" in Barticus's words), the gold stepping across them
+    /// and looping. No stroke, no ring, no text: at TV distance a filled ball reads,
+    /// a hairline does not.
+    fn renderLoader(cr: *c_cairo.cairo_t, w_d: f64, h_d: f64, strip_h: f64, scale_f: f64, now_ms: u64, style_: style.Style) void {
+        const g = loaderGeom(w_d, h_d, strip_h, scale_f);
+        const lit = loaderPhaseAt(now_ms);
+        const gold = style_.color_gold.toF64();
+        const dim = style_.color_gold_dim.toF64();
+        c_cairo.cairo_set_operator(cr, c_cairo.CAIRO_OPERATOR_OVER);
+        for (g.r, 0..) |r, i| {
+            const col = if (i == lit) gold else dim;
+            c_cairo.cairo_set_source_rgba(cr, col[0], col[1], col[2], col[3]);
+            c_cairo.cairo_arc(cr, g.x[i], g.cy, r, 0.0, 2.0 * std.math.pi);
+            c_cairo.cairo_fill(cr);
+        }
+    }
+
     fn renderConditionIcon(cr: *c_cairo.cairo_t, cx: f64, cy: f64, r: f64, code: i32, is_day: bool, wind_speed: f64, gold: [4]f64) void {
         c_cairo.cairo_set_line_cap(cr, c_cairo.CAIRO_LINE_CAP_ROUND);
         c_cairo.cairo_set_line_join(cr, c_cairo.CAIRO_LINE_JOIN_ROUND);
@@ -240,7 +348,19 @@ pub const WeatherWidget = struct {
     /// A stat every 15 s costs nothing; ten minutes of moon-only costs a session.
     const cache_retry_interval_ms: u64 = 15 * 1000;
 
-    fn tryReadCache(self: *WeatherWidget) void {
+    /// The wait, stamped in ONE place. A loader is a claim, so the clock starts on a
+    /// miss we actually made and is cleared by the first reading — never by a paint,
+    /// and never by a poll that was rate-limited out.
+    fn tryReadCache(self: *WeatherWidget, now_ms: u64) void {
+        self.readCacheOnce();
+        if (self.cached_state.available) {
+            self.waiting_since_ms = 0;
+        } else if (self.waiting_since_ms == 0) {
+            self.waiting_since_ms = now_ms;
+        }
+    }
+
+    fn readCacheOnce(self: *WeatherWidget) void {
         const path = cachePath(self.allocator) catch |err| {
             std.log.warn("KidulWM: weather cache path failed: {}", .{err});
             return;
@@ -396,10 +516,10 @@ pub const WeatherWidget = struct {
         }
     }
 
-    fn nowMs() u64 {
+    pub fn nowMs() u64 {
         // libc's wallclock via the consolidated `c` module — this is the only clock
-        // read in the file (the cache reader's 10-minute gate), and seconds×1000 is
-        // all the gate needs.
+        // read in the file (the cache reader's gate and the loader's phase), and
+        // seconds×1000 is all either one needs.
         const secs = c_std.time(null);
         return if (secs < 0) 0 else @as(u64, @intCast(secs)) * 1000;
     }

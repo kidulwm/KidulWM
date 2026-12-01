@@ -601,6 +601,12 @@ pub const Server = struct {
     /// The home widget stack's timer (network poll + weather column refresh on
     /// the minute).
     widget_timer: ?*wl.EventSource = null,
+    /// THE WEATHER LOADER'S TICK — the pair is a STATIC re-render on the minute, so
+    /// the wait's three-frame walk needs a cadence of its own. Armed only while the
+    /// column is waiting and disarmed by its own tick the moment a reading lands, so
+    /// a Granny with numbers costs zero frames. (Same self-silencing shape as the
+    /// eye timer.)
+    weather_load_timer: ?*wl.EventSource = null,
     /// Shared home widget state (live network status, the beacon strip's
     /// producer). Initialized at server init — never lazily.
     home_widgets: home_widgets_mod.Widgets = undefined,
@@ -1240,6 +1246,11 @@ pub const Server = struct {
         server.blank_timer = try event_loop.addTimer(*Server, Server.handleBlankTimer, server);
         server.noteInputActivity();
 
+        // The column's init poll has already run, so if it missed, the boot's wait is
+        // happening RIGHT NOW — arm the loader here, not on the first minute tick,
+        // because the twenty seconds before the producer lands are the whole point.
+        if (server.kw_weather.isWaiting()) server.weatherLoadArm();
+
         return server;
     }
 
@@ -1255,6 +1266,10 @@ pub const Server = struct {
         // The left kwidget's own poll (the reader rate-limits itself to a stat per
         // minute and a read per ten, so a minute tick is the cheap place for it).
         self.kw_weather.update();
+        // One reading can end the wait and one absence can begin it: the loader's tick
+        // follows the column in BOTH directions, and stops on its own when it has no
+        // reason to run.
+        if (self.kw_weather.isWaiting()) self.weatherLoadArm() else self.weatherLoadStop();
         var it = self.outputs.iterator(.forward);
         while (it.next()) |output| {
             // The UserHome card carries the kwidget pair (users-home.md §7) and
@@ -1280,6 +1295,69 @@ pub const Server = struct {
         }
         self.widget_timer.?.timerUpdate(msToNextMinute()) catch {};
         return 0;
+    }
+
+    // ── BOB'S BALLS: the loader's own clock (2026-12-02) ────────────────────────
+    //
+    // The pair is a static re-render on the minute tick, so a walk of three frames
+    // needs a tick that is NOT the minute. This one is armed only while the weather
+    // column is waiting (`kwidget_weather.Column.isWaiting`) and DISARMS ITSELF on the
+    // first tick after a reading lands — the eye timer's shape, for the same reason:
+    // a tick that never stops is how a desktop loses a core. With numbers on file the
+    // whole mechanism is one `isWaiting()` check per minute and no frames at all.
+    //
+    // What it repaints is EXACTLY what the minute tick repaints, in the same order, so
+    // the loader cannot invent a fourth surface or paint one the pair is not on.
+    fn handleWeatherLoadTimer(server: *@This()) c_int {
+        server.weatherLoadTick();
+        return 0;
+    }
+
+    fn weatherLoadTick(self: *Server) void {
+        if (!self.kw_weather.isWaiting()) {
+            self.weatherLoadStop();
+            return;
+        }
+        var it = self.outputs.iterator(.forward);
+        while (it.next()) |output| {
+            var did_work = false;
+            if (output.user_home_slide.isOpen()) {
+                output.user_home_slide.card_dirty = true;
+                self.userHomeRefresh(output);
+                did_work = true;
+            }
+            if (output.home_slide.isOpen()) {
+                output.home_slide.card_dirty = true;
+                self.homeSlidePaint(output);
+                did_work = true;
+            }
+            if (output.landing_pair_buffer != null) {
+                output.landing_pair_dirty = true;
+                self.landingPairRefresh(output, output.deck.slides.items.len == 0);
+                did_work = true;
+            }
+            if (did_work) output.wlr_output.scheduleFrame();
+        }
+        // Nothing on the glass carries the pair (a browser full-screen on the second
+        // stage, say): keep the timer alive but figure out nothing — and if the wait
+        // has expired in the meantime, stop.
+        if (self.kw_weather.isWaiting()) self.weatherLoadArm() else self.weatherLoadStop();
+    }
+
+    fn weatherLoadArm(self: *Server) void {
+        if (self.weather_load_timer == null) {
+            const event_loop = self.wl_server.getEventLoop();
+            self.weather_load_timer = event_loop.addTimer(*@This(), handleWeatherLoadTimer, self) catch |err| {
+                std.log.err("KidulWM: weather loader timer: {}", .{err});
+                return;
+            };
+        }
+        self.weather_load_timer.?.timerUpdate(@intCast(kwidget_weather.Column.LOADER_STEP_MS)) catch |err| std.log.err("KidulWM: weather loader arm: {}", .{err});
+    }
+
+    fn weatherLoadStop(self: *Server) void {
+        const t = self.weather_load_timer orelse return;
+        t.timerUpdate(0) catch {};
     }
 
     pub fn createIpcSocket(self: *Server, path: []const u8) !void {

@@ -65,6 +65,17 @@ pub const Column = struct {
         return self.inner.state().available;
     }
 
+    /// True while the producer is late — the moon is amber and BOB'S BALLS walk.
+    /// The server's loader tick asks this every frame and stops arming the moment it
+    /// answers false, so a column with numbers costs no ticks at all.
+    pub fn isWaiting(self: *const Column) bool {
+        return self.inner.isWaiting();
+    }
+
+    /// The loader's cadence, asked for rather than copied: the server must not have
+    /// its own idea of how fast the balls walk.
+    pub const LOADER_STEP_MS: u64 = weather_mod.WeatherWidget.loader_step_ms;
+
     /// Paint into the CURRENT context with the column's origin at (0,0) and
     /// `dev_w x dev_h` device px. The caller owns the buffer, the clip and the
     /// translate, so the same call serves the card pass and the harness.
@@ -76,12 +87,27 @@ pub const Column = struct {
         style_: Style,
         scale: f64,
     ) bool {
+        return self.paintAt(cr, dev_w, dev_h, style_, scale, weather_mod.WeatherWidget.nowMs());
+    }
+
+    /// The same paint with the clock handed in — the wait's frames are provable
+    /// without a boot (see renderPeekAt).
+    pub fn paintAt(
+        self: *const Column,
+        cr: *c.cairo_t,
+        dev_w: i32,
+        dev_h: i32,
+        style_: Style,
+        scale: f64,
+        now_ms: u64,
+    ) bool {
         if (dev_w < 8 or dev_h < 8) return false;
-        self.inner.renderPeek(
+        self.inner.renderPeekAt(
             cr,
             .{ .x = 0, .y = 0, .width = dev_w, .height = dev_h },
             style_,
             @floatCast(scale),
+            now_ms,
         );
         return true;
     }

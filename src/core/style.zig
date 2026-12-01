@@ -25,6 +25,14 @@ pub const Style = struct {
     color_gold_dim: Color = Color.fromHex(0x5e5a4c),
     color_glow: Color = Color.fromRgba(0x948e7b, 0.35),
 
+    /// THE WARNING AMBER — one constant for "not ready yet". The beacon has
+    /// painted this value since the network strip was written (0.851, 0.447,
+    /// 0.18 @ 0.85 = #d9722e); the weather column's moon reads it too when the
+    /// fetcher has no reading, so the two warnings on the glass are the SAME
+    /// warning. Barticus, 2026-12-02: "the moon goes warning color just like
+    /// the beacon". Never a second amber literal.
+    color_warning: Color = Color.fromRgba(0xd9722e, 0.85),
+
     peek_glass_alpha_top: f32 = 0.97,
     peek_glass_alpha_mid: f32 = 0.45,
     peek_glass_alpha_outer: f32 = 0.90,

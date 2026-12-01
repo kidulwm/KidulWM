@@ -275,7 +275,7 @@ pub const NetworkWidget = struct {
 
         const scale_f: f64 = @as(f64, scale);
         const gold = style_.color_border_focused.toF64();
-        const warning = [4]f64{ 0.851, 0.447, 0.18, 0.85 };
+        const warning = style_.color_warning.toF64();
 
         // Larger network icon; smaller satellites stay subtle.
         const net_size: f64 = 16.0 * scale_f;
