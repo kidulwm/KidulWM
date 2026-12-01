@@ -1,7 +1,7 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
-# ---- 2026-12-02 08:40 — BOOTS 28/29: WEATHER IS ON THE GLASS, AND THE WAIT NOW SAYS SO ----
+# ---- 2026-12-02 08:35 — BOOTS 28/29: WEATHER IS ON THE GLASS, AND THE WAIT NOW SAYS SO ----
 #   His report: "WE have the weather!!!! ... it doesn't show anything if the network is connected
 #   ... we need a something to show Granny 'your weather is coming' ... a couple of loading balls
 #   & the moon goes warning color just like the beacon".
