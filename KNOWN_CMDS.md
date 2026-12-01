@@ -98,13 +98,16 @@ kidulwm-control quit
 ```
 
 
-## Gauge visibility toggles (gauges.toml)
+## Gauge toggles — RETIRED 2026-12-01
 
-```bash
-kidulwm-control set-show-temp on|off      # cpu/gpu temp gauges (default off)
-kidulwm-control set-show-ram on|off       # reserved: ram gauge group
-kidulwm-control set-temp-threshold <F>    # hide temp gauges below this (default 88)
-```
+`set-show-temp`, `set-show-ram` and `set-temp-threshold` are GONE, together with
+the gauges they configured. They wrote `~/.config/kidulwm/gauges.toml`, which
+nothing in the tree ever read. The painters, their data/config readers and their
+assets are archived in `docs/archive/edge-furniture-retired-2026-12-01/`.
+
+The only sanctioned resurrection is a future wall-panel box with a glass front;
+see that folder's README before bringing anything back. `set-boot-target` is
+unaffected and still writes `~/.config/kidulwm/boot.toml`.
 
 
 ## Commands that fail
