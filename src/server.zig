@@ -1239,6 +1239,13 @@ pub const Server = struct {
         while (it.next()) |output| {
             output.peek.refreshClock();
             output.peek.refreshWidgets(&self.peek_widgets);
+            // The UserHome card carries the kwidget pair (users-home.md §7) and
+            // the card is a STATIC re-render, so this minute tick is what makes
+            // its clock tick. Marked dirty here; the one painter does the rest.
+            if (output.user_home_slide.isOpen()) {
+                output.user_home_slide.card_dirty = true;
+                self.userHomeRefresh(output);
+            }
             self.ft_peek += 1;
             output.wlr_output.scheduleFrame();
         }
@@ -2197,7 +2204,11 @@ pub const Server = struct {
         output.user_home_slide.card_last_h = buf_h;
         output.user_home_slide.card_last_gen = output.user_home_slide.bar.state_generation;
         output.user_home_slide.card_dirty = false;
-        const buffer = users_bar_mod.renderToBuffer(&output.user_home_slide.bar, self.theme, buf_w, buf_h, scale) orelse return;
+        // The kwidget pair's content is read from the peek's own clock at paint
+        // time — one producer, no second poller (users-home.md §7). The string
+        // buffers are this frame's, because a Model only borrows them.
+        var pair_text: peek_mod.ModelText = .{};
+        const buffer = users_bar_mod.renderToBuffer(&output.user_home_slide.bar, self.theme, buf_w, buf_h, scale, pair_text.model()) orelse return;
         if (output.user_home_slide.card_buffer) |old| old.node.destroy();
         const card = tree.createSceneBuffer(buffer) catch {
             wlr.Buffer.drop(buffer);

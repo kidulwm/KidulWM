@@ -12,6 +12,8 @@ const c = @import("dm").c;
 const Style = @import("../core/style.zig").Style;
 const DataBuffer = @import("../render/buffer.zig").DataBuffer;
 const eyes = @import("eyes.zig");
+const grid = @import("kwidget_grid.zig");
+const kwidgets = @import("kwidgets.zig");
 
 /// The five public apps on the usersBar (naming.md + environment.md). Library is
 /// centred (index 2) and is the fresh-boot default focus. The right-most pill
@@ -194,6 +196,28 @@ pub const UsersBar = struct {
         };
     }
 
+    /// THE FACE'S BOX, in LOGICAL px — the box the kwidget pair must flank.
+    ///
+    /// The face is painted into its own node (renderPeekToBuffer -> drawPeekContent)
+    /// but its box is not a second piece of arithmetic: it is peekRect() plus the
+    /// one fit law (peekFitScale), which is exactly what that node draws with. So
+    /// the pair flanks the face that is actually on the glass, and if the fit law
+    /// ever changes both readers change with it — the same reason peekRect() is
+    /// the single source for the cell.
+    pub fn faceRect(self: *UsersBar, w_log: f64, h_log: f64, scale_f: f64) grid.Rect {
+        const cell = self.peekRect(w_log * scale_f, h_log * scale_f, scale_f);
+        // The fit law speaks LAYOUT px; cell is device px. Divide once, here.
+        const fit = peekFitScale(cell.w / scale_f, cell.h / scale_f);
+        const w = eyes.PAIR_W * fit;
+        const h = eyes.PAIR_H * fit;
+        return .{
+            .x = cell.x / scale_f + (cell.w / scale_f - w) * 0.5,
+            .y = cell.y / scale_f + (cell.h / scale_f - h) * 0.5,
+            .w = w,
+            .h = h,
+        };
+    }
+
     pub fn renderCard(self: *UsersBar, cr: *c.cairo_t, w_d: f64, h_d: f64, style_: Style, scale_f: f64) void {
         const pad_x: f64 = 22.0 * scale_f;
         const content_w = w_d - 2.0 * pad_x;
@@ -315,12 +339,18 @@ pub const UserHomeSlide = struct {
 
 /// Render the usersBar into a wlroots buffer (mirrors media_slide.renderToBuffer).
 /// Caller destroys the intermediate cairo surface.
+///
+/// `kmodel` is the kwidget pair's content, handed down from the peek's own clock
+/// (docs/law/users-home.md §7 · docket 80). It is a parameter, not a field: the
+/// card is a PICTURE, so a minute that changed is a re-render, never a hidden
+/// poller in this file.
 pub fn renderToBuffer(
     bar: *UsersBar,
     style_: Style,
     width: i32,
     height: i32,
     scale: u32,
+    kmodel: kwidgets.Model,
 ) ?*wlr.Buffer {
     const w_d: f64 = @floatFromInt(width * @as(i32, @intCast(scale)));
     const h_d: f64 = @floatFromInt(height * @as(i32, @intCast(scale)));
@@ -336,6 +366,40 @@ pub fn renderToBuffer(
     };
     defer c.cairo_destroy(cr);
     bar.renderCard(cr, w_d, h_d, style_, @floatFromInt(scale));
+
+    // ── THE KWIDGET PAIR — time + weather flanking the face (users-home.md §7,
+    //    docket 80) ──────────────────────────────────────────────────────────
+    // There is no layer to draw onto: "the filter layer" is a Z-SLICE of this
+    // pass, so the pair is ONE MORE paint call at the end of the pass that
+    // already draws the card. No buffer, no surface, no scene node, no alpha
+    // composite of a second thing — the pair lands in the pixels the card is
+    // already painting, below the track, either side of the face.
+    //
+    // Alpha is 1.0: the card is painted opaque at rest and the face's own layer
+    // carries alpha 1.0 there too, so the pair and the face enter and leave
+    // together instead of the pair popping in on its own.
+    //
+    // The grid speaks LOGICAL px — height never percentage-scales (draft §8) —
+    // while this surface is DEVICE px, so the context is scaled for the duration
+    // of the call and DPI stays where the draft says it belongs.
+    {
+        const scale_f: f64 = @floatFromInt(scale);
+        const w_log = w_d / scale_f;
+        const h_log = h_d / scale_f;
+        const p = grid.plan(w_log, h_log, bar.faceRect(w_log, h_log, scale_f), 0);
+        // ONLY .full paints. On a panel where the pair cannot sit beside the
+        // face at its own size, `plan` hands back a grid laid out around a
+        // SHRUNKEN face — but the face node is drawn by the fit law we are
+        // forbidden to touch, so it would not actually be smaller. Drawing that
+        // grid would push a column into the face: the one outcome the draft
+        // refuses. Silence instead, and the face keeps the panel to itself.
+        if (p.visible == .full) {
+            c.cairo_save(cr);
+            c.cairo_scale(cr, scale_f, scale_f);
+            _ = kwidgets.paint(cr, p, kmodel, 1.0);
+            c.cairo_restore(cr);
+        }
+    }
     c.cairo_surface_flush(surface);
     const data = c.cairo_image_surface_get_data(surface) orelse {
         c.cairo_surface_destroy(surface);
@@ -454,7 +518,11 @@ comptime {
     _ = renderEyesToBuffer;
     _ = UsersBar.moveFocus;
     _ = UsersBar.peekRect;
+    _ = UsersBar.faceRect;
     _ = peekLabel;
+    // The pair is painted FROM renderToBuffer, but this reference is what makes
+    // a typo in the painter fail the build rather than wait for a boot.
+    _ = kwidgets.paint;
 }
 
 /// Render the FACE into its own transparent buffer. Sized to the peek cell and

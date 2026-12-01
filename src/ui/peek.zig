@@ -9,6 +9,7 @@ const DataBuffer = @import("../render/buffer.zig").DataBuffer;
 const GaugeWidget = @import("gauge.zig").GaugeWidget;
 const DrivesWidget = @import("drives.zig").DrivesWidget;
 const NetworkWidget = @import("network.zig").NetworkWidget;
+const kwidgets = @import("kwidgets.zig");
 
 /// PEEK (TASKCARD-3, locked vocabulary ruling): the model is slides in a
 /// slidedeck. The left/right screen-edge slivers are PEEKS — the visible
@@ -1015,6 +1016,43 @@ fn monthName(mon: c_int) []const u8 {
         else => "",
     };
 }
+
+/// THE PAIR'S MODEL — one producer, the peek's own clock.
+///
+/// users-home.md §7: time and weather flank the face on the chrome pass. The
+/// clock and the date they need are ALREADY read here, for the right peek's Time
+/// seat (that seat is docket 80's next cut), so the pair is handed the same
+/// strings instead of a second clock being started somewhere else. It only
+/// FORMATS: no poll, no cache, no stored state — call it, paint it, forget it,
+/// which is also what keeps the pose a pure function of the wall clock.
+///
+/// WHAT IS DELIBERATELY EMPTY. The weather pill was removed 2026-09-17 ("just
+/// remove ASAP") and its poller went with it, so moon / temps / icons have no
+/// producer left in the tree: they are blank, and kwidgets draws nothing for a
+/// blank cell (kwidgets-toplayer.draft.md §8 — "a kwidget with no live link
+/// draws nothing"). A plausible-looking "18°" invented here would be the exact
+/// lie the Model's own comment forbids. The beacon/tray row is the same story in
+/// another colour: the live one is a cairo ICON (network.renderPeek), not a
+/// string, so seating it is a design call, not a guess.
+///
+/// The buffers live in the CALLER's frame because a Model borrows them; that is
+/// why this is a struct with a model() method and not a function returning
+/// strings out of its own stack.
+pub const ModelText = struct {
+    clock: [8]u8 = undefined,
+    date: [40]u8 = undefined,
+
+    pub fn model(self: *ModelText) kwidgets.Model {
+        const tm = localTm();
+        const day = @as(i32, @intCast(tm.tm_mday));
+        var day_buf: [8]u8 = undefined;
+        const day_str = std.fmt.bufPrint(&day_buf, "{d}{s}", .{ day, ordinalSuffix(day) }) catch "";
+        return .{
+            .time = formatClock(&self.clock),
+            .date = std.fmt.bufPrint(&self.date, "{s} {s} {s}", .{ weekdayName(tm.tm_wday), day_str, monthName(tm.tm_mon) }) catch "",
+        };
+    }
+};
 
 /// fit_and_draw from the old tray, verbatim: shrink-to-fit then leave the
 /// pen color set for the caller's cairo_show_text.
