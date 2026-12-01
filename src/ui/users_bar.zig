@@ -14,6 +14,7 @@ const DataBuffer = @import("../render/buffer.zig").DataBuffer;
 const eyes = @import("eyes.zig");
 const grid = @import("kwidget_grid.zig");
 const kwidgets = @import("kwidgets.zig");
+const kwidget_weather = @import("kwidget_weather.zig");
 const network = @import("network.zig");
 
 /// The five public apps on the usersBar (naming.md + environment.md). Library is
@@ -372,6 +373,7 @@ pub fn renderToBuffer(
     height: i32,
     scale: u32,
     net: *const network.NetworkWidget,
+    wx: *const kwidget_weather.Column,
 ) ?*wlr.Buffer {
     const w_d: f64 = @floatFromInt(width * @as(i32, @intCast(scale)));
     const h_d: f64 = @floatFromInt(height * @as(i32, @intCast(scale)));
@@ -406,7 +408,7 @@ pub fn renderToBuffer(
     // ceiling and the panel's own space is the law. Proportions never change.
     {
         const scale_f: f64 = @floatFromInt(scale);
-        _ = kwidgets.paintPair(cr, w_d, h_d, scale_f, style_, net);
+        _ = kwidgets.paintPair(cr, w_d, h_d, scale_f, style_, net, wx);
     }
     c.cairo_surface_flush(surface);
     const data = c.cairo_image_surface_get_data(surface) orelse {

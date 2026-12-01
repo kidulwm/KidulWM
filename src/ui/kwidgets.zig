@@ -3,8 +3,9 @@
 //!
 //! PLACEMENT LIVES HERE. PAINTING DOES NOT: the right column is
 //! src/ui/kwidget_clock.zig — the right peek's own clock/beacon painter, unchanged —
-//! and the left column is the weather column, which paints nothing until kweather is
-//! wired (docket 92). So this file is only the geometry contract plus the one call.
+//! and the left column is src/ui/kwidget_weather.zig — the left peek's weather pill,
+//! restored from db3103f and unchanged. So this file is only the geometry contract
+//! plus the two calls.
 //!
 //! WHY (2026-12-01, Barticus): "the same everything JUST painted on a different layer
 //! is all that is needed ... find the code we want & copy paste it on the new surface".
@@ -17,10 +18,15 @@
 //!     where the CFC'd bar is".
 //!   - Time on the RIGHT, Weather on the LEFT, breathing room from the edges — "not hard
 //!     up against the edge of the screen, they have breathing room now".
-//!   - ONE factor for the whole column (type, strip, gaps, glyph): "maybe 4x bigger" and
-//!     "the same look identical" are the same rule. The factor is solved from the room
-//!     above the bar and capped, so a short panel scales the pair down instead of
+//!   - ONE factor for the whole column (type, strip, gaps, glyph): "maybe 4x bigger"
+//!     and "the same look identical" are the same rule. The factor is solved from the
+//!     room above the bar and capped, so a short panel scales the pair down instead of
 //!     clipping it or shoving it into the bar.
+//!   - 3/4 OF THE SOLVED SIZE, and closer to the right edge (2026-12-01, Barticus on
+//!     the first live boot: "it is a bit too big, so maybe ... 1/4 smaller, so 3/4 of
+//!     what it is now & further to the right"). PAIR_TRIM is that one quarter and
+//!     PAIR_MARGIN is the nudge — both single numbers, because his eye moves them, not
+//!     a redesign.
 //!   - The same rects on the KidulHome and the UserHome: position is a property of the
 //!     layer, not of the app, so the pair can be carried into the browser and the sign-in.
 
@@ -28,6 +34,7 @@ const std = @import("std");
 const c = @import("dm").c;
 const Style = @import("../core/style.zig").Style;
 const kwidget_clock = @import("kwidget_clock.zig");
+const kwidget_weather = @import("kwidget_weather.zig");
 const kw_text = @import("kwidget_text.zig");
 const network = @import("network.zig");
 
@@ -43,11 +50,16 @@ pub const BAR_TRACK_H: f64 = 56.0;
 /// proportions" means once the factor is applied on top of it.
 pub const PAIR_PILL_W: f64 = 185.0;
 /// Breathing room from the card's edges. The peeks were edge-flush; the pair is placed.
-pub const PAIR_MARGIN: f64 = 28.0;
+/// 28 -> 16 on Barticus's first boot verdict: "& further to the right".
+pub const PAIR_MARGIN: f64 = 16.0;
 /// Gap between the pair's bottom and the bar's top edge.
 pub const PAIR_BREATH: f64 = 24.0;
 /// The ceiling on the single design factor ("maybe 4x bigger").
 pub const PAIR_SCALE_MAX: f64 = 4.0;
+/// The trim on the solved factor: the boot verdict was "3/4 of what it is now".
+/// Applied AFTER the ceiling, so the largest panel is 3x the authored column and
+/// a short one is still floored at 1x (never shrunk into unreadable type).
+pub const PAIR_TRIM: f64 = 0.75;
 
 pub const Rect = struct { x: f64, y: f64, w: f64, h: f64 };
 
@@ -71,7 +83,8 @@ pub const Placement = struct {
 pub fn place(w_dev: f64, h_dev: f64, scale_f: f64, unit_h: f64) Placement {
     const bar_top = (h_dev / scale_f - BAR_TRACK_H) * 0.5 * scale_f;
     const room = bar_top - (PAIR_MARGIN + PAIR_BREATH) * scale_f;
-    const k: f64 = @max(1.0, @min(PAIR_SCALE_MAX, room / @max(1.0, unit_h)));
+    const solved: f64 = @min(PAIR_SCALE_MAX, room / @max(1.0, unit_h));
+    const k: f64 = @max(1.0, solved * PAIR_TRIM);
 
     const box_w: f64 = PAIR_PILL_W * scale_f * k;
     const box_h: f64 = unit_h * k;
@@ -87,9 +100,9 @@ pub fn place(w_dev: f64, h_dev: f64, scale_f: f64, unit_h: f64) Placement {
 }
 
 /// Paint the pair onto the cairo context the card's own pass is already using.
-/// Returns how many columns actually stroked — 0 when the panel cannot hold the pair
-/// (and 1 today, because the weather column still has no live link: it draws nothing,
-/// never an empty frame).
+/// Returns how many columns actually stroked — 0 when the panel cannot hold the pair,
+/// otherwise 2 (the weather column has no placeholder state any more: it always has a
+/// moon, and its numbers appear when the cache does).
 pub fn paintPair(
     cr: *c.cairo_t,
     w_dev: f64,
@@ -97,6 +110,7 @@ pub fn paintPair(
     scale_f: f64,
     style_: Style,
     net: *const network.NetworkWidget,
+    wx: *const kwidget_weather.Column,
 ) usize {
     var clock_buf: [8]u8 = undefined;
     const num_str = kw_text.formatClock(&clock_buf);
@@ -121,10 +135,19 @@ pub fn paintPair(
         c.cairo_restore(cr);
         painted += 1;
     }
-    // THE WEATHER COLUMN — same box, same top edge, the beacon's twin. Silent until
-    // kweather is cued and wired (docket 92): a kwidget with no live link draws
-    // NOTHING, so there is no placeholder and no empty frame on the glass.
-    _ = p.weather;
+    // THE WEATHER COLUMN — the beacon's twin: same box, same top edge, same one
+    // factor. The painter inside is the LEFT PEEK's weather pill, restored from
+    // db3103f (moon in the 34*scale strip, big temp, min/max, condition glyph), so
+    // the pair's two columns are the same look at the same size by construction.
+    {
+        const r = p.weather;
+        c.cairo_save(cr);
+        c.cairo_translate(cr, r.x, r.y);
+        if (wx.paint(cr, @intFromFloat(r.w), @intFromFloat(r.h), style_, scale_f * p.k)) {
+            painted += 1;
+        }
+        c.cairo_restore(cr);
+    }
     return painted;
 }
 
@@ -158,9 +181,9 @@ test "Time is on the right, Weather on the left, both the same size and level" {
     try std.testing.expectApproxEqAbs(1920.0 - (p.time.x + p.time.w), PAIR_MARGIN, 1e-6);
 }
 
-test "the factor is capped at 4x and never below 1x" {
+test "the factor is capped, trimmed to 3/4, and never below 1x" {
     const huge = place(7680, 4320, 1, 100);
-    try std.testing.expectApproxEqAbs(PAIR_SCALE_MAX, huge.k, 1e-9);
+    try std.testing.expectApproxEqAbs(PAIR_SCALE_MAX * PAIR_TRIM, huge.k, 1e-9);
     const tiny = place(1920, 200, 1, 150);
     try std.testing.expect(tiny.k >= 1.0);
 }

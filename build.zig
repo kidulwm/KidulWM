@@ -345,6 +345,7 @@ pub fn build(b: *std.Build) void {
         .link_libc = true,
     });
     kwidget_test_mod.addImport("dm", dm_c_mod);
+    kwidget_test_mod.addImport("c", c_mod);
     kwidget_test_mod.linkSystemLibrary("cairo", .{});
     const kwidget_test_exe = b.addExecutable(.{ .name = "kwidget-test", .root_module = kwidget_test_mod });
     const kwidget_test_run = b.addRunArtifact(kwidget_test_exe);

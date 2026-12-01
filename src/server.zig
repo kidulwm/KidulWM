@@ -93,6 +93,7 @@ const kplay_client_mod = @import("ipc/kplay_client.zig");
 const media_mod = @import("ui/media.zig");
 const peek_mod = @import("ui/peek.zig");
 const kwidget_text = @import("ui/kwidget_text.zig");
+const kwidget_weather = @import("ui/kwidget_weather.zig");
 const keybinds = @import("config/keybinds.zig");
 const c = @import("c");
 const c_std = @import("c");
@@ -593,6 +594,10 @@ pub const Server = struct {
     /// Shared peek widget state (weather/gauge/drives/network + KSD logo
     /// surface). Initialized at server init — never lazily.
     peek_widgets: peek_mod.Widgets = undefined,
+    /// THE WEATHER COLUMN's state — the left kwidget's cache reader. Held here so the
+    /// pair reads a producer that outlives the peeks: docket 80 retires them, the
+    /// weather column does not go with them.
+    kw_weather: kwidget_weather.Column = undefined,
     chrome_style_generation: u32,
 
     /// Last N pressed key events for the bobPI/debug probe. Lock-free enough:
@@ -1140,6 +1145,8 @@ pub const Server = struct {
         // paint from the first frame on every output birth.
         server.peek_widgets = peek_mod.Widgets.init(server.allocator, &server.theme_runtime);
         server.peek_widgets.update();
+        server.kw_weather = kwidget_weather.Column.init(server.allocator);
+        server.kw_weather.update();
 
         const bg_rect = try server.scene.tree.createSceneRect(1, 1, &server.background.color);
         server.background.rect = bg_rect;
@@ -1236,6 +1243,9 @@ pub const Server = struct {
 
     fn handlePeekWidgetTimer(self: *Server) c_int {
         self.peek_widgets.update();
+        // The left kwidget's own poll (the reader rate-limits itself to a stat per
+        // minute and a read per ten, so a minute tick is the cheap place for it).
+        self.kw_weather.update();
         var it = self.outputs.iterator(.forward);
         while (it.next()) |output| {
             output.peek.refreshClock();
@@ -2210,7 +2220,7 @@ pub const Server = struct {
         // The pair paints from the SAME producers the peek does: the clock formats
         // itself and the beacon is the live network widget. No second poller, no
         // model snapshot — a picture that reads its link at paint time.
-        const buffer = users_bar_mod.renderToBuffer(&output.user_home_slide.bar, self.theme, buf_w, buf_h, scale, &self.peek_widgets.network) orelse return;
+        const buffer = users_bar_mod.renderToBuffer(&output.user_home_slide.bar, self.theme, buf_w, buf_h, scale, &self.peek_widgets.network, &self.kw_weather) orelse return;
         if (output.user_home_slide.card_buffer) |old| old.node.destroy();
         const card = tree.createSceneBuffer(buffer) catch {
             wlr.Buffer.drop(buffer);

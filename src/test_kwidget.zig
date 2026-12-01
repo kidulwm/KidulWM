@@ -16,6 +16,7 @@ const c = @import("dm").c;
 const Style = @import("core/style.zig").Style;
 const kw = @import("ui/kwidgets.zig");
 const kwc = @import("ui/kwidget_clock.zig");
+const kwx = @import("ui/kwidget_weather.zig");
 const ktext = @import("ui/kwidget_text.zig");
 const network = @import("ui/network.zig");
 
@@ -114,6 +115,9 @@ const Surface = struct {
 const Panel = struct { w: usize, h: usize, scale: f64, path: [:0]const u8, cap: bool };
 
 fn run(p: Panel, style_: Style, net: *const network.NetworkWidget) !void {
+    var wx = kwx.Column.init(std.heap.page_allocator);
+    defer wx.deinit();
+    wx.update();
     var surf = try Surface.create(p.w, p.h);
     defer surf.destroy();
     const w_d: f64 = @floatFromInt(p.w);
@@ -129,10 +133,10 @@ fn run(p: Panel, style_: Style, net: *const network.NetworkWidget) !void {
     const unit_h = kwc.metrics(surf.cr, style_, p.scale, num).total_h;
     const place = kw.place(w_d, h_d, p.scale, unit_h);
 
-    const painted = kw.paintPair(surf.cr, w_d, h_d, p.scale, style_, net);
+    const painted = kw.paintPair(surf.cr, w_d, h_d, p.scale, style_, net, &wx);
     std.debug.print(
-        "{d}x{d} scale {d:.0}: unit {d:.1}px  factor {d:.2}x  box {d:.0}x{d:.0}  painted {d}  fits {}\n",
-        .{ p.w, p.h, p.scale, unit_h, place.k, place.time.w, place.time.h, painted, place.fits },
+        "{d}x{d} scale {d:.0}: unit {d:.1}px  factor {d:.2}x  box {d:.0}x{d:.0}  painted {d}  fits {}  weather reading {}\n",
+        .{ p.w, p.h, p.scale, unit_h, place.k, place.time.w, place.time.h, painted, place.fits, wx.hasReading() },
     );
     surf.writePng(p.path);
 
@@ -140,16 +144,22 @@ fn run(p: Panel, style_: Style, net: *const network.NetworkWidget) !void {
         try std.testing.expectEqual(@as(usize, 0), painted);
         return;
     }
-    try std.testing.expectEqual(@as(usize, 1), painted);
+    try std.testing.expectEqual(@as(usize, 2), painted);
 
-    // The column is on the right half, and it actually stroked inside its own box.
+    // BOTH columns are on their own halves, and both actually stroked inside their box.
     try std.testing.expect(place.time.x >= w_d * 0.5);
     try std.testing.expect(surf.inkIn(place.time.x, place.time.y, place.time.w, place.time.h) > 0);
-    // The column's box never crosses the bar's top edge.
+    try std.testing.expect(place.weather.x + place.weather.w <= w_d * 0.5);
+    try std.testing.expect(surf.inkIn(place.weather.x, place.weather.y, place.weather.w, place.weather.h) > 0);
+    // The twins are level and the same size — the moon is the beacon's twin.
+    try std.testing.expectApproxEqAbs(place.time.y, place.weather.y, 1e-9);
+    try std.testing.expectApproxEqAbs(place.time.h, place.weather.h, 1e-9);
+    // Neither column's box crosses the bar's top edge.
     try std.testing.expect(place.time.y + place.time.h <= bar_top + 1e-6);
+    try std.testing.expect(place.weather.y + place.weather.h <= bar_top + 1e-6);
     // Breathing room above the panel edge.
     try std.testing.expect(place.time.y >= kw.PAIR_MARGIN * p.scale - 1e-6);
-    if (p.cap) try std.testing.expectApproxEqAbs(kw.PAIR_SCALE_MAX, place.k, 1e-9);
+    if (p.cap) try std.testing.expectApproxEqAbs(kw.PAIR_SCALE_MAX * kw.PAIR_TRIM, place.k, 1e-9);
 }
 
 pub fn main() !void {
@@ -163,5 +173,5 @@ pub fn main() !void {
     try run(.{ .w = 4320, .h = 4320, .scale = 1, .path = "/tmp/kwidget_pair_4k.png", .cap = true }, style_, &net);
     try run(.{ .w = 1280, .h = 720, .scale = 1, .path = "/tmp/kwidget_pair_720.png", .cap = false }, style_, &net);
 
-    std.debug.print("the pair: the peek's painter, above the bar, one factor, weather column silent\n", .{});
+    std.debug.print("the pair: both peek painters, above the bar, one factor, 3/4 size\n", .{});
 }
