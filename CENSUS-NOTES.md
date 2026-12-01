@@ -1,6 +1,32 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-01 23:14 — THE GAUGES FOLLOW THE PEEKS OUT (ba8eb89) ----
+#   "great news for the minimalist in me ... cut the fat". The gauge family moved to the archive:
+#   ui/gauge.zig (353 lines, its only importer was its own test), ui/drives.zig (226 lines, imported by
+#   NOTHING at all), core/gauge_data.zig + core/gauge_config.zig (read only by that painter), the wave
+#   assets that lived in a non-compiling src/ui/gauge/archive/ subdir, and both harnesses. build.zig's
+#   gauge-test step went with them.
+#   FOLDER RENAMED: docs/archive/peek-retired-2026-12-01 -> docs/archive/edge-furniture-retired-2026-12-01
+#   (it is no longer only about peeks). Its README now carries THE RESERVED WANT in capitals: the
+#   gauges' ONLY sanctioned home is a future "wall hanging server that has a glass front". Bringing
+#   them back anywhere else — desktop, panel, bar, HUD — is a misunderstanding: ASK.
+#   HONEST NUMBER: the binary did NOT shrink (8,648,592 B before and after) because none of it was ever
+#   linked in the first place — gauge.zig's only importer was a test step. What shrank is the TREE: no
+#   unrendered painters, no orphan data reader, no asset graveyard under src/, one less build step.
+#   TRAP FOUND ON THE WAY, now in the stale-binary-detection skill: build.zig stamps the rev with
+#   b.run("git rev-parse --short HEAD") and zig CACHES that stdout keyed on the command alone, so with a
+#   warm --cache-dir the stamp goes STALE. I built at HEAD=ba8eb89 and got a binary still stamped
+#   758c373, with zig reporting 22/22 steps succeeded. RULE: always build the deploy binary with a
+#   FRESH --cache-dir, and grep the rev out of the binary before deploying. A stale stamp makes the
+#   boot log lie about what is on the glass.
+#   DEPLOYED 2026-12-01 23:14: ReleaseSafe on a fresh cache, 8,648,592 B, 0755 root:root,
+#   sha 88013e18…, rev ba8eb89 (verified by strings on the MOUNTED drive, not just zig-out). Rollback
+#   dir archived /var/archive/usr-local-bin-20261201-2317.tar.gz (carries a006da1). Drive back to ro.
+#   zig build test PASS. kwidget-test not re-run: this commit does not touch the pair.
+#   LEFT ON THE TABLE, needs his word: src/kidulwm-control.zig still has a gauge command that writes
+#   ~/.config/kidulwm/gauges.toml, and NOTHING in the tree reads that file (KNOWN_CMDS.md line 101
+#   documents it). Dead CLI surface — proposed for the same cut, not taken unasked.
 # ---- 2026-12-01 22:52 — PEEKS RETIRED, THE BALLS INHERIT (a006da1) ----
 #   Barticus, on the boot that proved the pair: "the only thing in the peeks ATM is Time/beacon on the
 #   right & the logo on the bottom left & now the new Time beacon are working fine, so the peeks could
