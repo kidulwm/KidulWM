@@ -41,7 +41,11 @@ Cue words (the aliases — Layer 1, kept small):
          law gives it a name and makes it universal: label + value + seed + stops, one geometry,
          up/down = subject, left/right = value, enter = the bar's verb, escape = back — the four
          keys a clamshell remote already has. Everything degrades to the atom (toggle = two stops,
-         action = one stop that fires, list = a page of bars); TEXT is the one honest exception.
+         action = one stop that fires, list = a page of bars); TEXT and HYBRID are declared members,
+         not exceptions — the browser's searchBar (text field + search/direct-https switch in
+         end-segment pills, Renderer.zig:613) is the reference hybrid, and the family is defined by
+         resemblance plus the grammar, not a closed list: "its just what we come up with that looks &
+         works like a pillsBar, just some we hybrid if needed".
          The invariant that makes it trustworthy: THE SEED IS OURS, THE VALUE IS THEIRS — a user's
          number is only ever changed by the user, our suggestion moves only by a versioned
          migration, and enter resets to the seed in one press.

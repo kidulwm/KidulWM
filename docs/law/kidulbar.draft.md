@@ -16,6 +16,11 @@ settings).
   next subject in the settings & left/right changes the current settings & i think we may be able to
   'do ALL our setting in the same way'".
 
+  Correction, same day, and it is the stronger version: "you forgot the 'hybrid searchBar in our
+  Browser' that has the text input already & the switch between 'search & direct https' >>> SO
+  include that into the KidulBars & we dont need to be stiff on what a KidulBar is 'its just what we
+  come up with' that looks & works like a pillsBar, just some we hybrid if needed".
+
 ## 1. The atom
 
   A KidulBar is a row with FOUR facts and one shape:
@@ -28,8 +33,15 @@ settings).
   One geometry: a label, a fill reflecting where the value sits between the ends, and the value
   spoken as text beside it. Same shape on every subject, every screen, every input device.
 
-  THE ATOM IS NOT A WIDGET TO INVENT PER SETTING. A settings page is a TABLE of atoms, rendered by
-  one renderer. If a new setting needs new drawing code, the setting is wrong, not the bar.
+  THE ATOM IS NOT A CLOSED WIDGET. A KidulBar is "just what we come up with that looks & works like
+  a pillsBar" — the family is defined by RESEMBLANCE plus the grammar (§2), not by a list we vote on.
+  Each atom DECLARES its control, so the renderer knows what it is drawing:
+
+    control  bar | list | action | text | hybrid        (open — a new member declares itself)
+
+  THE ATOM IS NOT AN EXCUSE TO INVENT A SCREEN PER SETTING. A settings page is a TABLE of atoms,
+  rendered by one renderer. Adding a control type is a decision with a name; adding bespoke drawing
+  code to a page is the thing this law forbids.
 
 ## 2. The grammar — and it is four keys, forever
 
@@ -50,9 +62,23 @@ settings).
               that does not move is the gesture; no buttons.
     LIST      a PAGE OF BARS — one row per entry, up/down scrolling as usual, enter drills in,
               escape backs out. A list of 40 things is 40 bars, not a special control.
-    TEXT      THE ONE EXCEPTION. Passwords, SSIDs, names. A bar cannot spell. Text entry is a field
-              with a keypad/keyboard, and pretending otherwise produces a bar that cycles 400 time
-              zones or a password you cannot type. Flagged, not forced.
+    TEXT      Passwords, SSIDs, a person's name. A bar cannot spell — a field with a keypad or
+              keyboard, in the same row and the same pill geometry. No longer an "exception": it is
+              a declared control (§1), which is all the exception ever needed to be.
+
+    HYBRID    A bar that carries a second thing inside it — and we have already built one, so this
+              is a MEMBER, not a loophole. PRECEDENT: kidul-browser's searchBar — a text field with
+              the "search / direct https" switch living in it as end-segment pills, at 3 x 190px pill
+              parity with the rest of the chrome (Renderer.zig:613). Text plus a two-state switch,
+              one row, and it reads as a pill, not as a form.
+
+              A hybrid must still be a KidulBar:
+                - the same face — label, value/state, pill geometry, nothing bespoke;
+                - the same spine — up/down still moves SUBJECT, left/right still moves the VALUE.
+                  A hybrid may add ONE end-segment control or ONE enter verb. It may not hijack the
+                  arrow meanings; that is the whole reason the grammar survives four devices;
+                - declared in the table with its control type AND its commit policy (§5);
+                - announces label + value to the flow layer like everyone else (§6).
 
   A page of KidulBars is also the settings app's whole layout (§8): scroll down through subjects,
   turn the one you are on, move on. That is Barticus's sentence, executed literally.
@@ -67,7 +93,8 @@ settings).
        turned KEEPS THEIR NUMBER through it. Nothing is more corrosive than a "smart" default that
        quietly reasserts itself at the next boot.
 
-  RESET: enter on a bar returns it to the seed. One press. No dialog, no "are you sure" — the seed
+  RESET: enter on a bar returns it to the seed. (A hybrid with no numeric value — a text field —
+         has no seed to return to; it resets to empty, and that is the whole of its semantics.) One press. No dialog, no "are you sure" — the seed
   is always a safe place to stand. This is claim-carve's "cancel-default" made universal.
 
   Anything that GRANTS or EXTENDS keeps claim-carve's extra consent beat ("full extra beat"): a bar
@@ -124,7 +151,10 @@ settings).
 
   A settings page is a DECLARATION, not code:
 
-    a bar with no seed, no label or no commit policy fails the build
+    a bar with no declared control, no label, no commit policy (and no seed unless its control is
+    free text) fails the build
+    a HYBRID passes the grammar test: up/down still changes subject, left/right still changes its
+    value where it has one, and the renderer draws it with the shared pill geometry
     a value round-trips (set, restart, same number on the same subject)
     reset returns exactly to the seed, and only that bar moves
     a page renders entirely from its table — one drawing path for every subject
@@ -137,5 +167,6 @@ settings).
   - Where the settings app lives (kid.md: "settings / person") and whether the lamp's dial is its
     first screen — likely, since it is already specified.
   - Multi-output subjects (the per-output comfort policy, picture-comfort §4) are lists of bars.
-  - Text entry's exact field: the one place a different control is allowed, and it should be the
-    only one.
+  - Text and hybrid rows must be REUSED, not re-drawn per app: the browser's searchBar is the
+    reference implementation, and the settings app should call the same renderer rather than grow a
+    second text row.
