@@ -76,6 +76,18 @@ Cue words (the aliases — Layer 1, kept small):
          STILL OWED: the boot proof — a reading line in the fetcher's own log and temp/min-max/glyph on
          the glass. HIS DOUBLE ACT (one location answer sets the weather conf AND the system timezone) is
          RIGHT and folds into docket 91, the one atom for every setting; not built yet.
+         STATE 2026-12-02 01:45 — BOOT 26 RAN THE PROOF AND IT FAILED ON ONE DIRECTORY, NOW FIXED (kweather
+         0249ff1, deployed sha 1c7f93f4…). The fetcher's whole log was 3 lines: conf, NameServerFailure at
+         ~2 s (the act is seated at 2.1 s, DHCP writes resolv.conf at 13.5 s), then FileNotFound at ~62 s.
+         The second is not network: the GET succeeded; writeAtomically used a single-level mkdirat and /run
+         is a fresh tmpfs with no /run/kidulwm, so the reading was dropped. createDirPath + retry 10 s.
+         The pair also rides BOTH homes now (KidulWM 5bfa0a3): KidulHome = the empty deck, so a transparent
+         per-output overlay paints it over the wallpaper (enabled only while that deck is empty), and the
+         `.home` card paints it through the same paintPair call — same w/h/scale into place(), so the rects
+         are the UserHome's by construction. Proof without a compositor: `zig build home-test` (asserts the
+         rects at 1080 and 4K@2, PNGs in /tmp). PROOF STILL OWED: this boot's reading line and the numbers
+         on the landing AND the UserHome. Also open: the `.home` card's WEATHER section still says "no data"
+         beside a live reading; the landing gets the logo when the mark art lands.
 
 
 91  THE KIDULBAR — ONE ATOM FOR EVERY SETTING  [OPEN — 0 of 3: law drafted, nothing built. LAW GAINED A SECOND HEAD 2026-12-02: docs/law/location.md — the location answer is a TRIPLE ACT (weather conf + clock + channel pack); the atom now owns that transaction too]

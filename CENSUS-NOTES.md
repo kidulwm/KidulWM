@@ -1,6 +1,52 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 01:45 — BOOT 26 ANSWERED: ONE MISSING DIRECTORY, AND THE PAIR NOW RIDES BOTH HOMES ----
+#   His report after boot 26: "Still no temps or icons showing in the weather kwidget ... check the logs".
+#   THE LOGS NAMED IT IN THREE LINES (kushd-kweather-fetch.log, whole file is 208 B — this is the first
+#   boot the producer ever ran):
+#     [kweather-fetch] conf /etc/kidulwm/location.conf: Toowoomba cell -27.550,151.950
+#     [kweather-fetch] fetch failed: NameServerFailure — retry in 60s      (t ~2 s)
+#     [kweather-fetch] fetch failed: FileNotFound       — retry in 60s      (t ~62 s)
+#   TWO faults, both named: (1) the act is seated at 2.1 s and DHCP writes /etc/resolv.conf at 13.5 s, so
+#   attempt 1 always loses the DNS race — expected, it has a retry; (2) the SECOND error is not the network
+#   at all: the GET had SUCCEEDED. writeAtomically used Io.Dir.createDirAbsolute = a SINGLE-LEVEL mkdirat
+#   (std/Io/Dir.zig: createDirAbsolute -> createDir -> mkdirat, .NOENT -> FileNotFound). /run is a fresh
+#   tmpfs every boot (kboot mounts it 0755) and NOTHING in the image or the boot path creates /run/kidulwm,
+#   so the mkdir failed and the reading was thrown away. The face then stat()s the same path, misses, sets
+#   available=false and returns SILENTLY — hence 0 weather lines in the compositor's whole boot block.
+#   FIX (kweather 0249ff1): createDirPath (mkdir -p) + retry 60 s -> 10 s so the first number lands ~2 s
+#   after the lease instead of a minute after boot. PROVED with the DEPLOYED bytes on the host:
+#   KWEATHER_OUT=<scratch>/wxprobe/deep/home.json KWEATHER_ONCE=1 printed "Bali: 22.9C code 53 min 22.5 max
+#   28.8" and created the nested dirs — the old code's FileNotFound is the counter-control, and it is in the
+#   boot log above.
+#   FALSIFIED — DO NOT RE-ASSERT: "the producer never reached the network / TLS is broken on the drive"
+#   (the error CHANGED from DNS to FileNotFound, which only happens after fetch+parse succeed — TLS from
+#   /etc/ssl/certs worked); "the compositor never constructs the weather widget because its log is empty"
+#   (the missing-cache path is deliberately silent — stdout only logs a BAD file, never an absent one).
+#   HIS SECOND ORDER, SAME BREATH: "both the weather & the Time/beacon kwidgets should also show on the
+#   landing/KidulHome ... in the same possitions for both" (already frozen in kwidgets-toplayer draft §8).
+#   BUILT (KidulWM 5bfa0a3), two hosts ONE geometry table: (a) KidulHome IS the empty deck (kidul-flow), so
+#   a TRANSPARENT per-output overlay (users_bar.renderPairToBuffer -> kwidgets.paintPair) rides the wallpaper,
+#   enabled only while that deck is empty, repainted on the minute and on a network generation change;
+#   (b) the `.home` card likewise, via a split tray_slide.paintCard + renderToBuffer. Same w/h/scale into
+#   place() → identical rects by construction. PROOF, no compositor: `zig build home-test` renders the real
+#   pass and ASSERTS the rects: card 1080 k=2.41 time x=1459 weather x=16 both y=134; card 4K@2 k=2.39 time
+#   x=2924 weather x=32 both y=268; landing overlay 1080+4K = 2 columns painted, same numbers. `zig build
+#   test` + ReleaseSafe build clean. PNGs: /tmp/kidulhome_{card,landing}_{1080,4k}.png.
+#   DEPLOYED 01:37-01:38, sha both sides, drive left ro: kidulwm sha 68a3ca81… (8,655,592 B, deterministic —
+#   rebuilt from the committed tree and the sha did not move), kweather-fetch sha 1c7f93f4… (8,659,200 B).
+#   Rollback /mnt/ksd/var/archive/usr-local-bin-20261202-0136.tar.gz (whole bin dir, 63 MB).
+#   PROOF NEXT BOOT (both halves, one grep each): (1) a READING line in kushd-kweather-fetch.log — "Toowoomba:
+#   <n>C code <n> min <n> max <n> -> /run/kidulwm/weather/home.json" — within ~20 s of boot; (2) temps +
+#   min/max + glyph on the LANDING (empty deck, over the wallpaper) and on the UserHome card, same rects; (3)
+#   same on the `.home` card if the tray key is pressed. If the reading line is absent again, read the error
+#   NAME before touching anything: NameServerFailure = the retry never got a lease; FileNotFound = a path
+#   again; anything else = new.
+#   ALSO NOTED, NOT DONE: the `.home` card's WEATHER section still prints the placeholder "no data" beside a
+#   live reading (that section wants retiring or wiring to the same widget); the logo joins the landing when
+#   the mark art lands (Barticus: "the logo will go on there too ... when we get it").
+#
 # ---- 2026-12-02 01:05 — THE TRIPLE ACT IS LAW, AND THE CLOCK WAS TEN HOURS WRONG ----
 #   His call: "make the double act a triple act" + "if the channels can come from the same enter
 #   location that would be great". Frozen as law BEFORE code: docs/law/location.md — one question, one
@@ -312,7 +358,7 @@
 #   TOMBSTONE for the next reader: notifications.zig's `critical` comment still says "pauses the stream" —
 #   that is the FILM model; on a live rail the notice crosses WITHOUT a pause or a drop.
 #   BUILD ORDER: resume token (play-handoff.md) -> the bottom band -> the marquee + quiet claim -> the alarm.
-# NOW: 2026-12-01 21:56 AEST · bobdotrix · PAIR LOOK RE-FOUND (deba73d: the peek's clock painter, above the bar, one factor) · DEPLOY OWED in Barticus's shell + one boot — see the card block above · NEXT: peek retirement (docket 80 step 2, two clocks on glass until then) + kweather wiring (docket 92)
+# NOW: 2026-12-02 01:45 AEST · bobdotrix · BOOT 26 ANSWERED — the fetcher was throwing away a reading every boot on a missing /run/kidulwm (createDirPath, kweather 0249ff1) — and THE PAIR NOW RIDES BOTH HOMES (KidulWM 5bfa0a3: empty-deck overlay + `.home` card, one geometry table) · deployed kidulwm 68a3ca81… / kweather-fetch 1c7f93f4…, drive ro, rollback /mnt/ksd/var/archive/usr-local-bin-20261202-0136.tar.gz · NEXT: HIS BOOT — proof is a reading line in kushd-kweather-fetch.log within ~20 s AND temps/min-max/glyph on the landing + UserHome (PNG previews /tmp/kidulhome_{card,landing}_{1080,4k}.png) · then: the `.home` WEATHER section still says "no data", and the logo joins the landing when the mark art lands
 #   BOOT 22 RECEIPT (2026-11-30 23:51:30, the boot after the 23:49:46 deploy): REQUEST 5467 -> close
 #   13520 = DETECT 8053 ms against an armed deadline of 13467 (+53 ms; boot 21 was +1620) · fresh
 #   DISCOVER 13525 (+5 ms) · ACK 13760 (+102 ms) · bound 13764 = 13.764 s boot-relative (boot 21:
