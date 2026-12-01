@@ -1,6 +1,35 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 00:17 — ONE NAME: kbrowser (kidulwm 58a7eee / browser f7aa433) ----
+#   His suspicion was right, and it was worse than two launchers: THE DRIVE WAS RUNNING A NOV-30 SHELL
+#   WITH AN OCT-13 RENDERER (4,845,744 B) while this tree's renderer builds to 15,198,498 B. A current
+#   shell spawning a two-month-old renderer behaves like the old browser — exactly the "the new build
+#   does not go back up to the userHome" report. Two names for one binary made it easy to check the
+#   shell, believe the story, and never look at the renderer beside it.
+#   RENAMED (browser repo f7aa433): kidul-browser -> kbrowser; kidul-browser-*-renderer ->
+#   kbrowser-*-renderer (webkitgtk/wpe/cef/text); scripts/launch-kidul-browser.{drive,host}.sh ->
+#   scripts/kbrowser.{drive,host}.sh; log -> /var/log/kbrowser.log; cache -> /tmp/kbrowser-cache.
+#   NOT renamed on purpose, because each is an identity or a data path rather than a binary name:
+#   app_id com.kidulworks.browser (law LOCKED), ~/.config/kidul-browser (his settings/quarantine/
+#   history), the tray socket kidulwm-kidul-browser.sock (both sides must agree),
+#   /usr/local/lib/kidul-browser, and the "kidul-browser> " prompt.
+#   COMPOSITOR 58a7eee: keybinds.zig default + server.zig userHomeKey .search + users_bar.zig comment
+#   now say /usr/local/bin/launch-kbrowser.sh, and the drive's keybinds.conf line 34 follows.
+#   DEPLOYED 00:17: kidulwm sha 8db01f93… rev 58a7eee (1 hit on the MOUNTED drive, 0 hits for the old
+#   launcher name); kbrowser sha fb54ec37… (com.kidulworks.browser x2, FlowIpc x13, at_home x10,
+#   SSL_CERT_FILE x2 — HEAD including the renderer-envp HOME fix); kbrowser-webkitgtk-renderer sha
+#   2c99a8e3…, 15,198,498 B; kbrowser-session + launch-kbrowser.sh updated; /var/log/kbrowser.log
+#   created 0666. Old names (kidul-browser, kidul-browser-webkitgtk-renderer, launch-kidul-browser.sh,
+#   kidul-browser-session) archived in /var/archive/bin-fossils-20261201/. Rollback tarball
+#   /var/archive/usr-local-bin-20261202-0017.tar.gz. Drive ro. zig build test PASS, fresh cache,
+#   stamp read back before the copy.
+#   HOST REFUSED BY DESIGN: host-guard blocked `rm /usr/local/bin/launch-kbrowser.sh` — "host core,
+#   law/scope.md L1". Correct, and it means the host still runs its own Oct-13 kidul-browser (ZERO
+#   FlowIpc strings, 4,789,464 B) beside a 15-file .bak museum, with both host launchers as Sep-4
+#   stubs. Replacing that is Barticus's own hand. The host install aborted with nothing written.
+#   STILL OPEN, not tonight's job: the drive gets no /usr/local/share/kbrowser/assets (it had none
+#   before either — the shell falls back to its built-in theme).
 # ---- 2026-12-01 23:52 — BIN DIR CLEANED, SIX FOSSILS ARCHIVED ----
 #   /mnt/ksd/usr/local/bin now holds ONE name per binary. Moved (never deleted) into
 #   /var/archive/bin-fossils-20261201/, shas verified before AND after:
