@@ -336,6 +336,22 @@ pub fn build(b: *std.Build) void {
     const peek_test_step = b.step("peek-test", "Render the centred peek cell + glide strip to /tmp");
     peek_test_step.dependOn(&peek_test_run.step);
 
+    // Kwidget pair — proves the scale law on real panels by pixels: same row heights at
+    // 1080 and 4K, a 1.7x spread, all six cells inked, and silence on museum panels.
+    const kwidget_test_mod = b.createModule(.{
+        .root_source_file = b.path("src/test_kwidget.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    });
+    kwidget_test_mod.addImport("dm", dm_c_mod);
+    kwidget_test_mod.linkSystemLibrary("cairo", .{});
+    const kwidget_test_exe = b.addExecutable(.{ .name = "kwidget-test", .root_module = kwidget_test_mod });
+    const kwidget_test_run = b.addRunArtifact(kwidget_test_exe);
+    kwidget_test_run.step.dependOn(b.getInstallStep());
+    const kwidget_test_step = b.step("kwidget-test", "Render the kwidget pair at 1080/4K to /tmp");
+    kwidget_test_step.dependOn(&kwidget_test_run.step);
+
     // Mark test — proves the EMBEDDED login mark decodes and paints, with no
     // GPU, no seat and no compositor. A missing/unreadable mark fails here
     // instead of at a login screen behind a silent hexagon fallback.
