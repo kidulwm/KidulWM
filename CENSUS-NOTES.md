@@ -1,6 +1,27 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-01 23:52 — BIN DIR CLEANED, SIX FOSSILS ARCHIVED ----
+#   /mnt/ksd/usr/local/bin now holds ONE name per binary. Moved (never deleted) into
+#   /var/archive/bin-fossils-20261201/, shas verified before AND after:
+#     kidulwm.bak-20261130-preblueprint   38,916,098   Debug-size fossil, Nov 29
+#     kidulwm.prev                         8,572,288   Nov 30
+#     kidul-browser.prev                   5,146,024   Nov 29
+#     kushd.prev                           3,773,856   BYTE-IDENTICAL to kushd — pure duplicate
+#     klipd.prev                           3,630,344   older build beside the live one
+#     kidulwm-session.bak-20261130-nohome        737   script backup, replacement is live
+#   57.3 MiB out of the bin dir; every byte recoverable from that folder AND from the 23:45 rollback
+#   tarball. Drive back to ro. Lesson repeated: the predecessor's `umount` failed "target is busy"
+#   because the shell was still cd'd inside the mount — cd out before remounting ro, or the drive
+#   silently stays writable and the sha you just took proves nothing about durability.
+#   KEPT ON PURPOSE: kidul-browser-webkitgtk-renderer (Oct 13) — the launcher's status line sha256's
+#   it, so it is a LIVE companion binary, not a fossil.
+#   FOUND AND NOT TOUCHED (browser lane, his call): launch-kbrowser.sh and launch-kidul-browser.sh are
+#   BYTE-IDENTICAL (md5 6eeb6bb6…) and NOTHING references either — not /usr/share/applications, not
+#   /etc/kidulwm, not kidul-browser-session (which execs /usr/local/bin/kidul-browser directly). Two
+#   names, one script, no referent is the PATH-shadow shape the skill warns about. Proposed: archive
+#   both, or keep one name and drop the alias — but it carries the browser's env recipe, so which name
+#   KSD lore keeps is not mine to decide.
 # ---- 2026-12-01 23:45 — THE DEAD CLI SURFACE FOLLOWS (8d8eb7a) ----
 #   "go for it ... its cleaning day". kidulwm-control's three gauge setters (set-show-temp, set-show-ram,
 #   set-temp-threshold) and fn setGaugeFlag (74 lines) are gone: they wrote ~/.config/kidulwm/gauges.toml,
