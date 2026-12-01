@@ -202,7 +202,7 @@ Cue words (the aliases — Layer 1, kept small):
          - unverified: the glass. Card pixels, the per-minute repaint hitch, and whether the pair reads
            as the house beside the face are all unproven without a boot.
 
-80  WIDGETS — SEAT THE PAIR ON TOP (THERE IS NO LAYER), RETIRE THE PEEKS AND THE GHOST  [OPEN — 1.5 of 2: seat BOOT-PROVED (deba73d on glass, Barticus 2026-12-01: right side shows, beacon changes on connect), weather column 318fda9; the PEEK RETIREMENT is the only half left and it is QUEUED, not skipped]
+80  WIDGETS — SEAT THE PAIR ON TOP (THERE IS NO LAYER), RETIRE THE PEEKS AND THE GHOST  [OPEN — 2 of 3: seat BOOT-PROVED (deba73d on glass), weather column 318fda9, PEEKS RETIRED AND DEPLOYED (a006da1 — band, EXIT dots, counts, click router and logo out; archived in docs/archive/peek-retired-2026-12-01/). THE GHOST (the in-process MediaWidget) is the last third]
   cue:   ksd
   why:   Barticus 2026-12-01: "there is no media widget any more ... it shouldnt exist" — and the code
          agrees with him against the logs. src/server.zig:3169-3170 already calls src/ui/media.zig plus

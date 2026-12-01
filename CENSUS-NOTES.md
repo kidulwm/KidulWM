@@ -1,6 +1,31 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-01 22:52 — PEEKS RETIRED, THE BALLS INHERIT (a006da1) ----
+#   Barticus, on the boot that proved the pair: "the only thing in the peeks ATM is Time/beacon on the
+#   right & the logo on the bottom left & now the new Time beacon are working fine, so the peeks could
+#   go". On the signage: "exit dot matrix is not needed anymore, we are going to put you balls
+#   instead". The band is out of the tree; the balls are the mark and will own the walk.
+#   WHAT LEFT: EXIT dot-matrix, slide counts, the one click router (an edge click no longer walks —
+#   the keys still do, the balls inherit), the KSD logo surface, the gauge/drives pills (their
+#   painters stay in src/ui/gauge.zig and src/ui/drives.zig, unrendered).
+#   WHAT STAYED: src/ui/home_widgets.zig = the live network status and nothing else — the beacon strip
+#   in the clock column is its reader, and its 2s scan is still the compositor's only one.
+#   SERVER: Output.peek gone (field/init/deinit), the layout setHidden/updateOutput/setNeighbors block
+#   gone, the birth block gone, the PEEK click router gone. peek_widgets -> home_widgets,
+#   peek_widget_timer -> widget_timer, handlePeekWidgetTimer -> handleWidgetTimer, ft_peek deleted
+#   (the FRAMETRACE line no longer prints a counter that could only read 0). The teardown ORDER rule
+#   survives and is re-worded: outputs before overlay_tree, still.
+#   ARCHIVED, NOT DELETED: src/ui/peek.zig + src/test_peek.zig -> docs/archive/peek-retired-2026-12-01/
+#   with a README that says where every piece went. build.zig's peek-test step went with the band.
+#   DEPLOYED 2026-12-01 22:51: ReleaseSafe, 8,648,592 B (155 KB lighter — the cairo painters and the
+#   logo PNG), 0755 root:root, sha 5f37b607…, rev a006da1. Rollback dir archived
+#   /var/archive/usr-local-bin-20261201-2251.tar.gz (carries 16e8168). Drive back to ro.
+#   PROOF: ReleaseSafe on an empty cache dir, zig build test PASS, kwidget-test unchanged to the pixel
+#   (1080p 2.41x, painted 2, weather reading true) — the pair never lived in the band.
+#   PROOF OWED ON THE NEXT BOOT: header reads a006da1, NO edge furniture on either side at any deck
+#   state, the pair still level above the bar, and no teardown crash (that ordering was the old peeks'
+#   one hard-won lesson).
 # ---- 2026-12-01 22:35 — THE WEATHER COLUMN IS BACK, 3/4 SIZE, FURTHER RIGHT (318fda9) ----
 #   Barticus on boot 24 (rev deba73d): the right side shows "Time & beacon/tray" and the beacon
 #   changes colour on connection — the pair's first GOOD boot. His three corrections: "too big ...
