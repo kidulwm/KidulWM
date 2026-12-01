@@ -274,6 +274,10 @@ pub const NetworkWidget = struct {
         if (w_d < 8.0 or h_d < 8.0) return;
 
         const scale_f: f64 = @as(f64, scale);
+        // DEVICE-PX LINE LAW (style.lineScale): the beacon's hairlines are authored for a
+        // 1x peek, and the pair hands this painter up to ~5x on the 4K — a constant 1 px
+        // stroke there was the "too thin & fickle" he called out. 1080p keeps 1x.
+        const lw: f64 = style.lineScale(scale_f);
         const gold = style_.color_border_focused.toF64();
         const warning = style_.color_warning.toF64();
 
@@ -302,7 +306,7 @@ pub const NetworkWidget = struct {
             3 => style_.color_text_muted.toF64(), // muted (grey)
             else => gold,
         } else if (self.status.network != .connected) warning else gold;
-        drawNetworkIcon(cr, net_cx, cy, net_size * 0.5, self.status.network, net_color);
+        drawNetworkIcon(cr, net_cx, cy, net_size * 0.5, self.status.network, net_color, lw);
 
         // Known place to look: battery to the LEFT of the beacon, VPN further left.
         const bat_gap: f64 = 18.0 * scale_f;
@@ -312,18 +316,18 @@ pub const NetworkWidget = struct {
             const color = if (self.status.battery_level < 0.2 and !self.status.battery_charging) warning else gold;
             // Optical nudge: glyph rides low vs the beacon — tune by eye.
             const bat_y_nudge: f64 = 4.5 * scale_f;
-            drawBatteryIcon(cr, cx, cy - bat_y_nudge, sat_size * 0.5, self.status.battery_level, self.status.battery_charging, color);
+            drawBatteryIcon(cr, cx, cy - bat_y_nudge, sat_size * 0.5, self.status.battery_level, self.status.battery_charging, color, lw);
             left_cx = cx - sat_size * 0.5 - bat_gap;
         }
         if (show_vpn) {
             const cx = left_cx - sat_size * 0.5;
-            drawVpnIcon(cr, cx, cy, sat_size * 0.5, gold);
+            drawVpnIcon(cr, cx, cy, sat_size * 0.5, gold, lw);
         }
     }
 
-    fn drawNetworkIcon(cr: *c.cairo_t, cx: f64, cy: f64, r: f64, state: NetworkState, color: [4]f64) void {
+    fn drawNetworkIcon(cr: *c.cairo_t, cx: f64, cy: f64, r: f64, state: NetworkState, color: [4]f64, lw: f64) void {
         c.cairo_set_source_rgba(cr, color[0], color[1], color[2], color[3]);
-        c.cairo_set_line_width(cr, 1.2);
+        c.cairo_set_line_width(cr, 1.2 * lw);
 
         // Tiny dot at the base.
         c.cairo_new_path(cr);
@@ -353,14 +357,14 @@ pub const NetworkWidget = struct {
             c.cairo_line_to(cr, x1, y1);
             c.cairo_move_to(cr, x1, y0);
             c.cairo_line_to(cr, x0, y1);
-            c.cairo_set_line_width(cr, 1.5);
+            c.cairo_set_line_width(cr, 1.5 * lw);
             c.cairo_stroke(cr);
         }
     }
 
-    fn drawBrightnessIcon(cr: *c.cairo_t, cx: f64, cy: f64, r: f64, color: [4]f64) void {
+    fn drawBrightnessIcon(cr: *c.cairo_t, cx: f64, cy: f64, r: f64, color: [4]f64, lw: f64) void {
         c.cairo_set_source_rgba(cr, color[0], color[1], color[2], color[3]);
-        c.cairo_set_line_width(cr, 1.2);
+        c.cairo_set_line_width(cr, 1.2 * lw);
         // Small central circle.
         const center_r = r * 0.25;
         c.cairo_new_path(cr);
@@ -386,14 +390,14 @@ pub const NetworkWidget = struct {
             c.cairo_new_path(cr);
             c.cairo_move_to(cr, x1, y1);
             c.cairo_line_to(cr, x2, y2);
-            c.cairo_set_line_width(cr, 1.0);
+            c.cairo_set_line_width(cr, 1.0 * lw);
             c.cairo_stroke(cr);
         }
     }
 
-    fn drawVpnIcon(cr: *c.cairo_t, cx: f64, cy: f64, r: f64, color: [4]f64) void {
+    fn drawVpnIcon(cr: *c.cairo_t, cx: f64, cy: f64, r: f64, color: [4]f64, lw: f64) void {
         c.cairo_set_source_rgba(cr, color[0], color[1], color[2], color[3]);
-        c.cairo_set_line_width(cr, 1.2);
+        c.cairo_set_line_width(cr, 1.2 * lw);
         // Shield outline: top arc + tapering sides.
         c.cairo_new_path(cr);
         const top = cy - r * 0.65;
@@ -419,7 +423,7 @@ pub const NetworkWidget = struct {
     // terminal posts on top, 6 waved cell-bars inside (a real 12V car
     // battery = 6 cells). Bars rise from the bottom with charge — a fill
     // level, not a gauge. Bolt wisp when charging.
-    fn drawBatteryIcon(cr: *c.cairo_t, cx: f64, cy: f64, r: f64, level: f64, charging: bool, color: [4]f64) void {
+    fn drawBatteryIcon(cr: *c.cairo_t, cx: f64, cy: f64, r: f64, level: f64, charging: bool, color: [4]f64, lw: f64) void {
         c.cairo_set_line_cap(cr, c.CAIRO_LINE_CAP_ROUND);
 
         const w = r * 3.9;
@@ -433,7 +437,7 @@ pub const NetworkWidget = struct {
 
         // Whispy body outline.
         c.cairo_set_source_rgba(cr, color[0], color[1], color[2], color[3]);
-        c.cairo_set_line_width(cr, 1.2);
+        c.cairo_set_line_width(cr, 1.2 * lw);
         c.cairo_new_path(cr);
         roundedRect(cr, x, y, w, h, h * 0.22);
         c.cairo_stroke(cr);
@@ -456,7 +460,7 @@ pub const NetworkWidget = struct {
             c.cairo_line_to(cr, cx - r * 0.18, body_cy + r * 0.03);
             c.cairo_line_to(cr, cx + r * 0.21, body_cy + r * 0.03);
             c.cairo_line_to(cr, cx - r * 0.30, body_cy + r * 0.68);
-            c.cairo_set_line_width(cr, 1.4);
+            c.cairo_set_line_width(cr, 1.4 * lw);
             c.cairo_stroke(cr);
             return;
         }
@@ -479,7 +483,7 @@ pub const NetworkWidget = struct {
 
             // Ghost: full-height, barely there.
             c.cairo_set_source_rgba(cr, color[0], color[1], color[2], 0.15);
-            c.cairo_set_line_width(cr, 0.9);
+            c.cairo_set_line_width(cr, 0.9 * lw);
             c.cairo_new_path(cr);
             c.cairo_move_to(cr, rx, top_y);
             c.cairo_curve_to(cr, rx - sway, top_y + full_h * 0.3, rx + sway, mid_y - full_h * 0.1, rx, mid_y);
@@ -491,7 +495,7 @@ pub const NetworkWidget = struct {
                 const fill_top = bot_y - fill_h;
                 const fmid_y = (fill_top + bot_y) * 0.5;
                 c.cairo_set_source_rgba(cr, color[0], color[1], color[2], 0.9);
-                c.cairo_set_line_width(cr, 1.4);
+                c.cairo_set_line_width(cr, 1.4 * lw);
                 c.cairo_new_path(cr);
                 c.cairo_move_to(cr, rx, fill_top);
                 c.cairo_curve_to(cr, rx - sway, fill_top + fill_h * 0.3, rx + sway, fmid_y - fill_h * 0.1, rx, fmid_y);

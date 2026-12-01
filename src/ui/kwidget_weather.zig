@@ -46,9 +46,9 @@ pub const Column = struct {
         self.inner.deinit();
     }
 
-    /// The cache poll. The reader inside rate-limits itself to one file read per
-    /// ten minutes, so calling this on the minute tick costs a stat and nothing
-    /// else on the other nine.
+    /// The cache poll. The reader inside rate-limits itself — ten minutes after a good
+    /// reading, two seconds after a miss — so a minute tick costs a stat and nothing else
+    /// once the numbers are on file.
     pub fn update(self: *Column) void {
         self.inner.update();
     }
@@ -65,16 +65,16 @@ pub const Column = struct {
         return self.inner.state().available;
     }
 
-    /// True while the producer is late — the moon is amber and BOB'S BALLS walk.
-    /// The server's loader tick asks this every frame and stops arming the moment it
-    /// answers false, so a column with numbers costs no ticks at all.
+    /// True while the producer is late — the moon's amber rim breathes. The server's
+    /// warning tick asks this every frame and stops arming the moment it answers false,
+    /// so a column with numbers costs no ticks at all.
     pub fn isWaiting(self: *const Column) bool {
         return self.inner.isWaiting();
     }
 
-    /// The loader's cadence, asked for rather than copied: the server must not have
-    /// its own idea of how fast the balls walk.
-    pub const LOADER_STEP_MS: u64 = weather_mod.WeatherWidget.loader_step_ms;
+    /// The breath's cadence, asked for rather than copied: the server must not have its
+    /// own idea of how fast the warning pulses.
+    pub const BREATH_STEP_MS: u64 = weather_mod.WeatherWidget.breath_step_ms;
 
     /// Paint into the CURRENT context with the column's origin at (0,0) and
     /// `dev_w x dev_h` device px. The caller owns the buffer, the clip and the

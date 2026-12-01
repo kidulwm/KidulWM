@@ -54,17 +54,22 @@ pub const WeatherWidget = struct {
     }
 
     /// The poll with the clock handed in, so the gate is provable without waiting
-    /// ten minutes for a test to become true.
+    /// ten minutes for a test to become true. The FIRST poll always runs: `nowMs` is
+    /// MONOTONIC (so the breath has milliseconds to breathe with), and a monotonic clock
+    /// starts near zero at boot — gating from an unset 0 would skip the boot's init poll
+    /// for the first fifteen seconds, which is the whole race.
     pub fn updateAt(self: *WeatherWidget, now_ms: u64) void {
-        if (now_ms -% self.last_cache_read_ms < self.gateMs()) return;
+        if (self.last_cache_read_ms != 0 and now_ms -% self.last_cache_read_ms < self.gateMs()) return;
         self.tryReadCache(now_ms);
         self.last_cache_read_ms = now_ms;
     }
 
-    /// Ten minutes after a reading, fifteen seconds after NOTHING. A failed read used
-    /// to own the long gate, so the first poll of a boot (t≈4 s, before the fetcher's
-    /// file exists) locked the column out until t=600 s: boot 27 ran 84 s, drew the
-    /// moon alone, and printed no line to say why.
+    /// Ten minutes after a reading, TWO seconds after NOTHING. A failed read used to own
+    /// the long gate, so the first poll of a boot locked the column out until t=600 s
+    /// (boot 27). The short gate is what makes the wait end the moment the producer's file
+    /// lands: Barticus, 2026-12-02 — "dont need instant, just the fastest CORRECT temp
+    /// display we can get". A stat on tmpfs costs microseconds, and the short gate only
+    /// runs while a reading is missing.
     fn gateMs(self: *const WeatherWidget) u64 {
         return if (self.cached_state.available) cache_read_interval_ms else cache_retry_interval_ms;
     }
@@ -84,62 +89,48 @@ pub const WeatherWidget = struct {
     // ── THE WAIT, SAID OUT LOUD (2026-12-02, Barticus) ──────────────────────────
     //
     // "it doesn't show anything if the network is connected ... we need a something
-    // to show Granny 'your weather is coming' ... a couple of loading balls & the
-    // moon goes warning color just like the beacon".
+    // to show Granny 'your weather is coming' ... & the moon goes warning color just like
+    // the beacon". The wait is REAL and unavoidable: knetd's DHCP binds at ~13 s and the
+    // fetcher's reading lands at ~22 s, while the pair is painted from the first frame.
     //
-    // The wait is REAL and unavoidable: knetd's DHCP binds at ~13 s and the fetcher's
-    // reading lands at ~22 s, while the pair is painted from the first frame. A blank
-    // column for twenty seconds reads as broken, so the glass says "coming":
-    //   - the moon carries the beacon's warning amber (one constant, style.color_warning),
-    //   - BOB'S BALLS walk beneath it — three filled balls in ASCENDING size (small,
-    //     medium, large = "1, 2, 3") with the gold stepping 1 → 2 → 3 on a loop.
-    // Honesty rules this loader obeys, because a loader is a claim:
-    //   (a) it only runs on a MISS that we actually retried (never before the first
-    //       poll), so it is the producer's absence being drawn, not our impatience;
-    //   (b) it stops after `loader_max_ms` — past that, "coming" is a promise we
-    //       cannot keep. The amber moon stays (no reading IS a standing warning, the
-    //       beacon's own shape); the BALLS are the claim, and the claim expires;
-    //   (c) the phase is DERIVED from the clock, never accumulated, so a frame drop
-    //       or a suspend cannot desync it and the harness can render any frame.
+    // THEN, after the first boot that drew it: "the balls are too much for there ... the
+    // moon border color in the warning color is more our style, simple & obvious ... &
+    // the simple border color change does the job! ... if you could do the same as the
+    // cursor or ktty's fade in & out with a thicker border ... just to make it look like
+    // its working to find the info".
+    //
+    // So the wait is ONE channel now: the moon's rim, in the beacon's amber, THICKER than
+    // a reading's rim and BREATHING while the producer is late. The balls retired to
+    // src/util/load_balls.zig — they are the browser's Downloads mark now (vertical, one
+    // lit at a time), not a second weather indicator.
+    //
+    // Honesty rules this survives on, because a loader is a claim:
+    //   (a) it only runs on a MISS that we actually retried (never before the first poll),
+    //       so it is the producer's absence being drawn, not our impatience;
+    //   (b) past `loader_max_ms` the BREATHING stops and the amber rim stands steady —
+    //       "no weather yet", never "coming" forever. The rim itself never expires: no
+    //       reading IS a standing warning, exactly like the beacon's;
+    //   (c) the phase is DERIVED from the clock, never accumulated, so a frame drop or a
+    //       suspend cannot desync it and the harness can render any frame.
 
-    /// One ball step. Three steps ≈ 1.26 s a cycle: alive at a glance, calm enough
-    /// not to twitch on a TV three metres away.
-    pub const loader_step_ms: u64 = 420;
     /// How long "coming" may be claimed. Both boots that ever showed weather had the
-    /// reading inside 25 s; 90 s is generous room for a slow DHCP before the balls
-    /// give up and leave the amber moon alone.
+    /// reading inside 25 s; 90 s is generous room for a slow DHCP before the breath gives
+    /// up and leaves the amber rim standing alone.
     pub const loader_max_ms: u64 = 90 * 1000;
 
-    /// The loader's geometry — ONE source for the painter and the harness, so a test
-    /// samples the balls the painter actually drew instead of re-deriving them.
-    pub const LoaderGeom = struct { cy: f64, cx: f64, r: [3]f64, x: [3]f64 };
-    pub fn loaderGeom(w_d: f64, h_d: f64, strip_h: f64, scale_f: f64) LoaderGeom {
-        const r0: f64 = 3.2 * scale_f;
-        const radii = [3]f64{ r0, r0 * 1.55, r0 * 2.2 };
-        const gap: f64 = r0 * 1.15; // edge-to-edge, so the row breathes
-        var total: f64 = 0;
-        for (radii, 0..) |r, i| {
-            total += r * 2.0;
-            if (i < 2) total += gap;
-        }
-        // Same -7*scale column shift the moon and every other element uses (the
-        // 2026-09-17 mirror law): the row is under the moon, not beside it.
-        const cx = w_d * 0.5 - 7.0 * scale_f;
-        var x: [3]f64 = undefined;
-        var cursor = cx - total * 0.5;
-        for (radii, 0..) |r, i| {
-            x[i] = cursor + r; // centre of each ball
-            cursor += r * 2.0 + gap;
-        }
-        // Centred in the free area BELOW the status strip — the space the big temp
-        // will occupy the moment a reading lands, so nothing jumps when it does.
-        const cy = strip_h + (h_d - strip_h) * 0.42;
-        return .{ .cy = cy, .cx = cx, .r = radii, .x = x };
-    }
+    /// The breath's period: one slow in-and-out, ~2.4 s. Slow enough to read as alive at
+    /// three metres, and never a strobe.
+    pub const breath_period_ms: u64 = 2400;
 
-    /// Which ball the gold is on, 0..2, derived from the clock.
-    pub fn loaderPhaseAt(now_ms: u64) usize {
-        return @intCast((now_ms / loader_step_ms) % 3);
+    /// The breath's repaint cadence. The pair is a static re-render, so the server's
+    /// warning tick re-arms on this; 150 ms is smooth for a sine this slow and costs the
+    /// card pass only while the wait is alive.
+    pub const breath_step_ms: u64 = 150;
+
+    /// 0..1, derived from the clock: the rim's alpha and its halo ride this one number.
+    pub fn breathAt(now_ms: u64) f64 {
+        const phase = @as(f64, @floatFromInt(now_ms % breath_period_ms)) / @as(f64, @floatFromInt(breath_period_ms));
+        return 0.5 - 0.5 * std.math.cos(phase * 2.0 * std.math.pi);
     }
 
     pub fn isWaitingAt(self: *const WeatherWidget, now_ms: u64) bool {
@@ -205,9 +196,21 @@ pub const WeatherWidget = struct {
         const phase = moon.phaseForUnixSeconds(@intCast(c_std.time(null)));
         // WHILE THERE IS NO READING THE MOON IS THE WARNING — the beacon's own amber, a
         // STANDING state exactly like the beacon's (it is amber while the network is not
-        // connected, not for a timed window). The balls below are the part that expires.
+        // connected, not for a timed window). The rim is THICKER than a reading's rim, and
+        // it BREATHES while the producer is late: that is the whole loader (2026-12-02 —
+        // "the simple border color change does the job", the balls went to Downloads).
         const moon_ink = if (state_.available) gold else style_.color_warning.toF64();
-        moon.renderMoon(cr, moon_cx, moon_cy_top, moon_r, phase, moon_ink, bg);
+        const line_scale = style.lineScale(scale_f);
+        var ring = moon.Ring{ .border_px = 1.5 * line_scale };
+        if (!state_.available) {
+            ring.border_px = 2.0 * line_scale;
+            if (waiting) {
+                const breath = breathAt(now_ms);
+                ring.ink_alpha = 0.55 + 0.45 * breath;
+                ring.glow_alpha = 0.06 + 0.24 * breath;
+            }
+        }
+        moon.renderMoon(cr, moon_cx, moon_cy_top, moon_r, phase, moon_ink, bg, ring);
 
         // NO PRODUCER, NO NUMBER (docket 92's gate). The moon above is computed from
         // the clock, so it is always real; the temp / min-max / glyph come from the
@@ -215,8 +218,7 @@ pub const WeatherWidget = struct {
         // used to fall through with current_temp = 0 and paint a gold "0°" — a lie
         // of exactly the shape the gate forbids.
         if (!state_.available) {
-            // ...and while the producer is still coming, say so: BOB'S BALLS.
-            if (waiting) renderLoader(cr, w_d, h_d, status_strip_h, scale_f, now_ms, style_);
+            // The loader is the moon's breathing rim above — nothing else paints here.
             c_cairo.cairo_restore(cr);
             return;
         }
@@ -287,23 +289,9 @@ pub const WeatherWidget = struct {
         c_cairo.cairo_restore(cr);
     }
 
-    /// BOB'S BALLS — the wait, drawn. Three filled balls ascending in size (small,
-    /// medium, large — "1, 2, 3" in Barticus's words), the gold stepping across them
-    /// and looping. No stroke, no ring, no text: at TV distance a filled ball reads,
-    /// a hairline does not.
-    fn renderLoader(cr: *c_cairo.cairo_t, w_d: f64, h_d: f64, strip_h: f64, scale_f: f64, now_ms: u64, style_: style.Style) void {
-        const g = loaderGeom(w_d, h_d, strip_h, scale_f);
-        const lit = loaderPhaseAt(now_ms);
-        const gold = style_.color_gold.toF64();
-        const dim = style_.color_gold_dim.toF64();
-        c_cairo.cairo_set_operator(cr, c_cairo.CAIRO_OPERATOR_OVER);
-        for (g.r, 0..) |r, i| {
-            const col = if (i == lit) gold else dim;
-            c_cairo.cairo_set_source_rgba(cr, col[0], col[1], col[2], col[3]);
-            c_cairo.cairo_arc(cr, g.x[i], g.cy, r, 0.0, 2.0 * std.math.pi);
-            c_cairo.cairo_fill(cr);
-        }
-    }
+    /// BOB'S BALLS moved out — they are the browser's Downloads mark now, VERTICAL and one
+    /// lit at a time (src/util/load_balls.zig, 2026-12-02). The weather wait is the moon's
+    /// breathing amber rim, painted above. Nothing else lives here on purpose.
 
     fn renderConditionIcon(cr: *c_cairo.cairo_t, cx: f64, cy: f64, r: f64, code: i32, is_day: bool, wind_speed: f64, gold: [4]f64) void {
         c_cairo.cairo_set_line_cap(cr, c_cairo.CAIRO_LINE_CAP_ROUND);
@@ -342,11 +330,13 @@ pub const WeatherWidget = struct {
 
     /// Cadence for a GOOD reading (the producer polls every 10 minutes).
     const cache_read_interval_ms: u64 = 10 * 60 * 1000;
-    /// Cadence for a MISSING one. The boot's first poll always runs before the
-    /// producer has written anything — DHCP binds at ~13 s and the reading lands
-    /// at ~22 s — so "no file yet" must retry on a short gate, never the long one.
-    /// A stat every 15 s costs nothing; ten minutes of moon-only costs a session.
-    const cache_retry_interval_ms: u64 = 15 * 1000;
+    /// Cadence for a MISSING one. The boot's first poll always runs before the producer
+    /// has written anything — DHCP binds at ~13 s and the reading lands at ~22 s — so
+    /// "no file yet" retries on a SHORT gate. Two seconds on tmpfs costs microseconds and
+    /// means the numbers appear within two seconds of the file landing, which is as fast
+    /// as a correct reading can be shown. (Fifteen seconds was the previous gate; on a
+    /// boot where the minute tick fell just after the miss, the reading waited a minute.)
+    const cache_retry_interval_ms: u64 = 2 * 1000;
 
     /// The wait, stamped in ONE place. A loader is a claim, so the clock starts on a
     /// miss we actually made and is cleared by the first reading — never by a paint,
@@ -517,11 +507,13 @@ pub const WeatherWidget = struct {
     }
 
     pub fn nowMs() u64 {
-        // libc's wallclock via the consolidated `c` module — this is the only clock
-        // read in the file (the cache reader's gate and the loader's phase), and
-        // seconds×1000 is all either one needs.
-        const secs = c_std.time(null);
-        return if (secs < 0) 0 else @as(u64, @intCast(secs)) * 1000;
+        // MONOTONIC, in real milliseconds. Wallclock `time(null)` only has seconds, so a
+        // 2.4 s breath would step three times a cycle — and the wait's expiry must not jump
+        // when NTP steps the clock. updateAt() always runs the FIRST poll, so a monotonic
+        // clock starting near 0 at boot cannot gate the init poll out.
+        var ts: std.os.linux.timespec = undefined;
+        if (std.os.linux.clock_gettime(std.os.linux.CLOCK.MONOTONIC, &ts) != 0) return 0;
+        return @as(u64, @intCast(ts.sec)) * 1000 + @as(u64, @intCast(ts.nsec)) / 1_000_000;
     }
 
     /// Where the reading lives. THREE names, in this order, because the writer and the

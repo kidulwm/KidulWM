@@ -1297,27 +1297,37 @@ pub const Server = struct {
         return 0;
     }
 
-    // ── BOB'S BALLS: the loader's own clock (2026-12-02) ────────────────────────
+    // ── THE WARNING'S BREATH — the moon's amber rim while the fetcher is late ──────
+    // (2026-12-02: this replaced BOB'S BALLS. Barticus — "the moon border color in the
+    // warning color is more our style, simple & obvious ... a breathing warning glow
+    // around the moons border ... just to make it look like its working to find the info".)
     //
-    // The pair is a static re-render on the minute tick, so a walk of three frames
-    // needs a tick that is NOT the minute. This one is armed only while the weather
-    // column is waiting (`kwidget_weather.Column.isWaiting`) and DISARMS ITSELF on the
-    // first tick after a reading lands — the eye timer's shape, for the same reason:
-    // a tick that never stops is how a desktop loses a core. With numbers on file the
-    // whole mechanism is one `isWaiting()` check per minute and no frames at all.
+    // The pair is a static re-render on the minute tick, so a breath of ~2.4 s needs a tick
+    // that is NOT the minute. This one is armed only while the weather column is waiting
+    // (`kwidget_weather.Column.isWaiting`) and DISARMS ITSELF on the first tick after a
+    // reading lands — the eye timer's shape, for the same reason: a tick that never stops
+    // is how a desktop loses a core. With numbers on file the whole mechanism is one
+    // `isWaiting()` check per minute and no frames at all.
     //
-    // What it repaints is EXACTLY what the minute tick repaints, in the same order, so
-    // the loader cannot invent a fourth surface or paint one the pair is not on.
+    // IT ALSO POLLS. The reader's gate was fifteen seconds and the only caller was the
+    // MINUTE tick, so a reading that landed 1 s after a miss could sit unread for 59 s —
+    // the "it took ages compared to the beacon" boot. The gate is now two seconds, and this
+    // tick asks on the same cadence it repaints: the fastest CORRECT display, which is what
+    // he asked for ("dont need instant").
+    //
+    // What it repaints is EXACTLY what the minute tick repaints, in the same order, so the
+    // breath cannot invent a fourth surface or paint one the pair is not on.
     fn handleWeatherLoadTimer(server: *@This()) c_int {
         server.weatherLoadTick();
         return 0;
     }
 
     fn weatherLoadTick(self: *Server) void {
-        if (!self.kw_weather.isWaiting()) {
-            self.weatherLoadStop();
-            return;
-        }
+        // ASK FIRST, PAINT SECOND: the reading may have landed since the last frame, and
+        // the state this tick paints must be the state it just asked about.
+        self.kw_weather.update();
+        const waiting = self.kw_weather.isWaiting();
+
         var it = self.outputs.iterator(.forward);
         while (it.next()) |output| {
             var did_work = false;
@@ -1338,10 +1348,11 @@ pub const Server = struct {
             }
             if (did_work) output.wlr_output.scheduleFrame();
         }
-        // Nothing on the glass carries the pair (a browser full-screen on the second
-        // stage, say): keep the timer alive but figure out nothing — and if the wait
-        // has expired in the meantime, stop.
-        if (self.kw_weather.isWaiting()) self.weatherLoadArm() else self.weatherLoadStop();
+        // This pass just painted the current state — the reading's first frame included —
+        // so the tick's job is done either way. Nothing on the glass carries the pair (a
+        // browser full-screen on the second stage, say) keeps the timer alive and figures
+        // nothing.
+        if (waiting) self.weatherLoadArm() else self.weatherLoadStop();
     }
 
     fn weatherLoadArm(self: *Server) void {
@@ -1352,7 +1363,7 @@ pub const Server = struct {
                 return;
             };
         }
-        self.weather_load_timer.?.timerUpdate(@intCast(kwidget_weather.Column.LOADER_STEP_MS)) catch |err| std.log.err("KidulWM: weather loader arm: {}", .{err});
+        self.weather_load_timer.?.timerUpdate(@intCast(kwidget_weather.Column.BREATH_STEP_MS)) catch |err| std.log.err("KidulWM: weather warning arm: {}", .{err});
     }
 
     fn weatherLoadStop(self: *Server) void {

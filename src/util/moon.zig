@@ -51,27 +51,61 @@ fn phaseName(frac: f64) []const u8 {
     return "New Moon";
 }
 
+/// How the moon's rim is drawn. The rim is the widget's ONLY warning channel when the
+/// producer is late (Barticus, 2026-12-02: "the moon border color in the warning color is
+/// more our style, simple & obvious ... the balls are too much for there"), so its width
+/// and its breathing are arguments, not constants.
+pub const Ring = struct {
+    /// DEVICE px. The caller owns the scale (`style.lineScale`); a 1.5 authored px was a
+    /// hairline on the 4K pair, where the moon is 2.6x bigger and nothing else is thin.
+    border_px: f64 = 1.5,
+    /// Multiplier on the rim's own alpha — the breathing warning (1.0 = steady).
+    ink_alpha: f64 = 1.0,
+    /// Soft halo outside the rim, in the rim's ink. 0 = none.
+    glow_alpha: f64 = 0.0,
+};
+
 /// Render a moon into a Cairo context.
 /// Uses a shaded-sphere look: spherical body, soft terminator, radial limb darkening.
-pub fn renderMoon(cr: *c.cairo_t, cx: f64, cy: f64, r: f64, phase: Phase, outline_color: [4]f64, shadow_color: [4]f64) void {
+pub fn renderMoon(cr: *c.cairo_t, cx: f64, cy: f64, r: f64, phase: Phase, outline_color: [4]f64, shadow_color: [4]f64, ring: Ring) void {
     const frac = phase.age / synodic_month;
     const phase_angle = frac * 2.0 * std.math.pi;
 
-    // Reserve outer pixels for a crisp system border ring.
-    const border_width: f64 = 1.5;
-    const ring_r = r - border_width * 0.5;
-    const body_r = @max(0.0, ring_r - 1.5);
+    const border = @max(0.5, ring.border_px);
+    const gap = @max(1.0, border * 0.8);
+    // Stroke centre so the rim's OUTER edge is exactly r — the varargs of the old fill
+    // trick (outer disc, shadow disc at r-0.75) made a 1.5 "border" a 0.75 px hairline.
+    const ring_r = r - border * 0.5;
+    const body_r = @max(0.0, ring_r - border * 0.5 - gap);
 
     c.cairo_save(cr);
 
-    // 1. Solid system border color ring at the very outside.
-    c.cairo_set_source_rgba(cr, outline_color[0], outline_color[1], outline_color[2], outline_color[3]);
-    c.cairo_arc(cr, cx, cy, r, 0, 2 * std.math.pi);
-    c.cairo_fill(cr);
+    // 0. THE BREATHING HALO — outside the rim, in the rim's own ink, so a warning reads as
+    // "working on it" without a single extra colour. A radial fade, because two hard rings
+    // look like a target at TV distance.
+    if (ring.glow_alpha > 0.002) {
+        const halo_w = @max(2.0, border * 2.0);
+        const halo = c.cairo_pattern_create_radial(cx, cy, r, cx, cy, r + halo_w);
+        defer c.cairo_pattern_destroy(halo);
+        const a = @max(0.0, @min(1.0, ring.glow_alpha));
+        c.cairo_pattern_add_color_stop_rgba(halo, 0.0, outline_color[0], outline_color[1], outline_color[2], a);
+        c.cairo_pattern_add_color_stop_rgba(halo, 0.55, outline_color[0], outline_color[1], outline_color[2], a * 0.4);
+        c.cairo_pattern_add_color_stop_rgba(halo, 1.0, outline_color[0], outline_color[1], outline_color[2], 0.0);
+        c.cairo_set_source(cr, halo);
+        c.cairo_arc(cr, cx, cy, r + halo_w, 0, 2 * std.math.pi);
+        c.cairo_fill(cr);
+    }
 
-    // 2. One-pixel background gap ring so the moon body separates cleanly.
-    c.cairo_set_source_rgba(cr, shadow_color[0], shadow_color[1], shadow_color[2], shadow_color[3]);
+    // 1. Solid system border ring at the very outside, width asked for not assumed.
+    const ink_a = outline_color[3] * @max(0.0, @min(1.0, ring.ink_alpha));
+    c.cairo_set_source_rgba(cr, outline_color[0], outline_color[1], outline_color[2], ink_a);
+    c.cairo_set_line_width(cr, border);
     c.cairo_arc(cr, cx, cy, ring_r, 0, 2 * std.math.pi);
+    c.cairo_stroke(cr);
+
+    // 2. Background gap ring so the moon body separates cleanly from the rim.
+    c.cairo_set_source_rgba(cr, shadow_color[0], shadow_color[1], shadow_color[2], shadow_color[3]);
+    c.cairo_arc(cr, cx, cy, @max(0.0, ring_r - border * 0.5), 0, 2 * std.math.pi);
     c.cairo_fill(cr);
 
     // 3. Moon body base (dark side).
@@ -122,12 +156,12 @@ pub fn renderMoon(cr: *c.cairo_t, cx: f64, cy: f64, r: f64, phase: Phase, outlin
     c.cairo_restore(cr);
 }
 
-pub fn renderMoonForBox(cr: *c.cairo_t, box: anytype, top_padding: i32, phase: Phase, outline_color: [4]f64, shadow_color: [4]f64) void {
+pub fn renderMoonForBox(cr: *c.cairo_t, box: anytype, top_padding: i32, phase: Phase, outline_color: [4]f64, shadow_color: [4]f64, ring: Ring) void {
     const box_w: f64 = @floatFromInt(box.width);
     const cx = box.x + box.width / 2;
     const cy = box.y + top_padding + @divTrunc(box.height - top_padding, 4);
     const r: f64 = @min(box_w / 2.8, @as(f64, @floatFromInt(@divTrunc(box.height - top_padding, 5))));
-    renderMoon(cr, @floatFromInt(cx), @floatFromInt(cy), r, phase, outline_color, shadow_color);
+    renderMoon(cr, @floatFromInt(cx), @floatFromInt(cy), r, phase, outline_color, shadow_color, ring);
 }
 
 /// Write a 5-phase moon test strip to the provided PNG path using Cairo.
@@ -151,7 +185,7 @@ pub fn renderMoonTestStrip(path: []const u8, outline_color: [4]f64, shadow_color
         const age = frac * synodic_month;
         const illum = 0.5 * (1.0 - std.math.cos(frac * 2.0 * std.math.pi));
         const ph: Phase = .{ .illumination = illum, .age = age, .name = phaseName(frac) };
-        renderMoon(cr, px, py, r, ph, outline_color, shadow_color);
+        renderMoon(cr, px, py, r, ph, outline_color, shadow_color, .{ .border_px = 2.0 });
     }
 
     _ = c.cairo_surface_write_to_png(surface, path.ptr);

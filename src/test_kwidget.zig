@@ -14,6 +14,7 @@
 const std = @import("std");
 const c = @import("dm").c;
 const Style = @import("core/style.zig").Style;
+const style_mod = @import("core/style.zig");
 const kw = @import("ui/kwidgets.zig");
 const kwc = @import("ui/kwidget_clock.zig");
 const kwx = @import("ui/kwidget_weather.zig");
@@ -106,6 +107,16 @@ const Surface = struct {
     /// #696555 (105,101,85); the warning amber is #d9722e (217,114,46). Blue is the
     /// tell: the amber drops it to 46 while every gold on the glass keeps 60+.
     const Hue = enum { warning, moon };
+    /// The one hue test, shared by every witness below: the amber keeps red high and blue
+    /// LOW relative to it (46/217 = 0.21); every gold on the glass holds blue at ~0.8 of
+    /// red. Ratios survive the antialiasing that a thin ring is mostly made of.
+    fn matchesHue(r: u8, g: u8, b: u8, hue: Hue) bool {
+        return switch (hue) {
+            .warning => r > 45 and @as(u32, b) * 100 < @as(u32, r) * 62 and @as(u32, r) * 100 > @as(u32, g) * 135,
+            .moon => r > 70 and @as(u32, b) * 100 > @as(u32, r) * 70,
+        };
+    }
+
     fn countHue(self: Surface, x: f64, y: f64, w: f64, h: f64, hue: Hue) usize {
         c.cairo_surface_flush(self.s);
         const data = c.cairo_image_surface_get_data(self.s) orelse return 0;
@@ -122,16 +133,86 @@ const Surface = struct {
             var xx = x0;
             while (xx < x1) : (xx += 1) {
                 const i = @as(usize, @intCast(yy)) * stride + @as(usize, @intCast(xx)) * 4;
-                const r = data[i + 2];
-                const g = data[i + 1];
-                const b = data[i];
-                n += switch (hue) {
-                    // Amber keeps red high and blue LOW relative to it (46/217 = 0.21);
-                    // every gold on the glass holds blue at ~0.8 of red. Ratios survive
-                    // the antialiasing that a 1.5 px ring is mostly made of.
-                    .warning => @intFromBool(r > 45 and @as(u32, b) * 100 < @as(u32, r) * 62 and @as(u32, r) * 100 > @as(u32, g) * 135),
-                    .moon => @intFromBool(r > 70 and @as(u32, b) * 100 > @as(u32, r) * 70),
-                };
+                n += @intFromBool(matchesHue(data[i + 2], data[i + 1], data[i], hue));
+            }
+        }
+        return n;
+    }
+
+    /// Longest run of `hue` along row `y` inside [x, x+w) — the rim's cross-section, so
+    /// "the border is thicker" is a count and not an opinion.
+    fn runAt(self: Surface, x: f64, y: f64, w: f64, hue: Hue) usize {
+        c.cairo_surface_flush(self.s);
+        const data = c.cairo_image_surface_get_data(self.s) orelse return 0;
+        const stride: usize = @intCast(c.cairo_image_surface_get_stride(self.s));
+        const W: i64 = @intCast(c.cairo_image_surface_get_width(self.s));
+        const H: i64 = @intCast(c.cairo_image_surface_get_height(self.s));
+        const xi: i64 = std.math.clamp(@as(i64, @intFromFloat(x)), 0, W - 1);
+        const yi: i64 = std.math.clamp(@as(i64, @intFromFloat(y)), 0, H - 1);
+        const end: i64 = std.math.clamp(@as(i64, @intFromFloat(x + w)), 0, W);
+        var best: usize = 0;
+        var streak: usize = 0;
+        var xx = xi;
+        while (xx < end) : (xx += 1) {
+            const i = @as(usize, @intCast(yi)) * stride + @as(usize, @intCast(xx)) * 4;
+            if (matchesHue(data[i + 2], data[i + 1], data[i], hue)) {
+                streak += 1;
+                if (streak > best) best = streak;
+            } else streak = 0;
+        }
+        return best;
+    }
+
+    /// Sum of the red channel over `hue` pixels in a rect. Both frames of a breath carry
+    /// the SAME hue — only alpha moves — so a sum difference IS the breath.
+    fn inkSum(self: Surface, x: f64, y: f64, w: f64, h: f64, hue: Hue) u64 {
+        c.cairo_surface_flush(self.s);
+        const data = c.cairo_image_surface_get_data(self.s) orelse return 0;
+        const stride: usize = @intCast(c.cairo_image_surface_get_stride(self.s));
+        const W: i64 = @intCast(c.cairo_image_surface_get_width(self.s));
+        const H: i64 = @intCast(c.cairo_image_surface_get_height(self.s));
+        const x0: i64 = std.math.clamp(@as(i64, @intFromFloat(x)), 0, W);
+        const y0: i64 = std.math.clamp(@as(i64, @intFromFloat(y)), 0, H);
+        const x1: i64 = std.math.clamp(@as(i64, @intFromFloat(x + w)), 0, W);
+        const y1: i64 = std.math.clamp(@as(i64, @intFromFloat(y + h)), 0, H);
+        var sum: u64 = 0;
+        var yy = y0;
+        while (yy < y1) : (yy += 1) {
+            var xx = x0;
+            while (xx < x1) : (xx += 1) {
+                const i = @as(usize, @intCast(yy)) * stride + @as(usize, @intCast(xx)) * 4;
+                if (matchesHue(data[i + 2], data[i + 1], data[i], hue)) sum += data[i + 2];
+            }
+        }
+        return sum;
+    }
+
+    /// Pixels that differ from the harness background — the surface is opaque, so "ink"
+    /// is a COLOUR question here, not an alpha one (countHue's sibling for "is anything
+    /// painted at all below the moon").
+    fn offBgIn(self: Surface, x: f64, y: f64, w: f64, h: f64) usize {
+        c.cairo_surface_flush(self.s);
+        const data = c.cairo_image_surface_get_data(self.s) orelse return 0;
+        const stride: usize = @intCast(c.cairo_image_surface_get_stride(self.s));
+        const W: i64 = @intCast(c.cairo_image_surface_get_width(self.s));
+        const H: i64 = @intCast(c.cairo_image_surface_get_height(self.s));
+        const x0: i64 = std.math.clamp(@as(i64, @intFromFloat(x)), 0, W);
+        const y0: i64 = std.math.clamp(@as(i64, @intFromFloat(y)), 0, H);
+        const x1: i64 = std.math.clamp(@as(i64, @intFromFloat(x + w)), 0, W);
+        const y1: i64 = std.math.clamp(@as(i64, @intFromFloat(y + h)), 0, H);
+        const bgr: i32 = @intFromFloat(BG[0] * 255.0);
+        const bgg: i32 = @intFromFloat(BG[1] * 255.0);
+        const bgb: i32 = @intFromFloat(BG[2] * 255.0);
+        var n: usize = 0;
+        var yy = y0;
+        while (yy < y1) : (yy += 1) {
+            var xx = x0;
+            while (xx < x1) : (xx += 1) {
+                const i = @as(usize, @intCast(yy)) * stride + @as(usize, @intCast(xx)) * 4;
+                const dr = @as(i32, data[i + 2]) - bgr;
+                const dg = @as(i32, data[i + 1]) - bgg;
+                const db = @as(i32, data[i]) - bgb;
+                if (@abs(dr) > 6 or @abs(dg) > 6 or @abs(db) > 6) n += 1;
             }
         }
         return n;
@@ -275,13 +356,16 @@ pub fn main() !void {
         if (!race.hasReading()) return error.LongGateNotHeld;
     }
 
-    // ── BOB'S BALLS: the wait, proved frame by frame (2026-12-02) ────────────────
-    // Barticus, after the first boot that showed weather: "we need a something to show
-    // Granny 'your weather is coming' ... a couple of loading balls & the moon goes
-    // warning color just like the beacon". The wait is the producer's twenty seconds,
-    // so it is walked here as boot 27 lived it: no file at the first poll, no reading
-    // for ninety seconds after. The loader is a pure function of the clock, so the
-    // three frames can be RENDERED, not waited for.
+    // ── THE WAIT: THE RIM, PROVED FRAME BY FRAME (2026-12-02, second pass) ──────
+    // Barticus retired the balls from this column — "too much for there" — and asked for
+    // the warning to be the moon's border instead: "the simple border color change does
+    // the job ... it could be a little thicker the boarder ... the same as the cursor or
+    // ktty's fade in & out". So this walk proves three claims, at 1080p AND at the 4K:
+    //   (1) NOTHING BUT THE MOON says "waiting" — no ink at all below the status strip
+    //       (the balls are gone from here; they live in util/load_balls.zig for Downloads);
+    //   (2) the warning rim is at least 2 device px on the 1080p pair and thicker on the
+    //       4K (his own numbers: "the 1px lines ... should be at least 2px");
+    //   (3) it BREATHES — half a period later the same rim is measurably brighter.
     {
         const cfile = @import("c");
         const wait_path = "/tmp/kwidget_wait_missing.json";
@@ -290,8 +374,6 @@ pub fn main() !void {
 
         var wait = kwx.Column.init(std.heap.page_allocator);
         defer wait.deinit();
-
-        // Same wallclock base as the race walk above: the gate subtracts from 0.
         const t0: u64 = 1_700_000_000_000;
 
         // A loader before the first question is theatre: the column has not asked yet.
@@ -303,75 +385,119 @@ pub fn main() !void {
         if (wait.inner.isWaitingAt(t0 + 95_000)) return error.LoaderOutlivedItsPromise;
 
         const style_ = Style{};
-        var surf = try Surface.create(1920, 1080);
-        defer surf.destroy();
-        const w_d: f64 = 1920;
-        const h_d: f64 = 1080;
-        surf.fillBg(w_d, h_d);
-        var clock_buf: [8]u8 = undefined;
-        const unit_h = kwc.metrics(surf.cr, style_, 1, ktext.formatClock(&clock_buf)).total_h;
-        const place = kw.place(w_d, h_d, 1, unit_h);
-        const bw: i32 = @intFromFloat(place.weather.w);
-        const bh: i32 = @intFromFloat(place.weather.h);
-        const sc: f64 = place.k;
-        // The PAINTER's geometry, asked for — the test samples what was drawn.
-        const g = wmod.WeatherWidget.loaderGeom(@floatFromInt(bw), @floatFromInt(bh), 34.0 * sc, sc);
+        // breathAt is 0 at the bottom and 0.5 at the top of its cycle, so these two frames
+        // are the bottom and the top of the breath — not two arbitrary instants.
+        const dim_t = (t0 + 4_000) - ((t0 + 4_000) % wmod.WeatherWidget.breath_period_ms);
+        const bright_t = dim_t + wmod.WeatherWidget.breath_period_ms / 2;
 
-        const paths = [3][:0]const u8{
-            "/tmp/kwidget_wait_1.png",
-            "/tmp/kwidget_wait_2.png",
-            "/tmp/kwidget_wait_3.png",
+        const panels = [_]struct { w: usize, h: usize, scale: f64, png: [2][:0]const u8 }{
+            .{ .w = 1920, .h = 1080, .scale = 1.0, .png = .{ "/tmp/kwidget_wait_dim_1080.png", "/tmp/kwidget_wait_bright_1080.png" } },
+            .{ .w = 3840, .h = 2160, .scale = 2.0, .png = .{ "/tmp/kwidget_wait_dim_4k.png", "/tmp/kwidget_wait_bright_4k.png" } },
         };
-        var lit_seen: [3]usize = undefined;
-        for (0..3) |f| {
-            const now = t0 + 4_000 + f * kwx.Column.LOADER_STEP_MS;
-            surf.fillBg(w_d, h_d);
-            c.cairo_save(surf.cr);
-            c.cairo_translate(surf.cr, place.weather.x, place.weather.y);
-            _ = wait.paintAt(surf.cr, bw, bh, style_, sc, now);
-            c.cairo_restore(surf.cr);
-            surf.writePng(paths[f]);
 
-            // THE MOON IS THE WARNING — counted here, not claimed in a comment.
-            const strip_h = 34.0 * sc;
-            if (surf.countHue(place.weather.x, place.weather.y, place.weather.w, strip_h, .warning) < 20) return error.MoonNotWarning;
-            if (surf.countHue(place.weather.x, place.weather.y, place.weather.w, strip_h, .moon) > 0) return error.MoonGoldWhileWaiting;
+        for (panels) |panel| {
+            var surf = try Surface.create(panel.w, panel.h);
+            defer surf.destroy();
+            const w_d: f64 = @floatFromInt(panel.w);
+            const h_d: f64 = @floatFromInt(panel.h);
+            var clock_buf: [8]u8 = undefined;
+            const unit_h = kwc.metrics(surf.cr, style_, panel.scale, ktext.formatClock(&clock_buf)).total_h;
+            const place = kw.place(w_d, h_d, panel.scale, unit_h);
+            if (!place.fits) return error.PairDidNotFit;
+            const bw: i32 = @intFromFloat(place.weather.w);
+            const bh: i32 = @intFromFloat(place.weather.h);
+            const sc: f64 = place.k * panel.scale;
 
-            const lit = wmod.WeatherWidget.loaderPhaseAt(now);
-            lit_seen[f] = lit;
-            var found_lit: ?usize = null;
-            for (0..3) |i| {
-                const p = surf.px(place.weather.x + g.x[i], place.weather.y + g.cy);
-                // gold #948e7b (r=148) is the lit ball; dim #5e5a4c (r=94) the others.
-                const is_lit = p[0] > 120;
-                if (is_lit) {
-                    if (found_lit != null) return error.TwoBallsLitAtOnce;
-                    found_lit = i;
+            // The moon's own numbers, re-derived exactly as the painter derives them.
+            const strip_h: f64 = 34.0 * sc;
+            const moon_r = @max(5.0 * sc, @min(@as(f64, @floatFromInt(bw)) * 0.30, 12.0 * sc));
+            const moon_cx = place.weather.x + @as(f64, @floatFromInt(bw)) * 0.5 - 7.0 * sc;
+            const moon_cy = place.weather.y + moon_r + 1.0 * sc;
+            const border: f64 = 2.0 * style_mod.lineScale(sc);
+
+            var rim_px: [2]usize = .{ 0, 0 };
+            var ink: [2]u64 = .{ 0, 0 };
+            for ([_]u64{ dim_t, bright_t }, 0..) |t, f| {
+                surf.fillBg(w_d, h_d);
+                c.cairo_save(surf.cr);
+                c.cairo_translate(surf.cr, place.weather.x, place.weather.y);
+                _ = wait.paintAt(surf.cr, bw, bh, style_, sc, t);
+                c.cairo_restore(surf.cr);
+                surf.writePng(panel.png[f]);
+
+                // (1) THE MOON IS THE WARNING — and the ONLY ink below the strip.
+                if (surf.countHue(place.weather.x, place.weather.y, place.weather.w, strip_h, .warning) < 20) return error.MoonNotWarning;
+                if (surf.countHue(place.weather.x, place.weather.y, place.weather.w, strip_h, .moon) > 0) return error.MoonGoldWhileWaiting;
+                // Below the moon's own halo there must be NOTHING: the balls are gone
+                // from this column. (The halo is the moon's, so the band starts under it.)
+                const below = place.weather.y + moon_cy - place.weather.y + moon_r + 12.0 * style_mod.lineScale(sc) + 2.0;
+                if (below < place.weather.y + place.weather.h) {
+                    if (surf.offBgIn(place.weather.x, below, place.weather.w, place.weather.y + place.weather.h - below) != 0) return error.LoaderInkBelowTheStrip;
                 }
-            }
-            if (found_lit == null) return error.NoBallLit;
-            if (found_lit.? != lit) return error.LitBallDoesNotMatchPhase;
-            std.debug.print("wait frame {d}: ball {d} gold, radii {d:.1}/{d:.1}/{d:.1} at scale {d:.2}\n", .{ f, lit, g.r[0], g.r[1], g.r[2], sc });
-        }
-        // The walk is a WALK: three frames, three different balls. A stuck phase would
-        // pass every single-frame check above and still be a still picture.
-        if (!(lit_seen[0] != lit_seen[1] and lit_seen[1] != lit_seen[2])) return error.LoaderPhaseStuck;
 
-        // THE PROMISE EXPIRES: past loader_max_ms the balls are gone and the amber moon
-        // stands alone — "no weather yet", never "coming" forever.
+                // (2) THICKNESS, measured across the rim on the moon's centre line.
+                rim_px[f] = surf.runAt(moon_cx - moon_r - 4.0, moon_cy, moon_r * 2.0 + 8.0, .warning);
+                // (3) the BREATH samples the LEFT RIM only (the lit cap is amber too and
+                // would dilute the sum with ink that does not pulse).
+                ink[f] = surf.inkSum(moon_cx - moon_r - 4.0, moon_cy - 2.0, border + 6.0, 5.0, .warning);
+            }
+            // His floor: at least 2 px at the 1080p pair, the full 4 px on the 4K
+            // ("the border is probably around 2px so make it 4px").
+            const want: usize = if (sc >= 3.0) 4 else 2;
+            if (rim_px[0] < want or rim_px[1] < want) return error.WarningRimTooThin;
+            if (ink[0] == 0) return error.RimNotMeasured;
+            if (ink[1] * 100 < ink[0] * 125) return error.RimDidNotBreathe;
+            std.debug.print("wait {d}x{d} sc {d:.2}: warning rim {d}px, rim ink dim {d} -> bright {d} (x{d:.2})\n", .{
+                panel.w, panel.h, sc, @min(rim_px[0], rim_px[1]), ink[0], ink[1],
+                @as(f64, @floatFromInt(ink[1])) / @as(f64, @floatFromInt(ink[0])),
+            });
+        }
+
+        // THE PROMISE EXPIRES: past loader_max_ms the breath stops, and the amber rim
+        // stands steady — "no weather yet", never "coming" forever.
         {
-            surf.fillBg(w_d, h_d);
+            var surf = try Surface.create(1920, 1080);
+            defer surf.destroy();
+            surf.fillBg(1920, 1080);
+            var clock_buf: [8]u8 = undefined;
+            const unit_h = kwc.metrics(surf.cr, style_, 1, ktext.formatClock(&clock_buf)).total_h;
+            const place = kw.place(1920, 1080, 1, unit_h);
             c.cairo_save(surf.cr);
             c.cairo_translate(surf.cr, place.weather.x, place.weather.y);
-            _ = wait.paintAt(surf.cr, bw, bh, style_, sc, t0 + 95_000);
+            _ = wait.paintAt(surf.cr, @intFromFloat(place.weather.w), @intFromFloat(place.weather.h), style_, place.k, t0 + 95_000);
             c.cairo_restore(surf.cr);
             surf.writePng("/tmp/kwidget_wait_expired.png");
-            if (surf.countHue(place.weather.x, place.weather.y, place.weather.w, 34.0 * sc, .warning) < 20) return error.MoonStoppedWarningAfterExpiry;
+            if (surf.countHue(place.weather.x, place.weather.y, place.weather.w, 34.0 * place.k, .warning) < 20) return error.MoonStoppedWarningAfterExpiry;
+        }
+    }
+
+    // ── THE BALLS ARE DOWNLOADS' NOW (2026-12-02) ────────────────────────────────
+    // His words: "for downloads they should start small at the top & big at the bottom
+    // virtically ... So 1,2,3 displays ONLY the one in focus". The vertical walk is proved
+    // here so the browser's indicator has a reference implementation with numbers on it.
+    {
+        const balls = @import("util/load_balls.zig");
+        const g = balls.geom(100.0, 20.0, 2.0);
+        if (!(g.y[0] < g.y[1] and g.y[1] < g.y[2])) return error.BallsNotVertical;
+        if (!(g.r[0] < g.r[1] and g.r[1] < g.r[2])) return error.BallsNotAscending;
+
+        var surf = try Surface.create(200, 200);
+        defer surf.destroy();
+        var phases: [3]usize = undefined;
+        for (0..3) |f| {
+            const now = balls.step_ms * @as(u64, @intCast(f));
+            surf.fillBg(200, 200);
+            balls.render(surf.cr, g, now, balls.ink_gold);
+            const lit = balls.phaseAt(now);
+            phases[f] = lit;
             for (0..3) |i| {
-                if (surf.px(place.weather.x + g.x[i], place.weather.y + g.cy)[0] > 60) return error.BallSurvivedItsPromise;
+                const px = surf.offBgIn(g.cx - g.r[i], g.y[i] - g.r[i], g.r[i] * 2.0, g.r[i] * 2.0);
+                if (i == lit and px == 0) return error.LitBallMissing;
+                if (i != lit and px != 0) return error.UnlitBallPainted;
             }
         }
-        std.debug.print("wait: gold walks {d} -> {d} -> {d}, the moon is amber on all three, and after 90 s the balls are gone and it is STILL amber\n", .{ lit_seen[0], lit_seen[1], lit_seen[2] });
+        if (!(phases[0] != phases[1] and phases[1] != phases[2])) return error.BallPhaseStuck;
+        std.debug.print("downloads balls: vertical {d:.1}/{d:.1}/{d:.1} px small->large, exactly one lit\n", .{ g.r[0], g.r[1], g.r[2] });
     }
 
     // A FRESH FIXTURE for the weather column. This is a render harness, not the glass:

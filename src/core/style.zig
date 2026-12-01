@@ -214,6 +214,31 @@ pub fn default() Style {
     return .{};
 }
 
+// ── DEVICE-PX LINE LAW (2026-12-02, Barticus on the 4K) ──────────────────────────
+//
+// "the 1px lines that we have used in the beacon & the thin border around the moon need
+// to be thicker on the 4K monitor. They look perfect ... on the 1080p screen in the peeks
+// but when everything else in 3x the original the 1 px lines look too thin & fickle".
+//
+// The peeks author their hairlines at 1 device px for a 1x panel, and the pair's painters
+// receive the SOLVED column factor (scale_f * k: ~2.4x at 1080p, ~6x at 4K — see
+// kwidgets.place). A constant device-px stroke therefore thins out as the panel grows:
+// the moon's rim was 1.5 px while its radius went 28 -> 72 px.
+//
+// ONE rule for every hairline: 1x at the peek's authored size, 1.5x at the 1080p pair's
+// 2.4x, 2x from a 3x factor up (so BOTH a 4K panel at output scale 1 — where the column
+// solves to 3x — and one at scale 2 (4.8x) land on 2). Measured on the harness:
+// 1080p pair -> 1.6x, 4K pair -> 2.0x, i.e. "at least 2px". Any painter that strokes a
+// line inside the pair asks THIS function — never a second copy of the ladder.
+pub fn lineScale(scale_f: f64) f64 {
+    return std.math.clamp(scale_f / 1.5, 1.0, 2.0);
+}
+
+/// A 1-device-px hairline, scaled for the panel's design factor.
+pub fn hairline(scale_f: f64) f64 {
+    return lineScale(scale_f);
+}
+
 /// Layout geometry tokens.  These are used by both the IPC state machine and the
 /// layout engine so gap/split values stay consistent across the compositor.
 pub const layout = struct {
