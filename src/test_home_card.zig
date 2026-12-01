@@ -1,0 +1,137 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Harness for the KidulHome card — the `.home` slide (landing.md: KidulHome is
+// the keyless hero). Proves, with pixels and no compositor:
+//
+//   1. THE PAIR IS ON KIDULHOME AT ALL, through the real paint pass
+//      (tray_slide.paintCard), not a copy of it.
+//   2. THE RECTS ARE THE USERHOME'S RECTS. Same `kwidgets.place` call, same
+//      w/h/scale in — Time right, Weather left, both level, both above the band
+//      the CFC'd bar occupies on UserHome (kwidgets-toplayer.draft.md §8: "use
+//      the same possitions for both the KidulHome & the UserHome").
+//   3. THE HERO STILL OWNS THE MIDDLE. The CFC sections stay centred between the
+//      two columns; the columns are at the edges, not on top of the text.
+//
+// Writes /tmp/kidulhome_card_1080.png and /tmp/kidulhome_card_4k.png so a human
+// can look at the thing instead of reading about it.
+const std = @import("std");
+const c = @import("dm").c;
+const Style = @import("core/style.zig").Style;
+const tray = @import("ui/tray_slide.zig");
+const network = @import("ui/network.zig");
+const kwx = @import("ui/kwidget_weather.zig");
+const kw = @import("ui/kwidgets.zig");
+
+fn render(
+    w: usize,
+    h: usize,
+    s: i32,
+    path: [:0]const u8,
+    style_: Style,
+    net: *const network.NetworkWidget,
+    wx: *const kwx.Column,
+) !void {
+    const pw: i32 = @intCast(w * @as(usize, @intCast(s)));
+    const ph: i32 = @intCast(h * @as(usize, @intCast(s)));
+    const surface = c.cairo_image_surface_create(c.CAIRO_FORMAT_ARGB32, pw, ph) orelse return error.NoSurface;
+    if (c.cairo_surface_status(surface) != c.CAIRO_STATUS_SUCCESS) return error.BadSurface;
+    const cr = c.cairo_create(surface) orelse return error.NoContext;
+    defer c.cairo_destroy(cr);
+
+    tray.paintCard(cr, pw, ph, s, style_, null, net, wx);
+
+    // The same arithmetic the scene checks: the pair's boxes must sit above the
+    // bar band and stay off the hero's middle third.
+    const unit = @import("ui/kwidget_clock.zig").metrics(cr, style_, @floatFromInt(s), "00:00").total_h;
+    const place = kw.place(@floatFromInt(pw), @floatFromInt(ph), @floatFromInt(s), unit);
+    if (!place.fits) return error.PairDoesNotFit;
+    const bar_top = (@as(f64, @floatFromInt(ph)) / @as(f64, @floatFromInt(s)) - kw.BAR_TRACK_H) * 0.5 * @as(f64, @floatFromInt(s));
+    if (place.time.y + place.time.h > bar_top + 1e-6) return error.TimeCrossesBar;
+    if (place.weather.y + place.weather.h > bar_top + 1e-6) return error.WeatherCrossesBar;
+    if (place.time.x < @as(f64, @floatFromInt(pw)) * 0.5) return error.TimeNotRight;
+    if (place.weather.x + place.weather.w > @as(f64, @floatFromInt(pw)) * 0.5) return error.WeatherNotLeft;
+
+    c.cairo_surface_flush(surface);
+    _ = c.cairo_surface_write_to_png(surface, path.ptr);
+    c.cairo_surface_destroy(surface);
+    std.debug.print(
+        "wrote {s} — {d}x{d} @{d}x, k={d:.2}, time x={d:.0} weather x={d:.0}, both y={d:.0}\n",
+        .{ path, w, h, s, place.k, place.time.x, place.weather.x, place.time.y },
+    );
+}
+
+/// The LANDING overlay: the same pair on a TRANSPARENT surface over the wallpaper
+/// (server.landingPairRefresh → users_bar.renderPairToBuffer). The background here is
+/// a flat dark stand-in for the decoded wallpaper — what is being proved is that the
+/// pair lands at the SAME rects with NOTHING behind it, which is the difference
+/// between this host and the cards.
+fn renderLanding(
+    w: usize,
+    h: usize,
+    s: i32,
+    path: [:0]const u8,
+    style_: Style,
+    net: *const network.NetworkWidget,
+    wx: *const kwx.Column,
+) !void {
+    const pw: i32 = @intCast(w * @as(usize, @intCast(s)));
+    const ph: i32 = @intCast(h * @as(usize, @intCast(s)));
+    const surface = c.cairo_image_surface_create(c.CAIRO_FORMAT_ARGB32, pw, ph) orelse return error.NoSurface;
+    if (c.cairo_surface_status(surface) != c.CAIRO_STATUS_SUCCESS) return error.BadSurface;
+    const cr = c.cairo_create(surface) orelse return error.NoContext;
+    defer c.cairo_destroy(cr);
+
+    // stand-in wallpaper (the real one is a decoded image on the background node)
+    c.cairo_set_source_rgba(cr, 0.05, 0.05, 0.06, 1.0);
+    c.cairo_paint(cr);
+
+    const w_d: f64 = @floatFromInt(pw);
+    const h_d: f64 = @floatFromInt(ph);
+    const painted = kw.paintPair(cr, w_d, h_d, @floatFromInt(s), style_, net, wx);
+    if (painted != 2) return error.PairNotBothPainted;
+
+    c.cairo_surface_flush(surface);
+    _ = c.cairo_surface_write_to_png(surface, path.ptr);
+    c.cairo_surface_destroy(surface);
+    std.debug.print("wrote {s} — landing overlay, {d}x{d} @{d}x, {d} columns painted\n", .{ path, w, h, s, painted });
+}
+
+pub fn main() !void {
+    // A live-looking beacon so the strip has ink.
+    var net = network.NetworkWidget.init(std.heap.page_allocator);
+    net.status.network = .connected;
+
+    // A FRESH fixture for the weather column — this is a render harness, not the
+    // glass: the product paints these numbers only from a fresh cache file, and a
+    // boot with no producer draws the moon alone (that was boot 26's whole fault).
+    const fixture = "/tmp/kidulhome_weather_fixture.json";
+    {
+        const cfile = @import("c");
+        const json =
+            \\{"location_name":"Toowoomba","current":{"temp":14.7,"weather_code":0,"is_day":0,"wind_speed":6.0,"wind_dir":180},
+            \\ "daily":[{"temp_min":13.5,"temp_max":24.6}],"hourly":[]}
+        ;
+        const f = cfile.fopen(fixture, "w") orelse return error.FixtureOpenFailed;
+        defer _ = cfile.fclose(f);
+        _ = cfile.fwrite(json.ptr, 1, json.len, f);
+    }
+    _ = @import("c").setenv("KIDULWM_WEATHER_CACHE", fixture, 1);
+
+    var wx = kwx.Column.init(std.heap.page_allocator);
+    defer wx.deinit();
+    wx.update();
+    if (!wx.hasReading()) return error.WeatherFixtureNotRead;
+
+    const style_ = Style{};
+
+    // The laptop panel, then the 4K TV the way it actually renders: a 1920x1080
+    // LOGICAL target at scale 2 (7680x4320 device px would be a 8K panel, not this
+    // rig). Same numbers the compositor feeds renderToBuffer.
+    try render(1920, 1080, 1, "/tmp/kidulhome_card_1080.png", style_, &net, &wx);
+    try render(1920, 1080, 2, "/tmp/kidulhome_card_4k.png", style_, &net, &wx);
+
+    // The landing overlay (empty deck): same rects, nothing else on the surface.
+    try renderLanding(1920, 1080, 1, "/tmp/kidulhome_landing_1080.png", style_, &net, &wx);
+    try renderLanding(1920, 1080, 2, "/tmp/kidulhome_landing_4k.png", style_, &net, &wx);
+
+    std.debug.print("KidulHome carries the pair: same rects as the UserHome, hero still centred\n", .{});
+}

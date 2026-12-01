@@ -327,6 +327,32 @@ pub fn build(b: *std.Build) void {
     const kwidget_test_step = b.step("kwidget-test", "Render the kwidget pair at 1080/4K to /tmp");
     kwidget_test_step.dependOn(&kwidget_test_run.step);
 
+    // KidulHome card — the pair on `.home`, proved with pixels and no compositor.
+    // Same paint pass the compositor calls (tray_slide.paintCard), so "the same
+    // rects on both homes" is checked against the real code, not a mock.
+    const home_test_mod = b.createModule(.{
+        .root_source_file = b.path("src/test_home_card.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    });
+    home_test_mod.addImport("dm", dm_c_mod);
+    home_test_mod.addImport("c", c_mod);
+    home_test_mod.addImport("wayland", wayland);
+    home_test_mod.addImport("wlroots", wlroots);
+    home_test_mod.addImport("xkbcommon", xkbcommon);
+    home_test_mod.addImport("pixman", pixman);
+    home_test_mod.linkSystemLibrary("cairo", .{});
+    home_test_mod.linkSystemLibrary("wayland-server", .{});
+    home_test_mod.linkSystemLibrary("wlroots-0.20", .{});
+    home_test_mod.linkSystemLibrary("xkbcommon", .{});
+    home_test_mod.linkSystemLibrary("pixman-1", .{});
+    const home_test_exe = b.addExecutable(.{ .name = "home-test", .root_module = home_test_mod });
+    const home_test_run = b.addRunArtifact(home_test_exe);
+    home_test_run.step.dependOn(b.getInstallStep());
+    const home_test_step = b.step("home-test", "Render the KidulHome card at 1080/4K to /tmp");
+    home_test_step.dependOn(&home_test_run.step);
+
     // Mark test — proves the EMBEDDED login mark decodes and paints, with no
     // GPU, no seat and no compositor. A missing/unreadable mark fails here
     // instead of at a login screen behind a silent hexagon fallback.

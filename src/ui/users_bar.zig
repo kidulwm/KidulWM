@@ -535,6 +535,58 @@ comptime {
     _ = kwidgets.paintPair;
 }
 
+/// THE LANDING PAIR — the same two columns on a TRANSPARENT buffer, for a host that
+/// is not a card: KidulHome is the EMPTY DECK (kidul-flow.md), so the pair rides the
+/// wallpaper there instead of a slide card (kwidgets-toplayer.draft.md §8 — "use the
+/// same possitions for both the KidulHome & the UserHome"; one top layer is what
+/// makes carrying them into another host cheap). Same `kwidgets.paintPair`, same
+/// `place()` maths, same w/h/scale as the card, so the rects ARE the UserHome's
+/// rects by construction. The only difference: nothing else is painted, and the
+/// surface starts empty, so the wallpaper shows through.
+pub fn renderPairToBuffer(
+    style_: Style,
+    net: *const network.NetworkWidget,
+    wx: *const kwidget_weather.Column,
+    width: i32,
+    height: i32,
+    scale: u32,
+) ?*wlr.Buffer {
+    if (width <= 0 or height <= 0) return null;
+    const s: i32 = @max(1, @as(i32, @intCast(scale)));
+    const pw: i32 = width * s;
+    const ph: i32 = height * s;
+    const surface = c.cairo_image_surface_create(c.CAIRO_FORMAT_ARGB32, pw, ph) orelse return null;
+    if (c.cairo_surface_status(surface) != c.CAIRO_STATUS_SUCCESS) {
+        c.cairo_surface_destroy(surface);
+        return null;
+    }
+    const cr = c.cairo_create(surface) orelse {
+        c.cairo_surface_destroy(surface);
+        return null;
+    };
+    defer c.cairo_destroy(cr);
+    // No clear needed: a fresh cairo image surface is zero-filled, and ARGB32
+    // 0x00000000 is fully transparent — the "a kwidget with no live link draws
+    // nothing" ruling holds for the surface as well as the painter.
+    const w_d: f64 = @floatFromInt(pw);
+    const h_d: f64 = @floatFromInt(ph);
+    _ = kwidgets.paintPair(cr, w_d, h_d, @floatFromInt(s), style_, net, wx);
+
+    c.cairo_surface_flush(surface);
+    const data = c.cairo_image_surface_get_data(surface) orelse {
+        c.cairo_surface_destroy(surface);
+        return null;
+    };
+    const stride = c.cairo_image_surface_get_stride(surface);
+    const buf_size = @as(usize, @intCast(stride)) * @as(usize, @intCast(ph));
+    const buf = DataBuffer.create(data[0..buf_size], pw, ph, stride) catch {
+        c.cairo_surface_destroy(surface);
+        return null;
+    };
+    c.cairo_surface_destroy(surface);
+    return buf;
+}
+
 /// Render the FACE into its own transparent buffer. Sized to the peek cell and
 /// re-rendered on a low-rate tick (server.eyeTick), never as part of the card.
 /// The surface starts fully transparent: the card underneath is the background,

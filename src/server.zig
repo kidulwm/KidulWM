@@ -187,10 +187,21 @@ pub const Output = struct {
     /// box. This kills the "one global wallpaper only spans the first output"
     /// bug and the resulting mirror/top-center artifacts.
     wallpaper_scene_buffer: ?*wlr.SceneBuffer = null,
-    /// Transient boot-reveal overlay: fullscreen tinted copy fading out over
-    /// the master wallpaper. Self-destroys at the end of the fade; the
+    /// Transient boot-reveal overlay: fullscreen tinted copy fading out over the
+    /// master wallpaper. Self-destroys at the end of the fade; the
     /// permanent wallpaper buffer is never mutated by the animation.
     wallpaper_reveal_buffer: ?*wlr.SceneBuffer = null,
+    /// THE LANDING PAIR — KidulHome is the EMPTY DECK (kidul-flow.md), so the
+    /// kwidget pair has no slide card to ride there: this one TRANSPARENT overlay
+    /// carries it over the wallpaper at the SAME rects the UserHome card uses
+    /// (kwidgets-toplayer.draft.md §8: "the same possitions for both the KidulHome
+    /// & the UserHome"). Shown only while the deck is empty.
+    landing_pair_tree: ?*wlr.SceneTree = null,
+    landing_pair_buffer: ?*wlr.SceneBuffer = null,
+    landing_pair_w: i32 = 0,
+    landing_pair_h: i32 = 0,
+    landing_pair_net_gen: u64 = 0,
+    landing_pair_dirty: bool = false,
 
     pub fn init(self: *Output, server: *Server, wlr_output: *wlr.Output, scene_output: *wlr.SceneOutput) void {
         self.* = .{
@@ -305,6 +316,13 @@ pub const Output = struct {
         if (self.wallpaper_scene_buffer) |sb| {
             sb.node.destroy();
             self.wallpaper_scene_buffer = null;
+        }
+        // The landing pair's tree is a child of overlay_tree (destroyed with it),
+        // but the pointers here must die with the output, not linger.
+        if (self.landing_pair_tree) |tree| {
+            tree.node.destroy();
+            self.landing_pair_tree = null;
+            self.landing_pair_buffer = null;
         }
         // Home/media/video slide surfaces die with the output (their scene
         // trees live in the output's render path). Playback itself lives in
@@ -1246,6 +1264,18 @@ pub const Server = struct {
                 output.user_home_slide.card_dirty = true;
                 self.userHomeRefresh(output);
             }
+            // KidulHome carries the SAME pair (kwidgets-toplayer.draft.md §8), so it
+            // needs the same minute poke — the card is static, the clock is not.
+            if (output.home_slide.isOpen()) {
+                output.home_slide.card_dirty = true;
+                self.homeSlidePaint(output);
+            }
+            // KidulHome's landing overlay carries the same pair, on the wallpaper
+            // layer — same minute poke, same reason.
+            if (output.landing_pair_buffer != null) {
+                output.landing_pair_dirty = true;
+                self.landingPairRefresh(output, output.deck.slides.items.len == 0);
+            }
             output.wlr_output.scheduleFrame();
         }
         self.widget_timer.?.timerUpdate(msToNextMinute()) catch {};
@@ -2062,8 +2092,21 @@ pub const Server = struct {
         const geom_same = (buf_w == output.home_slide.card_last_w and
             buf_h == output.home_slide.card_last_h);
         const feed_same = (self.notifications.generation == output.home_slide.card_last_notif_gen);
-        if (!geom_same or !feed_same or output.home_slide.card_buffer == null) {
-            const buffer = tray_slide_mod.renderToBuffer(self.theme, buf_w, buf_h, scale, &self.notifications) orelse return;
+        // The pair is on this card too, so the beacon's generation and the minute
+        // poke join the guard — a static card otherwise freezes the clock at the
+        // minute it was first painted.
+        const net_same = (self.home_widgets.network.generation == output.home_slide.card_last_net_gen);
+        if (!geom_same or !feed_same or !net_same or output.home_slide.card_dirty or output.home_slide.card_buffer == null) {
+            const buffer = tray_slide_mod.renderToBuffer(
+                self.theme,
+                buf_w,
+                buf_h,
+                scale,
+                &self.notifications,
+                &self.home_widgets.network,
+                &self.kw_weather,
+            ) orelse return;
+            output.home_slide.card_dirty = false;
             if (output.home_slide.card_buffer) |old| old.node.destroy();
             const card = tree.createSceneBuffer(buffer) catch {
                 wlr.Buffer.drop(buffer);
@@ -2078,6 +2121,7 @@ pub const Server = struct {
             output.home_slide.card_last_w = buf_w;
             output.home_slide.card_last_h = buf_h;
             output.home_slide.card_last_notif_gen = self.notifications.generation;
+            output.home_slide.card_last_net_gen = self.home_widgets.network.generation;
 
             // A1: stock chrome border ring on top of the card.
             const chrome_buf = tray_slide_mod.renderChromeToBuffer(self.theme, buf_w, buf_h, scale);
@@ -2106,7 +2150,61 @@ pub const Server = struct {
         output.home_slide.card_last_w = 0;
         output.home_slide.card_last_h = 0;
         output.home_slide.card_last_notif_gen = 0;
+        output.home_slide.card_last_net_gen = 0;
+        output.home_slide.card_dirty = false;
         std.log.info("KidulWM: home slide closed", .{});
+    }
+
+    /// KIDULHOME CARRIES THE PAIR TOO (kwidgets-toplayer.draft.md §8, Barticus:
+    /// "use the same possitions for both the KidulHome & the UserHome"). KidulHome
+    /// is the EMPTY DECK (kidul-flow.md), so the host is not a card — it is this one
+    /// transparent overlay over the wallpaper, painted by the same
+    /// `users_bar.renderPairToBuffer` → `kwidgets.paintPair` path and solved by the
+    /// same `place()`, which is what makes the rects identical rather than similar.
+    /// `visible` is the deck-empty state: the landing is only on the glass then.
+    fn landingPairRefresh(self: *Server, output: *Output, visible: bool) void {
+        if (!visible and output.landing_pair_buffer == null) return;
+        var box: wlr.Box = undefined;
+        self.output_layout.getBox(output.wlr_output, &box);
+        if (box.width <= 0 or box.height <= 0) return;
+        const scale: u32 = @intFromFloat(@max(1.0, output.wlr_output.scale));
+        const buf_w: i32 = @intCast(box.width);
+        const buf_h: i32 = @intCast(box.height);
+
+        if (output.landing_pair_tree == null) {
+            output.landing_pair_tree = self.overlay_tree.createSceneTree() catch return;
+        }
+        const tree = output.landing_pair_tree.?;
+
+        const geom_same = (buf_w == output.landing_pair_w and buf_h == output.landing_pair_h);
+        const net_same = (self.home_widgets.network.generation == output.landing_pair_net_gen);
+        if (output.landing_pair_buffer == null or !geom_same or !net_same or output.landing_pair_dirty) {
+            const buffer = users_bar_mod.renderPairToBuffer(
+                self.theme,
+                &self.home_widgets.network,
+                &self.kw_weather,
+                buf_w,
+                buf_h,
+                scale,
+            ) orelse return;
+            if (output.landing_pair_buffer) |old| old.node.destroy();
+            const node = tree.createSceneBuffer(buffer) catch {
+                wlr.Buffer.drop(buffer);
+                return;
+            };
+            wlr.Buffer.drop(buffer);
+            node.setDestSize(buf_w, buf_h);
+            output.landing_pair_buffer = node;
+            output.landing_pair_w = buf_w;
+            output.landing_pair_h = buf_h;
+            output.landing_pair_net_gen = self.home_widgets.network.generation;
+            output.landing_pair_dirty = false;
+        }
+        if (output.landing_pair_buffer) |node| {
+            node.node.setPosition(box.x, box.y);
+            node.node.setEnabled(visible);
+            if (visible) node.node.raiseToTop();
+        }
     }
 
     /// Spawn the UserHome slide (apps list) at index 0 — the boot home. Persistent (not
@@ -4785,7 +4883,15 @@ pub const Server = struct {
             // the walk. Nothing here shows or hides furniture on fullscreen — the
             // deck's own chrome does that.
 
-            if (output.deck.slides.items.len == 0) continue;
+            if (output.deck.slides.items.len == 0) {
+                // KIDULHOME — the empty deck — paints the pair on the wallpaper
+                // layer (kwidgets-toplayer.draft.md §8). Done before the skip so
+                // the landing is the one state that never leaves this loop
+                // without the pair.
+                self.landingPairRefresh(output, true);
+                continue;
+            }
+            self.landingPairRefresh(output, false);
             any_slides = true;
             // While the overview slide is open on this output, the
             // slides' scene trees are REPARENTED into the card with tile

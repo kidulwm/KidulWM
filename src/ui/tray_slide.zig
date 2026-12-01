@@ -6,6 +6,9 @@ const style_mod = @import("../core/style.zig");
 const Style = style_mod.Style;
 const chrome_renderer = @import("../render/chrome.zig");
 const DataBuffer = @import("../render/buffer.zig").DataBuffer;
+const kwidgets = @import("kwidgets.zig");
+const network = @import("network.zig");
+const kwidget_weather = @import("kwidget_weather.zig");
 
 /// Minimal notification feed store (stage 2 demolition): the overlay tray's
 /// NotificationWidget died with tray.zig, but the ingress (kidulwm-control
@@ -96,6 +99,11 @@ pub const TraySlide = struct {
     card_last_h: i32 = 0,
     /// Feed guard: re-render when the notification store mutates.
     card_last_notif_gen: u64 = 0,
+    /// Beacon guard: re-render when the network widget's generation moves.
+    card_last_net_gen: u64 = 0,
+    /// Minute poke: the pair's clock is a STATIC re-render, so the widget timer
+    /// marks this and the one painter does the rest (same law as the usersBar).
+    card_dirty: bool = false,
 
     pub fn isOpen(self: *const TraySlide) bool {
         return self.tree != null;
@@ -117,33 +125,29 @@ pub const TraySlide = struct {
     };
 };
 
-/// Render the home card (near-black bg + CFC gold text, centered both axes,
-/// sections stacked with the house gap) into a wlroots buffer. Rendered at
-/// physical pixels (logical size × scale), like the media slide card.
-/// `store` feeds the NOTIFICATIONS section (stage 2): up to the last 3
-/// entries as gold CFC lines, or the "none" placeholder when empty.
-pub fn renderToBuffer(
+/// THE PAINT PASS — the card's own content (near-black bg, CFC gold hero
+/// sections centered both axes, and the kwidget pair) on any cairo context, at
+/// physical pixels. Split out of renderToBuffer so the render harness can prove
+/// the layout with pixels and no wlroots (`zig build home-test`,
+/// src/test_home_card.zig) — the same trick the kwidget harness uses on the pair.
+///
+/// THE PAIR PAINTS HERE TOO (docs/design/kwidgets-toplayer.draft.md §8, Barticus:
+/// "use the same possitions for both the KidulHome & the UserHome"). `.home` IS
+/// KidulHome (landing.md, RENDER SITES: "compositor slides — .home (KidulHome, keyless hero)"),
+/// so the same `kwidgets.paintPair` call the usersBar makes is a second paint on a
+/// pass that already exists — no new layer, no second geometry table. `net` is the
+/// beacon, `wx` the weather column: both are read AT PAINT TIME, so the only thing
+/// that can make them stale is the caller forgetting the minute poke.
+pub fn paintCard(
+    cr: *cairo.cairo_t,
+    pw: i32,
+    ph: i32,
+    s: i32,
     style: Style,
-    width: i32,
-    height: i32,
-    scale: u32,
     store: ?*const NotificationStore,
-) ?*wlr.Buffer {
-    if (width <= 0 or height <= 0) return null;
-    const s: i32 = @max(1, @as(i32, @intCast(scale)));
-    const pw: i32 = width * s;
-    const ph: i32 = height * s;
-    const surface = cairo.cairo_image_surface_create(cairo.CAIRO_FORMAT_ARGB32, pw, ph) orelse return null;
-    if (cairo.cairo_surface_status(surface) != cairo.CAIRO_STATUS_SUCCESS) {
-        cairo.cairo_surface_destroy(surface);
-        return null;
-    }
-    const cr = cairo.cairo_create(surface) orelse {
-        cairo.cairo_surface_destroy(surface);
-        return null;
-    };
-    defer cairo.cairo_destroy(cr);
-
+    net: *const network.NetworkWidget,
+    wx: *const kwidget_weather.Column,
+) void {
     const w: f64 = @floatFromInt(pw);
     const h: f64 = @floatFromInt(ph);
     const fs: f64 = @floatFromInt(s);
@@ -239,6 +243,44 @@ pub fn renderToBuffer(
             y += line_size + house_gap;
         }
     }
+
+    // THE KWIDGET PAIR — same call, same rects as the usersBar card. One geometry
+    // table (`kwidgets.place`), so "the same positions for both homes" is a
+    // construction, not a second drawing: Time right, Weather left, both above the
+    // band the CFC'd bar occupies on UserHome. The hero stays in the middle — the
+    // columns flank it, they never collide with it.
+    _ = kwidgets.paintPair(cr, w, h, fs, style, net, wx);
+}
+
+/// Render the home card into a wlroots buffer (the paint pass above, wrapped).
+/// Rendered at physical pixels (logical size × scale), like the media slide card.
+/// `store` feeds the NOTIFICATIONS section (stage 2): up to the last 3 entries as
+/// gold CFC lines, or the "none" placeholder when empty.
+pub fn renderToBuffer(
+    style: Style,
+    width: i32,
+    height: i32,
+    scale: u32,
+    store: ?*const NotificationStore,
+    net: *const network.NetworkWidget,
+    wx: *const kwidget_weather.Column,
+) ?*wlr.Buffer {
+    if (width <= 0 or height <= 0) return null;
+    const s: i32 = @max(1, @as(i32, @intCast(scale)));
+    const pw: i32 = width * s;
+    const ph: i32 = height * s;
+    const surface = cairo.cairo_image_surface_create(cairo.CAIRO_FORMAT_ARGB32, pw, ph) orelse return null;
+    if (cairo.cairo_surface_status(surface) != cairo.CAIRO_STATUS_SUCCESS) {
+        cairo.cairo_surface_destroy(surface);
+        return null;
+    }
+    const cr = cairo.cairo_create(surface) orelse {
+        cairo.cairo_surface_destroy(surface);
+        return null;
+    };
+    defer cairo.cairo_destroy(cr);
+
+    paintCard(cr, pw, ph, s, style, store, net, wx);
 
     cairo.cairo_surface_flush(surface);
     const data = cairo.cairo_image_surface_get_data(surface) orelse {
