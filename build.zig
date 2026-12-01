@@ -319,22 +319,8 @@ pub fn build(b: *std.Build) void {
     const eyes_test_step = b.step("eyes-test", "Render the eyes phase strip to /tmp/eyes_test.png");
     eyes_test_step.dependOn(&eyes_test_run.step);
 
-    // Peek strip — proves the centred cell and the glide by pixels, no compositor.
-    const peek_test_mod = b.createModule(.{
-        .root_source_file = b.path("src/test_peek.zig"),
-        .target = target,
-        .optimize = optimize,
-        .link_libc = true,
-    });
-    peek_test_mod.addImport("dm", dm_c_mod);
-    peek_test_mod.addImport("wlroots", wlroots);
-    peek_test_mod.linkSystemLibrary("cairo", .{});
-    peek_test_mod.linkSystemLibrary("wlroots-0.20", .{});
-    const peek_test_exe = b.addExecutable(.{ .name = "peek-test", .root_module = peek_test_mod });
-    const peek_test_run = b.addRunArtifact(peek_test_exe);
-    peek_test_run.step.dependOn(b.getInstallStep());
-    const peek_test_step = b.step("peek-test", "Render the centred peek cell + glide strip to /tmp");
-    peek_test_step.dependOn(&peek_test_run.step);
+    // Peek strip test RETIRED 2026-12-01 with the band itself — the source lives in
+    // docs/archive/peek-retired-2026-12-01/ and is not built.
 
     // Kwidget pair — proves the scale law on real panels by pixels: same row heights at
     // 1080 and 4K, a 1.7x spread, all six cells inked, and silence on museum panels.

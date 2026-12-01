@@ -91,7 +91,7 @@ const signin_mod = @import("ui/signin.zig");
 const users_bar_mod = @import("ui/users_bar.zig");
 const kplay_client_mod = @import("ipc/kplay_client.zig");
 const media_mod = @import("ui/media.zig");
-const peek_mod = @import("ui/peek.zig");
+const home_widgets_mod = @import("ui/home_widgets.zig");
 const kwidget_text = @import("ui/kwidget_text.zig");
 const kwidget_weather = @import("ui/kwidget_weather.zig");
 const keybinds = @import("config/keybinds.zig");
@@ -181,11 +181,6 @@ pub const Output = struct {
     /// on the output that owns the media card, NOT a deck slide.
     video_host_surface: ?*@import("ipc/internal_client.zig").HostSurface = null,
     video_kplay_client: ?@import("ipc/kplay_client.zig").KplayClient = null,
-    /// Permanent per-output edge peeks (TASKCARD-3): EXIT dots + counts,
-    /// one click router, and the restored peek widget stack (weather /
-    /// gauges / drives / KSD logo left; network + clock right). Born on
-    /// output birth; the only hide condition is deck fullscreen.
-    peek: peek_mod.Peek = undefined,
     /// Per-output wallpaper scene buffer (fill-contain, no crop). The master
     /// pixel buffer lives on server.background.image_buffer; each output gets
     /// its own scene buffer referencing it, sized to that output's logical
@@ -211,7 +206,6 @@ pub const Output = struct {
             .media_slide = .{},
             .user_home_slide = .{},
             .signin_slide = .{},
-            .peek = peek_mod.Peek.init(server.overlay_tree, server.theme),
             .wallpaper_scene_buffer = null,
             .wallpaper_reveal_buffer = null,
         };
@@ -328,7 +322,6 @@ pub const Output = struct {
             self.signin_slide.tree = null;
             self.signin_slide.card_buffer = null;
         }
-        self.peek.deinit();
     }
 
     fn handleFrame(listener: *wl.Listener(*wlr.Output), wlr_output: *wlr.Output) void {
@@ -343,9 +336,9 @@ pub const Output = struct {
         self.ft_rendered += 1;
         if (now_us -| self.server.ft_last_log_us >= 1_000_000) {
             self.server.ft_last_log_us = now_us;
-            std.log.info("KidulWM: FRAMETRACE rendered={d} layout={d} peek={d} scale={d} reveal={d} notify={d} commit={d} ghostty={d} kplay={d} other={d}", .{
-                self.server.ft_rendered,     self.server.ft_layout,         self.server.ft_peek,
-                self.server.ft_scale,        self.server.ft_reveal,         self.server.ft_notify,
+            std.log.info("KidulWM: FRAMETRACE rendered={d} layout={d} scale={d} reveal={d} notify={d} commit={d} ghostty={d} kplay={d} other={d}", .{
+                self.server.ft_rendered,     self.server.ft_layout,         self.server.ft_scale,
+                self.server.ft_reveal,       self.server.ft_notify,
                 self.server.ft_commit,       self.server.ft_commit_ghostty, self.server.ft_commit_kplay,
                 self.server.ft_commit_other,
             });
@@ -495,7 +488,6 @@ pub const Server = struct {
     /// names whoever schedules frames at idle.
     ft_rendered: u64 = 0,
     ft_layout: u64 = 0,
-    ft_peek: u64 = 0,
     ft_scale: u64 = 0,
     ft_reveal: u64 = 0,
     /// The face's clock: ONE 100ms wl timer, armed only while the AI pill is the
@@ -588,15 +580,15 @@ pub const Server = struct {
     dim_phase: DimPhase = .off,
     dim_start_us: u64 = 0,
     dim_output: ?*Output = null,
-    /// Peek widget timer (right-peek clock painter + widget polls, on the
-    /// minute).
-    peek_widget_timer: ?*wl.EventSource = null,
-    /// Shared peek widget state (weather/gauge/drives/network + KSD logo
-    /// surface). Initialized at server init — never lazily.
-    peek_widgets: peek_mod.Widgets = undefined,
+    /// The home widget stack's timer (network poll + weather column refresh on
+    /// the minute).
+    widget_timer: ?*wl.EventSource = null,
+    /// Shared home widget state (live network status, the beacon strip's
+    /// producer). Initialized at server init — never lazily.
+    home_widgets: home_widgets_mod.Widgets = undefined,
     /// THE WEATHER COLUMN's state — the left kwidget's cache reader. Held here so the
-    /// pair reads a producer that outlives the peeks: docket 80 retires them, the
-    /// weather column does not go with them.
+    /// pair reads a producer that outlives the peeks (retired 2026-12-01): the
+    /// weather column did not go with them.
     kw_weather: kwidget_weather.Column = undefined,
     chrome_style_generation: u32,
 
@@ -1141,10 +1133,10 @@ pub const Server = struct {
 
         server.media_player = media_mod.MediaWidget.init(server.allocator);
 
-        // Peek widgets: initialized at server init, never lazily — they
-        // paint from the first frame on every output birth.
-        server.peek_widgets = peek_mod.Widgets.init(server.allocator, &server.theme_runtime);
-        server.peek_widgets.update();
+        // Home widgets: initialized at server init, never lazily — the pair
+        // paints from the first frame on every output birth.
+        server.home_widgets = home_widgets_mod.Widgets.init(server.allocator, &server.theme_runtime);
+        server.home_widgets.update();
         server.kw_weather = kwidget_weather.Column.init(server.allocator);
         server.kw_weather.update();
 
@@ -1218,12 +1210,11 @@ pub const Server = struct {
         };
         server.layout_source = try event_loop.addFd(*Server, server.layout_pipe[0], .{ .readable = true }, handleLayoutEventFd, server);
 
-        // Peek widget timer: right-peek clock repaint on the minute, plus
-        // the weather/network state polls (the old overlay's update()
-        // pattern — weather reads its 10-min cache internally, network
-        // scans every 2s internally; the minute tick just pokes both).
-        server.peek_widget_timer = try event_loop.addTimer(*Server, handlePeekWidgetTimer, server);
-        try server.peek_widget_timer.?.timerUpdate(msToNextMinute());
+        // Widget timer: the pair's clock repaint on the minute, plus the
+        // network/weather state polls (weather reads its cache internally,
+        // network scans every 2s internally; the minute tick just pokes both).
+        server.widget_timer = try event_loop.addTimer(*Server, handleWidgetTimer, server);
+        try server.widget_timer.?.timerUpdate(msToNextMinute());
 
         // smartLock (2026-09-17): idle-blank poll timer. Fires on a 30 s
         // cadence (or the conf'd timeout, whichever is sooner); blanks when
@@ -1241,15 +1232,13 @@ pub const Server = struct {
         return @intCast((60 - into_min) * 1000);
     }
 
-    fn handlePeekWidgetTimer(self: *Server) c_int {
-        self.peek_widgets.update();
+    fn handleWidgetTimer(self: *Server) c_int {
+        self.home_widgets.update();
         // The left kwidget's own poll (the reader rate-limits itself to a stat per
         // minute and a read per ten, so a minute tick is the cheap place for it).
         self.kw_weather.update();
         var it = self.outputs.iterator(.forward);
         while (it.next()) |output| {
-            output.peek.refreshClock();
-            output.peek.refreshWidgets(&self.peek_widgets);
             // The UserHome card carries the kwidget pair (users-home.md §7) and
             // the card is a STATIC re-render, so this minute tick is what makes
             // its clock tick. Marked dirty here; the one painter does the rest.
@@ -1257,10 +1246,9 @@ pub const Server = struct {
                 output.user_home_slide.card_dirty = true;
                 self.userHomeRefresh(output);
             }
-            self.ft_peek += 1;
             output.wlr_output.scheduleFrame();
         }
-        self.peek_widget_timer.?.timerUpdate(msToNextMinute()) catch {};
+        self.widget_timer.?.timerUpdate(msToNextMinute()) catch {};
         return 0;
     }
 
@@ -1348,10 +1336,10 @@ pub const Server = struct {
         _ = linux.close(self.layout_pipe[0]);
         _ = linux.close(self.layout_pipe[1]);
 
-        // Tear down outputs BEFORE overlay_tree: each output's peek holds
-        // child scene trees of overlay_tree, so destroying the parent first
-        // leaves the children's destroy() touching freed wlroots state
-        // (nested-smoke teardown segfault at peek.deinit).
+        // Tear down outputs BEFORE overlay_tree: the card buffers and slide trees
+        // are children of overlay_tree, so destroying the parent first leaves the
+        // children's destroy() touching freed wlroots state (nested-smoke teardown
+        // segfault, first found in the peek era).
         while (self.outputs.first()) |output| {
             output.link.remove();
             output.deinit();
@@ -2201,7 +2189,7 @@ pub const Server = struct {
         const geom_same = (buf_w == output.user_home_slide.card_last_w and
             buf_h == output.user_home_slide.card_last_h);
         const gen_same = (output.user_home_slide.bar.state_generation == output.user_home_slide.card_last_gen and
-            self.peek_widgets.network.generation == output.user_home_slide.card_last_net_gen);
+            self.home_widgets.network.generation == output.user_home_slide.card_last_net_gen);
         if (geom_same and gen_same and !output.user_home_slide.card_dirty and output.user_home_slide.card_buffer != null) {
             if (output.user_home_slide.card_buffer) |card| {
                 output.user_home_slide.tree.?.node.setPosition(pos_x, pos_y);
@@ -2215,12 +2203,12 @@ pub const Server = struct {
         output.user_home_slide.card_last_w = buf_w;
         output.user_home_slide.card_last_h = buf_h;
         output.user_home_slide.card_last_gen = output.user_home_slide.bar.state_generation;
-        output.user_home_slide.card_last_net_gen = self.peek_widgets.network.generation;
+        output.user_home_slide.card_last_net_gen = self.home_widgets.network.generation;
         output.user_home_slide.card_dirty = false;
-        // The pair paints from the SAME producers the peek does: the clock formats
-        // itself and the beacon is the live network widget. No second poller, no
-        // model snapshot — a picture that reads its link at paint time.
-        const buffer = users_bar_mod.renderToBuffer(&output.user_home_slide.bar, self.theme, buf_w, buf_h, scale, &self.peek_widgets.network, &self.kw_weather) orelse return;
+        // The pair paints from live producers: the clock formats itself and the
+        // beacon is the live network widget. No second poller, no model snapshot
+        // — a picture that reads its link at paint time.
+        const buffer = users_bar_mod.renderToBuffer(&output.user_home_slide.bar, self.theme, buf_w, buf_h, scale, &self.home_widgets.network, &self.kw_weather) orelse return;
         if (output.user_home_slide.card_buffer) |old| old.node.destroy();
         const card = tree.createSceneBuffer(buffer) catch {
             wlr.Buffer.drop(buffer);
@@ -4791,49 +4779,11 @@ pub const Server = struct {
             const height = @as(u32, @intCast(box.height));
             output.deck.sync(width, height, self.state.gap, self.deck_split, self.deck_orientation);
 
-            // PEEK (TASKCARD-3): permanent per-output edge peeks. Signage
-            // follows THIS output's deck only — each screen owns its own
-            // peek, so fullscreen on one stage never blanks the widgets on
-            // another (Barticus 2026-10-07). VISIBILITY LAW: "if slide =
-            // remove peeks" — hide ONLY while a content slide (app / media)
-            // is focused. No slide (empty deck at boot), the row ends
-            // ("nobody home"), and the home slide (the landing/launcher) all
-            // SHOW peeks from the first frame — no delay.
-            {
-                const bs: u32 = @intFromFloat(@max(1.0, wlr_output.scale));
-                const n_slides = output.deck.slides.items.len;
-                const content_slide = output.deck.empty_slot == .none and
-                    output.deck.focused_index < n_slides and
-                    output.deck.slides.items[output.deck.focused_index].kind != .home and
-                    output.deck.slides.items[output.deck.focused_index].kind != .user_home;
-                output.peek.setHidden(content_slide);
-                const has_left = (output.deck.empty_slot == .none and output.deck.focused_index > 0) or
-                    (output.deck.empty_slot == .after_last and n_slides > 0);
-                const has_right = (output.deck.empty_slot == .none and output.deck.focused_index + 1 < n_slides) or
-                    (output.deck.empty_slot == .before_first and n_slides > 0);
-                // LAW: guard the empty deck — at first layout slides.len==0
-                // and empty_slot==.none, and the unchecked
-                // (len - focused_index - 1) underflows usize (boot crash,
-                // 2026-09-15).
-                const left_count: u32 = if (n_slides == 0)
-                    0
-                else if (output.deck.empty_slot == .after_last)
-                    @intCast(n_slides)
-                else if (output.deck.empty_slot == .before_first)
-                    0
-                else
-                    @intCast(output.deck.focused_index);
-                const right_count: u32 = if (n_slides == 0)
-                    0
-                else if (output.deck.empty_slot == .before_first)
-                    @intCast(n_slides)
-                else if (output.deck.empty_slot == .after_last)
-                    0
-                else
-                    @intCast(n_slides - output.deck.focused_index - 1);
-                output.peek.updateOutput(width, height, bs, box.x, box.y, &self.peek_widgets);
-                output.peek.setNeighbors(has_left, has_right, left_count, right_count);
-            }
+            // PEEKS RETIRED (2026-12-01, docket 80's second half): there is no
+            // per-output edge band any more. The pair above the bar carries the
+            // clock and the weather column; Barry's balls carry slide signage and
+            // the walk. Nothing here shows or hides furniture on fullscreen — the
+            // deck's own chrome does that.
 
             if (output.deck.slides.items.len == 0) continue;
             any_slides = true;
@@ -5211,21 +5161,8 @@ pub const Server = struct {
         // Compute layout immediately so window panels appear on the first frame,
         // instead of waiting for the asynchronous layout-event loop tick.
         self.applyLayout();
-        // PEEK BIRTH (TASKCARD-3): permanent per-output edge peeks render
-        // from the first frame, REGARDLESS of deck state. Born here; the
-        // only later hide is deck fullscreen (applyLayout drives it).
-        {
-            var b: wlr.Box = undefined;
-            self.output_layout.getBox(wlr_output, &b);
-            const bs: u32 = @intFromFloat(@max(1.0, wlr_output.scale));
-            output.peek.updateOutput(@intCast(b.width), @intCast(b.height), bs, b.x, b.y, &self.peek_widgets);
-            // EXIT signage for whatever the deck already holds (first frame:
-            // empty deck, both signs off — ends are where the sign is
-            // loudest, a missing sign means nowhere to walk).
-            const n0 = output.deck.slides.items.len;
-            output.peek.setNeighbors(false, false, 0, @intCast(n0));
-            output.peek.refreshClock();
-        }
+        // PEEKS RETIRED (2026-12-01): the band was born here on every output
+        // birth; nothing is born here now. The pair paints from the card pass.
         // BOOT LADDER (A5): the first output to land spawns the media
         // PLAYER appliance as a normal compositor-owned app slide — first
         // frame, first focus. No home slide exists at keyless boot.
@@ -5862,25 +5799,9 @@ pub const Server = struct {
             self.requestLayout();
             return true;
         }
-        // PEEK click router (one router): click = walk to the neighbor on
-        // that side. Hit-test the output under the cursor's peek.
-        var it = self.outputs.iterator(.forward);
-        while (it.next()) |output| {
-            var box: wlr.Box = undefined;
-            self.output_layout.getBox(output.wlr_output, &box);
-            const lx = x - @as(f64, @floatFromInt(box.x));
-            const ly = y - @as(f64, @floatFromInt(box.y));
-            if (lx < 0 or ly < 0 or lx >= @as(f64, @floatFromInt(box.width)) or ly >= @as(f64, @floatFromInt(box.height))) continue;
-            if (output.peek.handleClick(lx, ly)) |side| {
-                std.log.info("KidulWM: PTR-CLAIM peek-click side={s} x={d:.0} y={d:.0}", .{ @tagName(side), x, y });
-                self.focused_output = output;
-                switch (side) {
-                    .left => self.focusPrev(),
-                    .right => self.focusNext(),
-                }
-                return true;
-            }
-        }
+        // PEEK CLICK ROUTER RETIRED (2026-12-01): clicking the edge used to walk
+        // the deck. The dots are gone (Barry's balls replace them), so there is
+        // nothing to hit; the balls will own the walk when they land.
         return false;
     }
 
