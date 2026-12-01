@@ -244,12 +244,49 @@ the alarm still sounds and still draws, but Enter keeps going to the work and
 the notice key dismisses. The tap-to-stop promise is kept everywhere the person
 is watching; it is never paid for by corrupting what they were doing.
 
+NEW §15 — AN ALARM EVENT IS AN ASSERTION, NEVER AN INFERENCE. Barticus: "the
+alarm is really some time off ... i dont even know the frequency we need to be
+listning on & is it the same signal in all contries? because an alarm that is not
+'exact' is just a nightmare waiting to happen ... only if we can do it with 100%
+certainty ... it needs to be done with the companies who supply the smoke alarms
+to ensure we dont promise something that might fail — that is more dangerous than
+not doing anything at all". So KSD does not listen. No acoustic detection, no
+pattern matching, no heuristics on the life-safety path — not now and not as a
+clever later. A missed alarm kills; a false one teaches a household to ignore the
+next; and one decadal false positive discredits the only channel that matters.
+There is no accuracy percentage at which this becomes acceptable, because the
+failure mode is a death and the cost of waiting is nothing.
+
+  - THE ALARM CLASS ACCEPTS ASSERTIONS ONLY: a paired device reporting the state
+    it already decided (smoke detector, siren, an interlinked system), a person
+    pressing the alarm key, or a certified partner integration. Something else is
+    always the judge; we are the announcer.
+  - WHY ACOUSTICS WILL NOT SAVE IT LATER EITHER: the patterns are not universal.
+    EN 14604, UL 217, AS 3786 and GB 20517 are different standards; T-3 and T-4
+    are different patterns; the dominant band differs (the ~3 kHz class against
+    the 520 Hz low-frequency tone required in sleeping areas); and a growing share
+    of detectors SPEAK — "Fire! Fire!" — so the "signal" is speech, which would
+    put speech recognition on the life-safety path.
+  - NO PLACEHOLDER ON THE GLASS: nothing ships that shows detection "coming soon",
+    no greyed menu item, no listening indicator. An unwired sensor is a promise
+    in the user's eyes.
+  - NO ALWAYS-ON MICROPHONE. A microphone hot in the lounge to catch a
+    once-a-decade event would be the only always-on sensor in the house and the
+    perfect surveillance surface. That defers detection on its own, whatever the
+    accuracy.
+  - GATES BEFORE ANY DETECTION EXISTS — all four, none negotiable: the standard
+    for every country we sell in; the tone and speech patterns written down per
+    standard; a supply partnership that owns the claim; and a certification path
+    so the promise is auditable. Until then, assertion only.
+
 Geometry, queue discipline and the boot pass are docket 87 — the locked facts
 here are: BOTTOM, curtain band, right-to-left, announce-not-ask, motion is a
 setting, one bus with braille parity, three classes, the audience enforced at
 the glass, life-safety crossing everything, the alarm taking the one slot and
 handing it back, ENTER as the panic button whose claim is a touch and not a
-clock, ARMING by the edge logos, and a takeover that never touches a job.
+clock, ARMING by the edge logos, a takeover that never touches a job, the claim
+going over the remote and never over an app's control set, and an alarm event
+that must be an ASSERTION and never an inference — so no detector ships.
 
 ## What stays / what dies
 

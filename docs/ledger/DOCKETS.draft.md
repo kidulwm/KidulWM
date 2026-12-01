@@ -4152,7 +4152,7 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          does not own never crosses at all; the motion setting (marquee / static / off) is honoured per
          class; and with the time frame expired nothing is on the glass.
 
-88  THE ALARM — TAKE THE ONE SLOT, TELL THE STORY, HAND IT BACK  [SPEC COMPLETE 2026-12-01 — build AFTER 87; the resume token is its prerequisite]
+88  THE ALARM — TAKE THE ONE SLOT, TELL THE STORY, HAND IT BACK  [88A PRESENTATION: SPEC COMPLETE — build LAST; 88B THE EVENT: POSTPONED, assertion-only]
   cue:   ksd (chrome) + ksound (the slot) + kmedia (the verb)
   why:   Barticus 2026-12-01: "ksound only plays 1 thing at a time & we have already [designed] a way for
          ksound to fall back to what it was before — designed for YT videos & music returning after the
@@ -4213,6 +4213,22 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          copy runs to completion, deaf to it. And ENTER is never stolen from a seat in text entry (a
          terminal with a foreground command, a password field, a confirm prompt): there the alarm still
          sounds and still draws, the notice key dismisses, and Enter keeps going to the work.
+  SPLIT 2026-12-01 (Barticus: "the alarm is really some time off ... i dont even know the frequency we need to
+         be listning on & is it the same signal in all contries ... it is actually the LAST thing that needs
+         to be built in all of the notifications, & only if we can do it with 100% certainty ... with a
+         placeholder for when we get time & connections to the standards of each country"):
+         88A PRESENTATION — buildable now and worth building: the takeover, the arming, the marks, the
+             banner, the one slot, the resume token, the step-down. It needs an EVENT, not a detector.
+         88B THE EVENT — POSTPONED INDEFINITELY. Code-level placeholder plus a docket; NOTHING on the glass.
+             Entry is ASSERTION-ONLY, three legitimate sources: a paired certified device reporting a state
+             it already decided, a person pressing the alarm key, a partner integration. Never acoustics.
+             GATES (all four): the standard for every country we sell in; the tone and speech patterns
+             written down per standard; a supplier partnership that owns the claim; a certification path.
+             notifications.md §15. Not the same signal anywhere: EN 14604 / UL 217 / AS 3786 / GB 20517,
+             T-3 vs T-4, ~3 kHz vs 520 Hz low-frequency, and many modern detectors SPEAK.
+         So the v1 trigger is honest and small: an IPC/dbus assertion ksd.alarm.raise(source, kind, text).
+         The lane is not vapourware — a person can raise it today, and the presentation is what ANY future
+         detector would need anyway.
   the tone lives in the image: an alarm may never depend on the library being reachable (docket 85: the
          share can be asleep, the network can be down — that is exactly when a fire happens). The alarm
          sound ships in the OS image and is playable with no library, no network and no session.
