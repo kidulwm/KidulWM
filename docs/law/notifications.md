@@ -112,6 +112,23 @@ stay in the home/ticker lane). Note for the implementer: notifications.zig's
 `critical` comment says "pauses the stream" — that is the FILM model and must
 never be applied to a live rail, which drops and re-tunes (fullscreen.md §3).
 
+NEW §11 — AN ALARM IS NOT A NOTICE; IT TAKES THE ONE SLOT. ksound is one
+thing at a time ("one player, one truth", play-handoff.md): whoever holds the
+slot has the sound. A house ALARM (smoke, fire, intrusion) is the only thing
+allowed to TAKE that slot, and it does it the way the system already plays
+anything else — preempt, speak, then HAND BACK to what was there before. That
+hand-back half is the contract this law exists to make explicit: music resumes
+where it was; a film resumes from its pause; a live rail is never touched (no
+verb, it keeps decoding, the sound simply comes back to it); a video in a
+browser resumes like a film. NOTICES NEVER TAKE THE SOUND. A failed update is
+not a house alarm; `critical` in the enum is a notice priority, never a siren.
+An alarm announces on four channels at once — screen flash, banner, its own
+sound, braille line — from one event. Flash is capped at 3 Hz and can be
+switched off while the sound and banner stay (a safety feature must not make
+anybody ill). While the alarm holds the slot the remote belongs to it: ENTER
+dismisses and returns normal viewing — a visible takeover may own a key; a
+clock may never.
+
 Geometry, queue discipline and the boot pass are docket 87 — the locked facts
 here are: BOTTOM, curtain band, right-to-left, announce-not-ask, motion is a
 setting, one bus with braille parity, three classes, the audience enforced at

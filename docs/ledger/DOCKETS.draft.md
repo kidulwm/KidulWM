@@ -4137,3 +4137,54 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          the same notice crosses over LIVE TV but never over a film; a promo for an artist the household
          does not own never crosses at all; the motion setting (marquee / static / off) is honoured per
          class; and with the time frame expired nothing is on the glass.
+
+88  THE ALARM — TAKE THE ONE SLOT, TELL THE STORY, HAND IT BACK  [OPEN — recipe + the missing contract]
+  cue:   ksd (chrome) + ksound (the slot) + kmedia (the verb)
+  why:   Barticus 2026-12-01: "ksound only plays 1 thing at a time & we have already [designed] a way for
+         ksound to fall back to what it was before — designed for YT videos & music returning after the
+         video plays SO we just do the same thing BUT for alarms & movies, TV & music ... we flash the
+         screen & take over the sound with an alarm of our own ... we do nothing to the TV, BUT a movie
+         can pause ... just let it keep playing in the background but the sound & banner tells the story
+         ... if alarm -> press enter to quit the alarm & return to normal viewing". Reusing the existing
+         one-slot design is the whole point: no new audio path, no mixer, no second stream.
+  THE HALF THAT IS NOT WRITTEN DOWN: play-handoff.md locks the PREEMPT half ("one player, one truth",
+         kplayCloseAny first — the previous tune/film stops, the new one starts), and ksound owns the
+         floor. The HAND-BACK half — what was playing returns, and where — is not in any law doc today;
+         it exists as intent ("music returning after the video plays"). An alarm needs it, so it gets
+         written here and then into play-handoff.md: a preemption records a RESUME TOKEN (what, where,
+         and whether it may resume) and the slot release replays it.
+  the recipe, by medium (his lines, made exact):
+           music   the slot is taken; the file keeps its position; on dismiss it RESUMES where it was.
+           film    the ONE verb we may send is pause (a film can pause); on dismiss: resume + the sound
+                   comes back to it.
+           LIVE TV NO VERB AT ALL. The rail keeps decoding and the picture keeps playing; only the sink
+                   changes hands. On dismiss the sound returns to it — still live, nothing lost. This is
+                   "we do nothing to the TV" and it is why an alarm cannot break fullscreen.md §3.
+           browser video  like a film (pause/resume) — the case the restore was originally thought for.
+  four channels, one event: screen flash + bottom banner + the alarm's own sound + the braille line. The
+         banner is where the words go ("Kitchen smoke alarm"); the sound and flash are the attention, the
+         banner is the story, the braille is the parity.
+  bounds (so it is an alarm and not a terror device):
+           - flash capped at 3 Hz (WCAG 2.3.1) and switchable off with sound + banner kept.
+           - volume: the alarm may raise to a safety FLOOR even when the set is muted (an alarm that obeys
+             mute is not an alarm), it never goes to maximum, and it restores the EXACT prior level. ksound
+             is the sole loudness governor, so this is a ksound class — never an app's choice.
+           - time: an undismissed alarm STEPS DOWN (re-announce at intervals, then a quieter reminder) —
+             a permanent siren trains a household to ignore sirens.
+           - coalescing: a second alarm of the same source joins the first (group_count already exists);
+             sirens never stack.
+           - ENTER dismisses because the takeover is VISIBLE — the screen is flashing, the banner is up,
+             the sound is ours. A visible mode may own a key; a clock may never (the §87 objection does not
+             apply here, and that distinction is the rule).
+  not a notice: `critical` is a notice priority and never takes the sound; only the ALARM class (house,
+         life-safety) takes the slot. Otherwise a failed update screams.
+  the tone lives in the image: an alarm may never depend on the library being reachable (docket 85: the
+         share can be asleep, the network can be down — that is exactly when a fire happens). The alarm
+         sound ships in the OS image and is playable with no library, no network and no session.
+  klink: notifications.md §10/§11, play-handoff.md (hand-back clause to be added), ksound law/sound.md,
+         kmedia Player pause/resume, fullscreen.md §3, braille line
+  done:  an alarm during a film pauses it, takes the sound, flashes within the cap, shows the banner and
+         the braille line, and ENTER returns the film resumed at its frame with the sound back at the exact
+         prior volume; the same alarm during live TV leaves the picture untouched and hands the sound back
+         to the still-live rail; the same alarm during music resumes the track where it was; muted set,
+         alarm still heard; second alarm of the same source does not stack; undismissed alarm steps down.
