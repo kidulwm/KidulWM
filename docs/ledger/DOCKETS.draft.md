@@ -45,7 +45,11 @@ Cue words (the aliases — Layer 1, kept small):
          not exceptions — the browser's searchBar (text field + search/direct-https switch in
          end-segment pills, Renderer.zig:613) is the reference hybrid, and the family is defined by
          resemblance plus the grammar, not a closed list: "its just what we come up with that looks &
-         works like a pillsBar, just some we hybrid if needed".
+         works like a pillsBar, just some we hybrid if needed". NAMED: THE KIDULFLOW KIDULBAR STYLE
+         — horizontal bars only, never vertical, up/down between them, left/right inside the focused
+         one; and the focused bar OWNS left/right while focus is on it (the notifications.md §12 claim
+         logic), because KidulFlow already uses left/right to move between slides and both cannot be
+         true at once.
          The invariant that makes it trustworthy: THE SEED IS OURS, THE VALUE IS THEIRS — a user's
          number is only ever changed by the user, our suggestion moves only by a versioned
          migration, and enter resets to the seed in one press.

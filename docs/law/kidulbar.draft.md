@@ -21,6 +21,10 @@ settings).
   include that into the KidulBars & we dont need to be stiff on what a KidulBar is 'its just what we
   come up with' that looks & works like a pillsBar, just some we hybrid if needed".
 
+  And the name, 2026-12-01: "we dont mess with the KidulFlow >>> The bars are a part of it 'a big
+  part' >>> & we dont do vertical Bars >>> so the movement between Bars is always up/down & to adjust
+  is always left/right >>> & that is the KidulFlow KidulBar Style".
+
 ## 1. The atom
 
   A KidulBar is a row with FOUR facts and one shape:
@@ -54,6 +58,35 @@ settings).
   four keys are what a clamshell remote has, what the Planck has, and what a braille line can
   report — which is the actual prize here: ONE grammar that works for a keyboard, a TV remote and a
   blind user, with no separate accessibility UI (§6).
+
+## 2b. THE KIDULFLOW KIDULBAR STYLE — named, and horizontal
+
+  This is the name, and it is law: THE KIDULFLOW KIDULBAR STYLE. The bars are not a widget beside the
+  flow; they are a big part OF it. settings.md's KidulFlow (KidulHome -> down -> right -> down) is
+  the same arrow language at a coarser grain, and the bars are that language at the finest grain.
+
+    NO VERTICAL BARS. EVER. A bar is a horizontal strip: a label, a fill left-to-right, a value. A
+    page is a COLUMN OF HORIZONTAL BARS. Up/down moves the column; it never rotates anything. If a
+    future layout wants "more room", it gets a longer bar, a thinner row, or a second page — never a
+    vertical slider. A vertical bar would need up/down to mean "value", and up/down already means
+    "next subject"; the grammar survives because the bar never turns.
+
+    up / down     between bars
+    left / right  inside the focused bar — the value
+
+  THE SEAM, RESOLVED (found while writing this, and it would have bitten otherwise): KidulFlow
+  already uses left/right to move BETWEEN slides ("right to Sign In, down to enter", settings.md).
+  Inside a settings page left/right adjusts. Both cannot be true for the same key at the same time.
+
+  law: THE FOCUSED BAR OWNS LEFT/RIGHT WHILE IT HAS FOCUS. Exactly the claim logic of
+       notifications.md §12 (a take-over is scoped to the focused surface, and it ends when focus
+       does): on a page of bars, the arrows belong to the bar you are standing on, and you leave the
+       page by escape or by walking off its end with up/down. A slide with no bars keeps today's
+       behaviour, unchanged. Focus is the whole mechanism — no modes, no keymaps, no chords.
+
+  Also settled here: the settings.md split already names "themes, brightness, presets" as Settings
+  subjects (the user's transportable surface, 2026-11-16 LOCKED). The lamp dial of picture-comfort
+  is therefore already seated in law — this style is how it is drawn and turned, not a new subject.
 
 ## 3. Everything is the atom, three times over — with one honest exception
 
@@ -121,6 +154,10 @@ settings).
        is usable without eyes. That is a value announcement, not a notification — picture-comfort
        §6's silence still holds: nothing is announced that the user did not just do.
 
+  And because the bars are part of KidulFlow (§2b), this is not an announcement bolted onto a widget:
+  THE BAR'S VALUE TEXT IS THE FLOW'S PAYLOAD. One string, drawn on the glass and spoken to the
+  braille line, produced once by the same atom. No second description to drift out of sync.
+
   The bar's own face carries the same three facts, so a sighted remote user needs no toast either.
 
 ## 7. Names, kept apart
@@ -128,6 +165,9 @@ settings).
   KidulBar   a settings atom. Left/right changes a value. Settings app, provisioning ceremonies,
              dialogs that ask for one number.
   pillsBar   the app bar on the UserHome. Pills are APPS; they do not carry values.
+
+  The style   THE KIDULFLOW KIDULBAR STYLE (§2b) — the name for the whole grammar: horizontal bars
+              only, up/down between them, left/right inside the focused one.
 
   law: pills are apps, bars are settings. Never mix the words — the two would otherwise converge on
        "a row of things you move left and right", and the app bar would slowly become a settings
@@ -147,6 +187,12 @@ settings).
   universal. "Less is best" is not a slogan here: this ADDS one name and REMOVES the need for every
   future bespoke settings screen.
 
+  TWO HANDS, RECORDED (Barticus 2026-12-01: "it took 2 of us to create it"). Three corrections in
+  one day, and each shrank the design: the picture-modes table was killed (passthrough), my "text is
+  the one exception" was killed by the browser's own searchBar (controls are declared), and the last
+  stiffness was killed by the flow itself (no vertical bars). The mistakes are written down on
+  purpose: the reasoning has to outlive the code, or the next hand re-learns it the hard way.
+
 ## 9. The test
 
   A settings page is a DECLARATION, not code:
@@ -159,6 +205,9 @@ settings).
     reset returns exactly to the seed, and only that bar moves
     a page renders entirely from its table — one drawing path for every subject
     a list of N entries renders as N bars and scrolls with up/down alone
+    NO VERTICAL BAR exists anywhere in the tree — the renderer refuses a vertical fill
+    the focused-bar claim: with a bar focused, left/right changes its value; with no bar focused,
+    left/right moves between slides exactly as settings.md specifies
 
 ## 10. Open — detail, not direction
 
