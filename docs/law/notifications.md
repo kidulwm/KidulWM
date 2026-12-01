@@ -190,6 +190,25 @@ So a takeover has an ARMING moment, and it is visible:
     One mark, one grammar, two volumes — which is what makes it teachable: "if
     the marks are up, the button is about the notice; if they are not, it is
     about what I was doing".
+  - THE CLAIM IS OVER THE REMOTE, NOT OVER AN APP'S CONTROLS. Barticus: "is it
+    a blanket take over 'probably' BUT if it is 'we stop X while XY is playing'
+    then we may need to create the proper controls first?". Neither: the claim
+    goes over the remote's KEYS, at the compositor, before the seat — so the app
+    is never told the key existed, and the compositor never had to know what the
+    app's control set was. Blanket over input, and therefore app-agnostic: it
+    works on a player with perfect controls, on one with no controls at all, and
+    on the ones still on the glass that do not display correctly. Nothing in
+    this lane waits on the media controls being re-cut, and the control set must
+    never be designed around today's wrong controls or the takeover inherits the
+    mess. Scope v1: KEYS only; pointer and touch are untouched (they belong to
+    whoever owns the surface).
+  - THE MEDIA VERB IS THE OTHER HALF, AND IT IS PER-PLAYER. Pausing a film is not
+    a key claim, it is a verb sent to a player, so it needs that player's control
+    surface to exist — and that is exactly why the resume token is per-player
+    machinery. A player with no working pause verb DEGRADES GRACEFULLY: it is
+    treated like a rail that must not be paused — the alarm still takes the
+    sound and draws, the picture keeps playing, and nothing breaks because
+    nothing was assumed.
   - THE MARKS ARE THE CLOCK. This is why the claim may be time-boxed at all: the
     window is drawn on the glass instead of being implied, so state and binding
     are the same object and the hand-over back to the app is something the person

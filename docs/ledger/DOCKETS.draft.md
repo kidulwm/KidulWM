@@ -4192,11 +4192,27 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
              a permanent siren trains a household to ignore sirens.
            - coalescing: a second alarm of the same source joins the first (group_count already exists);
              sirens never stack.
-           - ENTER dismisses because the takeover is VISIBLE — the screen is flashing, the banner is up,
-             the sound is ours. A visible mode may own a key; a clock may never (the §87 objection does not
-             apply here, and that distinction is the rule).
+           - ENTER dismisses because the takeover is VISIBLE — the marks are pulsing, the banner is up,
+             the sound is ours. A visible mode may own a key; a clock may never (notifications.md §12: that
+             distinction is the rule).
   not a notice: `critical` is a notice priority and never takes the sound; only the ALARM class (house,
          life-safety) takes the slot. Otherwise a failed update screams.
+  scope of the claim (Barticus 2026-12-01: "do we need the controls done right first & then we know what
+         it is we are taking over, or is it just 'whatever the controls are we just pause the input'?"):
+         BLANKET OVER THE REMOTE, NEVER PER APP'S CONTROL SET. The compositor consumes the key before the
+         seat and the app is never told it existed, so the claim is app-agnostic and does not wait on the
+         media controls being re-cut. Today's controls are wrong and do not display properly — that is its
+         own docket, and it must not shape this one (designing the takeover around today's wrong controls
+         would inherit them). v1 scope: keys only; pointer and touch untouched.
+  per-player half: the PAUSE VERB and the RESUME TOKEN are per-player machinery — that is why the token is
+         the first build item. A player with no working pause verb degrades gracefully: treat it like a rail
+         that must not be paused — the sound is still taken, the picture keeps playing, nothing breaks,
+         because nothing was assumed.
+  the job rule: the takeover claims sound, glass and braille — never a process. No signal, no stop, no
+         interrupt to anything that is not a player taking the pause verb; a push, build, backup, upload or
+         copy runs to completion, deaf to it. And ENTER is never stolen from a seat in text entry (a
+         terminal with a foreground command, a password field, a confirm prompt): there the alarm still
+         sounds and still draws, the notice key dismisses, and Enter keeps going to the work.
   the tone lives in the image: an alarm may never depend on the library being reachable (docket 85: the
          share can be asleep, the network can be down — that is exactly when a fire happens). The alarm
          sound ships in the OS image and is playable with no library, no network and no session.
