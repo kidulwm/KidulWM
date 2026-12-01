@@ -92,6 +92,7 @@ const users_bar_mod = @import("ui/users_bar.zig");
 const kplay_client_mod = @import("ipc/kplay_client.zig");
 const media_mod = @import("ui/media.zig");
 const peek_mod = @import("ui/peek.zig");
+const kwidget_text = @import("ui/kwidget_text.zig");
 const keybinds = @import("config/keybinds.zig");
 const c = @import("c");
 const c_std = @import("c");
@@ -2207,7 +2208,7 @@ pub const Server = struct {
         // The kwidget pair's content is read from the peek's own clock at paint
         // time — one producer, no second poller (users-home.md §7). The string
         // buffers are this frame's, because a Model only borrows them.
-        var pair_text: peek_mod.ModelText = .{};
+        var pair_text: kwidget_text.ModelText = .{};
         const buffer = users_bar_mod.renderToBuffer(&output.user_home_slide.bar, self.theme, buf_w, buf_h, scale, pair_text.model()) orelse return;
         if (output.user_home_slide.card_buffer) |old| old.node.destroy();
         const card = tree.createSceneBuffer(buffer) catch {

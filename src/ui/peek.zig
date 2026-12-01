@@ -926,133 +926,24 @@ fn currentMinute() i64 {
     return @divFloor(@as(i64, ts.sec), 60);
 }
 
-extern "c" fn time(timep: ?*i64) i64;
-
-fn localTm() Tm {
-    var now: i64 = time(null);
-    var tm: Tm = undefined;
-    if (localtime_r(&now, &tm) == null) return std.mem.zeroes(Tm);
-    return tm;
-}
+// ── the clock / date helpers now live in kwidget_text.zig ───────────────────
+// WHY: the side peeks are retiring (docket 80) and the kwidget pair must not die
+// with them. kwidget_text.zig is the canonical copy; these aliases keep the
+// peek's own Time seat and its date lines drawing until that seat is cut, and
+// they vanish with it. Never add a second copy of this maths here again.
+const kw_text = @import("kwidget_text.zig");
+const Tm = kw_text.Tm;
+const localTm = kw_text.localTm;
+const formatClock = kw_text.formatClock;
+const ordinalSuffix = kw_text.ordinalSuffix;
+const weekdayName = kw_text.weekdayName;
+const monthName = kw_text.monthName;
+pub const ModelText = kw_text.ModelText;
 
 fn currentMinuteOfDay() i32 {
     const tm = localTm();
     return @as(i32, @intCast(tm.tm_min)) + @as(i32, @intCast(tm.tm_hour)) * 60;
 }
-
-fn formatClock(buf: *[8]u8) [:0]const u8 {
-    var ts: linux.timespec = undefined;
-    _ = linux.clock_gettime(linux.CLOCK.REALTIME, &ts);
-    // Kernel REALTIME is UTC; apply the host's local offset via libc
-    // localtime_r (tm_gmtoff) — no TZ parsing on our side.
-    const off = localOffsetSeconds(@as(i64, ts.sec));
-    const local_secs: u64 = @intCast(@max(0, @as(i64, ts.sec) + off));
-    const lh = (local_secs % 86400) / 3600;
-    const lm = (local_secs % 3600) / 60;
-    return std.fmt.bufPrintSentinel(buf, "{d:0>2}:{d:0>2}", .{ lh, lm }, 0) catch "--:--";
-}
-
-extern "c" fn localtime_r(timep: *const i64, result: *Tm) ?*Tm;
-const Tm = extern struct {
-    tm_sec: c_int,
-    tm_min: c_int,
-    tm_hour: c_int,
-    tm_mday: c_int,
-    tm_mon: c_int,
-    tm_year: c_int,
-    tm_wday: c_int,
-    tm_yday: c_int,
-    tm_isdst: c_int,
-    tm_gmtoff: i64,
-    tm_zone: ?[*:0]const u8,
-};
-
-fn localOffsetSeconds(now: i64) i64 {
-    var tm: Tm = undefined;
-    if (localtime_r(&now, &tm) == null) return 0;
-    return tm.tm_gmtoff;
-}
-
-// Date helpers ported verbatim from e12ff6e~1:src/ui/tray.zig.
-
-fn ordinalSuffix(n: i32) []const u8 {
-    const m = @mod(n, 100);
-    if (m >= 11 and m <= 13) return "th";
-    return switch (@mod(n, 10)) {
-        1 => "st",
-        2 => "nd",
-        3 => "rd",
-        else => "th",
-    };
-}
-
-fn weekdayName(wday: c_int) []const u8 {
-    return switch (wday) {
-        0 => "Sunday",
-        1 => "Monday",
-        2 => "Tuesday",
-        3 => "Wednesday",
-        4 => "Thursday",
-        5 => "Friday",
-        6 => "Saturday",
-        else => "",
-    };
-}
-
-fn monthName(mon: c_int) []const u8 {
-    return switch (mon) {
-        0 => "January",
-        1 => "February",
-        2 => "March",
-        3 => "April",
-        4 => "May",
-        5 => "June",
-        6 => "July",
-        7 => "August",
-        8 => "September",
-        9 => "October",
-        10 => "November",
-        11 => "December",
-        else => "",
-    };
-}
-
-/// THE PAIR'S MODEL — one producer, the peek's own clock.
-///
-/// users-home.md §7: time and weather flank the face on the chrome pass. The
-/// clock and the date they need are ALREADY read here, for the right peek's Time
-/// seat (that seat is docket 80's next cut), so the pair is handed the same
-/// strings instead of a second clock being started somewhere else. It only
-/// FORMATS: no poll, no cache, no stored state — call it, paint it, forget it,
-/// which is also what keeps the pose a pure function of the wall clock.
-///
-/// WHAT IS DELIBERATELY EMPTY. The weather pill was removed 2026-09-17 ("just
-/// remove ASAP") and its poller went with it, so moon / temps / icons have no
-/// producer left in the tree: they are blank, and kwidgets draws nothing for a
-/// blank cell (kwidgets-toplayer.draft.md §8 — "a kwidget with no live link
-/// draws nothing"). A plausible-looking "18°" invented here would be the exact
-/// lie the Model's own comment forbids. The beacon/tray row is the same story in
-/// another colour: the live one is a cairo ICON (network.renderPeek), not a
-/// string, so seating it is a design call, not a guess.
-///
-/// The buffers live in the CALLER's frame because a Model borrows them; that is
-/// why this is a struct with a model() method and not a function returning
-/// strings out of its own stack.
-pub const ModelText = struct {
-    clock: [8]u8 = undefined,
-    date: [40]u8 = undefined,
-
-    pub fn model(self: *ModelText) kwidgets.Model {
-        const tm = localTm();
-        const day = @as(i32, @intCast(tm.tm_mday));
-        var day_buf: [8]u8 = undefined;
-        const day_str = std.fmt.bufPrint(&day_buf, "{d}{s}", .{ day, ordinalSuffix(day) }) catch "";
-        return .{
-            .time = formatClock(&self.clock),
-            .date = std.fmt.bufPrint(&self.date, "{s} {s} {s}", .{ weekdayName(tm.tm_wday), day_str, monthName(tm.tm_mon) }) catch "",
-        };
-    }
-};
 
 /// fit_and_draw from the old tray, verbatim: shrink-to-fit then leave the
 /// pen color set for the caller's cairo_show_text.
