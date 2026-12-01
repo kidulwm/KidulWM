@@ -119,13 +119,40 @@ read:
   - A KWIDGET WITH NO LIVE LINK DRAWS NOTHING — no empty frame, no placeholder. It is the only way one can
     stand on a sign-in screen without looking half-built.
 
-OPEN FORK — his word needed before the geometry is frozen:
+RESOLVED — THE GRID (Barticus 2026-12-01: "NO the tray above the Time is exactly the same size & shape as
+the moon above the Weather ... Moon/Temps/icons = Tray/Time/Date ... so the moons & Tray(beacon) are level ...
+the Temps & Time are level & the weather icons & Date are level ... The Tray & moon are level & all sizes should
+be the same 'same size beacon & moon' ... Same Text size for the Time & Temps ... & the icons take the same space
+& the Date ... we did spend a lot of time once ensuring they are perfectly matched down to the px"):
 
-  THE NETWORK TRAY. This doc's §4 puts it ABOVE the Time column, but the matched beacon/moon top row is
-  what ties the pair, and a tray over one column alone breaks that top row. Three candidates:
-    (a) the tray sits above BOTH columns as a full-width strip (pairing preserved, tray is furniture);
-    (b) the tray tucks inside the Time column BELOW the beacon (beacon/moon stay the top row);
-    (c) the beacon IS the tray — network pulse and time in one object (fewest objects, most loading).
+        WEATHER (left)        TIME (right)
+        moon                  tray / beacon     row 1 — same size, level
+        temps                 time              row 2 — same text size, baselines level
+        weather icons         date              row 3 — same band, same footprint
+
+  - ONE GRID, SIX CELLS. Not two stacks that happen to look level: one row-height table shared by both
+    columns makes "matched to the px" a STRUCTURE rather than a careful drawing, so it survives 4x, a font
+    change, and being carried into another host.
+  - LEVEL MEANS BASELINE, not bounding box — the same text token in both cells of a row, boxes free to differ.
+  - the tray IS the beacon, and it is the moon's twin: it is row 1 of the Time column. §4's "network tray
+    above" is CORRECTED, and the old fork (a/b/c) is closed — none of the three.
+  - this grid is the "perfectly matched down to the px" work, kept intact; it is the pair's identity.
+
+  SCALE — ONE MULTIPLIER PER HOST, PROPORTIONS INVARIANT. "maybe 4x bigger" and "exactly how you have it in
+  bobPI" are the SAME rule, not two: the grid scales as a SINGLE unit and never internally. bobPI is the
+  TIGHTEST host, so it sets the authored reference — the grid must fit between bobPI's small top logo and the
+  CFC'd pillsBar, with breathing room, and whatever unit that slot allows IS the unit. A bigger panel does not
+  scale the cells differently; it gives the same grid more empty space around it. The difference between hosts
+  is MARGIN, never proportion, never an independent cell.
+
+  THE VERTICAL STACK (top to bottom): kwidget grid (on the layer) · CFC'd pillsBar · the app's own topPillsBar
+  · content. "Above the CFC'd bar" therefore means the grid's row 3 sits in the gap — never overlapping.
+
+  USERHOME: a MUCH smaller logo at top centre — small enough that the whole grid, at bobPI's unit, fits between
+  it and the pillsBar. The logo shrinks; the grid does not.
+
+  PROOF IN THE PUDDING: build at the measured unit and look at it before deciding whether it needs "a little
+  something else". Until it is on the glass it is a hypothesis, which is why this doc stays DRAFT.
 
 CAPTURED, NOT BUILT — the browser's own re-layout gets its own docket:
 
