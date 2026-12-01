@@ -51,9 +51,17 @@ pub const BAR_TRACK_H: f64 = 56.0;
 pub const PAIR_PILL_W: f64 = 185.0;
 /// Breathing room from the card's edges. The peeks were edge-flush; the pair is placed.
 /// 28 -> 16 on Barticus's first boot verdict: "& further to the right".
-pub const PAIR_MARGIN: f64 = 16.0;
-/// Gap between the pair's bottom and the bar's top edge.
+/// 16 -> 8 on the boot-31 verdict: "both kwidgets need to be up & in closer to the top
+/// corners ... both top&side gaps 1/2'd".
+pub const PAIR_MARGIN: f64 = 8.0;
+/// Gap between the pair's bottom and the bar's top edge (the collision floor: the pair is
+/// solved to sit above the bar, then raised by PAIR_RISE).
 pub const PAIR_BREATH: f64 = 24.0;
+/// THE SEAT IS THE TOP CORNER (2026-12-02, boot-31 verdict). The bar-anchored y is still
+/// solved — it is the box that cannot collide with the CFC'd bar — and the pair is then
+/// raised so its gap from the TOP EDGE is HALF that solve. One number, because his eye
+/// moves it: 1.0 is the old bar-hugging seat, 0.5 is "half the top gap".
+pub const PAIR_RISE: f64 = 0.5;
 /// The ceiling on the single design factor ("maybe 4x bigger").
 pub const PAIR_SCALE_MAX: f64 = 4.0;
 /// The trim on the solved factor: the boot verdict was "3/4 of what it is now".
@@ -88,7 +96,10 @@ pub fn place(w_dev: f64, h_dev: f64, scale_f: f64, unit_h: f64) Placement {
 
     const box_w: f64 = PAIR_PILL_W * scale_f * k;
     const box_h: f64 = unit_h * k;
-    const y = bar_top - PAIR_BREATH * scale_f - box_h;
+    // The bar-anchored seat is the collision floor; the pair is then raised so its gap
+    // from the top edge is PAIR_RISE of it. Raising can never collide with the bar.
+    const y_bar = bar_top - PAIR_BREATH * scale_f - box_h;
+    const y = y_bar * PAIR_RISE;
     const fits = y >= PAIR_MARGIN * scale_f and 2.0 * (box_w + PAIR_MARGIN * scale_f) <= w_dev;
 
     return .{
@@ -152,6 +163,25 @@ pub fn paintPair(
 }
 
 // ── tests ────────────────────────────────────────────────────────────────────────
+
+test "the seat is the top corner: half the bar-anchored gap, and never on the bar" {
+    const unit = 150.0;
+    for ([_]struct { w: f64, h: f64, s: f64 }{
+        .{ .w = 1920, .h = 1080, .s = 1.0 },
+        .{ .w = 3840, .h = 2160, .s = 2.0 },
+    }) |panel| {
+        const p = place(panel.w, panel.h, panel.s, unit * panel.s);
+        try std.testing.expect(p.fits);
+        const bar_top = (panel.h / panel.s - BAR_TRACK_H) * 0.5 * panel.s;
+        const y_bar = bar_top - PAIR_BREATH * panel.s - p.time.h;
+        try std.testing.expectApproxEqAbs(y_bar * PAIR_RISE, p.time.y, 1e-6);
+        // Raised means clear of the bar by MORE than the breath, never less.
+        try std.testing.expect(bar_top - (p.time.y + p.time.h) >= PAIR_BREATH * panel.s - 1e-6);
+        // Half the side gap too: 8 logical px, not 16.
+        try std.testing.expectApproxEqAbs(8.0 * panel.s, panel.w - (p.time.x + p.time.w), 1e-6);
+        try std.testing.expectApproxEqAbs(8.0 * panel.s, p.weather.x, 1e-6);
+    }
+}
 
 test "the pair sits above the bar's top edge on the laptop and the 4K" {
     const unit = 150.0;

@@ -65,6 +65,10 @@ fn nowNs() u64 {
     return @as(u64, @intCast(ts.sec)) * 1_000_000_000 + @as(u64, @intCast(ts.nsec));
 }
 
+/// The beacon's poll interval. The network widget gates its own scan at 2 s, so this is
+/// the cadence at which a new state can even exist; the paint follows the change.
+const NET_TICK_MS: c_int = 2000;
+
 /// Entry-slide dim (re-seat slice 3): the house-lights fade state.
 pub const DimPhase = enum {
     off, // no dim on screen
@@ -607,6 +611,19 @@ pub const Server = struct {
     /// a Granny with numbers costs zero frames. (Same self-silencing shape as the
     /// eye timer.)
     weather_load_timer: ?*wl.EventSource = null,
+    /// THE BEACON'S OWN TICK (2026-12-02, boot 31: "the weather beat the beacon"). The
+    /// network scan was called from the MINUTE tick, so a link that came up at ~7 s and a
+    /// reading that landed at ~22 s left the beacon showing its pre-boot state until the
+    /// next minute boundary — the weather's own 2 s loader tick simply overtook it. The
+    /// beacon is a CONNECTED DISPLAY: this tick polls on the widget's own 2 s gate and
+    /// repaints ONLY when the link actually changed, so a settled link costs no frames.
+    net_timer: ?*wl.EventSource = null,
+    /// The breath's cadence witness — one line per wait, so the next boot says whether
+    /// the tick interval or a slow paint was what the eye saw as a stutter.
+    breath_frames: u32 = 0,
+    breath_last_ms: u64 = 0,
+    breath_max_gap_ms: u64 = 0,
+    breath_max_paint_ms: u64 = 0,
     /// Shared home widget state (live network status, the beacon strip's
     /// producer). Initialized at server init — never lazily.
     home_widgets: home_widgets_mod.Widgets = undefined,
@@ -1246,6 +1263,12 @@ pub const Server = struct {
         server.blank_timer = try event_loop.addTimer(*Server, Server.handleBlankTimer, server);
         server.noteInputActivity();
 
+        // THE BEACON'S OWN 2 s TICK — armed for the session, because a link can drop at
+        // any moment and the beacon is a connected display, not a minute ornament. It
+        // paints only when the network generation moves, so a settled link is silent.
+        server.net_timer = try event_loop.addTimer(*Server, handleNetTimer, server);
+        server.net_timer.?.timerUpdate(NET_TICK_MS) catch {};
+
         // The column's init poll has already run, so if it missed, the boot's wait is
         // happening RIGHT NOW — arm the loader here, not on the first minute tick,
         // because the twenty seconds before the producer lands are the whole point.
@@ -1323,11 +1346,25 @@ pub const Server = struct {
     }
 
     fn weatherLoadTick(self: *Server) void {
+        const t0_ms = nowNs() / 1_000_000;
         // ASK FIRST, PAINT SECOND: the reading may have landed since the last frame, and
         // the state this tick paints must be the state it just asked about.
         self.kw_weather.update();
         const waiting = self.kw_weather.isWaiting();
 
+        self.pairRepaintAll();
+        self.breathWitness(t0_ms);
+        // This pass just painted the current state — the reading's first frame included —
+        // so the tick's job is done either way. Nothing on the glass carries the pair (a
+        // browser full-screen on the second stage, say) keeps the timer alive and figures
+        // nothing.
+        if (waiting) self.weatherLoadArm() else self.weatherLoadStop();
+    }
+
+    /// Every host that carries the pair, in one pass: the UserHome card, the KidulHome
+    /// card, and the landing overlay on the wallpaper. Both ticks call THIS, so the
+    /// breath, the beacon and the minute tick cannot drift into painting different sets.
+    fn pairRepaintAll(self: *Server) void {
         var it = self.outputs.iterator(.forward);
         while (it.next()) |output| {
             var did_work = false;
@@ -1348,11 +1385,42 @@ pub const Server = struct {
             }
             if (did_work) output.wlr_output.scheduleFrame();
         }
-        // This pass just painted the current state — the reading's first frame included —
-        // so the tick's job is done either way. Nothing on the glass carries the pair (a
-        // browser full-screen on the second stage, say) keeps the timer alive and figures
-        // nothing.
-        if (waiting) self.weatherLoadArm() else self.weatherLoadStop();
+    }
+
+    // ── THE BEACON'S TICK (2026-12-02, boot 31: "the weather beat the beacon") ────
+    //
+    // The network scan was reached from the MINUTE tick only, so on a boot the beacon's
+    // first real poll happened after the link was already up — up to 59 s after the pair
+    // was first painted, while the weather column had a 2 s reader. He saw the weather
+    // win. Nothing was wrong with the beacon's plumbing; it was simply polled once a
+    // minute. Same defect class as the weather's "ages" (a poll cadence measured against
+    // the wrong event), so the same cure: the tick that owns the state polls it, and the
+    // paint follows the state CHANGE rather than the clock.
+    fn handleNetTimer(server: *@This()) c_int {
+        server.netTick();
+        return 0;
+    }
+
+    fn netTick(self: *Server) void {
+        const before = self.home_widgets.network.generation;
+        self.home_widgets.update(); // self-gates at 2 s; cheap file reads
+        if (self.home_widgets.network.generation != before) self.pairRepaintAll();
+        if (self.net_timer) |t| t.timerUpdate(NET_TICK_MS) catch {};
+    }
+
+    /// One line per wait, no line when nothing waited: frames drawn, the worst gap between
+    /// them, and the worst single paint. A stutter that is really a slow paint looks
+    /// nothing like one that is a tick interval, and this is the number that says which.
+    fn breathWitness(self: *Server, t0_ms: u64) void {
+        const t1_ms = nowNs() / 1_000_000;
+        const paint_ms = t1_ms - t0_ms;
+        if (self.breath_frames > 0) {
+            const gap = t0_ms - self.breath_last_ms;
+            if (gap > self.breath_max_gap_ms) self.breath_max_gap_ms = gap;
+        }
+        if (paint_ms > self.breath_max_paint_ms) self.breath_max_paint_ms = paint_ms;
+        self.breath_last_ms = t0_ms;
+        self.breath_frames +%= 1;
     }
 
     fn weatherLoadArm(self: *Server) void {
@@ -1369,6 +1437,15 @@ pub const Server = struct {
     fn weatherLoadStop(self: *Server) void {
         const t = self.weather_load_timer orelse return;
         t.timerUpdate(0) catch {};
+        if (self.breath_frames > 0) {
+            std.log.info("KidulWM: weather loader: {d} frame(s), worst gap {d} ms, worst paint {d} ms", .{
+                self.breath_frames, self.breath_max_gap_ms, self.breath_max_paint_ms,
+            });
+        }
+        self.breath_frames = 0;
+        self.breath_last_ms = 0;
+        self.breath_max_gap_ms = 0;
+        self.breath_max_paint_ms = 0;
     }
 
     pub fn createIpcSocket(self: *Server, path: []const u8) !void {

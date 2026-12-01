@@ -123,9 +123,11 @@ pub const WeatherWidget = struct {
     pub const breath_period_ms: u64 = 2400;
 
     /// The breath's repaint cadence. The pair is a static re-render, so the server's
-    /// warning tick re-arms on this; 150 ms is smooth for a sine this slow and costs the
-    /// card pass only while the wait is alive.
-    pub const breath_step_ms: u64 = 150;
+    /// warning tick re-arms on this. 150 ms was 16 steps a cycle and read as a stutter on
+    /// the glass (boot 31: "a bit stuttery ... could be a lot smoother"); 66 ms is ~36
+    /// steps, 15 fps, and the server logs the worst gap/paint so the next boot says
+    /// whether the cadence or a slow paint was the limit.
+    pub const breath_step_ms: u64 = 66;
 
     /// 0..1, derived from the clock: the rim's alpha and its halo ride this one number.
     pub fn breathAt(now_ms: u64) f64 {
