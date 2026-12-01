@@ -167,6 +167,48 @@ pub fn main() !void {
     var net = network.NetworkWidget.init(std.heap.page_allocator);
     net.status.network = .connected;
 
+    // BOOT 27's RACE, PROVED WITHOUT A BOOT. The compositor's first poll runs at ~4 s;
+    // the fetcher's DHCP bind lands ~13 s and the reading is on disk ~22 s. The old gate
+    // charged that miss the whole ten-minute interval, so an 84 s session drew the moon
+    // alone and printed nothing. Walk the same timeline: absent at 4 s, retried at 19 s,
+    // planted at 22 s, polled on the next minute tick — the numbers must appear.
+    {
+        const cfile = @import("c");
+        const race_path = "/tmp/kwidget_weather_race.json";
+        _ = cfile.unlink(race_path);
+        _ = cfile.setenv("KIDULWM_WEATHER_CACHE", race_path, 1);
+
+        var race = kwx.Column.init(std.heap.page_allocator);
+        defer race.deinit();
+
+        race.updateAt(4_000); // the init poll: nothing on disk yet
+        if (race.hasReading()) return error.RaceFixtureWasPresent;
+        race.updateAt(19_000); // 15 s later, still absent — the short gate retries quietly
+        if (race.hasReading()) return error.RaceFixtureWasPresent;
+
+        {
+            const f = cfile.fopen(race_path, "w") orelse return error.FixtureOpenFailed;
+            defer _ = cfile.fclose(f);
+            const json =
+                \\{"current":{"temp":14.3,"weather_code":1,"is_day":1,"wind_speed":5.0,"wind_dir":180},
+                \\ "daily":[{"temp_min":13.5,"temp_max":24.6}]}
+            ;
+            _ = cfile.fwrite(json.ptr, 1, json.len, f);
+        }
+        race.updateAt(36_000); // the next minute tick, 32 s after the miss
+        if (!race.hasReading()) return error.NoRetryAfterAbsentRead;
+        const st = race.inner.state();
+        if (st.weather_code != 1) return error.RaceCodeNotParsed;
+        if (st.current_temp < 14.2 or st.current_temp > 14.4) return error.RaceTempNotParsed;
+        if (st.temp_max < 24.5 or st.temp_max > 24.7) return error.RaceDailyNotParsed;
+        std.debug.print("race: absent at 4s, retried at 19s, reading landed by 36s ({d:.1}° code {d})\n", .{ st.current_temp, st.weather_code });
+
+        // A GOOD reading still holds the ten-minute gate: no re-read, no flicker to blank.
+        _ = cfile.unlink(race_path);
+        race.updateAt(96_000); // 60 s after the read — inside the long gate
+        if (!race.hasReading()) return error.LongGateNotHeld;
+    }
+
     // A FRESH FIXTURE for the weather column. This is a render harness, not the glass:
     // the numbers below exist so the paint path (temp, min/max, glyph) is exercised at
     // both factors. The product draws those ONLY from a fresh cache file, and the

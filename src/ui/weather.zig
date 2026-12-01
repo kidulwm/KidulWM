@@ -17,6 +17,8 @@ pub const WeatherWidget = struct {
 
     cached_state: WeatherState = .{},
     last_cache_read_ms: u64 = 0,
+    /// One line per absence, not one per retry — see tryReadCache's stat branch.
+    reported_absent: bool = false,
 
     pub const WeatherState = struct {
         available: bool = false,
@@ -43,11 +45,23 @@ pub const WeatherWidget = struct {
     }
 
     pub fn update(self: *WeatherWidget) void {
-        const now = nowMs();
-        if (now -% self.last_cache_read_ms >= cache_read_interval_ms) {
-            self.tryReadCache();
-            self.last_cache_read_ms = now;
-        }
+        self.updateAt(nowMs());
+    }
+
+    /// The poll with the clock handed in, so the gate is provable without waiting
+    /// ten minutes for a test to become true.
+    pub fn updateAt(self: *WeatherWidget, now_ms: u64) void {
+        if (now_ms -% self.last_cache_read_ms < self.gateMs()) return;
+        self.tryReadCache();
+        self.last_cache_read_ms = now_ms;
+    }
+
+    /// Ten minutes after a reading, fifteen seconds after NOTHING. A failed read used
+    /// to own the long gate, so the first poll of a boot (t≈4 s, before the fetcher's
+    /// file exists) locked the column out until t=600 s: boot 27 ran 84 s, drew the
+    /// moon alone, and printed no line to say why.
+    fn gateMs(self: *const WeatherWidget) u64 {
+        return if (self.cached_state.available) cache_read_interval_ms else cache_retry_interval_ms;
     }
 
     pub fn needsRedraw(self: *const WeatherWidget, current_minute: i32) bool {
@@ -218,7 +232,13 @@ pub const WeatherWidget = struct {
         drawWindStreaks(cr, cx, cy, r, wind_level, gold);
     }
 
+    /// Cadence for a GOOD reading (the producer polls every 10 minutes).
     const cache_read_interval_ms: u64 = 10 * 60 * 1000;
+    /// Cadence for a MISSING one. The boot's first poll always runs before the
+    /// producer has written anything — DHCP binds at ~13 s and the reading lands
+    /// at ~22 s — so "no file yet" must retry on a short gate, never the long one.
+    /// A stat every 15 s costs nothing; ten minutes of moon-only costs a session.
+    const cache_retry_interval_ms: u64 = 15 * 1000;
 
     fn tryReadCache(self: *WeatherWidget) void {
         const path = cachePath(self.allocator) catch |err| {
@@ -228,8 +248,22 @@ pub const WeatherWidget = struct {
         defer self.allocator.free(path);
 
         var st: c_std.struct_stat = undefined;
-        if (c_std.stat(pathZ(self.allocator, path).ptr, &st) != 0) {
+        // ONE sentinel for both stat and fopen: pathZ() allocSentinel'd per call and
+        // never freed, which a 15 s retry would have turned into a leak.
+        const zpath = self.allocator.allocSentinel(u8, path.len, 0) catch return;
+        defer self.allocator.free(zpath);
+        @memcpy(zpath[0..path.len], path);
+
+        if (c_std.stat(zpath.ptr, &st) != 0) {
             self.cached_state.available = false;
+            // THE SILENT PATH THAT COST BOOT 27 ITS DIAGNOSIS: a miss drew nothing and
+            // printed nothing, so a log-first read saw "no weather at all" and sent the
+            // session hunting a missing widget instead of a missing file. Say it once
+            // per absence, never per retry, and say it again when the reading lands.
+            if (!self.reported_absent) {
+                std.log.warn("KidulWM: no weather reading at {s} — moon only, retrying every {d}s", .{ path, cache_retry_interval_ms / 1000 });
+                self.reported_absent = true;
+            }
             return;
         }
         if (st.st_size == 0 or st.st_size > 512 * 1024) {
@@ -256,7 +290,7 @@ pub const WeatherWidget = struct {
         };
         defer self.allocator.free(json_text);
 
-        const file = c_std.fopen(pathZ(self.allocator, path).ptr, "r") orelse {
+        const file = c_std.fopen(zpath.ptr, "r") orelse {
             self.cached_state.available = false;
             return;
         };
@@ -267,6 +301,13 @@ pub const WeatherWidget = struct {
         }
 
         self.parseCacheJson(json_text);
+
+        // The recovery line. A boot's log now names both ends of the race: the absent
+        // poll and the reading that landed — the proof is in the block, not in a mtime.
+        if (self.cached_state.available) {
+            self.reported_absent = false;
+            std.log.info("KidulWM: weather reading loaded from {s}: {d:.1}° code {d}", .{ path, self.cached_state.current_temp, self.cached_state.weather_code });
+        }
     }
 
     fn parseCacheJson(self: *WeatherWidget, json_text: []const u8) void {
@@ -277,40 +318,74 @@ pub const WeatherWidget = struct {
         defer parsed.deinit();
 
         const root = parsed.value;
+        const obj = switch (root) {
+            .object => |o| o,
+            else => {
+                self.cached_state.available = false;
+                std.log.warn("KidulWM: weather cache is not a JSON object — nothing drawn", .{});
+                return;
+            },
+        };
+
+        // A file with no `current` block is NOT a reading. `available` used to be set
+        // before this check, so half-written or shape-shifted JSON painted a gold "0°"
+        // — the exact lie the no-producer gate exists to forbid.
+        const current_v = obj.get("current") orelse {
+            self.cached_state.available = false;
+            std.log.warn("KidulWM: weather cache has no 'current' block — nothing drawn", .{});
+            return;
+        };
+        const current = switch (current_v) {
+            .object => |o| o,
+            else => {
+                self.cached_state.available = false;
+                std.log.warn("KidulWM: weather cache 'current' is not an object — nothing drawn", .{});
+                return;
+            },
+        };
         self.cached_state.available = true;
 
-        if (root.object.get("current")) |current| {
-            self.cached_state.current_temp = jsonF64(current.object.get("temp"));
-            self.cached_state.weather_code = jsonI32(current.object.get("weather_code"));
-            self.cached_state.is_day = jsonI32(current.object.get("is_day"));
-            self.cached_state.wind_speed = jsonF64(current.object.get("wind_speed"));
-            self.cached_state.wind_dir = jsonI32(current.object.get("wind_dir"));
+        {
+            self.cached_state.current_temp = jsonF64(current.get("temp"));
+            self.cached_state.weather_code = jsonI32(current.get("weather_code"));
+            self.cached_state.is_day = jsonI32(current.get("is_day"));
+            self.cached_state.wind_speed = jsonF64(current.get("wind_speed"));
+            self.cached_state.wind_dir = jsonI32(current.get("wind_dir"));
         }
 
-        if (root.object.get("daily")) |daily_arr| {
-            if (daily_arr.array.items.len > 0) {
-                const first = daily_arr.array.items[0];
-                self.cached_state.temp_min = jsonF64(first.object.get("temp_min"));
-                self.cached_state.temp_max = jsonF64(first.object.get("temp_max"));
-            }
-        }
+        if (obj.get("daily")) |daily_v| switch (daily_v) {
+            .array => |daily_arr| if (daily_arr.items.len > 0) {
+                switch (daily_arr.items[0]) {
+                    .object => |first| {
+                        self.cached_state.temp_min = jsonF64(first.get("temp_min"));
+                        self.cached_state.temp_max = jsonF64(first.get("temp_max"));
+                    },
+                    else => {},
+                }
+            },
+            else => {},
+        };
 
-        if (root.object.get("hourly")) |hourly_arr| {
-            for (hourly_arr.array.items) |hour| {
-                const wave = hour.object.get("wave_height");
-                const swell = hour.object.get("swell_height");
-                const have_marine = wave != null or swell != null;
-                if (have_marine) {
+        if (obj.get("hourly")) |hourly_v| switch (hourly_v) {
+            .array => |hourly_arr| for (hourly_arr.items) |hour| {
+                const h = switch (hour) {
+                    .object => |o| o,
+                    else => continue,
+                };
+                const wave = h.get("wave_height");
+                const swell = h.get("swell_height");
+                if (wave != null or swell != null) {
                     self.cached_state.wave_height = jsonF64(wave);
                     self.cached_state.swell_height = jsonF64(swell);
-                    self.cached_state.swell_dir = jsonI32(hour.object.get("swell_dir"));
-                    self.cached_state.swell_period = jsonF64(hour.object.get("swell_period"));
+                    self.cached_state.swell_dir = jsonI32(h.get("swell_dir"));
+                    self.cached_state.swell_period = jsonF64(h.get("swell_period"));
                     break;
                 }
-            }
-        }
+            },
+            else => {},
+        };
 
-        if (root.object.get("location_name")) |loc| {
+        if (obj.get("location_name")) |loc| {
             const s = switch (loc) {
                 .string => |str| str,
                 else => "—",
@@ -319,12 +394,6 @@ pub const WeatherWidget = struct {
             @memset(&self.cached_state.location_name, 0);
             @memcpy(self.cached_state.location_name[0..len], s[0..len]);
         }
-    }
-
-    fn pathZ(allocator: std.mem.Allocator, path: []const u8) [:0]const u8 {
-        const zpath = allocator.allocSentinel(u8, path.len, 0) catch return "/tmp";
-        @memcpy(zpath[0..path.len], path);
-        return zpath;
     }
 
     fn nowMs() u64 {

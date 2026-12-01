@@ -22,11 +22,13 @@
 //!     the size of the clock digits by construction.
 //!
 //! WHAT PAINTS WITH NO PRODUCER: the moon. Its phase is computed from the clock
-//! (`moon.phaseForUnixSeconds`), so it is real at every boot. Temps / min-max /
-//! condition glyph need `$HOME/.cache/kidulwm/weather/home.json`, exactly as
-//! before; on KSD that resolves to `/var/lib/kidulwm/.cache/kidulwm/weather/`
-//! (the conductor's pinned HOME). A missing cache draws NO number — a blank cell
-//! is honest, a plausible 18° is a lie.
+//! (`moon.phaseForUnixSeconds`), so it is real at every boot. The temps / min-max /
+//! condition glyph need the fetcher's cache, and the reader looks for the system copy
+//! FIRST — `/run/kidulwm/weather/home.json`, the fixed path the boot's fetcher writes —
+//! then `$HOME/.cache/kidulwm/weather/home.json` for the host and the harness. A
+//! missing cache draws NO number — a blank cell is honest, a plausible 18° is a lie.
+//! (The old comment here claimed the KSD copy resolved under `$HOME`; it does not, and
+//! that sentence is what made boot 27 look like an unwired widget.)
 
 const std = @import("std");
 const c = @import("dm").c;
@@ -49,6 +51,12 @@ pub const Column = struct {
     /// else on the other nine.
     pub fn update(self: *Column) void {
         self.inner.update();
+    }
+
+    /// The same poll with the clock handed in — the harness uses it to walk a boot's
+    /// timeline (first poll at ~4 s, the reading landing at ~22 s) without waiting.
+    pub fn updateAt(self: *Column, now_ms: u64) void {
+        self.inner.updateAt(now_ms);
     }
 
     /// True when a real reading is on file (the numbers paint). The moon paints
