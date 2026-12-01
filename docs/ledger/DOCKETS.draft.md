@@ -3952,3 +3952,51 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          log "fullscreen exit — live rail DROPS", kplayd log "pause/resume refused … dropping it" then
          "close: reason=isDone" with no segment fetches after it — AND the press-to-first-frame number
          for a live open and a re-tune is recorded (KMEDIA_TIMING=1) so §10 has a baseline to defend.
+
+84  MUSIC IS THE HUB — RETIRE-AND-KEEP-PLAYING, THE USERSBAR OWNER, AND THE ARTIST BUNDLE  [OPEN — design
+                                                                                          gate; law +
+                                                                                          format before
+                                                                                          any code]
+  cue:   kmedia (design gate; ksd for the law)
+  why:   Barticus 2026-12-01, the music fork: "the music should play in the background" and the front
+         end should not simply vanish — "should we actually OPEN some fanART & info on the artist &
+         actually have the artist be able to share 'tour dates' & promos etc ... we are going to sell
+         music ... it could be a hub for info about the artist". Then the flow does the rest: "the user
+         can check out the Artist info &/or go up to the usersBar & continue working with it in the
+         background playing". The three mediums draw three different lines, and one of them already IS
+         law: TV = full quit (fullscreen.md §3 as sharpened); MOVIE = pause and resume from position
+         (fullscreen.md §3 RETIRE, and playback.md §1's carve-out stands for the card-close case);
+         MUSIC = the one that keeps playing, so its front end is the one worth keeping — as a HUB.
+         Reads to freeze: music never dies on a view change (playback.md §1, unchanged); the card does
+         not quit on song start, it RETIRES to the deck and keeps playing (reverses the client's current
+         audio_active carve-out, App.zig:438-453 and the pill-bar Escape at App.zig:313-320); and the
+         usersBar carries a now-playing line so a background song always has a visible owner.
+  shape: the card gains a THIRD face — wall / grid / NOW (the hub). NOW is the now-playing cover art +
+         artist bio + tour dates + a buy/listen link; it is reachable while the song plays, and going up
+         to the usersBar leaves it playing. Extends fullscreen.md §4 ("THE CARD IS THE HOME") rather
+         than adding a new app.
+  hard rules (non-negotiable, or we become what he spent the morning hating):
+         - DATA ONLY ON THE GLASS. The artist bundle is data + images, rendered by OUR code. No scripts,
+           no embedded runtimes, no third-party code paths in a feed. An artist can never run anything
+           on a KSD screen — that is the whole moat against the TCL/Spotify "frail stack fighting the
+           app".
+         - NO IDS, NO BEACONS. Static, cacheable, signed bundles; no per-user token, no cookies, no
+           analytics, no "fetch on every play". Offline-first: a cached bundle renders forever; a miss
+           degrades to cover art and nothing else. A hub that phones home per play is their model, not
+           ours.
+         - ARTIST-OWNED AND FREE TO LIST. No paywall to be seen ("FREE for kids to hack"). Money comes
+           from selling the music and the mesh, not from the listing.
+         - STATIC BUNDLE FORMAT, versioned: manifest (artist, bio, dates, links, art) + images with
+           content hashes; immutable artifacts + a mutable index; the index is signed (B&B) so a
+           compromised host cannot push content into a household's glass.
+  sides: upload side is a CMS on our server (kidulworks.com), artist-facing — that is a real (small)
+         product, not a KSD task; KSD only needs the static reader + cache. Commerce (selling music) is
+         a separate rung with rights/royalty work and stays out of v1.
+  klink: kmedia (card NOW face, artwork pipeline, cache), KidulWM (usersBar now-playing owner, music
+         retire path, fullscreen.md §3/§4), KNET/KWEB (mesh-served static bundles = the "window into the
+         owned mesh" made concrete), brand (Indi Artist Hub — artists with no radio time), skills
+         video-playback-architecture + kidulwm-ui
+  done:  a song starts from the grid, the card retires to the deck with the song still playing and the
+         usersBar showing it, reopening the card lands on the hub face with cached artist data, the
+         usersBar keeps playing while work continues, and a signed bundle fetched once renders offline
+         with no request made on the second play.
