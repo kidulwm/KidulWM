@@ -28,7 +28,7 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW: KDEV D VERSIONED — DONE 2026-11-28 (ea11f85, signed B&B, pushed, clean; verified 2026-12-01); then RETIRED-WORDS PURGE — DONE 2026-12-01 (mark compiled in, `zig build mark-test` PASS, vocabulary marked RETIRED, dead path gone). 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
-92  THE WEATHER HALF — KWEATHER TO THE PAIR, AND THE TRAY THAT IS AN ICON  [OPEN — 2 of 3 SEATED: the tray/beacon row (deba73d) AND the weather column (318fda9, painter restored from db3103f, left box, 3/4 size). The only open half is the PRODUCER]
+92  THE WEATHER HALF — KWEATHER TO THE PAIR, AND THE TRAY THAT IS AN ICON  [OPEN — 3 of 3 BUILT 2026-12-02: tray/beacon (deba73d), weather column (318fda9), and the PRODUCER (kweather 7715845, deployed 00:37). Proof owed on the next boot — a reading line in the fetcher's log + temp/min-max/glyph on the glass]
          cue: ksd
          WHY. The pair was seated and half-lit; since 318fda9 BOTH columns have a painter (clock 34*scale
          beacon strip + gold time + 3-line date on the right, moon + temp + min/max + glyph on the left)
@@ -65,6 +65,18 @@ Cue words (the aliases — Layer 1, kept small):
          question (docs/law/krouter.md), so it needs Barticus's word before code: (a) a root body act
          looping every 15 min, (b) the cued app doing the fetch, or (c) the host doing it before every
          deploy (rejected: a stale number on the glass is still a lie).
+         STATE 2026-12-02 00:50 — THE PRODUCER IS BUILT AND DEPLOYED (kweather 7715845). He answered the
+         krouter-stance question by asking for the temps: one root `service` body act in the usher's bill
+         runs kweather-fetch, which GETs Open-Meteo and writes /run/kidulwm/weather/home.json atomically in
+         the painter's own shape (config /etc/kidulwm/weather.conf; poll 900s, retry 60s; TLS from the
+         image's own CA bundle). PRODUCT DEFAULT = BALI — his own words — and it is a real location rather
+         than a fake 0 deg, so the GATE above survives intact; a box overrides the conf (this one says
+         Toowoomba). Proven: the deployed bytes with the deployed conf printed "14.7C code 0 min 13.5 max
+         24.6" from the live API, and the harness fixture is the same JSON shape ("weather reading true").
+         STILL OWED: the boot proof — a reading line in the fetcher's own log and temp/min-max/glyph on
+         the glass. HIS DOUBLE ACT (one location answer sets the weather conf AND the system timezone) is
+         RIGHT and folds into docket 91, the one atom for every setting; not built yet.
+
 
 91  THE KIDULBAR — ONE ATOM FOR EVERY SETTING  [OPEN — 0 of 3: law drafted, nothing built]
   cue:   ksd

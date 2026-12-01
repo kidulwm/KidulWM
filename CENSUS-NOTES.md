@@ -1,6 +1,48 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 00:50 — THE PRODUCER EXISTS: kweather-fetch, TOOWOOMBA (kweather 7715845) ----
+#   His boot-25 verdict: "the moon is back & looks about the right height as the beacon ... BUT no temps
+#   or icons below". Right, and the cause was never the painter: there was NO PRODUCER on the drive.
+#   PROVED, not guessed: src/ui/weather.zig returns BEFORE the numbers when state.available is false,
+#   cachePath tries $KIDULWM_WEATHER_CACHE -> /run/kidulwm/weather/home.json -> $HOME/.cache/kidulwm/
+#   weather/home.json, and the drive carried none of the three (no file, no conf, no fetcher), which is
+#   why the face's log has no 'weather' line at all — the reader only logs a BAD file, not a missing one.
+#   BUILT (kweather repo, src/fetch.zig + a second build artifact): KSD has no python, no curl and no
+#   openssl, so the producer is an organ. std.http.Client fetches Open-Meteo (current temp/weather_code/
+#   is_day/wind, daily min/max, forecast_days=1), TLS from the image's own /etc/ssl/certs bundle, then
+#   writes /run/kidulwm/weather/home.json atomically (tmp+rename, dir 0755, file 0644) in the EXACT shape
+#   the painter parses. Poll 900s, retry 60s. Config /etc/kidulwm/weather.conf ([weather] name/lat/lon).
+#   PRODUCT DEFAULT = BALI, his own words, and it is a REAL place rather than a fake 0 deg: the docket-92
+#   gate stands (a plausible number is a lie), so production ships a real default location instead.
+#   THIS BOX = Toowoomba -27.5598/151.9507 in /etc/kidulwm/weather.conf (machine-local, never committed).
+#   PROOF, REAL NETWORK, HOST: the deployed bytes with the deployed conf printed
+#   "Toowoomba: 14.7C code 0 min 13.5 max 24.6" at 00:34 AEST — clear night, is_day 0, correct for the
+#   hour. The render harness's own fixture is the same JSON shape and `zig build kwidget-test` reports
+#   "weather reading true" at 720/1080/4K (23 deg / 15-28 / glyph painted), so the shape the painter eats
+#   is proven on both sides of the file.
+#   DEPLOYED 00:37 (sha both sides, drive back to ro): kweather-fetch 8,656,656 B sha 644152b1…; conf
+#   sha bd4c3ad5…; the usher's bill +1 act `kweather-fetch body service /usr/local/bin/kweather-fetch`
+#   sha 242cdfdd…. Rollback /var/archive/usr-local-bin-20261202-0037.tar.gz.
+#   BILL BUG FIXED IN THE SAME PASS, one token, not asked: the browser door still pointed at
+#   /usr/local/bin/kidul-browser, which last night's rename ARCHIVED — cueing it would have seated
+#   nothing. It now points at launch-kbrowser.sh; the act NAME stays kidul-browser (cue paths, log name).
+#   PROOF OWED NEXT BOOT: a reading line in the fetcher's own log, /run/kidulwm/weather/home.json 0644,
+#   and on the glass the LEFT column painting temp + min/max + a WMO glyph beside the moon.
+#   HIS CALLS: (a) answered — Bali default, not fake zeros; (b) the DOUBLE ACT he floated (one location
+#   answer sets the weather conf AND the system timezone) is RIGHT and is docketed, not built; (c) gaps
+#   and the move toward the top corners are NOT touched — he wants one more boot on the weather column,
+#   then both kwidgets get tweaked together.
+#   BOOT-25 LOG CORRECTIONS (rule 9, the tool's red lines re-derived from this boot's own block):
+#     - kplayd "13 STANDBY assertion failed" = 0 in this boot's block (43 blocks in that file; the 13 are
+#       stale backlog across boots). ksound "8 pw_context_connect across boots" = 0 in this boot's block
+#       (30 blocks). Both FAIL/WARN lines are whole-file counters, not this boot.
+#     - the net daemon's log is mode 0600 root — the report's "world-readable log" is FALSE. The content
+#       observation stands (WPA derivation material is logged), the mode claim does not.
+#     - kassistant's one `died ... status=0` is a CUED door exiting cleanly at 36.8s, not a crash.
+#     - 15 acts seated at [2113]; libinput "Failed to add input device" is exactly 9 in every one of the
+#       30 boot blocks — constant since before this session, not a regression.
+
 # ---- 2026-12-02 00:17 — ONE NAME: kbrowser (kidulwm 58a7eee / browser f7aa433) ----
 #   His suspicion was right, and it was worse than two launchers: THE DRIVE WAS RUNNING A NOV-30 SHELL
 #   WITH AN OCT-13 RENDERER (4,845,744 B) while this tree's renderer builds to 15,198,498 B. A current
