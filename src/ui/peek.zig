@@ -683,109 +683,11 @@ pub const Peek = struct {
         c.cairo_paint(cr);
         c.cairo_set_operator(cr, c.CAIRO_OPERATOR_OVER);
 
-        const card_font = "Fantasque Sans Mono";
-        const muted_color = tstyle.color_text_muted.toF64();
-        const w_d: f64 = @floatFromInt(dev_w);
-        const h_d: f64 = @floatFromInt(dev_h);
-        const status_strip_h: f64 = 34.0 * @as(f64, scale);
-
-        // Network icon is drawn first at the top of the same buffer,
-        // shifted 7px left with the clock content just underneath it.
-        c.cairo_save(cr);
-        c.cairo_set_operator(cr, c.CAIRO_OPERATOR_OVER);
-        c.cairo_translate(cr, -7.0 * @as(f64, scale), 0.0);
-        widgets.network.renderPeek(cr, .{
-            .x = 0,
-            .y = 0,
-            .width = dev_w,
-            .height = @as(i32, @intFromFloat(status_strip_h)),
-        }, tstyle, scale);
-        c.cairo_restore(cr);
-
-        // 24-hour time, natural font proportions, no squish.
-        const hour = @as(i32, @intCast(localTm().tm_hour));
-        const minute = @as(i32, @intCast(localTm().tm_min));
-
-        var hour_buf: [4:0]u8 = undefined;
-        @memset(&hour_buf, 0);
-        const hour_str = std.fmt.bufPrintSentinel(&hour_buf, "{s}{d}", .{ if (hour < 10) "0" else "", hour }, 0) catch "00";
-        var minute_buf: [4:0]u8 = undefined;
-        @memset(&minute_buf, 0);
-        const minute_str = std.fmt.bufPrintSentinel(&minute_buf, "{s}{d}", .{ if (minute < 10) "0" else "", minute }, 0) catch "00";
-        var combined_buf: [16:0]u8 = undefined;
-        @memset(&combined_buf, 0);
-        const num_str = std.fmt.bufPrintSentinel(&combined_buf, "{s}:{s}", .{ hour_str, minute_str }, 0) catch "00:00";
-
-        const big_font_size: f64 = @as(f64, tstyle.font_size_m) * 1.9 * scale;
-
-        const gold4 = tstyle.color_border_focused.toF64();
-
-        c.cairo_select_font_face(cr, card_font, c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_NORMAL);
-
-        var num_ext: c.cairo_text_extents_t = undefined;
-        var current_size = big_font_size;
-        c.cairo_set_font_size(cr, current_size);
-        c.cairo_text_extents(cr, num_str, &num_ext);
-        while (num_ext.width > w_d - 8.0 and current_size > 6.0) {
-            current_size *= 0.92;
-            c.cairo_set_font_size(cr, current_size);
-            c.cairo_text_extents(cr, num_str, &num_ext);
-        }
-
-        // Top buffer: 10pt gap between the status strip and the clock digits,
-        // matching the weather side.
-        const top_pad: f64 = status_strip_h + 10.0 * scale;
-        const num_baseline_y = num_ext.height + top_pad;
-        const time_x = (w_d - num_ext.width) * 0.5 - 9.0 * scale;
-
-        c.cairo_set_source_rgba(cr, gold4[0], gold4[1], gold4[2], 1.0);
-        c.cairo_move_to(cr, time_x, num_baseline_y);
-        c.cairo_show_text(cr, num_str);
-
-        // 3-line date block below the time, each line centered.
-        const tm = localTm();
-        const weekday_name = weekdayName(tm.tm_wday);
-        const day = @as(i32, @intCast(tm.tm_mday));
-        var day_buf: [32:0]u8 = undefined;
-        @memset(&day_buf, 0);
-        const day_str = std.fmt.bufPrintSentinel(&day_buf, "{d}{s}", .{ day, ordinalSuffix(day) }, 0) catch "1st";
-
-        var date_font_size: f64 = @as(f64, tstyle.font_size_s) * 1.3 * scale;
-        var line_gap = date_font_size * 1.25;
-        while (num_baseline_y + line_gap * 3.6 + date_font_size * 0.3 > h_d and date_font_size > 6.0) {
-            date_font_size *= 0.92;
-            line_gap *= 0.92;
-        }
-        const date_block_top = num_baseline_y + line_gap * 1.5;
-
-        const month_name = monthName(tm.tm_mon);
-        const date_lines = [_][]const u8{ weekday_name, day_str, month_name };
-        const date_weights = [_]c.cairo_font_weight_t{
-            c.CAIRO_FONT_WEIGHT_NORMAL,
-            c.CAIRO_FONT_WEIGHT_NORMAL,
-            c.CAIRO_FONT_WEIGHT_NORMAL,
-        };
-        for (date_lines, date_weights, 0..) |line_txt, weight, i| {
-            fitAndDraw(
-                cr,
-                card_font,
-                date_font_size,
-                weight,
-                line_txt,
-                muted_color[0],
-                muted_color[1],
-                muted_color[2],
-                0.95,
-                w_d,
-                4.0 * scale,
-            );
-            var ext2: c.cairo_text_extents_t = undefined;
-            c.cairo_text_extents(cr, @ptrCast(line_txt.ptr), &ext2);
-            const y = date_block_top + @as(f64, @floatFromInt(i)) * line_gap;
-            // Date sits 7px left with the clock, plus 3px back right.
-            c.cairo_move_to(cr, (w_d - ext2.width) * 0.5 - 4.0 * scale, y);
-            c.cairo_show_text(cr, @ptrCast(line_txt.ptr));
-        }
+        // THE PAINTER IS NOT COPIED HERE ANY MORE (2026-12-01): it moved to
+        // src/ui/kwidget_clock.zig so the kwidget pair on the UserHome card paints the
+        // SAME code, not a transcription of it. This call is the peek's own copy of
+        // the old tray drawWidget; the peek retires, the painter does not.
+        kwidget_clock.paint(cr, dev_w, dev_h, tstyle, @as(f64, scale), &widgets.network, true);
         c.cairo_restore(cr);
 
         commitSlot(widget, tree, temp, dev_w, dev_h, stride, pill_w, pill_h, pill_x, pill_y);
@@ -932,6 +834,7 @@ fn currentMinute() i64 {
 // peek's own Time seat and its date lines drawing until that seat is cut, and
 // they vanish with it. Never add a second copy of this maths here again.
 const kw_text = @import("kwidget_text.zig");
+const kwidget_clock = @import("kwidget_clock.zig");
 const Tm = kw_text.Tm;
 const localTm = kw_text.localTm;
 const formatClock = kw_text.formatClock;

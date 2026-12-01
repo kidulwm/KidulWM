@@ -43,6 +43,11 @@ pub const NetworkWidget = struct {
     /// scanning /tmp/kidul-signals/*.state for worst severity.
     beacon_override: bool = false,
     beacon_severity: u8 = 0, // 0=ok, 1=warning, 2=alert, 3=muted
+    /// Bumped whenever the polled status actually CHANGES. The card is a static
+    /// picture, so a host that paints the beacon into a picture needs a number to
+    /// compare, exactly like the peek's own redraw gate. A scan that finds the same
+    /// state does not bump it, so nothing repaints on a timer for nothing.
+    generation: u32 = 0,
 
     const scan_interval_ms: u64 = 2000;
     const brightness_step_ratio: f64 = 0.05;
@@ -78,12 +83,14 @@ pub const NetworkWidget = struct {
     pub fn update(self: *NetworkWidget) void {
         const now = nowMs();
         if (now -% self.last_scan_ms >= scan_interval_ms) {
+            const before = self.status;
             self.scanState();
             self.scanBrightness();
             self.scanVpn();
             self.scanBattery();
             self.status.network = self.state;
             self.last_scan_ms = now;
+            if (!std.meta.eql(before, self.status)) self.generation +%= 1;
         }
     }
 

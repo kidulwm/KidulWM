@@ -1,35 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Harness for the kwidget pair. Proves, without booting a compositor:
 //
-//   1. THE TWO RULING NUMBERS on real panels: 1920x1080 (laptop) and 3840x2160 (the
-//      4K here) — the pair spreads 1.7x horizontally and does NOT grow vertically.
-//   2. LEVEL: on every row, the left cell and the right cell are drawn on one baseline,
-//      and both have ink — a row that silently lost a cell is a red build.
-//   3. NOTHING SHOVED IN: on a museum panel the plan is hidden and the painter strokes
-//      nothing at all (zero ink anywhere on the surface).
+//   1. THE LOOK IS THE PEEK'S. The pair is painted by src/ui/kwidget_clock.zig — the
+//      same painter the right peek calls — so what this renders is the approved clock:
+//      beacon strip on top, gold 24h time, 3-line date beneath.
+//   2. IT SITS ABOVE THE BAR. The column's bottom edge never crosses the pill track's
+//      top edge, and the column is on the RIGHT half (Time right, Weather left).
+//   3. THE FACTOR IS ONE NUMBER. 1080p solves ~3.4x against a 150 px unit; a taller
+//      panel reaches the 4x ceiling. Same proportions at both, only bigger.
 //
-// Writes /tmp/kwidget_1080.png, /tmp/kwidget_2160.png, /tmp/kwidget_720.png so a human
-// can look at the thing instead of reading about it.
+// Writes /tmp/kwidget_pair_1080.png, /tmp/kwidget_pair_4k.png, /tmp/kwidget_pair_720.png
+// so a human can look at the thing instead of reading about it.
 const std = @import("std");
 const c = @import("dm").c;
-const grid = @import("ui/kwidget_grid.zig");
+const Style = @import("core/style.zig").Style;
 const kw = @import("ui/kwidgets.zig");
+const kwc = @import("ui/kwidget_clock.zig");
+const ktext = @import("ui/kwidget_text.zig");
+const network = @import("ui/network.zig");
 
 const BG: [3]f64 = .{ 0.06, 0.06, 0.07 };
-const FACE_INK: [3]f64 = .{ 0.18, 0.17, 0.15 };
-
-const Model = kw.Model;
-
-fn sampleModel() Model {
-    return .{
-        .moon = "☾ 84%",
-        .temps = "CPU 47°  GPU 52°",
-        .icons = "〇 12km/h   ᘛ 63%",
-        .tray = "◉ ◈ ▤",
-        .time = "21:47",
-        .date = "Mon 1st Dec",
-    };
-}
+const BAR_INK: [3]f64 = .{ 0.29, 0.28, 0.24 };
 
 const Surface = struct {
     s: *c.cairo_surface_t,
@@ -47,10 +38,19 @@ const Surface = struct {
         c.cairo_surface_destroy(self.s);
     }
 
-    fn fillBg(self: Surface, w: f64, h: f64, rgb: [3]f64) void {
-        c.cairo_set_source_rgba(self.cr, rgb[0], rgb[1], rgb[2], 1.0);
+    fn fillBg(self: Surface, w: f64, h: f64) void {
+        c.cairo_set_source_rgba(self.cr, BG[0], BG[1], BG[2], 1.0);
         c.cairo_rectangle(self.cr, 0, 0, w, h);
         c.cairo_fill(self.cr);
+    }
+
+    /// The CFC'd bar's top edge, drawn so the eye can see the floor the pair sits on.
+    fn drawBarTop(self: Surface, w: f64, y: f64) void {
+        c.cairo_set_source_rgba(self.cr, BAR_INK[0], BAR_INK[1], BAR_INK[2], 1.0);
+        c.cairo_set_line_width(self.cr, 2.0);
+        c.cairo_move_to(self.cr, 0, y);
+        c.cairo_line_to(self.cr, w, y);
+        c.cairo_stroke(self.cr);
     }
 
     fn writePng(self: Surface, path: [:0]const u8) void {
@@ -59,8 +59,32 @@ const Surface = struct {
         std.debug.print("wrote {s}\n", .{path});
     }
 
-    /// Ink bbox over the whole surface, in device px. Null when nothing was painted.
-    fn inkBox(self: Surface, w: usize, h: usize) ?struct { x0: usize, y0: usize, x1: usize, y1: usize, n: usize } {
+    const Ink = struct { x0: usize, y0: usize, x1: usize, y1: usize, n: usize };
+
+    /// Ink pixels inside a rect (device px) — how the harness proves the column actually
+    /// stroked inside the box it was given, with the bar line in the same surface.
+    fn inkIn(self: Surface, x: f64, y: f64, w: f64, h: f64) usize {
+        c.cairo_surface_flush(self.s);
+        const data = c.cairo_image_surface_get_data(self.s) orelse return 0;
+        const stride: usize = @intCast(c.cairo_image_surface_get_stride(self.s));
+        const W: i64 = @intCast(c.cairo_image_surface_get_width(self.s));
+        const H: i64 = @intCast(c.cairo_image_surface_get_height(self.s));
+        const x0: i64 = @intFromFloat(@max(0, x));
+        const y0: i64 = @intFromFloat(@max(0, y));
+        const x1: i64 = @intFromFloat(@min(@as(f64, @floatFromInt(W)), x + w));
+        const y1: i64 = @intFromFloat(@min(@as(f64, @floatFromInt(H)), y + h));
+        var n: usize = 0;
+        var yy = y0;
+        while (yy < y1) : (yy += 1) {
+            var xx = x0;
+            while (xx < x1) : (xx += 1) {
+                if (data[@as(usize, @intCast(yy)) * stride + @as(usize, @intCast(xx)) * 4 + 3] != 0) n += 1;
+            }
+        }
+        return n;
+    }
+
+    fn inkBox(self: Surface, w: usize, h: usize) ?Ink {
         c.cairo_surface_flush(self.s);
         const data = c.cairo_image_surface_get_data(self.s) orelse return null;
         const stride: usize = @intCast(c.cairo_image_surface_get_stride(self.s));
@@ -85,137 +109,59 @@ const Surface = struct {
         if (n == 0) return null;
         return .{ .x0 = x0, .y0 = y0, .x1 = x1, .y1 = y1, .n = n };
     }
-
-    /// Per-row ink count inside a cell rect (device px). Used to prove BOTH cells of a
-    /// row actually stroked, rather than one of them being silently missing.
-    fn inkInRect(self: Surface, r: grid.Rect, scale: f64) usize {
-        c.cairo_surface_flush(self.s);
-        const data = c.cairo_image_surface_get_data(self.s) orelse return 0;
-        const stride: usize = @intCast(c.cairo_image_surface_get_stride(self.s));
-        const W: i64 = @intCast(c.cairo_image_surface_get_width(self.s));
-        const H: i64 = @intCast(c.cairo_image_surface_get_height(self.s));
-        const x0: i64 = @intFromFloat(@max(0, r.x * scale));
-        const y0: i64 = @intFromFloat(@max(0, r.y * scale));
-        const x1: i64 = @intFromFloat(@min(@as(f64, @floatFromInt(W)), (r.x + r.w) * scale));
-        const y1: i64 = @intFromFloat(@min(@as(f64, @floatFromInt(H)), (r.y + r.h) * scale));
-        var n: usize = 0;
-        var y = y0;
-        while (y < y1) : (y += 1) {
-            var x = x0;
-            while (x < x1) : (x += 1) {
-                if (data[@as(usize, @intCast(y)) * stride + @as(usize, @intCast(x)) * 4 + 3] != 0) n += 1;
-            }
-        }
-        return n;
-    }
 };
 
-fn faceRectOf(w: f64, h: f64) grid.Rect {
-    // The face sits a little below centre, as it does on the userhome. Same proportions
-    // at every panel size — the geometry under test is what adapts, not the fixture.
-    const fw = h * 0.37;
-    const fh = h * 0.28;
-    return .{ .x = (w - fw) * 0.5, .y = h * 0.42, .w = fw, .h = fh };
-}
+const Panel = struct { w: usize, h: usize, scale: f64, path: [:0]const u8, cap: bool };
 
-fn renderPair(w_u: u32, h_u: u32, path: [:0]const u8, with_face: bool) !grid.Plan {
-    const w: f64 = @floatFromInt(w_u);
-    const h: f64 = @floatFromInt(h_u);
-    const face = faceRectOf(w, h);
-    const p = grid.plan(w, h, face, 0);
+fn run(p: Panel, style_: Style, net: *const network.NetworkWidget) !void {
+    var surf = try Surface.create(p.w, p.h);
+    defer surf.destroy();
+    const w_d: f64 = @floatFromInt(p.w);
+    const h_d: f64 = @floatFromInt(p.h);
+    surf.fillBg(w_d, h_d);
 
-    const sf = try Surface.create(w_u, h_u);
-    defer sf.destroy();
-    if (with_face) sf.fillBg(w, h, BG);
+    const bar_top = (h_d / p.scale - kw.BAR_TRACK_H) * 0.5 * p.scale;
+    surf.drawBarTop(w_d, bar_top);
 
-    if (with_face) {
-        // A faint face block, so the gap and the pair's relationship are visible.
-        c.cairo_set_source_rgba(sf.cr, FACE_INK[0], FACE_INK[1], FACE_INK[2], 1.0);
-        c.cairo_rectangle(sf.cr, p.face.x, p.face.y, p.face.w, p.face.h);
-        c.cairo_fill(sf.cr);
+    // The pair's own placement numbers, asked for rather than re-derived.
+    var clock_buf: [8]u8 = undefined;
+    const num = ktext.formatClock(&clock_buf);
+    const unit_h = kwc.metrics(surf.cr, style_, p.scale, num).total_h;
+    const place = kw.place(w_d, h_d, p.scale, unit_h);
+
+    const painted = kw.paintPair(surf.cr, w_d, h_d, p.scale, style_, net);
+    std.debug.print(
+        "{d}x{d} scale {d:.0}: unit {d:.1}px  factor {d:.2}x  box {d:.0}x{d:.0}  painted {d}  fits {}\n",
+        .{ p.w, p.h, p.scale, unit_h, place.k, place.time.w, place.time.h, painted, place.fits },
+    );
+    surf.writePng(p.path);
+
+    if (!place.fits) {
+        try std.testing.expectEqual(@as(usize, 0), painted);
+        return;
     }
+    try std.testing.expectEqual(@as(usize, 1), painted);
 
-    _ = kw.paint(sf.cr, p, sampleModel(), 1.0);
-    sf.writePng(path);
-    return p;
+    // The column is on the right half, and it actually stroked inside its own box.
+    try std.testing.expect(place.time.x >= w_d * 0.5);
+    try std.testing.expect(surf.inkIn(place.time.x, place.time.y, place.time.w, place.time.h) > 0);
+    // The column's box never crosses the bar's top edge.
+    try std.testing.expect(place.time.y + place.time.h <= bar_top + 1e-6);
+    // Breathing room above the panel edge.
+    try std.testing.expect(place.time.y >= kw.PAIR_MARGIN * p.scale - 1e-6);
+    if (p.cap) try std.testing.expectApproxEqAbs(kw.PAIR_SCALE_MAX, place.k, 1e-9);
 }
 
 pub fn main() !void {
-    // No allocator: the harness draws into fixed cairo surfaces and asserts on pixels.
+    // The beacon needs a live-looking status for the strip to have ink.
+    var net = network.NetworkWidget.init(std.heap.page_allocator);
+    net.status.network = .connected;
 
-    // ── the two panels that matter ──
-    const p1 = try renderPair(1920, 1080, "/tmp/kwidget_1080.png", true);
-    const p4 = try renderPair(3840, 2160, "/tmp/kwidget_2160.png", true);
-    try std.testing.expect(p1.shown() and p4.shown());
-    try std.testing.expectEqual(grid.Visible.full, p1.visible);
-    try std.testing.expectEqual(grid.Visible.full, p4.visible);
+    const style_ = Style{};
 
-    const g1 = p1.grid.?;
-    const g4 = p4.grid.?;
+    try run(.{ .w = 1920, .h = 1080, .scale = 1, .path = "/tmp/kwidget_pair_1080.png", .cap = false }, style_, &net);
+    try run(.{ .w = 4320, .h = 4320, .scale = 1, .path = "/tmp/kwidget_pair_4k.png", .cap = true }, style_, &net);
+    try run(.{ .w = 1280, .h = 720, .scale = 1, .path = "/tmp/kwidget_pair_720.png", .cap = false }, style_, &net);
 
-    // 1. HEIGHT DOES NOT GROW — the rows are identical logical px on both panels.
-    try std.testing.expectApproxEqAbs(g1.h, g4.h, 1e-9);
-    var i: usize = 0;
-    while (i < grid.ROWS) : (i += 1) {
-        try std.testing.expectApproxEqAbs(g1.rows[i].h, g4.rows[i].h, 1e-9);
-        try std.testing.expectApproxEqAbs(g1.rows[i].baseline, g4.rows[i].baseline, 1e-9);
-    }
-
-    // 2. WIDTH SPREADS 1.7 — the gap either side of the face carries the ruling.
-    const gap1 = p1.face.x - (g1.weather[0].x + g1.weather[0].w);
-    const gap4 = p4.face.x - (g4.weather[0].x + g4.weather[0].w);
-    try std.testing.expectApproxEqAbs(1.7, gap4 / gap1, 1e-2);
-
-    // 3. BOTH CELLS OF EVERY ROW CARRY INK, at both panels — nothing half-drawn.
-    for ([_]grid.Grid{ g1, g4 }) |g| {
-        i = 0;
-        while (i < grid.ROWS) : (i += 1) {
-            try std.testing.expect(g.weather[i].w > 0 and g.time[i].w > 0);
-        }
-    }
-    // Pixels, on the pair-only surfaces (no background, no face block).
-    for ([_]struct { w: u32, h: u32, path: [:0]const u8 }{
-        .{ .w = 1920, .h = 1080, .path = "/tmp/kwidget_pair_1080.png" },
-        .{ .w = 3840, .h = 2160, .path = "/tmp/kwidget_pair_2160.png" },
-    }) |cse| {
-        const wf: f64 = @floatFromInt(cse.w);
-        const hf: f64 = @floatFromInt(cse.h);
-        const p = grid.plan(wf, hf, faceRectOf(wf, hf), 0);
-        const g = p.grid.?;
-        const sf = try Surface.create(cse.w, cse.h);
-        defer sf.destroy();
-        const drawn = kw.paint(sf.cr, p, sampleModel(), 1.0);
-        try std.testing.expectEqual(@as(usize, 6), drawn);
-        // Ink exists and stays inside the grid's own box (plus a hair for antialiasing).
-        const box = sf.inkBox(cse.w, cse.h) orelse return error.NoInkAtAll;
-        const pad: f64 = 2.0;
-        try std.testing.expect(@as(f64, @floatFromInt(box.x0)) >= g.x - pad);
-        try std.testing.expect(@as(f64, @floatFromInt(box.x1)) <= g.x + g.w + pad);
-        try std.testing.expect(@as(f64, @floatFromInt(box.y0)) >= g.y - pad);
-        try std.testing.expect(@as(f64, @floatFromInt(box.y1)) <= g.y + g.h + pad);
-        // Every individual cell has ink.
-        i = 0;
-        while (i < grid.ROWS) : (i += 1) {
-            try std.testing.expect(sf.inkInRect(g.weather[i], 1.0) > 0);
-            try std.testing.expect(sf.inkInRect(g.time[i], 1.0) > 0);
-        }
-        sf.writePng(cse.path);
-    }
-
-    // 4. MUSEUM PANEL: the pair does not exist, and the painter strokes nothing.
-    const small = try renderPair(800, 600, "/tmp/kwidget_720.png", true);
-    try std.testing.expect(!small.shown());
-    try std.testing.expectEqual(grid.Visible.hidden_below_floor, small.visible);
-    {
-        const sf = try Surface.create(800, 600);
-        defer sf.destroy();
-        const drawn = kw.paint(sf.cr, small, sampleModel(), 1.0);
-        try std.testing.expectEqual(@as(usize, 0), drawn);
-        try std.testing.expect(sf.inkBox(800, 600) == null);
-    }
-
-    std.debug.print(
-        "\nrows {d}px tall on both panels · gap {d:.1} -> {d:.1} (x{d:.2}) · all six cells inked · museum panel silent\n",
-        .{ g1.h, gap1, gap4, gap4 / gap1 },
-    );
+    std.debug.print("the pair: the peek's painter, above the bar, one factor, weather column silent\n", .{});
 }

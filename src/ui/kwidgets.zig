@@ -1,153 +1,166 @@
-//! kwidgets — the pair that flanks the face, PAINTED onto the grid from kwidget_grid.
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! kwidgets — THE PAIR: two columns above the CFC'd bar.
 //!
-//! The grid decides where every cell goes (kwidget_grid.zig); this file only strokes.
-//! Two columns, three rows, one row table:
+//! PLACEMENT LIVES HERE. PAINTING DOES NOT: the right column is
+//! src/ui/kwidget_clock.zig — the right peek's own clock/beacon painter, unchanged —
+//! and the left column is the weather column, which paints nothing until kweather is
+//! wired (docket 92). So this file is only the geometry contract plus the one call.
 //!
-//!        WEATHER                         TIME
-//!        moon glyph                      tray / beacon      row 0
-//!        temps                           time               row 1
-//!        weather icons                   date               row 2
+//! WHY (2026-12-01, Barticus): "the same everything JUST painted on a different layer
+//! is all that is needed ... find the code we want & copy paste it on the new surface".
+//! The first seat of this pair invented a three-row grid with a one-line date, which was
+//! "nothing like anything we have had before". It is gone from the paint path; the
+//! peek's painters ARE the look, and this file moves them.
 //!
-//! Left column is drawn from its LEFT edge, right column from its RIGHT edge, so the
-//! pair reads outward from the face and the text never collides with the middle. Both
-//! cells of a row are handed the SAME row baseline by the grid, which is what makes
-//! "matched down to the px" a property of the code rather than of the eye.
-//!
-//! Nothing here knows about resolutions: it is handed a Plan (already resolved for the
-//! panel) or told there is no plan at all, in which case it draws nothing.
+//! THE PLACEMENT LAW (docs/design/kwidgets-toplayer.draft.md §8):
+//!   - ABOVE the CFC'd bar, never below it, never on it: "possition each Kwidget above
+//!     where the CFC'd bar is".
+//!   - Time on the RIGHT, Weather on the LEFT, breathing room from the edges — "not hard
+//!     up against the edge of the screen, they have breathing room now".
+//!   - ONE factor for the whole column (type, strip, gaps, glyph): "maybe 4x bigger" and
+//!     "the same look identical" are the same rule. The factor is solved from the room
+//!     above the bar and capped, so a short panel scales the pair down instead of
+//!     clipping it or shoving it into the bar.
+//!   - The same rects on the KidulHome and the UserHome: position is a property of the
+//!     layer, not of the app, so the pair can be carried into the browser and the sign-in.
 
 const std = @import("std");
 const c = @import("dm").c;
-const grid = @import("kwidget_grid.zig");
+const Style = @import("../core/style.zig").Style;
+const kwidget_clock = @import("kwidget_clock.zig");
+const kw_text = @import("kwidget_text.zig");
+const network = @import("network.zig");
 
-/// INTERIM FACE, named honestly. Barticus approved "what we have on the widgets now" — and
-/// what that actually is, is Noto Sans Mono: the tree asks for "Fantasque Sans Mono", which
-/// does not exist on this host, so fontconfig has been substituting Noto all along. Until
-/// KSD Text exists (docs/design/font.draft.md), the pair asks for Noto BY NAME, so the look
-/// that was approved cannot drift when someone installs a font by the other name.
-pub const FONT_FAMILY = "Noto Sans Mono";
+/// The pill track's authored height, logical px. The usersBar's PILL_TRACK_H reads
+/// this one: the pair must know where the bar's TOP edge is, and a second copy of 56
+/// is how the pair ends up floating a few px off the bar it is anchored to.
+pub const BAR_TRACK_H: f64 = 56.0;
 
-/// House greys. No colour blocks, no bold: the pair is furniture, not signage.
-pub const INK: [3]f64 = .{ 0.86, 0.86, 0.86 };
-pub const INK_DIM: [3]f64 = .{ 0.55, 0.55, 0.55 };
+/// The pill's authored width — the OLD clock pill's 185 logical (`clock_max_pill_base` in
+/// the peek), not a number invented here. Both columns use it, so the beacon and the moon
+/// are twins and the two top rows are level. At the peek's own scale this reproduced the
+/// slack either side of the digits (185 pill / ~91 px of "21:47"), which is what "the same
+/// proportions" means once the factor is applied on top of it.
+pub const PAIR_PILL_W: f64 = 185.0;
+/// Breathing room from the card's edges. The peeks were edge-flush; the pair is placed.
+pub const PAIR_MARGIN: f64 = 28.0;
+/// Gap between the pair's bottom and the bar's top edge.
+pub const PAIR_BREATH: f64 = 24.0;
+/// The ceiling on the single design factor ("maybe 4x bigger").
+pub const PAIR_SCALE_MAX: f64 = 4.0;
 
-/// What the pair is showing. Every string is caller-formatted — this file does not
-/// fetch weather, read the clock, or guess: it draws what it is given, so a missing
-/// source shows an empty cell rather than a plausible lie.
-pub const Model = struct {
-    moon: []const u8 = "",
-    temps: []const u8 = "",
-    icons: []const u8 = "",
-    tray: []const u8 = "",
-    time: []const u8 = "",
-    date: []const u8 = "",
+pub const Rect = struct { x: f64, y: f64, w: f64, h: f64 };
+
+pub const Placement = struct {
+    /// False when even 1x does not fit above the bar — then nothing paints at all,
+    /// because half a pair is worse than none (the draft's "no shoved in").
+    fits: bool,
+    /// The ONE design factor applied to the whole column.
+    k: f64,
+    /// Device-px boxes. The time column is painted; the weather column is where it will
+    /// be painted, hoisted from the same numbers so the twins stay level by construction.
+    time: Rect,
+    weather: Rect,
 };
 
-fn setInk(cr: *c.cairo_t, rgb: [3]f64, alpha: f64) void {
-    c.cairo_set_source_rgba(cr, rgb[0], rgb[1], rgb[2], alpha);
+/// Solve the pair's boxes for a card of `w_dev x h_dev` device px at DPI `scale_f`.
+///
+/// `unit_h` is the clock column's natural height at 1x (kwidget_clock.metrics), so the
+/// factor that fills the room above the bar is exact rather than estimated, and the
+/// painter never has to shrink its own date block to fit a box that was guessed.
+pub fn place(w_dev: f64, h_dev: f64, scale_f: f64, unit_h: f64) Placement {
+    const bar_top = (h_dev / scale_f - BAR_TRACK_H) * 0.5 * scale_f;
+    const room = bar_top - (PAIR_MARGIN + PAIR_BREATH) * scale_f;
+    const k: f64 = @max(1.0, @min(PAIR_SCALE_MAX, room / @max(1.0, unit_h)));
+
+    const box_w: f64 = PAIR_PILL_W * scale_f * k;
+    const box_h: f64 = unit_h * k;
+    const y = bar_top - PAIR_BREATH * scale_f - box_h;
+    const fits = y >= PAIR_MARGIN * scale_f and 2.0 * (box_w + PAIR_MARGIN * scale_f) <= w_dev;
+
+    return .{
+        .fits = fits,
+        .k = k,
+        .time = .{ .x = w_dev - PAIR_MARGIN * scale_f - box_w, .y = y, .w = box_w, .h = box_h },
+        .weather = .{ .x = PAIR_MARGIN * scale_f, .y = y, .w = box_w, .h = box_h },
+    };
 }
 
-fn textExtents(cr: *c.cairo_t, s: []const u8, size: f64) c.cairo_text_extents_t {
-    c.cairo_set_font_size(cr, size);
-    var ext: c.cairo_text_extents_t = undefined;
-    var buf: [256]u8 = undefined;
-    const n = @min(s.len, buf.len - 1);
-    @memcpy(buf[0..n], s[0..n]);
-    buf[n] = 0;
-    c.cairo_text_extents(cr, @ptrCast(&buf), &ext);
-    return ext;
-}
+/// Paint the pair onto the cairo context the card's own pass is already using.
+/// Returns how many columns actually stroked — 0 when the panel cannot hold the pair
+/// (and 1 today, because the weather column still has no live link: it draws nothing,
+/// never an empty frame).
+pub fn paintPair(
+    cr: *c.cairo_t,
+    w_dev: f64,
+    h_dev: f64,
+    scale_f: f64,
+    style_: Style,
+    net: *const network.NetworkWidget,
+) usize {
+    var clock_buf: [8]u8 = undefined;
+    const num_str = kw_text.formatClock(&clock_buf);
+    const unit_h = kwidget_clock.metrics(cr, style_, scale_f, num_str).total_h;
+    const p = place(w_dev, h_dev, scale_f, unit_h);
+    if (!p.fits) return 0;
 
-/// Draw one cell. `align` decides which cell edge the text hangs from, so the left
-/// column grows toward the screen edge and the right column toward it too.
-fn drawCell(cr: *c.cairo_t, cell: grid.Rect, baseline: f64, s: []const u8, size: f64, rgb: [3]f64, align_right: bool, alpha: f64) void {
-    if (s.len == 0 or size <= 0.01) return;
-    const ext = textExtents(cr, s, size);
-    const x = if (align_right) cell.x + cell.w - ext.x_advance else cell.x - ext.x_bearing;
-    c.cairo_set_font_size(cr, size);
-    setInk(cr, rgb, alpha);
-    c.cairo_move_to(cr, x, cell.y + baseline);
-    var buf: [256]u8 = undefined;
-    const n = @min(s.len, buf.len - 1);
-    @memcpy(buf[0..n], s[0..n]);
-    buf[n] = 0;
-    c.cairo_show_text(cr, @ptrCast(&buf));
-}
-
-/// Paint the pair. Returns the number of cells that actually stroked (0 when the plan
-/// is hidden, which the harness uses to prove nothing is drawn on museum panels).
-pub fn paint(cr: *c.cairo_t, plan: grid.Plan, model: Model, alpha: f64) usize {
-    const g = plan.grid orelse return 0;
-    c.cairo_select_font_face(cr, FONT_FAMILY, c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_NORMAL);
-    c.cairo_push_group(cr);
-    defer {
-        c.cairo_pop_group_to_source(cr);
-        c.cairo_paint_with_alpha(cr, alpha);
+    var painted: usize = 0;
+    {
+        const r = p.time;
+        c.cairo_save(cr);
+        c.cairo_translate(cr, r.x, r.y);
+        kwidget_clock.paint(
+            cr,
+            @intFromFloat(r.w),
+            @intFromFloat(r.h),
+            style_,
+            scale_f * p.k,
+            net,
+            true,
+        );
+        c.cairo_restore(cr);
+        painted += 1;
     }
+    // THE WEATHER COLUMN — same box, same top edge, the beacon's twin. Silent until
+    // kweather is cued and wired (docket 92): a kwidget with no live link draws
+    // NOTHING, so there is no placeholder and no empty frame on the glass.
+    _ = p.weather;
+    return painted;
+}
 
-    // The type ladder comes from the GRID, never from this file: one place decides the
-    // sizes, so the MIN_TYPE floor cannot be re-derived or forgotten here. The face size
-    // is never used for the pair — if a slot squeezes the grid, the squeeze is already
-    // inside the row heights and the floor has already been enforced.
-    const t = grid.typeLadder(g.rows);
+// ── tests ────────────────────────────────────────────────────────────────────────
 
-    var drawn: usize = 0;
-    for (0..grid.ROWS) |i| {
-        const row = g.rows[i];
-        const left = g.weather[i];
-        const right = g.time[i];
-
-        switch (i) {
-            0 => {
-                if (model.moon.len > 0) {
-                    drawCell(cr, left, row.baseline, model.moon, t.glyph, INK, false, 1.0);
-                    drawn += 1;
-                }
-                if (model.tray.len > 0) {
-                    drawCell(cr, right, row.baseline, model.tray, t.glyph, INK, true, 1.0);
-                    drawn += 1;
-                }
-            },
-            1 => {
-                if (model.temps.len > 0) {
-                    drawCell(cr, left, row.baseline, model.temps, t.numbers, INK, false, 1.0);
-                    drawn += 1;
-                }
-                if (model.time.len > 0) {
-                    // The time is the one thing that may be a size up — it is the pair's
-                    // anchor — but it still sits on the row's shared baseline.
-                    drawCell(cr, right, row.baseline, model.time, t.anchor, INK, true, 1.0);
-                    drawn += 1;
-                }
-            },
-            else => {
-                if (model.icons.len > 0) {
-                    drawCell(cr, left, row.baseline, model.icons, t.dim, INK_DIM, false, 1.0);
-                    drawn += 1;
-                }
-                if (model.date.len > 0) {
-                    drawCell(cr, right, row.baseline, model.date, t.dim, INK_DIM, true, 1.0);
-                    drawn += 1;
-                }
-            },
-        }
+test "the pair sits above the bar's top edge on the laptop and the 4K" {
+    const unit = 150.0;
+    const w1: f64 = 1920;
+    const h1: f64 = 1080;
+    const w2: f64 = 3840;
+    const h2: f64 = 2160;
+    for ([_]struct { w: f64, h: f64 }{
+        .{ .w = w1, .h = h1 },
+        .{ .w = w2, .h = h2 },
+    }) |panel| {
+        const p = place(panel.w, panel.h, 1.0, unit);
+        try std.testing.expect(p.fits);
+        const bar_top = (panel.h - BAR_TRACK_H) * 0.5;
+        try std.testing.expect(p.time.y + p.time.h <= bar_top - PAIR_BREATH + 1e-6);
+        try std.testing.expect(p.time.y >= PAIR_MARGIN - 1e-6);
     }
-    return drawn;
 }
 
-// ── tests: the painter must not smuggle layout decisions back in ──
-
-test "a hidden plan paints nothing at all" {
-    const Plan = grid.Plan;
-    const p = Plan{ .visible = .hidden_no_room, .face_scale = 1.0, .face = .{ .x = 0, .y = 0, .w = 1, .h = 1 }, .grid = null };
-    // No cairo context needed: the guard is before any drawing.
-    try std.testing.expect(!p.shown());
-    try std.testing.expectEqual(@as(?grid.Grid, null), p.grid);
+test "Time is on the right, Weather on the left, both the same size and level" {
+    const p = place(1920, 1080, 1, 150);
+    try std.testing.expectApproxEqAbs(p.time.y, p.weather.y, 1e-9);
+    try std.testing.expectApproxEqAbs(p.time.w, p.weather.w, 1e-9);
+    try std.testing.expect(p.time.x > 1920.0 * 0.5);
+    try std.testing.expect(p.weather.x < 1920.0 * 0.5);
+    // Breathing room from the right edge, not edge-flush.
+    try std.testing.expectApproxEqAbs(1920.0 - (p.time.x + p.time.w), PAIR_MARGIN, 1e-6);
 }
 
-test "the model defaults to empty — a missing source cannot invent text" {
-    const m = Model{};
-    try std.testing.expectEqualStrings("", m.time);
-    try std.testing.expectEqualStrings("", m.date);
-    try std.testing.expectEqualStrings("", m.temps);
+test "the factor is capped at 4x and never below 1x" {
+    const huge = place(7680, 4320, 1, 100);
+    try std.testing.expectApproxEqAbs(PAIR_SCALE_MAX, huge.k, 1e-9);
+    const tiny = place(1920, 200, 1, 150);
+    try std.testing.expect(tiny.k >= 1.0);
 }

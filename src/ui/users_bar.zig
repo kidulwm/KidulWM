@@ -14,6 +14,7 @@ const DataBuffer = @import("../render/buffer.zig").DataBuffer;
 const eyes = @import("eyes.zig");
 const grid = @import("kwidget_grid.zig");
 const kwidgets = @import("kwidgets.zig");
+const network = @import("network.zig");
 
 /// The five public apps on the usersBar (naming.md + environment.md). Library is
 /// centred (index 2) and is the fresh-boot default focus. The right-most pill
@@ -70,7 +71,7 @@ fn appFromIndex(i: usize) UsersBarApp {
 // Geometry per segment matches media.zig: track h=56, inset 5, full stadium
 // radius, 280px segments. The usersBar uses FIVE segments, not three.
 const PILL_SEG_W: f64 = 280.0;
-const PILL_TRACK_H: f64 = 56.0;
+const PILL_TRACK_H: f64 = kwidgets.BAR_TRACK_H;
 const PILL_INSET: f64 = 5.0;
 const PILL_COUNT: usize = 5;
 
@@ -86,6 +87,12 @@ const PILL_COUNT: usize = 5;
 /// Nothing is pinned under the bar any more; the CONTENT is what centres.
 pub const PEEK_H: f64 = 120.0;
 pub const PEEK_GAP: f64 = 22.0;
+
+// ── THE KWIDGET PAIR (docket 80 · docs/design/kwidgets-toplayer.draft.md §8) ──
+// The pair's own numbers — width, margins, breath, the 4x ceiling — live in
+// src/ui/kwidgets.zig with the placement code that uses them. There is no copy here,
+// because a second copy is how the pair ends up floating off the bar it is anchored to.
+// The bar's job is only to say where its top edge is: trackTopLogical().
 /// Breathing margin (layout px) kept between the face and the edges of the band.
 pub const EYE_EDGE: f64 = 24.0;
 /// The face's ceiling. With the cell spanning the whole band the raw fit would
@@ -186,7 +193,7 @@ pub const UsersBar = struct {
         const pb_track_h = PILL_TRACK_H * scale_f;
         const pb_track_w = pb_seg_w * @as(f64, @floatFromInt(PILL_COUNT));
         const pb_track_x = pad_x + @max(0.0, (content_w - pb_track_w) * 0.5);
-        const track_y = (h_d - pb_track_h) * 0.5;
+        const track_y = trackTopLogical(h_d / scale_f) * scale_f;
         const band_y = track_y + pb_track_h;
         return .{
             .x = pb_track_x,
@@ -218,6 +225,16 @@ pub const UsersBar = struct {
         };
     }
 
+    /// The top edge of the pill track, in LOGICAL px.
+    ///
+    /// The kwidget pair sits ABOVE this line (users-home.md §7: "possition each
+    /// Kwidget above where the CFC'd bar is"), so this is a geometry contract between
+    /// renderCard() and the pair's placement — one source, or the pair drifts off the
+    /// bar it is anchored to the day either number is touched.
+    pub fn trackTopLogical(h_log: f64) f64 {
+        return (h_log - PILL_TRACK_H) * 0.5;
+    }
+
     pub fn renderCard(self: *UsersBar, cr: *c.cairo_t, w_d: f64, h_d: f64, style_: Style, scale_f: f64) void {
         const pad_x: f64 = 22.0 * scale_f;
         const content_w = w_d - 2.0 * pad_x;
@@ -235,7 +252,7 @@ pub const UsersBar = struct {
 
         // CFC: the interaction (pill track) is DEAD-CENTRE. Title above, the
         // focused app's name below.
-        const track_y = (h_d - pb_track_h) * 0.5;
+        const track_y = trackTopLogical(h_d / scale_f) * scale_f;
         const title_font: f64 = @as(f64, style_.font_size_l) * 1.5 * scale_f;
 
         c.cairo_select_font_face(cr, @ptrCast("Fantasque Sans Mono"), c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_NORMAL);
@@ -330,6 +347,10 @@ pub const UserHomeSlide = struct {
     card_last_w: i32 = 0,
     card_last_h: i32 = 0,
     card_last_gen: u32 = std.math.maxInt(u32),
+    /// The beacon's own generation. The clock repaints on the minute; the beacon must
+    /// also repaint when the NETWORK changes, or a TV that lost its link keeps showing
+    /// a connected icon until the next minute tick. Same static-picture law, second hook.
+    card_last_net_gen: u32 = std.math.maxInt(u32),
     card_dirty: bool = true,
 
     pub fn isOpen(self: *const UserHomeSlide) bool {
@@ -350,7 +371,7 @@ pub fn renderToBuffer(
     width: i32,
     height: i32,
     scale: u32,
-    kmodel: kwidgets.Model,
+    net: *const network.NetworkWidget,
 ) ?*wlr.Buffer {
     const w_d: f64 = @floatFromInt(width * @as(i32, @intCast(scale)));
     const h_d: f64 = @floatFromInt(height * @as(i32, @intCast(scale)));
@@ -367,38 +388,25 @@ pub fn renderToBuffer(
     defer c.cairo_destroy(cr);
     bar.renderCard(cr, w_d, h_d, style_, @floatFromInt(scale));
 
-    // ── THE KWIDGET PAIR — time + weather flanking the face (users-home.md §7,
-    //    docket 80) ──────────────────────────────────────────────────────────
-    // There is no layer to draw onto: "the filter layer" is a Z-SLICE of this
-    // pass, so the pair is ONE MORE paint call at the end of the pass that
-    // already draws the card. No buffer, no surface, no scene node, no alpha
-    // composite of a second thing — the pair lands in the pixels the card is
-    // already painting, below the track, either side of the face.
+    // ── THE KWIDGET PAIR — the peek's own painters, ABOVE the CFC'd bar ────────
+    // (docs/law/users-home.md §7 · docket 80 · Barticus 2026-12-01: "the same
+    //  everything JUST painted on a different layer is all that is needed")
     //
-    // Alpha is 1.0: the card is painted opaque at rest and the face's own layer
-    // carries alpha 1.0 there too, so the pair and the face enter and leave
-    // together instead of the pair popping in on its own.
+    // There is no layer to birth: the chrome pass is this pass, so the pair is one
+    // more paint call in it. No buffer, no surface, no scene node.
     //
-    // The grid speaks LOGICAL px — height never percentage-scales (draft §8) —
-    // while this surface is DEVICE px, so the context is scaled for the duration
-    // of the call and DPI stays where the draft says it belongs.
+    // WHAT paints is not new code: the right column is the clock/beacon painter from
+    // src/ui/kwidget_clock.zig — beacon strip, gold 24h clock, 3-line date — the SAME
+    // call the right peek makes, so the look cannot drift. It sits above the bar
+    // ("possition each Kwidget above where the CFC'd bar is"), right column on the
+    // right, with breathing room from the edge and the bar.
+    //
+    // SIZE is ONE factor on the whole column (type, strip, gaps, glyph), solved from
+    // the room above the bar and capped at PAIR_SCALE_MAX — so "maybe 4x bigger" is the
+    // ceiling and the panel's own space is the law. Proportions never change.
     {
         const scale_f: f64 = @floatFromInt(scale);
-        const w_log = w_d / scale_f;
-        const h_log = h_d / scale_f;
-        const p = grid.plan(w_log, h_log, bar.faceRect(w_log, h_log, scale_f), 0);
-        // ONLY .full paints. On a panel where the pair cannot sit beside the
-        // face at its own size, `plan` hands back a grid laid out around a
-        // SHRUNKEN face — but the face node is drawn by the fit law we are
-        // forbidden to touch, so it would not actually be smaller. Drawing that
-        // grid would push a column into the face: the one outcome the draft
-        // refuses. Silence instead, and the face keeps the panel to itself.
-        if (p.visible == .full) {
-            c.cairo_save(cr);
-            c.cairo_scale(cr, scale_f, scale_f);
-            _ = kwidgets.paint(cr, p, kmodel, 1.0);
-            c.cairo_restore(cr);
-        }
+        _ = kwidgets.paintPair(cr, w_d, h_d, scale_f, style_, net);
     }
     c.cairo_surface_flush(surface);
     const data = c.cairo_image_surface_get_data(surface) orelse {
@@ -522,7 +530,7 @@ comptime {
     _ = peekLabel;
     // The pair is painted FROM renderToBuffer, but this reference is what makes
     // a typo in the painter fail the build rather than wait for a boot.
-    _ = kwidgets.paint;
+    _ = kwidgets.paintPair;
 }
 
 /// Render the FACE into its own transparent buffer. Sized to the peek cell and

@@ -2190,7 +2190,8 @@ pub const Server = struct {
         if (buf_w <= 0 or buf_h <= 0) return;
         const geom_same = (buf_w == output.user_home_slide.card_last_w and
             buf_h == output.user_home_slide.card_last_h);
-        const gen_same = (output.user_home_slide.bar.state_generation == output.user_home_slide.card_last_gen);
+        const gen_same = (output.user_home_slide.bar.state_generation == output.user_home_slide.card_last_gen and
+            self.peek_widgets.network.generation == output.user_home_slide.card_last_net_gen);
         if (geom_same and gen_same and !output.user_home_slide.card_dirty and output.user_home_slide.card_buffer != null) {
             if (output.user_home_slide.card_buffer) |card| {
                 output.user_home_slide.tree.?.node.setPosition(pos_x, pos_y);
@@ -2204,12 +2205,12 @@ pub const Server = struct {
         output.user_home_slide.card_last_w = buf_w;
         output.user_home_slide.card_last_h = buf_h;
         output.user_home_slide.card_last_gen = output.user_home_slide.bar.state_generation;
+        output.user_home_slide.card_last_net_gen = self.peek_widgets.network.generation;
         output.user_home_slide.card_dirty = false;
-        // The kwidget pair's content is read from the peek's own clock at paint
-        // time — one producer, no second poller (users-home.md §7). The string
-        // buffers are this frame's, because a Model only borrows them.
-        var pair_text: kwidget_text.ModelText = .{};
-        const buffer = users_bar_mod.renderToBuffer(&output.user_home_slide.bar, self.theme, buf_w, buf_h, scale, pair_text.model()) orelse return;
+        // The pair paints from the SAME producers the peek does: the clock formats
+        // itself and the beacon is the live network widget. No second poller, no
+        // model snapshot — a picture that reads its link at paint time.
+        const buffer = users_bar_mod.renderToBuffer(&output.user_home_slide.bar, self.theme, buf_w, buf_h, scale, &self.peek_widgets.network) orelse return;
         if (output.user_home_slide.card_buffer) |old| old.node.destroy();
         const card = tree.createSceneBuffer(buffer) catch {
             wlr.Buffer.drop(buffer);
