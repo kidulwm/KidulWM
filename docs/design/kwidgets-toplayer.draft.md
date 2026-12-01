@@ -170,6 +170,25 @@ be the same 'same size beacon & moon' ... Same Text size for the Time & Temps ..
   never overlapping, no column ever reaching into the face, uniform bobPI compression, and edge margins on
   a tall and on a short panel.
 
+  SUB-1080p — NOT A PRIORITY, A BONUS THAT MUST NEVER LOOK SHOVED IN (2026-12-01, Barticus): "very rarely
+  these days is anything under 1080p ... SO in the rare case that someone wants it on their old screen where
+  your face could get too close to both Kwidgets we drop one or the other — the kwidgets or your face — OR we
+  make your face much smaller than they should be, so we dont get the 'shoved in there' look ... if it works
+  on an old screen is NOT a priority, BUT a bonus if it works for the user ... they can still access the shop
+  & that makes them one of us albeit on an old monitor, but nobody wants SD movies anymore, so they would
+  only be good for the music as that doesnt care about px's."
+    So: NO SD art, no bespoke small-screen layout, no fragment of a kwidget. There is a YIELD in three stages
+    and the last stage is silence (src/ui/kwidget_grid.zig `plan()`):
+      1. FULL     pair flanks the face at its own size — everything from 1080p up;
+      2. SHRINK   the FACE gives way first, down to FACE_MIN 0.55, because the kwidgets' type is honest at
+                  its authored size and the face is the big element — his "make your face much smaller";
+      3. HIDDEN   if FACE_MIN cannot buy both columns their legibility floor (MIN_COL_W 140), the pair does
+                  not exist on that panel: no column half-drawn, no text smudged. Below a 700 short edge we do
+                  not even try. "Shoved in there" is the one outcome we refuse.
+    Commercial logic, recorded so nobody builds SD art later: money comes from hardware and the kmedia shop,
+    so an old monitor is a user we are glad to have — the shop works, the music works (it does not care about
+    px), the movies would be SD and nobody wants those. Bonus, not a target.
+
   THE VERTICAL STACK (top to bottom): kwidget grid (on the layer) · CFC'd pillsBar · the app's own topPillsBar
   · content. "Above the CFC'd bar" therefore means the grid's row 3 sits in the gap — never overlapping.
 

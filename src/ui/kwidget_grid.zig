@@ -103,6 +103,109 @@ pub fn fitToSlot(slot_h_logical: f64) f64 {
     return @min(1.0, @max(0.40, fit));
 }
 
+// ── SUB-1080p: NOT A PRIORITY, A BONUS THAT MUST NEVER LOOK SHOVED IN ──────────────
+//
+// Barticus 2026-12-01: "very rarely these days is anything under 1080p ... SO in the
+// rare case that someone wants it on their old screen where your face could get too
+// close to both Kwidgets we drop one or the other — the kwidgets or your face — OR we
+// make your face much smaller than they should be, so we dont get the 'shoved in there'
+// look ... if it works on an old screen is NOT a priority, BUT a bonus if it works for
+// the user."
+//
+// So there is no SD art and no special small-screen layout. There is a YIELD, in three
+// stages, and the last stage is silence:
+//
+//   1. FULL      the pair flanks the face at its own size (everything from 1080p up).
+//   2. SHRINK    the FACE gives way first, down to FACE_MIN, because the kwidgets' type
+//                is honest at its authored size and the face is the big element. This is
+//                his "make your face much smaller" — applied before anything is cut.
+//   3. HIDDEN    if even FACE_MIN cannot buy the columns their legibility floor, the
+//                kwidgets simply do not exist on that panel. Nothing is squeezed, no
+//                column is half-drawn, no text shrinks into a smudge — "shoved in there"
+//                is the one outcome we refuse.
+
+/// Legibility floor for a column, logical px. Below this the numbers cannot be read and
+/// drawing them would be the shoved-in look.
+pub const MIN_COL_W: f64 = 140.0;
+/// How far the face may shrink to make room before we give up and hide the pair.
+pub const FACE_MIN: f64 = 0.55;
+/// Below this short edge we do not even try: the panel is museum equipment.
+pub const MIN_EDGE: f64 = 700.0;
+
+pub const Visible = enum { full, face_shrunk, hidden_below_floor, hidden_no_room };
+
+pub const Plan = struct {
+    visible: Visible,
+    /// The factor the caller applies to the FACE. 1.0 normally, smaller on stage 2.
+    face_scale: f64,
+    /// Where the face should sit after any shrink (same centre, smaller box).
+    face: Rect,
+    /// The grid — null when the pair is hidden. Nothing is ever half-drawn.
+    grid: ?Grid,
+
+    pub fn shown(self: Plan) bool {
+        return self.grid != null;
+    }
+};
+
+/// Decide whether the pair appears at all on this panel, and where the face goes if it
+/// must give way. `slot_h` (optional, 0 = none) is the bobPI-style vertical slot.
+pub fn plan(w_log: f64, h_log: f64, face: Rect, slot_h: f64) Plan {
+    const edge = panelEdge(w_log, h_log);
+    const compress = if (slot_h > 0) fitToSlot(slot_h) else 1.0;
+
+    if (edge < MIN_EDGE) {
+        return .{ .visible = .hidden_below_floor, .face_scale = 1.0, .face = face, .grid = null };
+    }
+
+    const sx = widthGrowth(w_log, h_log);
+    const gap = COL_GAP * sx;
+    const m_x = EDGE_MARGIN_X * sx;
+
+    // Stage 1: does the face keep its own size and still leave both columns legible?
+    if (colWidth(w_log, face, gap, m_x) >= MIN_COL_W) {
+        return .{
+            .visible = .full,
+            .face_scale = 1.0,
+            .face = face,
+            .grid = Grid.layout(w_log, h_log, face, sx, compress),
+        };
+    }
+
+    // Stage 2: the face gives way. Solve for the face width that buys the floor.
+    const room = w_log - 2.0 * (MIN_COL_W + gap + m_x);
+    const fs = if (face.w <= 0) 0.0 else room / face.w;
+    if (fs >= FACE_MIN) {
+        const shrunk = shrinkAboutCentre(face, fs);
+        return .{
+            .visible = .face_shrunk,
+            .face_scale = fs,
+            .face = shrunk,
+            .grid = Grid.layout(w_log, h_log, shrunk, sx, compress),
+        };
+    }
+
+    // Stage 3: silence. The face owns the screen alone.
+    return .{ .visible = .hidden_no_room, .face_scale = 1.0, .face = face, .grid = null };
+}
+
+fn colWidth(w_log: f64, face: Rect, gap: f64, m_x: f64) f64 {
+    const avail_l = @max(1.0, face.x - gap - m_x);
+    const avail_r = @max(1.0, w_log - face.x - face.w - gap - m_x);
+    return @min(avail_l, avail_r);
+}
+
+fn shrinkAboutCentre(face: Rect, f: f64) Rect {
+    const nw = face.w * f;
+    const nh = face.h * f;
+    return .{
+        .x = face.x + (face.w - nw) * 0.5,
+        .y = face.y + (face.h - nh) * 0.5,
+        .w = nw,
+        .h = nh,
+    };
+}
+
 pub const Rect = struct { x: f64, y: f64, w: f64, h: f64 };
 
 /// A row is computed ONCE and given to both columns. `baseline` is the cell's text
@@ -299,4 +402,62 @@ test "breathing room: nothing touches an edge, tall or short panel" {
     const tight = Grid.layout(1000, 260, Rect{ .x = 380, .y = 60, .w = 200, .h = 140 }, 1.0, 1.0);
     try std.testing.expect(tight.y >= EDGE_MARGIN_Y - 1e-9);
     try std.testing.expect(tight.y + tight.h <= 260.0 - EDGE_MARGIN_Y + 1e-6);
+}
+
+// ── the yield: full → face shrinks → silence. Never "shoved in there". ──
+
+test "stage 1: from 1080p up the face keeps its own size" {
+    const p1080 = plan(1920, 1080, Rect{ .x = 760, .y = 640, .w = 400, .h = 300 }, 0);
+    try std.testing.expectEqual(Visible.full, p1080.visible);
+    try std.testing.expectApproxEqAbs(@as(f64, 1.0), p1080.face_scale, 1e-9);
+    try std.testing.expect(p1080.shown());
+
+    const p4k = plan(3840, 2160, Rect{ .x = 1720, .y = 1280, .w = 400, .h = 300 }, 0);
+    try std.testing.expectEqual(Visible.full, p4k.visible);
+    try std.testing.expectApproxEqAbs(@as(f64, 0.0), p4k.face_scale - 1.0, 1e-9);
+    try std.testing.expectApproxEqAbs(@as(f64, 1.7), p4k.grid.?.spread, 1e-3);
+}
+
+test "stage 2: a big face on a small panel gives way — the FACE shrinks first" {
+    // 1280x720 with a 940-wide face cannot leave both columns 140 px.
+    const face = Rect{ .x = 170, .y = 220, .w = 940, .h = 300 };
+    const p = plan(1280, 720, face, 0);
+    try std.testing.expectEqual(Visible.face_shrunk, p.visible);
+    try std.testing.expect(p.face_scale < 1.0 and p.face_scale >= FACE_MIN);
+    try std.testing.expect(p.shown());
+    // The columns still get their legibility floor, and the face kept its centre.
+    const g = p.grid.?;
+    try std.testing.expect(g.weather[0].w >= MIN_COL_W - 1e-9);
+    try std.testing.expectApproxEqAbs(face.x + face.w * 0.5, p.face.x + p.face.w * 0.5, 1e-9);
+    // The kwidgets' own type did NOT shrink to buy the room.
+    try std.testing.expectApproxEqAbs(@as(f64, 1.0), g.compress, 1e-9);
+}
+
+test "stage 3: when the face cannot buy room, the pair does not exist" {
+    // Museum equipment: below the short-edge floor, no attempt at all.
+    const small = plan(800, 600, Rect{ .x = 200, .y = 150, .w = 400, .h = 300 }, 0);
+    try std.testing.expectEqual(Visible.hidden_below_floor, small.visible);
+    try std.testing.expect(!small.shown());
+
+    // A face so wide that even FACE_MIN cannot buy the floor: 720x720, face 680.
+    const giant = plan(720, 720, Rect{ .x = 20, .y = 200, .w = 680, .h = 300 }, 0);
+    try std.testing.expectEqual(Visible.hidden_no_room, giant.visible);
+    try std.testing.expect(!giant.shown());
+}
+
+test "no half-drawn state: a hidden plan carries no grid at all" {
+    inline for ([_]struct { w: f64, h: f64, fw: f64 }{
+        .{ .w = 800, .h = 600, .fw = 400 },
+        .{ .w = 640, .h = 480, .fw = 300 },
+        .{ .w = 1024, .h = 720, .fw = 1000 },
+    }) |c| {
+        const face = Rect{ .x = (c.w - c.fw) * 0.5, .y = 200, .w = c.fw, .h = 300 };
+        const p = plan(c.w, c.h, face, 0);
+        if (!p.shown()) try std.testing.expect(p.grid == null);
+        // And whenever it IS shown, both columns are legible and level.
+        if (p.grid) |g| {
+            try std.testing.expect(g.weather[0].w >= MIN_COL_W - 1e-9);
+            for (0..ROWS) |i| try std.testing.expectApproxEqAbs(g.weather[i].y, g.time[i].y, 1e-9);
+        }
+    }
 }
