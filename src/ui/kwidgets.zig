@@ -20,12 +20,12 @@ const std = @import("std");
 const c = @import("dm").c;
 const grid = @import("kwidget_grid.zig");
 
-/// The house face as it is INSTALLED on this host: "FantasqueSansM Nerd Font Mono".
-/// Not "Fantasque Sans Mono" — nineteen places in this tree ask for that string and
-/// fontconfig quietly resolves it to Noto Sans Mono, because no family by that name
-/// exists here. Whether the KSD image ships the plain family is a separate question to
-/// settle before mass-renaming those sites; this file asks for the one that is true.
-pub const FONT_FAMILY = "FantasqueSansM Nerd Font Mono";
+/// INTERIM FACE, named honestly. Barticus approved "what we have on the widgets now" — and
+/// what that actually is, is Noto Sans Mono: the tree asks for "Fantasque Sans Mono", which
+/// does not exist on this host, so fontconfig has been substituting Noto all along. Until
+/// KSD Text exists (docs/design/font.draft.md), the pair asks for Noto BY NAME, so the look
+/// that was approved cannot drift when someone installs a font by the other name.
+pub const FONT_FAMILY = "Noto Sans Mono";
 
 /// House greys. No colour blocks, no bold: the pair is furniture, not signage.
 pub const INK: [3]f64 = .{ 0.86, 0.86, 0.86 };
