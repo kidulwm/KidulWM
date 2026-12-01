@@ -1,6 +1,60 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 02:00 — BOOT 27: THE READER CHARGED A MISS THE TEN-MINUTE GATE (HIS CALL: "DOUBLE CHECK THE BINARIES") ----
+#   Report after boot 27: "Still no temps or icons showing in the weather kwidget ... in your report you said the
+#   'no data' label was showing SO that tells me you have it working in the VM but it didn't get deployed ...
+#   check the logs & hopefully they tell us why".
+#   THE LOGS: the producer WON this boot — its last line is "Toowoomba: 14.3C code 1 min 13.5 max 24.6 ->
+#   /run/kidulwm/weather/home.json" (DNS miss at ~2 s, NetworkUnreachable at ~12 s, DHCP bound 13.5 s, the
+#   reading landed on the next retry ≈ kernel+22 s). The compositor's block for this boot has ZERO weather
+#   lines — and so do the other 31 boots in that file: the reader has never printed anything, because the only
+#   branch a boot reaches is the SILENT one (stat miss -> available=false -> return, no log).
+#   THE ARITHMETIC THAT CLOSES IT — one boot, three clocks: kernel t0 is the line "rtc_cmos ... setting system
+#   clock to 2026-12-01T15:41:24 UTC" (= 01:41:24 AEST, at kernel+6.897 s); the column's init poll runs at
+#   server init (~kernel+5 s); the reading lands ~kernel+22 s; the session ends at kernel+84.7 s (kernel field 3
+#   = 84712293 µs, which also lands exactly on the compositor's last mtime 01:42:41). So the column polled ONCE,
+#   ~17 s BEFORE the file existed, and the 10-minute gate it charged to that MISS outlived the boot by nine
+#   minutes: moon only, no number, no glyph, no line. (Kernel field 2 is a small counter — take field 3 as µs or
+#   the "session" reads as 1 ms.)
+#   FALSIFIED — DO NOT RE-ASSERT: (1) "the deploy never happened" — the drive's binary was byte-identical to the
+#   zig-out artifact (sha 68a3ca81…, 8,655,592 B) and the boot header named 1b7079b; what was wrong was the
+#   STAMP'S MEANING: that artifact was built 01:36 from a dirty tree while 5bfa0a3 committed at 01:39, so
+#   "which code is in those bytes" cannot be recovered from it. Provenance, not delivery. (2) "the reader looks
+#   under $HOME while the writer writes /run" — cachePath stats /run/kidulwm/weather/home.json FIRST; the stale
+#   doc comment in kwidget_weather.zig claimed otherwise and is corrected. (3) "the widget was never wired or
+#   painted" — server.zig inits the column at boot and paints it on every card pass; the empty block was the
+#   silent miss, and the harness (which plants a fixture BEFORE the first poll) is why it looked fine off-box.
+#   FIX (KidulWM aeea9b9): the gate is per-state — 10 min after a READING, 15 s after NOTHING — so a boot race
+#   self-heals ~15 s after the producer lands. The absent path prints ONE warn ("no weather reading at <path> —
+#   moon only, retrying every 15s") and the recovery prints ONE info naming path and value, so both ends of the
+#   race sit in the same boot block. Same commit: one sentinel for stat+fopen (the old helper allocSentinel'd per
+#   call and never freed — a leak a 15 s retry multiplies by forty), and parseCacheJson no longer sets
+#   `available` before checking for a 'current' block and guards every object access — half-written or
+#   shape-shifted JSON used to paint a gold 0°, the lie the no-producer gate exists to forbid.
+#   SECOND ORDER, SAME NIGHT (dd95d75): the .home card's WEATHER section printed the v1 stub "no data" BESIDE a
+#   live reading — now it prints that reading ("15° 14°/25°") and keeps the placeholder only when there is none.
+#   SIGNALS keeps its stub: the beacon has its own feed docket. THAT is the "no data" he remembered.
+#   BUILD (0bb180b): the provenance stamp is a build OPTION (-Drev / -Dkmedia-rev). zig build REPLAYS its
+#   configuration when build.zig is unchanged, so the recorded `git rev-parse` was stamping the previous commit
+#   onto a new binary — tonight's first artifact "carried" 1b7079b while holding aeea9b9's code, which is
+#   precisely the lie the stamp was added to prevent. A deploy now passes the rev it means.
+#   PROOF, NO BOOT: `zig build kwidget-test` walks boot 27's own timeline — absent at 4 s, retried at 19 s,
+#   reading landed by 36 s (14.3° code 1), long gate still held at 96 s — and prints the warn + recovery lines.
+#   `zig build home-test` renders the card (WEATHER "15° 14°/25°"). PNGs: /tmp/kwidget_pair_{1080,4k,720}.png,
+#   /tmp/kidulhome_{card,landing}_{1080,4k}.png.
+#   DEPLOYED 01:54, sha 40e9aed6… both sides (8,682,552 B, root:root 0755), drive left ro, stamp verified IN the
+#   drive's own bytes: dd95d75 ×1, 1b7079b ×0.
+#   PROOF NEXT BOOT (four checks, no guessing): (1) boot header says kidulwm=dd95d75; (2)
+#   `grep -a 'no weather reading' /mnt/ksd/var/log/*.log` = exactly ONE line, in THIS boot's block; (3)
+#   `grep -a 'weather reading loaded' /mnt/ksd/var/log/*.log` = ONE line naming a path and a temperature within
+#   ~40 s of kernel start; (4) temps + min/max + glyph on the LEFT peek column, and the same pair on the landing
+#   and the .home card with the WEATHER section showing numbers. If (2) is absent and (3) present, the file beat
+#   the first poll (fine). If (3) is absent while (2) is present, the retry never fired: read the gate, not the
+#   widget, and check `/proc/uptime` against the poll times.
+#   ROLLBACK: rebuild aeea9b9 (or the pre-fix commit) as ReleaseSafe with -Drev; the whole-bin archive from 01:36
+#   (/mnt/ksd/var/archive/usr-local-bin-20261202-0136.tar.gz) still holds the pre-fix binary.
+#
 # ---- 2026-12-02 01:45 — BOOT 26 ANSWERED: ONE MISSING DIRECTORY, AND THE PAIR NOW RIDES BOTH HOMES ----
 #   His report after boot 26: "Still no temps or icons showing in the weather kwidget ... check the logs".
 #   THE LOGS NAMED IT IN THREE LINES (kushd-kweather-fetch.log, whole file is 208 B — this is the first

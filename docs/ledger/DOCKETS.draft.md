@@ -4464,3 +4464,20 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          prior volume; the same alarm during live TV leaves the picture untouched and hands the sound back
          to the still-live rail; the same alarm during music resumes the track where it was; muted set,
          alarm still heard; second alarm of the same source does not stack; undismissed alarm steps down.
+
+89  A READER MAY NOT CHARGE A MISS THE PRODUCER'S INTERVAL — the boot-race audit  [OPEN — rule proven on
+    one pair, sweep not done]
+  cue:  ksd
+  why:  boot 27 (CENSUS 02:00). The weather column polled once at ~kernel+5 s, missed its file by ~17 s, and the
+        ten-minute gate it charged that MISS outlived an 84 s session: moon only, no numbers, and not one log
+        line — which reads on the glass as "the widget was never wired". The rule is general: any KSD reader
+        that rate-limits itself AND starts at boot runs BEFORE its producer, and a silent miss path turns a
+        timing bug into a wiring hunt.
+  klink: the weather column (fixed aeea9b9: 10 min after a reading, 15 s after nothing), the network widget's
+         own scan, the stream watcher, the audio census, the .home and UserHome card passes, and every `body`
+         act in the bill that writes a file another act reads
+  done:  every reader on KSD either retries a MISS on a short gate (<=30 s) while keeping its success cadence,
+         or is proven not to gate on a miss; each prints ONE line for absent and ONE for recovery, so a boot
+         block can be read without opening the source. Audited in a census table when swept.
+  also:  the .home card's SIGNALS section still prints the v1 "no data" stub beside the beacon (the WEATHER
+         half was wired in dd95d75). Retire it or wire it when the beacon has a feed — do not wire it to a lie.
