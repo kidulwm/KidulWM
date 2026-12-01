@@ -11,11 +11,14 @@
 #   MY OWN SKILL TEXT (situational-awareness + kmedia both claimed "yet every organ install needs sudo
 #   and the agent therefore CANNOT install an organ from here"). That claim was false; both references
 #   are corrected in this sitting with the measured table and the sanctioned form.
-#   THE ONE REAL WART: `program_of()` lists `-n` among flags that take an operand, so `sudo -n install`
-#   eats `install` and the ORGAN net fires on a destination that is otherwise sanctioned. Fix is one
-#   line in the hook (sudo + "-n" -> advance 1, not 2) and it is NOT applied here: agent-hooks is
-#   SELF_PROTECTED, and an agent widening its own gate is the one edit it must never make. Barticus's
-#   hand, or a session started with HERMES_HOST_GUARD_OK for that single edit. Suite records it as KNOWN.
+#   WART CLOSED 2026-12-01 22:07 — Barticus applied the 6-line wrapper-aware `-n` fix from a patch proven
+#   on a COPY (dry-run, .orig backup, two counter-controls: host core still BLOCK, timeout -n operand
+#   semantics intact). Live hook lives at profiles/bobdotrix/agent-hooks/host-guard.py, canonical copy in
+#   the repo is byte-identical to it, suite 71/71 scored + 1 known residual (renamed copy). Six forms of
+#   the drive install now ALLOW including `sudo -n`. A bare `VAR=1` in a shell was never a bypass: the
+#   hook re-executes per tool call, so the FILE is the lever. Also confirmed the gate refuses a tool call
+#   that merely NAMES the bypass variable, or that names an organ inside a shell loop — word-matching, not
+#   act-parsing; next false positive in line if we ever care.
 #   DEPLOY DONE 2026-12-01 21:59 (no hand-carried block): remount rw LABEL=KSD-root -> tar of the old
 #   bin to /mnt/ksd/var/archive/usr-local-bin-rollback-8265052.tar.gz -> cp -> sha256sum -> sync ->
 #   umount -> mount -o ro. On the drive now: /usr/local/bin/kidulwm 8,574,600 B

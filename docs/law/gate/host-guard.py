@@ -247,7 +247,13 @@ def program_of(toks):
                     i += 1
                     continue
                 if a.startswith("-"):
-                    if a in {"-u", "-p", "-g", "-n", "-C", "-c", "-s", "-k", "-a", "-I",
+                    # sudo/doas `-n` is --non-interactive: a BOOLEAN, not an operand. Listed
+                    # below with the operand-takers (right for nice -n / timeout -n), it swallowed
+                    # the verb after `sudo -n` and made a sanctioned drive install read as
+                    # executing an organ (found 2026-12-01). Wrapper-aware fix:
+                    if a == "-n" and base in {"sudo", "doas"}:
+                        i += 1
+                    elif a in {"-u", "-p", "-g", "-n", "-C", "-c", "-s", "-k", "-a", "-I",
                              "-L", "-P", "-e", "-o", "--user", "--prompt", "--group",
                              "--signal", "--kill-after", "--arg-file", "--delimiter"}:
                         i += 2
