@@ -28,6 +28,37 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW: KDEV D VERSIONED — DONE 2026-11-28 (ea11f85, signed B&B, pushed, clean; verified 2026-12-01); then RETIRED-WORDS PURGE — DONE 2026-12-01 (mark compiled in, `zig build mark-test` PASS, vocabulary marked RETIRED, dead path gone). 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
+90  PICTURE COMFORT — PASSTHROUGH PICTURE, ONE LAMP AT THE OUTPUT  [OPEN — 0 of 3: law drafted, nothing built]
+  cue:   kmedia
+  why:   Barticus 2026-12-01 killed the picture-modes idea at the source: "we respect the makers
+         decisions in AV & we present 'as it was intended' no BS ... the sound is a perfect example
+         'any thing you do to it Actually downgrades the quality' all we want to do is 'not hurt
+         grannys eyes from a long session'". Verified industry practice backs him: every TV picture
+         mode except Filmmaker Mode ADDS processing, and Filmmaker Mode's method is SUBTRACTION
+         (no motion smoothing, correct aspect, untouched colour and frame rate). So KSD subtracts
+         everything: the picture path is passthrough, and the only comfort code lives in the OUTPUT
+         stage, after the composite — a LAMP (linear whole-output scale) plus an optional KNEE
+         (highlight roll-off, identity below the threshold). Percent of panel peak, not nits
+         (his ruling). Per-output policy ALWAYS_ON / ON_EXCEPT_MOVIE (default) / ALWAYS_OFF.
+         Auto-movie is invisible for free: the compositor already holds black while kplayd's
+         surface maps (fullscreen.md, server.zig:29-37), so the lamp changes behind the curtain —
+         no step, no flash, no pop. TV keeps the lamp (couch sessions), Movie drops it (pure
+         playback). No notifications of any kind: "no notifs needed".
+  klink: docs/law/picture-comfort.draft.md (the law, §1 passthrough / §2 lamp+knee / §5 auto-movie /
+         §6 silence / §9 the proof) · docs/law/fullscreen.md (curtain+fade, the anti-flash and the
+         black window the switch hides behind) · docs/law/kplay.md + src/ipc/kplay_client.zig (the
+         class assertion, which does NOT exist yet) · src/server.zig:29-37 (curtain state machine) ·
+         src/server.zig:3878 (card categories .movies/.tv/.music — the same three classes) ·
+         docs/law/users-home.md §7 (chrome layer, separate) · skill kmedia · OUTPUT stage (no
+         brightness machinery exists in src/ today — new code, not a renderer change).
+  done:  1. the pixel-identity test: comfort off => every pixel equals the decoded frame, bit for
+            bit; night on => identity below the knee, monotonic downward above it, colour gains
+            R=G=B equal; a grading transform in the picture path fails the build.
+         2. per-output policy with the three states, ON_EXCEPT_MOVIE the default, lamp/knee
+            user-changeable, and no UI notice anywhere.
+         3. kplayd asserts media class on the kplay IPC; with the assertion missing the policy
+            degrades to ALWAYS_ON (safe failure), never to inferring the class.
+
 89  TYPE FLOOR — GRANNY SIZED, AND A TEST THAT KEEPS IT  [DONE 2026-12-01 — ktty 809c358 + 7ab78af; proven red->green]
   cue:   ksd
   why:   Barticus 2026-12-01, naming the real nightmare rather than a preference: "some kids may
