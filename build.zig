@@ -288,21 +288,9 @@ pub fn build(b: *std.Build) void {
     // notifications flow through the Python bridge installed as a systemd
     // user service (config/systemd/user/kidulwm-notify-bridge.service).
 
-    const gauge_test_mod = b.createModule(.{
-        .root_source_file = b.path("src/test_gauge.zig"),
-        .target = target,
-        .optimize = optimize,
-        .link_libc = true,
-    });
-    gauge_test_mod.addImport("dm", dm_c_mod);
-    gauge_test_mod.addImport("c", c_mod);
-    gauge_test_mod.addImport("core", b.createModule(.{ .root_source_file = b.path("src/core/style.zig") }));
-    gauge_test_mod.linkSystemLibrary("cairo", .{});
-    const gauge_test_exe = b.addExecutable(.{ .name = "gauge-test", .root_module = gauge_test_mod });
-    const gauge_test_run = b.addRunArtifact(gauge_test_exe);
-    gauge_test_run.step.dependOn(b.getInstallStep());
-    const gauge_test_step = b.step("gauge-test", "Render gauge test strip to /tmp/gauge_test.png");
-    gauge_test_step.dependOn(&gauge_test_run.step);
+    // gauge-test RETIRED 2026-12-01 with the gauges themselves — the painter, its
+    // data/config readers and its wave assets live in
+    // docs/archive/edge-furniture-retired-2026-12-01/ and are not built.
 
     // Eyes strip — checks the vendored eye primitive without booting anything.
     const eyes_test_mod = b.createModule(.{

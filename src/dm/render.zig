@@ -15,8 +15,9 @@ const mark_png = @embedFile("emblem_mask.png");
 /// Decode once, keep it for the process lifetime. LOW-POWER LAW (Barticus
 /// 2026-09-15): the mark is a static image — no polling, no timers, no
 /// re-decode per frame. The memfd dance is the house's proven pattern
-/// (src/ui/peek.zig ensureLogoSurface): cairo's PNG loader wants a path,
-/// so the embedded bytes are exposed through /proc/self/fd.
+/// (first written for the retired KSD logo surface, now in
+/// docs/archive/edge-furniture-retired-2026-12-01/): cairo's PNG loader wants
+/// a path, so the embedded bytes are exposed through /proc/self/fd.
 var mark_surface: ?*c.cairo_surface_t = null;
 var mark_attempted: bool = false;
 
