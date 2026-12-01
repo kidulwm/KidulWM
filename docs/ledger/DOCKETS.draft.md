@@ -78,7 +78,16 @@ Cue words (the aliases — Layer 1, kept small):
          RIGHT and folds into docket 91, the one atom for every setting; not built yet.
 
 
-91  THE KIDULBAR — ONE ATOM FOR EVERY SETTING  [OPEN — 0 of 3: law drafted, nothing built]
+91  THE KIDULBAR — ONE ATOM FOR EVERY SETTING  [OPEN — 0 of 3: law drafted, nothing built. LAW GAINED A SECOND HEAD 2026-12-02: docs/law/location.md — the location answer is a TRIPLE ACT (weather conf + clock + channel pack); the atom now owns that transaction too]
+         STATE 2026-12-02 01:05 — Barticus asked for the triple act and for the channels to come
+         from the same answer. Frozen as docs/law/location.md (locked): ONE file, /etc/kidulwm/location.conf
+         0600 root, three writers (weather -> kweather-fetch; clock -> /etc/localtime, a 419 B TZif that
+         needs no tzdata tree; channels -> /usr/share/kidul/tv/<pack>.m3u), and the DISCLOSURE MAP that
+         the security answer lives in: coordinates leave as a 0.05-degree cell, the router/ISP is the
+         floor, the browser and email must be brigs (OWED), and inside a brig TZ is UTC with no
+         /etc/localtime and no position file mounted. All three writers exist on the drive for this box;
+         the ATOM (asking the one question and committing the three writes as one transaction, clock
+         failure blocking the rest) is what is not built.
   cue:   ksd
   why:   Barticus 2026-12-01: "a 'dynamic default' suggested by us 'reset by the user' so a simple
          'focused pillsBar' where left = softer & right = brighter while on the 'lets call them

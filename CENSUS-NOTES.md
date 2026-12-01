@@ -1,6 +1,38 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 01:05 — THE TRIPLE ACT IS LAW, AND THE CLOCK WAS TEN HOURS WRONG ----
+#   His call: "make the double act a triple act" + "if the channels can come from the same enter
+#   location that would be great". Frozen as law BEFORE code: docs/law/location.md — one question, one
+#   file (/etc/kidulwm/location.conf, 0600 root), THREE writers: weather, CLOCK (/etc/localtime), and
+#   the CHANNEL PACK (/usr/share/kidul/tv/<pack>.m3u). The law also carries the disclosure map (what may
+#   leave the box, and the brig rule: UTC inside, no /etc/localtime, no position file mounted).
+#   THE CLOCK BUG, FOUND BY CHROOT AND FIXED TONIGHT: the drive had NO /etc/localtime and NO tzdata at
+#   all, so `chroot /mnt/ksd /bin/date` printed "Tue Dec 1 15:00 UTC" while the room said "Wed 02 Dec
+#   01:00 AEST" — the clock column on the glass has been rendering UTC since it was restored. One 419 B
+#   TZif (Australia/Brisbane, sha 796e90cf…) at /etc/localtime fixes it: the chroot now prints AEST to
+#   the second. glibc reads /etc/localtime directly, so the box needs no tzdata tree at all.
+#   COORDINATES NOW LEAVE AS A CELL: kweather-fetch rounds to the centre of a 0.05-degree cell (~5.5 km)
+#   before it asks, logs the cell and never the house (the old line printed four decimals — that was the
+#   one leak in our own code), and the conf went 0644 -> 0600 and moved to location.conf ([location] +
+#   [tv]; the old name is still read as a fallback). Proof: deployed bytes + deployed conf as root printed
+#   "Toowoomba cell -27.550,151.950 -> 14.6C code 0 min 13.5 max 24.6"; `sudo -u nobody cat` on the conf
+#   is Permission denied.
+#   THE CHANNELS EXIST NOW: the drive already had an 8-channel AU pack (Nov 26, and I missed it the first
+#   time — find -maxdepth 4 cannot see /usr/share/kidul/tv/*.m3u). Merged into ONE pack, au-qld.m3u, 26
+#   channels, every URL probed live (26/26 HTTP 200 + HLS) before install, the drive's own regionals kept
+#   (Seven Toowoomba, Nine QLD, 7two/mate/flix), and NO x-tvg-url — an EPG pointer is another beacon.
+#   au.m3u archived. SBS is absent: no working SBS stream in the public list (On Demand needs a token).
+#   DEPLOYED 01:00-01:05, sha both sides each time, drive left ro: location.conf sha 136fb3d4…, au-qld.m3u
+#   sha 16966324… (then rebuilt to keep the regionals' ids), /etc/localtime sha 796e90cf…, fetcher sha
+#   d7e79cd7…. Rollbacks: /var/archive/au.m3u.20261202-0102, weather.conf.20261202-0058.
+#   HIS SECURITY QUESTIONS, ANSWERED IN THE LAW AND NOT IN PROSE: the FLOOR is the router/ISP (every DNS
+#   name + every IP); the drive's BROWSER is NOT in a brig today (the launcher sets
+#   WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 and there is no netns) — that is the biggest OWED row;
+#   EMAIL is host-side with no brig and leaks the sender IP in Received headers — also OWED; NTP is
+#   absent (no beacon); no tuner exists, so broadcast TV (the aerial = a location oracle that discloses
+#   nothing) stays a hardware question. LOGS: known, securityBob's docket before production, not touched.
+
 # ---- 2026-12-02 00:50 — THE PRODUCER EXISTS: kweather-fetch, TOOWOOMBA (kweather 7715845) ----
 #   His boot-25 verdict: "the moon is back & looks about the right height as the beacon ... BUT no temps
 #   or icons below". Right, and the cause was never the painter: there was NO PRODUCER on the drive.
