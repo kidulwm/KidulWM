@@ -11,7 +11,22 @@ past sessions via session_search). Live state lives in the ledger, not here.
   3. CENSUS-NOTES.md              the ledger — the CARD at the top is the position
   4. DOCKETS.draft.md             open work — top non-DONE docket = next action
 
-## Where we are (2026-11-30 23:35, host · KidulWM, after the boot-21 read)
+## Where we are (2026-12-02 09:35, host · the weather lane, after boot 30)
+
+  HEAD 0d46a35, DEPLOYED to the drive (sha c6d67b75, 8,704,304 B, ro) and not yet booted.
+  The left column's wait is the moon's amber rim — thicker, and BREATHING while the
+  producer is late — with no balls anywhere; the balls moved to src/util/load_balls.zig,
+  VERTICAL and one-lit, reserved for kbrowser's Downloads indicator. The reader now polls
+  on the warning tick (2 s miss gate, monotonic ms, first poll always runs), which is the
+  actual answer to "it took ages compared to the beacon": the read used to wait for the
+  next MINUTE boundary. The recovery line prints the reading's file age so the next boot
+  measures the wait in one line. The line-width ladder (style.lineScale) is house-wide:
+  beacon hairlines and every moon rim take it; 2 px at a 3x factor up.
+
+  ONE BOOT OWES THE VERDICT: header 0d46a35, the rim breathing, and "(file Ns old)".
+  The full claim list is the CARD in CENSUS-NOTES (2026-12-02 09:30).
+
+## Where we were (2026-11-30 23:35, host · KidulWM, after the boot-21 read)
 
   NET is the live lane. Boot 21 (23:17:41) carried HEAD 7269757 and the absolute-deadline
   DHCP window RAN — acceptance met on shape, bound 15.304 s, and the 1.8 s over-run is now a

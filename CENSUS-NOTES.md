@@ -1,6 +1,50 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 09:30 — BOOT 30: THE WAIT IS THE RIM (BALLS RETIRED TO DOWNLOADS) + THE "AGES" ANSWER ----
+#   His report: "it took ages to load compared to the beacon this time — not sure if that is
+#   'setting up again in the new code' or that is how long it takes ... the balls are too much
+#   for there ... the moon border color in the warning color is more our style, simple & obvious
+#   ... keep the code for Downloads ... 1px lines too thin on the 4K ... make it 4px ... breathing
+#   glow like the cursor/ktty".
+#   THIS BOOT (start 2026-12-02 08:51:43 AEST; the RTC line is kernel+6.897 s = 2026-12-01T22:51:42Z):
+#     producer: conf -> NameServerFailure (retry 10s) -> NetworkUnreachable (retry 10s) -> "Toowoomba:
+#       19.2C code 1 min 13.7 max 25.1 -> /run/kidulwm/weather/home.json"; its mtime 1796165525.36 =
+#       22.9 s after the RTC instant — the reading was on disk at kernel+30 s.
+#     compositor block: ONE "no weather reading ... retrying every 15s" at init (line 50896) and ONE
+#       "weather reading loaded ... 19.2°" (line 51127). Both ends present — the aeea9b9 shape held.
+#   THE "AGES" IS THE READER, NOT THE NETWORK AND NOT THE NEW CODE: update() was called ONLY from
+#   handleWidgetTimer — the next MINUTE boundary — while the warning tick only repainted. A reading
+#   landing at :12 on a boot whose minute tick had just passed sat amber up to 59 s, and the old
+#   15 s miss gate could add its own 15. The producer's ~30 s is DHCP (bound 13.5 s) + DNS + TLS and
+#   is expected every boot.
+#   FIX (0d46a35, deployed): the warning tick ASKS then paints (update() FIRST), the miss gate is
+#   2 s, nowMs is MONOTONIC ms, and updateAt always runs the FIRST poll. The recovery line now
+#   prints the file's AGE ("(file Ns old)") so the NEXT boot measures the wait in one line.
+#   THE BALLS RETIRED: no loader ink in the column at all. While the producer is late the moon's rim
+#   is amber, TWICE the reading rim's width, and BREATHING (rim alpha 0.62..1.0 on a carried 2.4 s
+#   sine + a radial halo in the same ink; 150 ms tick). Past 90 s the breath stops and the amber rim
+#   stands steady. The ball mark MOVED, it was not deleted: src/util/load_balls.zig — VERTICAL
+#   (small top, big bottom), exactly ONE lit at a time, the other two absent — the reference for
+#   kbrowser's Downloads indicator ("if something is downloading then we use the same theory/code").
+#   LINE WIDTH LAW (style.lineScale): ONE device-px ladder — 1x at the peek, 1.5x at the 1080p pair,
+#   2x from a 3x factor up. Beacon arcs/dot/cross/battery/VPN/brightness and every moon rim ride it.
+#   Measured in the harness: rim cross-section 4 px at both panels, beacon arcs 3 px at the 4K.
+#   KILLED — DO NOT RE-ASSERT: (1) "the balls need a better loader" — no loader here at all; the rim
+#   is the claim. (2) "the moon rim is already 1.5 px" — the OLD painter's fill trick (outer disc +
+#   shadow disc at r-0.75) left a 0.75 px VISIBLE hairline; renderMoon now STROKES ring.border_px.
+#   (3) "the slow display is the producer" — its own log shows the same 3-line boot shape every
+#   time; the reader was the lag.
+#   DEPLOYED 09:26 (0d46a35 + 5b135a5): 8,704,304 B, root:root 0755, sha c6d67b75… BOTH sides,
+#   stamp 0d46a35 ×1 / 19a056a ×0 IN the drive's own bytes, drive left ro.
+#   PROOF, NO BOOT: `zig build test` pass; `zig build kwidget-test` pass — rim width measured across
+#   the moon's centre line (4 px at factor 2.41 and 4.78), breath measured as an ink ratio (x2.29 at
+#   1080p, x2.13 at 4K), ZERO ink below the moon (the balls are gone), vertical one-at-a-time walk.
+#   PNGs /tmp/kwidget_wait_{dim,bright}_{1080,4k}.png, /tmp/kwidget_wait_expired.png.
+#   PROOF NEXT BOOT: (1) header kidulwm=0d46a35; (2) the amber rim is visibly thicker and BREATHES
+#   (two glances ~1.2 s apart differ, no balls); (3) `grep -a 'weather reading loaded'` = ONE line in
+#   this boot's block and its "(file Ns old)" is single-digit — that number IS the wait after the
+#   producer landed; (4) the beacon hairlines read 2 px at 4K, unchanged in the 1080p peeks.
 # ---- 2026-12-02 08:35 — BOOTS 28/29: WEATHER IS ON THE GLASS, AND THE WAIT NOW SAYS SO ----
 #   His report: "WE have the weather!!!! ... it doesn't show anything if the network is connected
 #   ... we need a something to show Granny 'your weather is coming' ... a couple of loading balls
