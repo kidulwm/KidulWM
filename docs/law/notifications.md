@@ -172,10 +172,34 @@ So a takeover has an ARMING moment, and it is visible:
     know 'if i push enter now' it will be for the takeover & not what they were
     working on". THE LOGOS ARE THE INPUT-TRUTH INDICATOR, not decoration: banner
     = what is happening, logos = who owns your keys now.
-  - BECAUSE THE LOGOS ARE A CONTRACT THEY MAY ONLY BE USED HONESTLY: they appear
-    on a takeover and nowhere else. A mere ticker never shows them (it has its
-    text hint), because a signal that sometimes means "keys are mine" and
-    sometimes means nothing means nothing.
+  - THE LOGOS MEAN ONE THING: THE KEYS ARE CLAIMED. Barticus: "they could also
+    indicate 'if you want to check your email that just notified you' — the same
+    semi takeover logo shows & the middle button takes you to your emails &
+    that is the 2-3 second part ... the logo still represents a key takeover for
+    a couple seconds ONLY while the logos are showing". So the mark is not
+    reserved for emergencies; it is reserved for the CLAIM, and its INTENSITY
+    carries the severity:
+        no marks        the keys are yours. Enter does what the app does.
+        QUIET marks     SEMI TAKEOVER — a notice with an action: the marks come
+                        up thin and still, the hint reads what Enter will do
+                        ("ENTER = open email"), and they drop after the claim
+                        window or on any other input. Keys return; nothing else
+                        changes.
+        BOLD marks      FULL TAKEOVER — pulsing edge marks: the keys are the
+                        alarm's until dismissal, and Enter stops it.
+    One mark, one grammar, two volumes — which is what makes it teachable: "if
+    the marks are up, the button is about the notice; if they are not, it is
+    about what I was doing".
+  - THE MARKS ARE THE CLOCK. This is why the claim may be time-boxed at all: the
+    window is drawn on the glass instead of being implied, so state and binding
+    are the same object and the hand-over back to the app is something the person
+    watches happen. An invisible timer would still be forbidden.
+  - THE MARKS HAVE A BRAILLE TWIN: the braille line carries the same claim state
+    in words (a leading "open" / "stop" token), because a claim that can only be
+    seen is not parity.
+  - QUIET MARKS REQUIRE AN ACTION: they appear only when the notice has an
+    `action_id` to go to. A notice with nowhere to go claims no key, shows no
+    mark, and simply scrolls.
   - THE LOGOS ARM LAST AND RELEASE FIRST: banner in, then logos; on dismissal the
     logos stop BEFORE the banner clears and input returns, so the person sees
     that their keys are theirs again before the screen settles.

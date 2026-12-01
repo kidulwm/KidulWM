@@ -4122,7 +4122,10 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          The hint ("ENTER = open") is only up while the claim is live, so the state and the binding can
          never disagree; when the hint fades, Enter is the app's again — deterministically, at a moment
          the user can see. A dedicated `i`/info key stays available as an alternative, never a
-         requirement.
+         requirement. AND THE CLAIM IS DRAWN: while it is live, the QUIET edge marks are up (the same
+         mark as the alarm's, thin and still rather than bold and pulsing — notifications.md §13), so the
+         claim window is a thing on the glass and never an implied timer. Quiet marks only when the notice
+         has an action_id; a notice with nowhere to go claims nothing.
   STATIC LEAD, SCROLLING DETAIL (proposal) — his "stop at the point that gives Granny the most info" is
          better solved structurally than by timing: every actionable notice carries a short NON-SCROLLING
          lead ("Update ready — i to install") that fits without moving, and only the detail scrolls. The
