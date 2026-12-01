@@ -28,6 +28,37 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW: KDEV D VERSIONED — DONE 2026-11-28 (ea11f85, signed B&B, pushed, clean; verified 2026-12-01); then RETIRED-WORDS PURGE — DONE 2026-12-01 (mark compiled in, `zig build mark-test` PASS, vocabulary marked RETIRED, dead path gone). 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
+91  THE KIDULBAR — ONE ATOM FOR EVERY SETTING  [OPEN — 0 of 3: law drafted, nothing built]
+  cue:   ksd
+  why:   Barticus 2026-12-01: "a 'dynamic default' suggested by us 'reset by the user' so a simple
+         'focused pillsBar' where left = softer & right = brighter while on the 'lets call them
+         KidulBars' ... the same as we do with the 'drive % for a new setup' we >>> KidulBar it & all
+         our settings can be 'just another KidulBar on the settings app ... down moves to the next
+         subject & left/right changes the current settings ... i think we may be able to do ALL our
+         setting in the same way'". He is promoting house law, not inventing it: claim-carve's
+         fill-bar (TV 50% default, LOCKED 2026-11-23), portable-homes' "percent-of-drive,
+         cancel-default, full extra beat", and picture-comfort's lamp dial are the same atom. So the
+         law gives it a name and makes it universal: label + value + seed + stops, one geometry,
+         up/down = subject, left/right = value, enter = the bar's verb, escape = back — the four
+         keys a clamshell remote already has. Everything degrades to the atom (toggle = two stops,
+         action = one stop that fires, list = a page of bars); TEXT is the one honest exception.
+         The invariant that makes it trustworthy: THE SEED IS OURS, THE VALUE IS THEIRS — a user's
+         number is only ever changed by the user, our suggestion moves only by a versioned
+         migration, and enter resets to the seed in one press.
+  klink: docs/law/kidulbar.draft.md (§1 atom / §2 grammar / §3 degenerate forms / §4 seed+reset /
+         §5 commit policy / §6 flow+silence / §7 pills-are-apps / §8 precedent / §9 the test) ·
+         docs/design/claim-carve.draft.md:259 (fill-bar, TV 50%, extra consent beat) ·
+         docs/design/portable-homes.draft.md:153 (percent-of-drive, cancel-default) ·
+         docs/law/picture-comfort.draft.md §2 (the lamp dial, first KidulBar) ·
+         docs/law/input-trust.md (remote + Planck, arrows only) · docs/law/kid.md:46 (settings /
+         person) · docs/law/users-home.md §7 (pillsBar, different thing).
+  done:  1. a settings page renders entirely from a TABLE — one drawing path, and a bar with no
+            seed/label/commit-policy fails the build.
+         2. the four-key grammar works unchanged from Planck and from the clamshell remote; every
+            change emits label+value+unit to the flow layer (blind-usable) and to nothing else.
+         3. the lamp dial from docket 90 is re-expressed as the first KidulBar with no special case,
+            and reset-to-seed round-trips.
+
 90  PICTURE COMFORT — PASSTHROUGH PICTURE, ONE LAMP AT THE OUTPUT  [OPEN — 0 of 3: law drafted, nothing built]
   cue:   kmedia
   why:   Barticus 2026-12-01 killed the picture-modes idea at the source: "we respect the makers
