@@ -4069,7 +4069,7 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          different households (option b), no library path is ever sent, and a changed bundle downloads
          once and then renders from cache forever.
 
-87  THE TICKER — ONE BOTTOM MARQUEE BUS, ITS QUEUE, AND THE BOOT PASS  [OPEN — visual cut + bus]
+87  THE TICKER — ONE BOTTOM MARQUEE BUS, ITS QUEUE, AND THE BOOT PASS  [SPEC COMPLETE 2026-12-01 — awaiting build]
   cue:   ksd (chrome) + kmedia (artist class)
   why:   Barticus 2026-12-01: "should be just like a real TV — info marquees from right to left across the
          bottom of the screen ... like a 'Breaking News' on a broadcast", and the same surface carries
@@ -4152,7 +4152,7 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          does not own never crosses at all; the motion setting (marquee / static / off) is honoured per
          class; and with the time frame expired nothing is on the glass.
 
-88  THE ALARM — TAKE THE ONE SLOT, TELL THE STORY, HAND IT BACK  [OPEN — recipe + the missing contract]
+88  THE ALARM — TAKE THE ONE SLOT, TELL THE STORY, HAND IT BACK  [SPEC COMPLETE 2026-12-01 — build AFTER 87; the resume token is its prerequisite]
   cue:   ksd (chrome) + ksound (the slot) + kmedia (the verb)
   why:   Barticus 2026-12-01: "ksound only plays 1 thing at a time & we have already [designed] a way for
          ksound to fall back to what it was before — designed for YT videos & music returning after the

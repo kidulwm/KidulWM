@@ -1,6 +1,22 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- SESSION WRAP-UP 2026-12-01 (notifications lane — LAW ONLY, no code) ----
+#   FROZEN in docs/law/notifications.md §8-§14 (c3f07c3, 642f0cf): three classes; the AUDIENCE is enforced
+#   at the renderer (a public seat can never draw a personal notice — most TV/film time is public, so the
+#   promise requires a wall, not diligence); life-safety crosses everything; an ALARM is not a notice — it
+#   takes ksound's ONE slot, four channels wide (edge-logo flash + banner + its own sound + braille), and
+#   HANDS THE SLOT BACK through a resume token; ENTER is the panic button and the claim is a TOUCH, not a
+#   clock; the edge marks mean only "the keys are claimed" — quiet for a notice with an action, bold for the
+#   alarm — and they ARE the drawn clock; arming is the logo flash (banner forewarns, logos arm, logos
+#   release first); a takeover never touches a job and never steals ENTER from a seat in text entry.
+#   HALF-MISSING CONTRACT FOUND: play-handoff.md locks the PREEMPT half ("one player, one truth",
+#   kplayCloseAny first) but the HAND-BACK half — music/film resumes where it was, the "YT video" case — is
+#   in NO law doc, only his intent. That is the lane's net-new contract and the FIRST build item.
+#   NEW DOCKETS 87 (bottom marquee bus + the claim) and 88 (the alarm) — SPEC COMPLETE, awaiting build.
+#   TOMBSTONE for the next reader: notifications.zig's `critical` comment still says "pauses the stream" —
+#   that is the FILM model; on a live rail the notice crosses WITHOUT a pause or a drop.
+#   BUILD ORDER: resume token (play-handoff.md) -> the bottom band -> the marquee + quiet claim -> the alarm.
 # NOW: 2026-12-01 08:25 AEST · bobdotrix · GHOST CUT LANDED + DRIVE RE-SEATED ON RELEASESAFE (the drive had been carrying a 38.7 MB DEBUG build) · PROOF OWED ON THE NEXT BOOT: no rc=-112 in kushd-kidulwm.log · WIDGETS LANE OPEN (docket 80: step 0 done, topLayer + peek retirement remain)
 #   BOOT 22 RECEIPT (2026-11-30 23:51:30, the boot after the 23:49:46 deploy): REQUEST 5467 -> close
 #   13520 = DETECT 8053 ms against an armed deadline of 13467 (+53 ms; boot 21 was +1620) · fresh

@@ -97,6 +97,17 @@ lives, its LAYER says WHEN it loads.
 
   LIVE LAWS (docs/law/, 73 files at 2026-11-30 23:30 — the DIRECTORY is truth; this list keeps only
   the newest cut. The old "11 files" header was stale by 58 files: fix the dir, not the count.)
+    notifications.md                      LOCKED 2026-12-01 (Barticus) — the bottom marquee bus, the
+                                                CFC-pending home, three classes; AUDIENCE enforced at the
+                                                renderer (a public seat can never draw a personal notice);
+                                                life-safety crosses everything; an ALARM takes ksound's ONE
+                                                slot and hands it back (resume token); ENTER is the panic
+                                                button and the claim is a TOUCH, not a clock (§12); the edge
+                                                marks mean only "keys are claimed" — quiet for a notice with
+                                                an action, bold for the alarm (§13) — and they ARE the drawn
+                                                clock; arming is the logo flash; a takeover never touches a
+                                                job and never steals ENTER from a seat in text entry (§14).
+                                                OPEN: priority x medium matrix — dockets 87/88.
     krouter.md                            DOCTRINE (draft, NOT locked 2026-11-30) — the krouter = BOSS
                                                 OF THE LAN (lease, roster, door, edge, name, witness;
                                                 cardinal sin = silence). Local secure connect = a
