@@ -54,8 +54,12 @@ Cue words (the aliases — Layer 1, kept small):
   done:  1. the pixel-identity test: comfort off => every pixel equals the decoded frame, bit for
             bit; night on => identity below the knee, monotonic downward above it, colour gains
             R=G=B equal; a grading transform in the picture path fails the build.
-         2. per-output policy with the three states, ON_EXCEPT_MOVIE the default, lamp/knee
-            user-changeable, and no UI notice anywhere.
+         2. per-output policy with the three states, ON_EXCEPT_MOVIE the default, and THE DIAL:
+            one remembered lamp percentage (range 10-100) whose value IS the default from then on,
+            seeded at 55 (night) / 75 (long session), knee derived as lamp+15 so one control cannot
+            contradict itself. Persistence keyed on connector + EDID hash, never a hotplug index.
+            Round-trip test: set an arbitrary %, restart, same number comes back on that output and
+            not on another. No UI notice anywhere.
          3. kplayd asserts media class on the kplay IPC; with the assertion missing the policy
             degrades to ALWAYS_ON (safe failure), never to inferring the class.
 
