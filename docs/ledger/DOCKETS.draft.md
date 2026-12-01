@@ -28,6 +28,23 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW: KDEV D VERSIONED — DONE 2026-11-28 (ea11f85, signed B&B, pushed, clean; verified 2026-12-01); then RETIRED-WORDS PURGE — DONE 2026-12-01 (mark compiled in, `zig build mark-test` PASS, vocabulary marked RETIRED, dead path gone). 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
+92  THE WEATHER HALF — KWEATHER TO THE PAIR, AND THE TRAY THAT IS AN ICON  [OPEN — 0 of 3: nothing built]
+         cue: ksd
+         WHY. The pair is seated and half-lit: time and date paint, moon / temps / icons are blank.
+         The weather pill and its poller were removed 2026-09-17 ("just remove ASAP") and nothing
+         replaced them, so there is no producer in the compositor — /home/dad/dev/kweather exists as a
+         daemon and is NOT wired to it. Barticus: the pair is "face · time · weather · balls", so half
+         a pair is a docket, not a finished seat.
+         OPEN QUESTIONS FOR BARTICUS (UI calls, not mine):
+           (1) temps / icons come from kweather over IPC — which shape, and is the moon a phase glyph
+               or a drawn shape?
+           (2) the tray/beacon row: the live beacon is a cairo ICON, the pair paints TEXT. Do we give
+               kwidgets.paint an icon hook, or does the beacon stay an overlay and the tray cell stay
+               empty in the pair?
+         GATE. Nothing here may invent a number. A blank cell is honest; a plausible 18° is a lie.
+         Note also: the network 2s scan still has only the beacon icon as a reader — it dies when this
+         docket seats the tray, not before.
+
 91  THE KIDULBAR — ONE ATOM FOR EVERY SETTING  [OPEN — 0 of 3: law drafted, nothing built]
   cue:   ksd
   why:   Barticus 2026-12-01: "a 'dynamic default' suggested by us 'reset by the user' so a simple
@@ -141,7 +158,30 @@ Cue words (the aliases — Layer 1, kept small):
          to /usr/local/bin AND /mnt/ksd, then a boot to prove it. And bobPI's slot call.
 
 
-80  WIDGETS — SEAT THE PAIR ON TOP (THERE IS NO LAYER), RETIRE THE PEEKS AND THE GHOST  [OPEN — 0 of 2: ghost landed + deployed 08:05, proof owed on the next boot; the seating and the peek retirement remain]
+  SEAT LANDED 2026-12-01 — 0204894 (worker, reviewed) + d63fa4c (review fix). NOT DONE: no boot yet.
+         - one paint call at the end of users_bar.renderToBuffer(), after renderCard(). Diff adds ZERO
+           wlroots objects (grep for wlr_scene_buffer_create | wlr_scene_node | wlr_buffer_create is
+           empty), which is docket 80's finding proved rather than argued.
+         - faceRect() derives the face box from peekRect() + peekFitScale — the same two things the
+           face node draws with — so EYE_W / EYE_H / EYE_SCALE_MAX are untouched. The face is never
+           shrunk to make room.
+         - only .full paints. On a panel that cannot hold the pair beside a full-size face it goes
+           SILENT rather than push a column into the face (draft §8 stage 3).
+         - the minute tick now marks the card dirty: the card is a static re-render, so without it the
+           pair's clock would freeze on a picture nobody redraws. The timer stays; only the peek's own
+           refreshClock calls go.
+         - TRAP CAUGHT IN REVIEW, fixed in d63fa4c: the worker put the pair's clock formatter inside
+           peek.zig — the file THIS DOCKET deletes. The pair would have lost its clock in the
+           retirement commit, silently, green build. Now src/ui/kwidget_text.zig owns Tm / localTm /
+           localOffsetSeconds / formatClock / ordinalSuffix / weekdayName / monthName / ModelText;
+           peek.zig keeps aliases that vanish with its Time seat; server.zig imports the new module.
+         - HALF-LIT, HONESTLY: time + date paint. moon / temps / icons are BLANK — the weather pill
+           and its poller were removed 2026-09-17 and nothing replaced them, and the beacon is a cairo
+           icon rather than a string. Not invented, not faked. Filed as docket 92.
+         - unverified: the glass. Card pixels, the per-minute repaint hitch, and whether the pair reads
+           as the house beside the face are all unproven without a boot.
+
+80  WIDGETS — SEAT THE PAIR ON TOP (THERE IS NO LAYER), RETIRE THE PEEKS AND THE GHOST  [OPEN — 1 of 2: seat LANDED 2026-12-01 (0204894 + d63fa4c), no boot proof yet; the peek retirement remains]
   cue:   ksd
   why:   Barticus 2026-12-01: "there is no media widget any more ... it shouldnt exist" — and the code
          agrees with him against the logs. src/server.zig:3169-3170 already calls src/ui/media.zig plus
