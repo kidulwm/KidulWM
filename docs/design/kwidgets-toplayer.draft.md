@@ -83,3 +83,54 @@ law it must reconcile to: docs/law/users-home.md §7 ("The filter layer retires 
   one boot whose compositor block carries no "stream connect failed" line, and on which the
   peeks are gone while face · time(net tray above, clock, calendar below) · weather render on
   the new top layer — birth and both removals in one commit family.
+
+## 8. The scale and placement decree (2026-12-01, after the topLayer read-out)
+
+verbatim: "the exact look as we have now 'maybe 4x bigger' & the same for the weather 'keep the look
+identical as to what they are now 'grouped to gether & proportions as they are' ... It is the beacon &
+moon sitting on top that bring the look of both of them together >>> so the same way we matched the
+height of the moon & beacon with the peeks, just now they can be 4x the size & not hard up against the
+edge of the screen 'they have breathing room now' so same sides compared to each other 'Time on the
+right & Weather on the left' & our logo in the middle CFC'd on the KidulHome & the Time & Weather can
+stay for the usersHome 'just the logo gets a small possition top center' ... possition each Kwidget
+above where the CFC'd bar is in the usersHome & find a nice home 'not pushed up against anything & use
+the same possitions for both the KidulHome & the UserHome & 'maybe in the browser too' ... the whole
+point ... is so that you can see we may use the same kwidgets in our Browser & maybe even the sign in
+BUT the focuse today is to get them possitioned 'nicely' so that they can be carried accross 'our apps
+if is suits' & not be jumping around when the rest of the screen changes, they just have their own
+place & we stick to it & doing this way 'on a single top layer' makes that very doable"
+
+read:
+
+  - THE LOOK IS FROZEN; only its size changes. Same grouping, same proportions, same relative sides.
+  - SCALE IS ONE UNIT, NOT FOUR NUMBERS. The current look was matched to the peek height, so 4x must be
+    a factor on the design unit — type, gaps, icons, radii together. Four-times-the-box with one-times
+    the type is not the look he asked to keep identical.
+  - SIDES: Time RIGHT, Weather LEFT, beacon over the Time column and moon over the Weather column. The
+    matched-height top row IS the thing that ties the two kwidgets together — it is the pair's signature
+    and it must survive the move.
+  - the CFC mark: full and centred on KidulHome, small at top centre on UserHome. It is NOT a kwidget —
+    it is the chrome's own mark — so the invariant "kwidgets never move" survives while the logo varies
+    by home.
+  - PLACEMENT: both columns flank the face above the CFC'd bar, with breathing room from the screen edge
+    and from each other, the SAME rects on KidulHome and UserHome. Position is a property of the LAYER,
+    not of the app (one geometry table, every host reads it) — that is precisely what makes carrying them
+    into the browser, and maybe the sign-in, cheap instead of a re-layout per screen.
+  - A KWIDGET WITH NO LIVE LINK DRAWS NOTHING — no empty frame, no placeholder. It is the only way one can
+    stand on a sign-in screen without looking half-built.
+
+OPEN FORK — his word needed before the geometry is frozen:
+
+  THE NETWORK TRAY. This doc's §4 puts it ABOVE the Time column, but the matched beacon/moon top row is
+  what ties the pair, and a tray over one column alone breaks that top row. Three candidates:
+    (a) the tray sits above BOTH columns as a full-width strip (pairing preserved, tray is furniture);
+    (b) the tray tucks inside the Time column BELOW the beacon (beacon/moon stay the top row);
+    (c) the beacon IS the tray — network pulse and time in one object (fewest objects, most loading).
+
+CAPTURED, NOT BUILT — the browser's own re-layout gets its own docket:
+
+  history moves UNDER the browser's home screen, where the pens/brigs/plank pills stand today; those pills
+  become 'chromium / webkit' and sit just above the CFC'd search bar; the favs stay where they are;
+  'Settings' becomes 'History'; downloads stack above the history; 3 wide in 2/1/3 order — 2nd latest ·
+  latest · 3rd latest — which is the same centre-focus grammar as the deck; the current session rides
+  above the history ONLY when present; and all of it is CONTENT, called by dropping into it, never chrome.
