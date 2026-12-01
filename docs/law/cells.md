@@ -196,6 +196,30 @@ Same wall as the pen: the bind-mount is the load-bearing seam for DATA exactly
 as it is for CODE — "safe enough to hand a kid" is "this folder does not exist
 for you", not "this folder is read-only for you".
 
+## Location and the cells — the third wall (docs/law/location.md, LOCKED 2026-12-02)
+
+The cells law answers "what can this guest SEE and REACH". It is silent on the
+one datum that is a fingerprint even with the network wall up: WHERE. Three
+rules, and they live here so a cell builder cannot forget them:
+
+  1. TIMEZONE INSIDE IS UTC. Every cell is handed TZ=UTC and must NOT see the
+     box's /etc/localtime. A local offset is a region; a region plus an egress IP
+     is a household. A netns hides the IP's shape, not the clock's.
+  2. THE POSITION FILE IS NEVER MOUNTED. /etc/kidulwm (the one location file)
+     appears in no cell's mount list, ever. This is the per-folder rule above
+     applied to the single most sensitive file on the box: not bind-mounted
+     means, for that cell, it does not exist.
+  3. NO CELL MINTS ITS OWN BEACON. An EPG pointer, an NTP client, a "nearby"
+     call, an analytics ping — each one is a location disclosure the architecture
+     cannot un-send once somebody logs it. If a cell needs time or place, it asks
+     the host's answer; it never goes looking.
+
+The browser and the mailbox are the two cells where all three matters most
+(Granny's attack surface, and the two places a stranger's code runs by design).
+Today neither is a cell on the drive — the audit row and what it costs are in
+CENSUS-NOTES 2026-12-02 01:05, and the launcher's sandbox flag is a missing-
+bubblewrap workaround, not a decision.
+
 ## Reversals (2026-11-14 re-cut)
 
   This file's 2026-10-05 lock froze "plank = the DISCARD verb" and dropped the

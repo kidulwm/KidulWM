@@ -84,7 +84,10 @@ because a network namespace does not hide a timezone:
 
 This is why A2's browser and email rows are OWED rather than DONE: identity-
 bearing traffic (a page that runs someone's code, a mailbox) must be the traffic
-that is tunneled, and today it is not.
+that is tunneled, and today it is not. The cell TYPES themselves are docs/law/
+cells.md (pen / brig / plank, auto-seated by the usher); this section is the
+location wall those cells must add, and cells.md carries the same three rules so
+a cell builder meets them where the cells are built.
 
 ## A4. WHAT IS TRUE TODAY (audited 2026-12-02 01:00 on the drive)
 
