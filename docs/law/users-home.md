@@ -4,6 +4,15 @@ LOCKED 2026-11-29, Barticus present — his answers to the three open questions 
 nothing below is still a guess. Absorbs the `docs/law/assistant-eyes.md` reference that
 `src/ui/eyes.zig` has cited since 2026-11-28 and that was NEVER WRITTEN — this file is that law now.
 
+AMENDED 2026-12-01 (Barticus asked "is it even a layer anymore?"; answered from the code, not from
+memory): THERE IS NO LAYER OBJECT, and none is needed. "The filter layer" names a Z-SLICE — the top of
+the compositor's own single chrome pass — not a buffer, surface, scene node or protocol object. The
+chrome already renders above every client surface (server.zig:1131; the single-layer rest-state path
+at :2257), so face · time · weather · balls are PAINTED at the end of that pass. A search for
+`filterLayer|filter_layer|top_layer|topLayer` in src/ returns exactly one hit: a comment in
+kwidget_grid.zig:3 pointing back at §7. Nothing is created, ordered, damaged, alpha-composited or
+destroyed. §7 keeps its ruling and its name; the name is a slice, not a thing.
+
 SCOPE — IN KSD, NOT ON HOST. Everything this law describes is rendered by the KSD compositor and
 deployed to the drive. The host's own kidulwm is not a target for this work: no face pass, no pill
 window, no mirror lands there. See it on a KSD boot.
@@ -149,6 +158,7 @@ Related: landing.md (the pillsBar itself), chrome.md (CFC), styles (THE PILL, ba
   it did not sit in the peeks properly, and Time must live beside it.
 
     filter layer = face · time · weather · balls · (later) the breath indicators
+                   (a Z-SLICE of the chrome pass, not an object — see the amendment at the top)
     peeks        = RETIRED, in stages, AFTER Home's new composition stands
 
   Time and Weather flank the face, either side, on the same layer. The peeks retire by retired.md;

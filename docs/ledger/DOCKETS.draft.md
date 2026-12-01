@@ -141,7 +141,7 @@ Cue words (the aliases — Layer 1, kept small):
          to /usr/local/bin AND /mnt/ksd, then a boot to prove it. And bobPI's slot call.
 
 
-80  WIDGETS — BIRTH THE TOPLAYER, RETIRE THE PEEKS AND THE GHOST  [OPEN — 0 of 3: ghost landed + deployed 08:05, proof owed on the next boot; topLayer and the peek retirement remain]
+80  WIDGETS — SEAT THE PAIR ON TOP (THERE IS NO LAYER), RETIRE THE PEEKS AND THE GHOST  [OPEN — 0 of 2: ghost landed + deployed 08:05, proof owed on the next boot; the seating and the peek retirement remain]
   cue:   ksd
   why:   Barticus 2026-12-01: "there is no media widget any more ... it shouldnt exist" — and the code
          agrees with him against the logs. src/server.zig:3169-3170 already calls src/ui/media.zig plus
@@ -155,14 +155,26 @@ Cue words (the aliases — Layer 1, kept small):
          though docs/law/users-home.md §7 already rules them RETIRED in stages after Home's composition
          stands (order of cuts step 5: "time + weather flanking the face; the peeks retire"). He supplies
          the sequencing nobody had written down: the peeks and the old Time seat come out the SAME DAY
-         the topLayer that houses the kwidgets is born, so no day carries two clocks.
+         the pair takes the top of the chrome pass, so no day carries two clocks.
   klink: src/main.zig:52-54 · src/core/kmedia.zig · src/ui/media.zig + media_slide.zig + test_kmedia.zig
          (the unreachable set) · src/ui/peek.zig + server.zig peek call sites (:1232-33, :4763-4788) ·
          docs/law/users-home.md §7 · docs/design/kwidgets-toplayer.draft.md · tools/ksd-boot-report.py
          (its kmedia line must stop hunting a component that no longer exists).
   done:  one boot whose compositor block carries NO "stream connect failed" line, and on which the peeks
-         are absent while face · time (net tray above, clock/beacon, calendar below) · weather render on
-         the new top layer — birth + both removals landing in one commit family.
+         are absent while face · time (net tray above, clock/beacon, calendar below) · weather render at
+         the TOP OF THE EXISTING CHROME PASS — no new layer, plus both removals in one commit family.
+  FINDING 2026-12-01 (Barticus: "is it even a layer anymore ... if so we cut down yet another chunk of
+         code"): YES, it is not a layer, and the chunk is real. `grep -rn "filterLayer|filter_layer|
+         top_layer|topLayer" src/` returns ONE hit — a comment in kwidget_grid.zig:3 pointing at
+         users-home.md §7. The chrome already renders above every client surface (server.zig:1131), and
+         the single-layer rest-state path (:2257) is where the pair belongs. So step 1 IS DELETED —
+         there is nothing to birth: no buffer, no surface, no scene node, no protocol object, no
+         lifetime, no per-layer damage tracking, no alpha compositing of a whole extra surface. What
+         remains is one paint call at the end of a pass that already exists, and the model wiring.
+         ALSO FOUND, and it would have cost a day on its own: src/ui/app.zig — the file that looks like
+         it owns the weather/moon/time painters (MainWindow.draw, Gauge, WaveGauge) — is NOT in
+         build.zig and does not parse (`pub fn init(allocator: std.mem.Allocator) App)`). It is a
+         tombstone, and the live chrome is in server.zig. Tombstoned in place, archive-not-delete.
   state: 0. the ghost one-liner — LANDED 2026-12-01 (2dd3a4b, signed B&B, pushed). src/main.zig no
             longer calls kmedia.start() and no longer imports the module; the comment there carries the
             whole case. Module + widget stay for phase 3 (two lazily-analysed importers remain, so no

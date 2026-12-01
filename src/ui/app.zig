@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+// TOMBSTONE 2026-12-01 — NOT COMPILED, AND NOT THE CHROME PATH.
+// This file is not referenced by build.zig, and it does not parse (see the `App.init` signature
+// below). It LOOKS like the owner of the weather/moon/time painters; it is not. The live chrome is
+// painted in src/server.zig, above every client surface. Kept per the archive-not-delete law.
+
 const std = @import("std");
 const c_cairo = @cImport({
 c_cDefine("_FORTIFY_SOURCE", "0");
