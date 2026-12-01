@@ -1,6 +1,6 @@
 # KSD house font — draft
 
-Status: DRAFT, awaiting freeze. Owner: Barticus. Written 2026-12-01.
+Status: DRAFT, awaiting freeze (type floor already enforced in code; see docket 89). Owner: Barticus. Written 2026-12-01.
 
 ## The ruling this draft comes from
 
@@ -156,6 +156,11 @@ already use that as the overall system's name."
   Phase 1    KSD Text base: Arimo, readability pass, ss01 K, OFL + RFN "Kidul". This is the
              long one; it ships when it is right, not when it is done.
   Phase 2    Display + Mono + Icons, and the theme switches its family name once, centrally.
+
+DONE 2026-12-01 (docket 89): the floor has a guard in the terminal too — ktty's
+KSD_MIN_FONT_SIZE 17 / KSD_HOUSE_FONT_SIZE 20, with a test that turns ghostty's upstream 12
+red instead of accepting it. The terminal half of this law is live in code; the drive still
+waits for its two deploys.
 
 ## What is on glass now (do not mistake it for the house face)
 

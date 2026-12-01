@@ -28,7 +28,7 @@ Cue words (the aliases — Layer 1, kept small):
   kmedia   kmedia / kplayd dockets
   next     the top non-DONE docket, by priority. ORDER (2026-11-27 lock, amended 2026-11-28 by the boot-test read, and 2026-11-28 22:00 by the house-law night — both amendments awaiting Barticus's word): 0. HOUSE LAW: KDEV D VERSIONED — DONE 2026-11-28 (ea11f85, signed B&B, pushed, clean; verified 2026-12-01); then RETIRED-WORDS PURGE — DONE 2026-12-01 (mark compiled in, `zig build mark-test` PASS, vocabulary marked RETIRED, dead path gone). 1. KTTY IDLE BURN — fix landed (ktty fefa62b) and is ON THE DRIVE since 01:10 (sha 0a92c6b4…); HOST DEPLOY waits on Barticus's boot verdict. THE TEARDOWN SEGV IS CLOSED: it was the scrub build, deleted in 66a35f1, and the newest boot proves it (three window closes, no AUDIT/SCRUB/SEGV). THE BOOT TEST IS DONE: hotplug PASS, fullscreen PASS, DP-3 PASS, close reasons PASS, TV sound untestable (HDMI drop-in parity-off). 2. HDMI SINK BACK ON + the sound re-read on a Kogan boot. 3. kernel.log drain (stops at 181s). 4. ktty residual ~17 commits/s at rest. THEN COLUMNS first cut — ktty multiples + bar counts + paging on a flow screen (docs/law/columns.md). THEN SEAT TABLE code — parked on the same boot proof. Docket 62 KDEVD rides after. Prior legal cut: host-parity.md.
 
-89  TYPE FLOOR — GRANNY SIZED, AND A TEST THAT KEEPS IT  [OPEN — 0 of 2: law in KidulWM, ktty guard owed]
+89  TYPE FLOOR — GRANNY SIZED, AND A TEST THAT KEEPS IT  [DONE 2026-12-01 — ktty 809c358 + 7ab78af; proven red->green]
   cue:   ksd
   why:   Barticus 2026-12-01, naming the real nightmare rather than a preference: "some kids may
          want size 10 BUT I never want to see a size 10 anywhere. The reason is 4K screens: when
@@ -55,6 +55,16 @@ Cue words (the aliases — Layer 1, kept small):
   done:  ktty carries a guard test that fails the build if the shipped font-size default drops
          below 17, the CLI help no longer teaches 12, and a forced 12 (simulating an upstream
          rebase) goes red.
+  LANDED 2026-12-01: ktty 809c358 — KSD_MIN_FONT_SIZE = 17 + a test asserting the SHIPPED
+         default (Config.default); cli/help.zig example 12 -> 18. Proven three ways in one run:
+         20 green (77/77 tests), forced 12 red at that exact assertion (76/77, test named),
+         20 restored green. ktty 7ab78af — the second owner found while writing the guard: the
+         EFFECTIVE size is the kidul apprt override (apprt/kidul/App.zig:51), which was a bare
+         20 with no test over it, so the guard could have gone green while the terminal ran
+         small. KSD_HOUSE_FONT_SIZE = 20 now sits beside the floor, the apprt pins it from
+         there, and the test asserts floor, house-vs-floor and default-vs-house.
+         STILL OWED (not part of this docket's done): the TWO DEPLOYS — a rebuilt ktty must go
+         to /usr/local/bin AND /mnt/ksd, then a boot to prove it. And bobPI's slot call.
 
 
 80  WIDGETS — BIRTH THE TOPLAYER, RETIRE THE PEEKS AND THE GHOST  [OPEN — 0 of 3: ghost landed + deployed 08:05, proof owed on the next boot; topLayer and the peek retirement remain]
