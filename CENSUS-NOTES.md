@@ -8390,3 +8390,20 @@ ui/files_card.zig, ui/notifications.zig, render/dmabuf_buffer.zig.
 CASCADE: cutting setHorizontalSplit orphaned SplitKind + orientationFromSplit (layout.zig) — one cut
 exposes the next; the scan runs AFTER a cut for exactly this.
 
+# ---- 2026-12-03 08:32 — THE LIBRARY'S BAR IS A POSITION, NOT A MODE (kmedia) ----
+
+Barticus: "the first 'down' in the Library now removes the pillsBar — when that should actually still
+show above the CFC'd row of tiles ... same CFC'd bar just up 1 position ... keep the same distance above
+the first row of tiles as it is on the landing", and the fix comes BEFORE the pair because it sets the
+band. Done: enterGrid now lands on the FIRST row (row0 centre, was row1), and Wall.pillBarAboveRowY
+draws the bar one landing-gap (56) above the CFC'd row whenever row0 has focus; one row deeper it
+scrolls away like anything else above the focus. The bar is part of the column, not a chrome layer.
+
+NUMBERS (asserted in test_wall.zig, witness /tmp/wall_down_1080.png, eyeballed via vision): gap 56.0 at
+1920x1080 / 1600x900 / 3840x2160; bar_y 166.4 / 124.4 / 418.4; the pair band above the bar = 166.4 px
+@1080, 124.4 @900, 418.4 @2160. That number is what the kwidgets+face must now fit inside on a grid
+row without the bar vanishing.
+
+Deployed kmedia ReleaseSafe sha d4c0d732… (rollback var/archive/usr-local-bin-kidulwm-20261203-0829/),
+drive ro. Law: kmedia docs/law/ui.md §the pill bar (2026-12-03 amendment). walltest 19 PASS.
+
