@@ -4621,9 +4621,15 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          the CONDUCTOR's dir (/var/lib/kidulwm, uid 990 mode 0770), which the uid-1001 client
          cannot even traverse, and kplayd gets an EMPTY env. TvChannels now carries a candidate
          list; the other two HOME-derived paths in the same process still do not:
-           src/App.zig  cache_path  $HOME/.local/share/kmedia/library.cache  -> the mkdir fails, so
-                                    the cache never persists and every launch rescans (cheap at 86
-                                    items today; it is a silent miss, not yet a felt bug)
+           src/App.zig  cache_path  $HOME/.local/share/kmedia/library.cache  -> CORRECTED 2026-12-02
+                                    22:18: the shelled mkdir DID fail, but for a different reason than
+                                    $HOME (system() dies under the compositor's inherited SIGCHLD
+                                    ignore — see the 22:18 census card), and the cache DOES persist:
+                                    fopen("w") overwrites the existing file in place, which is why
+                                    library.cache carries this boot's own mtime. It now uses the same
+                                    mkdirp helper (kmedia 0fd3e21) and needs nothing more here. The
+                                    $HOME ownership exposure below still stands for a CUED uid-1001
+                                    client.
            WatchState.path          $HOME/.local/state/kmedia/watch.state    -> read fails (no
                                     usage ordering) AND writes fail, so "usage IS the vote"
                                     (live-tv.md §Ordering) does not persist on the drive — the
@@ -4657,3 +4663,22 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
                 grammar), docs/law/ui.md (the playing surface), the 2026-12-01 pause/resume refusal.
          done:  the control set is frozen in docs/law/controls.md, and on a KSD boot every control
                 in it works on both a film and a live rail — proven on the TV, not the bench.
+
+97  THE COMPOSITOR HANDS ITS SPAWNED APPS AN IGNORED SIGCHLD — reset it in the child  [OPEN — small; his call, it is a compositor build]
+         state: KidulWM/src/main.zig sets SIGCHLD to SIG_IGN so spawned children auto-reap, and an
+                IGNORED disposition survives fork+exec — so every app the compositor launches
+                inherits it. glibc's system() then cannot wait for its own /bin/sh (waitpid ECHILD)
+                and returns -1 for EVERY command. Proven 2026-12-02: it silently disabled the whole
+                thumb cache in the kmedia client (the 22:18 census card), and ktty's io_exec already
+                logs "error killing process group pgid=N err=.SRCH" from the same auto-reap.
+                kmedia no longer depends on system() (src/mkdirp.zig, 0fd3e21), so nothing is
+                broken by this; the docket exists so the NEXT app that shells out is not sabotaged.
+         fix:   in spawnCommand's child, after fork and BEFORE execve, restore SIGCHLD to SIG_DFL
+                (and consider SIGPIPE with it). Parent keeps its auto-reap; children get a sane
+                environment. Requires a kidulwm ReleaseSafe build + deploy + one boot.
+         klink: KidulWM/src/main.zig (the sigaction), src/server.zig spawnCommand, kmedia/src/mkdirp.zig
+                (the reason this exists), ktty io_exec's killpg ESRCH, scope/law: nothing here touches
+                KSD's organs.
+         done:  a spawned app can `system("true")` and get 0 on the drive, while the compositor still
+                reaps its own children with no zombies (check: no increasing defunct count over a
+                session), and ktty's killpg lines stop reporting ESRCH.

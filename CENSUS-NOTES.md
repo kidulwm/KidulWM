@@ -1,6 +1,51 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 22:18 — THE THUMB CACHE NEVER OPENED A FILE (kmedia 0fd3e21, DEPLOYED) ----
+#   HIS WORD: "when i walk them all they load BUT as soon as i go out of the library & come
+#   back in they are gone again" — the load-once-forever-locked promise was never happening.
+#   ONE BUG, TWO LAYERS, BOTH PROVEN FROM THE 22:02 BOOT BLOCK. (1) The client logged, five
+#   times (once per launch): "warning: thumb cache: mkdir failed for
+#   /var/lib/kidulwm/.cache/kmedia/thumbs" — for a directory that already existed, mode 0755,
+#   owned by the same uid, holding all 55 pre-warmed thumbs. (2) ensureThumbDir() caches that
+#   verdict, `thumb_dir_ok = false`, so persistence was OFF for the whole process: thumbPathForKey
+#   returned null, no READ, no WRITE. Every launch re-decoded the wall from scratch; the 55 thumbs
+#   written 21:52 were never opened. Nothing was written in the whole 22:02 session (all thumbs
+#   still 21:52) — that silence is the proof, not a symptom.
+#   ROOT CAUSE IS INHERITED, NOT IN kmedia: KidulWM/src/main.zig sets SIGCHLD to SIG_IGN so
+#   spawned apps are auto-reaped. An IGNORED disposition survives fork+exec, so every app it
+#   launches runs with SIGCHLD ignored — and glibc's system() cannot wait for its own /bin/sh:
+#   waitpid returns ECHILD and system() returns -1 for EVERY command, success or not. Control,
+#   host, same second: system() under inherited SIG_IGN -> rc=-1 errno=10 (No child processes);
+#   the same call with SIG_DFL -> rc=0. Scanner.writeCache had the identical shell-out and was
+#   failing silently the same way (its fopen still worked because the dir existed, which is why
+#   library.cache kept being written and hid half the fault).
+#   CODE (kmedia 0fd3e21, signed, LOCAL — this lane stays off codeberg): src/mkdirp.zig =
+#   mkdir(2) prefix by prefix, EEXIST is not failure, verdict is a final stat that the path IS a
+#   directory — no fork, no PATH, no /bin/sh, and a READ-ONLY pre-warmed cache stays usable.
+#   Wall.ensureThumbDir + Scanner.writeCache both use it. Two witness lines, one per launch
+#   while the question is open: "thumb cache: ready <dir>" and "thumb cache: hit <file>"; the
+#   failure branch now says "unusable", never "mkdir failed".
+#   PROOF WITHOUT A BOOT (the new binary, run as uid 990 with HOME=/mnt/ksd/var/lib/kidulwm —
+#   the drive's own thumbs, host mount READ-ONLY): "thumb cache: ready …", "thumb cache: hit
+#   …/26cedea31ae0a15d.png" (a 21:52 prewarm key — path+mtime+size still matches), BENCH cold
+#   pass 13 ms mean / 22 max. Same binary as uid 1000 (no traverse of the 0700 .cache): "unusable"
+#   and 37 ms mean / 66 max — the old behaviour. Cache-or-no-cache, one build, both verdicts.
+#   DEPLOYED 22:18 (rw by LABEL, cp, sha both sides equal, sync, umount, ro by LABEL):
+#     kmedia 5,561,936 B  d9498ffe…  (clean ReleaseSafe of 38c61c1 + 0fd3e21; the 21:52 deploy
+#     was a DIRTY-TREE build, 6,246,240 B, with no byte-equal clean equivalent — do not use its
+#     size as a comparison)
+#   Rollback: /mnt/ksd/var/archive/usr-local-bin-kmedia-20261202-2218/kmedia.bak
+#   UNPROVEN UNTIL THE DRIVE BOOTS: ONE "ready" + at least one "hit" per launch, ZERO
+#   "unusable"/"mkdir failed", and a return to the library after a flow leave painting art in the
+#   first frames instead of a walk-to-load.
+#   STILL OPEN, TWO ITEMS: (a) the client is spawned by the WM today (uid 990, .cache 0700 990:990
+#   is its own); if it is ever CUED instead (bill class user = uid 1001) the READ fails by
+#   PERMISSION, not by system() — that is docket 95's HOME lie and the fix is the ownership
+#   decision, not this patch. (b) resetting SIGCHLD to SIG_DFL in the forked child before execve
+#   would delete this whole class of trap for every future app (ktty's io_exec already logs
+#   killpg … err=.SRCH from auto-reap). NOT deployed — a compositor build is his call.
+#   Law: kmedia docs/law/art-chain.md "Thumb persistence".
 # ---- 2026-12-02 20:35 — THE FAN ART ARRIVES BEFORE THE TILE (f3e0f5b, DEPLOYED) ----
 #   HIS WORD: "the player loads nicely now BUT the fanArt is missing or slow to load ... the
 #   fanArt is only loading 1/2 of the tiles ... some dont load until they are moved onto".
