@@ -13,6 +13,13 @@
 //! in gold "to match". That is why there is no tint parameter here. If a surface
 //! wants the mark, it gets the mark.
 //!
+//! THE PIN (docs/law/mark.md §3): the art is FROZEN — emerald (Kidul's favourite
+//! colour), the inverted kite, the keyhole cut, no text. It changes only when THE
+//! LOGO changes, which means a new master, a regenerated working copy, and this
+//! constant re-pinned in the same commit that says so. The harnesses hash the
+//! embedded bytes against PINNED_SHA256 and fail with error.MarkDrifted if they
+//! move, so "never change" is enforced by the build rather than by memory.
+//!
 //! Two placements only (landing.md RE-CUT v3, "the mark is IDENTITY-ONLY"):
 //!   KidulHome  — the CFC'd hero, above the status sections (tray_slide.paintCard).
 //!   usersBar   — the little one above Bob's face (users_bar.renderCard).
@@ -26,6 +33,14 @@ const c = @import("dm").c;
 /// The working art (1024x1024, RGBA, emerald blade + the keyhole cut as negative
 /// space). The 2048 master sits beside it in assets/kidul/ as the source of truth.
 const png_bytes = @embedFile("assets/kidul/emblem.png").*;
+
+/// THE PIN — docs/law/mark.md §3. The embedded art's sha256. A change here is a
+/// NEW LOGO: new master, regenerated working copy, this constant updated, and the
+/// ruling quoted in the commit. The harnesses check the bytes against it.
+pub const PINNED_SHA256 = "d7a6cd2b641fa3d20c1c9214859150d49791be919fe818522df9ee8acad3be7a";
+
+/// The embedded bytes, for the pin check (nothing else needs them).
+pub const bytes: []const u8 = png_bytes[0..];
 
 var g_surface: ?*c.cairo_surface_t = null;
 var g_tried: bool = false;

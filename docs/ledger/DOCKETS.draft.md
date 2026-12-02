@@ -4532,3 +4532,17 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
   klink: server.zig's weatherLoadTimer/netTimer re-arm path, pairRepaintAll's scheduleFrame, the
          breath witness line itself (it must keep reporting both halves, frames and gaps).
   done:  a boot whose loader line reads worst gap <= 70 ms with the same 66 ms step, on the 4K.
+
+## DOCKET — ONE MARK EVERYWHERE: the login screen still draws the OLD emblem_mask.png
+  cue:   ksd (fires AFTER the boot verdict on e9113c2 — the mark's placement is on the glass first)
+  why:   docs/law/mark.md §5A. The brand mark now lives in `src/ui/emblem.zig` (embedded art,
+         emerald, hash-pinned) and rides KidulHome + the usersBar. The LOGIN screen (kiduldm) still
+         paints its own `emblem_mask.png` mask, and kfiles's chrome carries its own marks: three
+         generations of the house symbol on one system. He has not yet ruled whether the mark goes
+         everywhere — this docket is the question, not the answer.
+  klink: mark.md (the law it must not violate), emblem.zig (the only painter allowed),
+         kiduldm's mask path, kfiles/kidul-files chrome, landing.md's "identity-only" and the two
+         licensed placements.
+  done:  a ruling from Barticus ("one mark everywhere" yes/no), and if yes, kiduldm + kfiles both
+         calling emblem.paint with NO local art left on the drive (grep: no emblem_mask.png in the
+         shipped tree), witnessed in the login harness.

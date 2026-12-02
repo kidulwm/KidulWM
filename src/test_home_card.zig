@@ -17,6 +17,7 @@ const std = @import("std");
 const c = @import("dm").c;
 const Style = @import("core/style.zig").Style;
 const tray = @import("ui/tray_slide.zig");
+const emblem = @import("ui/emblem.zig");
 const network = @import("ui/network.zig");
 const kwx = @import("ui/kwidget_weather.zig");
 const kw = @import("ui/kwidgets.zig");
@@ -51,6 +52,18 @@ fn render(
     if (place.weather.x + place.weather.w > @as(f64, @floatFromInt(pw)) * 0.5) return error.WeatherNotLeft;
 
     c.cairo_surface_flush(surface);
+
+    // 3b. THE PIN — docs/law/mark.md §3: "it should never change 'unless we change
+    // the actual logo'". The embedded art is hashed against emblem.PINNED_SHA256, so
+    // a drifted mark fails the build instead of shipping as a quiet restyle.
+    {
+        var digest: [32]u8 = undefined;
+        std.crypto.hash.sha2.Sha256.hash(emblem.bytes, &digest, .{});
+        var hex: [64]u8 = undefined;
+        const got = std.fmt.bufPrint(&hex, "{x}", .{digest}) catch return error.MarkPinUnreadable;
+        if (!std.mem.eql(u8, got, emblem.PINNED_SHA256)) return error.MarkDrifted;
+        std.debug.print("  pin: sha256 {s} — the mark has not moved\n", .{got[0..16]});
+    }
 
     // 4. THE MARK IS ON KIDULHOME, CFC'd (Barticus 2026-12-02: "copy it over & have
     // it on the KidulHome CFC'd"). The art is data (src/ui/emblem.zig, embedded and

@@ -30,6 +30,25 @@
 #   /usr/local/bin/kfiles) but it is NOT on the public usersBar — the five public pills are AI, Games,
 #   Library, Search, Sign In, and every other app is an OWNER pill (environment.md). The newer
 #   kidul-files build (Dec 1) was never deployed. Docket, not a carve.
+#   ---- 2026-12-02 14:20 — THE LAW: mark.md (LOCKED) — "this is our branding" ----
+#   His lock, verbatim: "keep the law 'this is our branding' & emerald is 'Kiduls favorite color' so
+#   it should never change 'unless we change the actual logo' ... the keyhole is our statement 'so it
+#   has all the makings of the logo we want'". Recorded honestly as he said it: the present master is
+#   AI-GENERATED, he has not yet shown it to his old-school friend, and it is a "great start" we roll
+#   with "until we update" — so it is the house mark IN SERVICE, not a placeholder to be quietly
+#   improved. A designer's version is a NEW LOGO under mark.md §2, never an edit of these bytes.
+#   NEW LAW FILE: docs/law/mark.md — colour (emerald, Kidul's favourite), shape (true inverted kite,
+#   pointed base), keyhole (one cut, true negative space, just under the middle), no text; the only
+#   lawful change is a NEW LOGO; placements stay landing.md's. landing.md AMENDED with the pointer,
+#   KSD-INDEX carries the entry.
+#   THE PIN IS WIRED, not promised: emblem.zig carries PINNED_SHA256 (working art d7a6cd2b…d3be7a,
+#   master c4f100a0…bfad20) and home-test hashes the embedded bytes — error.MarkDrifted. NEGATIVE-TESTED
+#   this session: a deliberately wrong pin fails the harness (exit 1, error.MarkDrifted); restored, back
+#   to green. So "never change" is a build constraint, not a memory.
+#   NEW DOCKET: "ONE MARK EVERYWHERE" (kiduldm's old emblem_mask.png + kfiles chrome) — the question
+#   awaits his word; it fires after the boot verdict on e9113c2.
+#   NOT RE-DEPLOYED: the law and the pin are repo-side; the shipped kidulwm e9113c2 already paints the
+#   mark correctly. The pin lands in the binary with the next deploy.
 # ---- 2026-12-02 13:45 — BOOT 34, THE RE-CUT: COLOUR IS THE FOCUS, AND THE FACE IS BOBPI'S ----
 #   His verdict on the 13:11 deploy: "the new usersPillsBar is ugly ... you have them permanently
 #   colored ... THE NON FOCUSED PILLS are not actually pills — they are blank with the TEXT ONLY

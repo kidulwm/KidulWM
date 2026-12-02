@@ -19,6 +19,11 @@ dead centre + Time top-right + Weather left; authenticated = top-centre + the
 alias under it, weather/time still shown.
 RE-CUT v3 (2026-11-26, GSI): the app title becomes an ARC'D OUTLINE BANNER
 (§2 re-cut) and the mark is IDENTITY-ONLY — KidulHome + usersBar, nowhere else.
+AMENDED 2026-12-02 (GSI): the art has its OWN law now — `mark.md` (LOCKED):
+emerald is Kidul's favourite colour, the keyhole is the house statement, the mark
+is BRANDING and "should never change unless we change the actual logo" (the
+embedded bytes are hash-pinned). This file keeps PLACEMENT; mark.md keeps what
+the mark IS.
 The logo-in-title idea is PARKED ("subtly later", forbidden for now). Q.A
 resolved: "arc'd" = the letter BASELINE laid on a gentle arc (Barticus's read).
 

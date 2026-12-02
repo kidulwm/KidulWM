@@ -131,6 +131,18 @@ lives, its LAYER says WHEN it loads.
     columns.md                            LAW   flow vs deck, the 5 rules, UP = AppHome -> UserHome
     back-home.md                          LAW   where a column lands when it is removed
     landing.md                            LAW   the pillsBar, borrowed flow links
+    mark.md                    LOCKED 2026-12-02  THE MARK — emerald (Kidul's favourite
+                                                colour), true inverted kite, ONE keyhole cut as
+                                                negative space, no text: house BRANDING that
+                                                "should never change unless we change the
+                                                actual logo" — no tint/theme path exists, and the
+                                                embedded bytes are hash-PINNED (emblem.zig
+                                                PINNED_SHA256 -> error.MarkDrifted). Art is data
+                                                (assets/kidul/, 2048 master + 1024 working);
+                                                present master is AI-generated and in service
+                                                until a designer's NEW LOGO is ruled. Placements
+                                                stay landing.md's (KidulHome hero h x 0.25,
+                                                usersBar 72px above the face).
     kidul-flow.md                         LAW   the flow verbs (↑ shallower, TL = HOME)
     brain.md                              law   THE BRAIN — 5-layer knowledge architecture (Index/Orchestrator/Sense/Landscape/Resource); the spine
     media-is-a-slide.md                   live  slide semantics (media = normal slide, not a sentinel)
