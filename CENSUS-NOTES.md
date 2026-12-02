@@ -1,6 +1,49 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 23:05 — THE FOCUS NEVER MOVES (kmedia d567f1d, DEPLOYED) ----
+#   HIS WORD: "the focus to stay centered & the tiles move to the middle when moved too ... the
+#   border should never move ... the tiles come to it ... when we moved down a row & the row that
+#   was moved from stayed in the off center position, when we want it to go back to the 5 tiles
+#   across state that all rows start in", plus "the media/library pillsBar needs to be bigger ...
+#   match the height of the mainPillsBar of the usersHome & keep the 3 pills".
+#   THE CFC WAS LOST, NOT BROKEN: Wall.render drew every row STATIC (`gap + col*pitch`) and slid a
+#   pointer through it; the centring helper `cardX()` (focus pinned to w*0.5) still sat in the file
+#   with nobody calling it — `git log -S cardX` = a93a330, the WALL cut, when it was right. The
+#   VERTICAL half survived (rows centre on the focused row); the horizontal half did not.
+#   THE BORDER'S OWN BUG: the marquee is drawn FRAME_OUT (10 px) OUTSIDE the card, inside
+#   drawCard's per-card pass — so the next card in the row, painted after it, covered the frame.
+#   "only shows on some of the tiles" is that overlap, not a focus fault.
+#   CODE (d567f1d, signed B&B, LOCAL — this lane stays off codeberg): ONE geometry place —
+#   `gridCell(i,w,h)` / `focusRect(w,h)` — drives render AND the harness. The FOCUSED ROW slides by
+#   (centre_col − focused_col) pitches, so the focused card lands on the same rect every frame;
+#   every OTHER row sits at offset 0 (its 5-across home), so a row you leave snaps back.
+#   The marquee is painted ONCE, after every card, on focusRect() — it cannot move or be covered.
+#   PILL_TRACK_H 56 → 80 = the usersBar's kwidgets.BAR_TRACK_H; the 3 × 280 segments untouched.
+#   LANDING re-cut (THE BET TO EYEBALL): the top band belongs to the house pair, so the wall's
+#   landing = bar dead centre + rows BELOW (landing == UP+1 now, one home). The row that sat ABOVE
+#   the bar always bled off the top edge — row0_top = −31.2 at 1920x1080, −23 at 1600x900, because
+#   tile_h + gap is taller than the band above a centred bar — so this retires a CLIPPED row, not
+#   a good one.
+#   PROOF WITHOUT A BOOT (walltest KMEDIA_CFC_PROOF=1, debug, real library 86 movie cards): all 86
+#   focus positions put the focused card rect EXACTLY on focusRect (x 801.60 + w 316.80/2 = 960.00
+#   = w/2; y 302.40 + 475.20/2 = 540.00 = h/2) and every other row's first card at x = 56.00 (GAP).
+#   Frames: /tmp/wall_cfc_col{0,2,4}.png (marquee fully on the centred tile, row slid, bottom row at
+#   5-across) and /tmp/wall_landing_1080.png.
+#   AND THE HARNESS HAD BEEN LYING: its landing proof inherited `up_plus_one` from the block before
+#   it and rendered the UP+1 frame as "the landing" (measured: nothing above the bar, one row below).
+#   It now NAMES its state (on_pills=true, up_plus_one=false, focus=0) before every shot. Any future
+#   state shot sets all three explicitly.
+#   DEPLOYED 23:05 (rw by LABEL, cp, sha both sides 89caad42…, sync, umount, ro by LABEL):
+#     kmedia 5,564,408 B — clean ReleaseSafe of d567f1d, NOT a dirty-tree build.
+#   Rollback: /mnt/ksd/var/archive/usr-local-bin-kmedia-20261202-2305/kmedia.bak (0fd3e21).
+#   KILL — DO NOT RE-DERIVE: the compositor's boot header prints `kmedia=8eb03a0` and has for 8
+#   commits (8eb03a0..HEAD = 8, measured). The WM bakes that rev at ITS build, so the header is NOT
+#   the installed client rev; read the client's own witness lines in /var/log/<usher>-spawn.log.
+#   UNPROVEN UNTIL THE DRIVE BOOTS: walk a row L→R — the marquee stays put and the row slides under
+#   it; move down — the row you left is back at 5-across; the bar reads 80 tall, 3 pills; the
+#   landing is the bar + ONE row below and NOTHING above it (the pair band is empty until the
+#   compositor paints the pair there — see the PAIR-CHROME docket, not yet built).
 # ---- 2026-12-02 22:18 — THE THUMB CACHE NEVER OPENED A FILE (kmedia 0fd3e21, DEPLOYED) ----
 #   HIS WORD: "when i walk them all they load BUT as soon as i go out of the library & come
 #   back in they are gone again" — the load-once-forever-locked promise was never happening.
@@ -36,9 +79,11 @@
 #     was a DIRTY-TREE build, 6,246,240 B, with no byte-equal clean equivalent — do not use its
 #     size as a comparison)
 #   Rollback: /mnt/ksd/var/archive/usr-local-bin-kmedia-20261202-2218/kmedia.bak
-#   UNPROVEN UNTIL THE DRIVE BOOTS: ONE "ready" + at least one "hit" per launch, ZERO
-#   "unusable"/"mkdir failed", and a return to the library after a flow leave painting art in the
-#   first frames instead of a walk-to-load.
+#   PROVEN ON THE GLASS (Barticus, 2026-12-02 evening — he ran a SECOND boot specifically to test
+#   permanence: "a fresh boot had them there in full"): in /var/log/<usher>-spawn.log, 5 × "mkdir
+#   failed" (the old binary, before the deploy) then 17 launches × "thumb cache: ready" + 17 × "hit",
+#   ZERO "unusable" after it; the 22:18 binary is on the drive byte-for-byte (sha d9498ffe…,
+#   5,561,936 B). The walk-to-load is gone: the thumbs are READ on a cold boot, not re-decoded.
 #   STILL OPEN, TWO ITEMS: (a) the client is spawned by the WM today (uid 990, .cache 0700 990:990
 #   is its own); if it is ever CUED instead (bill class user = uid 1001) the READ fails by
 #   PERMISSION, not by system() — that is docket 95's HOME lie and the fix is the ownership

@@ -366,6 +366,24 @@ fn run(p: Panel, style_: Style, net: *const network.NetworkWidget) !void {
     }
     surf.writePng(p.path);
 
+    // ── THE PAIR ON AIR (KWIDGET_TRANSPARENT=1) ─────────────────────────
+    // Same painters, same placement, NO background and NO bar line: the
+    // alpha-cut columns, for compositing over an app's landing to see what
+    // the pair looks like where it will actually live (a mock is only
+    // honest if the pixels come from the product's own pass).
+    if (std.c.getenv("KWIDGET_TRANSPARENT") != null) {
+        var air = try Surface.create(p.w, p.h);
+        defer air.destroy();
+        _ = kw.paintPair(air.cr, w_d, h_d, p.scale, style_, net, &wx);
+        const air_path: [:0]const u8 = switch (p.w) {
+            1920 => "/tmp/kwidget_pair_air_1920.png",
+            3840 => "/tmp/kwidget_pair_air_4k.png",
+            1280 => "/tmp/kwidget_pair_air_720.png",
+            else => "/tmp/kwidget_pair_air.png",
+        };
+        air.writePng(air_path);
+    }
+
     if (!place.fits) {
         try std.testing.expectEqual(@as(usize, 0), painted);
         return;

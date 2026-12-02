@@ -1733,6 +1733,32 @@ PREV (2026-10-28): #46 move/copy LIFT DONE (commit 49e261d, deployed sha 46ed685
 
 ## The dockets (open, priority-ordered)
 
+## DOCKET — PAIR CHROME: the kwidgets + the face on EVERY app's landing (proposed 2026-12-02)
+   cue: ksd
+   why: Barticus: "for all our apps ... the library / Browser & sign in apps we can add the kwidgets
+        & your face to each apps top 1/3 of the landing ... where we were going to put a
+        title/banner I feel the kwidgets & you would be better suited & more usefull". Today the
+        pair is painted by TWO call sites, both the compositor's: `users_bar.paintLanding` (the
+        KidulHome landing overlay) and `users_bar.renderCard`/`renderToBuffer` (the usersBar). An
+        app cannot reach them, and a per-app copy would fork THE ONE FACE LAW (eyes.drawFaceBobPi)
+        and the weather/clock data path (the compositor's producer at /run/kidulwm/weather).
+   shape: COMPOSITOR CHROME, keyed on a predicate that already exists. The app already declares
+        `{"at_home":{"app_id":…,"value":…}}` over kidulwm-control.sock (flow-leave.md), i.e. "I am
+        at my top spot". So: when the FOCUSED window declares at_home, the compositor paints the
+        pair (+ the face) into the band above the app's CFC'd bar — the same `paintLanding` pass,
+        the same `kwidgets.place()` numbers, one painter, one data path. Apps reserve the band and
+        nothing else: kmedia's landing already does (d567f1d).
+        Rejected: a vendored copy per app (three drifting placement laws + three faces), and an
+        app-side "draw my own pair" protocol verb (a second source of truth for the house pair).
+   rulings OWED by Barticus: (1) is the pair at the two top corners with the FACE between them at
+        the band's centre (the mock: /tmp/library_landing_with_pair_and_face_1080.png), or the pair
+        alone? (2) ONE press down into an app — the pair stays or goes? The predicate that draws it
+        IS "at the landing", so "goes" is free and "stays" needs a second predicate; recommendation
+        is GOES (it is what makes the landing a place). (3) sign-in: same band, and does the face
+        belong on the auth surface at all?
+   klink: kidulwm (chrome/landing overlay), kmedia landing, kidul-browser landing (previews sit in
+        that band today and would move down), sign-in.
+
 S1 — SECURITY LANE, read first, queue position is Barticus's call: docket 67 at the bottom of
 this list. The logs are a second door. A world-writable log carries the WPA group key in clear;
 three logs are o+w so any seat uid can forge the net witness; and the browser runs on the
