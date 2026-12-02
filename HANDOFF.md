@@ -13,9 +13,9 @@ sessions via session_search). Live state lives in the ledger, not here.
 
 ## Where we are (2026-12-02 12:30, host · after boot 34)
 
-  HEAD 92603fd (B&B-signed, pushed). DEPLOYED 12:32, sha
-  cd9ba60c49eac62aca654b84b755388cd232c20dc952ecbe16e0995732ee90b8, drive back ro.
-  Rollback: /mnt/ksd/var/archive/usr-local-bin-20261202-1252.tar.gz.
+  HEAD 39eb879 (B&B-signed, pushed). DEPLOYED 13:11, sha
+  4205a0cb6a502f9c9efa6fb46257767cbedafd0702001d9eabc55375a62d1321, drive back ro.
+  Rollback: /mnt/ksd/var/archive/usr-local-bin-20261202-1311.tar.gz.
 
   THE CARVE (his three asks after boot 34, all measured in the harnesses):
     - the pair's SIDES: PAIR_INK_SHIFT is given back at the PAINTER's scale
@@ -34,8 +34,12 @@ sessions via session_search). Live state lives in the ledger, not here.
       .attend — EYE_SHRINK 0.90 + its softer nose) in the 872x308 box. Two
       "improvements" to match bobPI lost it; bobPI's face stays in eyes.zig for
       docket #55 and the home must not call it. usersbar-test pins both by pixel.
+    - THE FIVE PILLS WEAR FIVE TONES (13:11): AI gold, Games purple, Library blue,
+      Search green, Sign In orange — the theme's meaning slots, soft (idle 0.20,
+      focused 0.34, one hue two levels). Track border + kwidget borders stay neutral.
+      First cut; he re-cuts the mapping by eye.
 
-  ONE BOOT OWES THE VERDICT: header kidulwm=92603fd; the pair's two ink gaps even to
+  ONE BOOT OWES THE VERDICT: header kidulwm=39eb879; the pair's two ink gaps even to
   the eye; the bar's ends level with the browser's searchbar on the SAME output; Bob
   blinking above the bar with clear air above him for the logo.
 

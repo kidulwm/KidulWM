@@ -83,6 +83,20 @@
 #   cd9ba60c49eac62aca654b84b755388cd232c20dc952ecbe16e0995732ee90b8, rev 1 in the bytes
 #   (8caf7d6 zero), drive back ro, rollback /mnt/ksd/var/archive/usr-local-bin-20261202-1252
 #   .tar.gz. THE BOOT HEADER IS 92603fd.
+#
+#   PILL TONES (13:11) — "too much of the same color ... the actual pills themselves need a
+#   bit of color". The five usersBar pills now carry the theme's five meaning slots, soft:
+#   AI gold (house) · Games PURPLE (play) · Library BLUE (landing anchor, and the centred
+#   default) · Search GREEN (books/status) · Sign In ORANGE (least-safe door). Idle fill
+#   0.20 / hairline 0.52, focused 0.34 / 0.96 — one hue two levels, so focus is the same
+#   pill brightening, never a new colour. Track border, separators, labels and every kwidget
+#   untouched. FIRST CUT — he re-cuts by eye. Witness 4b in usersbar-test: each pill off the
+#   bare fill, five pairwise distinct, focused brightest (1080p: 37,36,32 · 45,8,59 ·
+#   43,55,74 lum 53.8 · 29,39,31 · 51,30,17). 0.10 alpha FAILED that witness — gold and
+#   green collapsed to 5 units apart over black; 0.20 is the floor where the hues read.
+#   DEPLOYED 13:11 — 39eb879, sha 4205a0cb6a502f9c9efa6fb46257767cbedafd0702001d9eabc5537
+#   5a62d1321, rev 1 in the bytes, drive ro, rollback usr-local-bin-20261202-1311.tar.gz.
+#   THE BOOT HEADER IS NOW 39eb879.
 
 #   KILL, recorded because it nearly shipped: the first cut of (b) anchored track_y to a
 #     WIDTH-derived "logical" height and painted the bar at y=920 on a 1080 panel. Every numeric
