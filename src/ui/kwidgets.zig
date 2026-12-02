@@ -75,13 +75,18 @@ pub const PAIR_SIDE_EXTRA: f64 = 9.0;
 /// Gap between the pair's bottom and the bar's top edge — the collision floor. The pair is
 /// solved to sit above the bar and is never allowed to breach this.
 pub const PAIR_BREATH: f64 = 24.0;
-/// THE CLOCK'S OWN NUDGE, given back. The clock painter centres each row and then nudges
-/// it 4–9 px LEFT inside the box — a compensation authored for the old peek's pill. With
-/// the box hugging the ink that nudge is visible as a wider gap on the RIGHT (measured at
-/// 1080: left 57, right 74 against a 56 top), so the time column is seated this much
-/// further right, in authored px scaled by the same factor as the type. The weather column
-/// is centred by its own painters and needs none of it.
-pub const PAIR_INK_SHIFT: f64 = 6.0;
+/// THE CLOCK'S OWN NUDGE, given back — and then the residual, measured.
+///
+/// The clock painter centres each row and then nudges it left inside the box
+/// (beacon 7, time 9, date 4 px, all × the passed scale) — a compensation authored
+/// for the old peek's pill. With the box hugging the ink that nudge is visible as a
+/// wider gap on the RIGHT, so the time column is seated this much further right.
+/// 6 was the first guess, measured on boot 33: the harness then read
+/// `left 63 / right 70` at 1080 (7 px — exactly the "handful of PX's, just noticable"
+/// Barticus saw on the glass: "the left seems a little closer than the right").
+/// 9.0 closes it: the ink gaps now land within ~1 px of each other on the laptop and
+/// the 4K TV (proved by `zig build kwidget-test`, which prints them every run).
+pub const PAIR_INK_SHIFT: f64 = 9.0;
 /// The ceiling on the single design factor ("maybe 4x bigger").
 pub const PAIR_SCALE_MAX: f64 = 4.0;
 /// The trim on the solved factor: the boot verdict was "3/4 of what it is now".
@@ -124,9 +129,10 @@ pub fn place(w_dev: f64, h_dev: f64, scale_f: f64, unit_h: f64) Placement {
     // collision — and on a panel too short for even 1x the pair refuses to paint rather
     // than breaching the bar or the edge.
     // The clock carries its painter's own left nudge back (weather is centred and does
-    // not need it).
+    // not need it). The painter is handed `scale_f * k`, so its nudge scales with BOTH —
+    // matching only k is what left the 4K TV 8 px out (the nudge was twice the give-back).
+    const shift = PAIR_INK_SHIFT * scale_f * k;
     const y = inset;
-    const shift = PAIR_INK_SHIFT * k;
     const fits = y + box_h <= bar_top - PAIR_BREATH * scale_f + 1e-9 and
         2.0 * (box_w + side) <= w_dev + 1e-9;
 
@@ -203,10 +209,10 @@ test "the seat: PAIR_MARGIN from the top, PAIR_MARGIN + PAIR_SIDE_EXTRA from eac
         const bar_top = (panel.h / panel.s - BAR_TRACK_H) * 0.5 * panel.s;
         // Boot 32 made top and sides equal; boot 33 gave the sides 9px more — "just a
         // little more gap on the side than on the top". The top never moves.
-        // The clock's painter nudge (PAIR_INK_SHIFT * k) moves the BOX right, so it is
-        // taken back out before the seat is measured — the seat is the box, not the nudge.
+        // The clock's painter nudge (PAIR_INK_SHIFT * scale_f * k) moves the BOX right, so
+        // it is taken back out before the seat is measured — the seat is the box, not the nudge.
         const side = (PAIR_MARGIN + PAIR_SIDE_EXTRA) * panel.s;
-        const time_box_x = p.time.x - PAIR_INK_SHIFT * p.k;
+        const time_box_x = p.time.x - PAIR_INK_SHIFT * panel.s * p.k;
         try std.testing.expectApproxEqAbs(PAIR_MARGIN * panel.s, p.time.y, 1e-6);
         try std.testing.expectApproxEqAbs(side, panel.w - (time_box_x + p.time.w), 1e-6);
         try std.testing.expectApproxEqAbs(side, p.weather.x, 1e-6);

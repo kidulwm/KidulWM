@@ -69,12 +69,35 @@ pub fn appFromIndex(i: usize) UsersBarApp {
 }
 
 // ── THE PILL — brand-locked house spec (styles/pill-spec.md) ─────────────
-// Geometry per segment matches media.zig: track h=56, inset 5, full stadium
-// radius, 280px segments. The usersBar uses FIVE segments, not three.
+// Geometry per segment matches media.zig: track h=80, inset 5, full stadium
+// radius, 280px segments MINIMUM. The usersBar uses FIVE segments, not three.
 pub const PILL_SEG_W: f64 = 280.0;
 pub const PILL_TRACK_H: f64 = kwidgets.BAR_TRACK_H;
 pub const PILL_INSET: f64 = 5.0;
 pub const PILL_COUNT: usize = 5;
+
+/// THE LENGTH, MATCHED TO THE BROWSER'S SEARCHBAR (Barticus, boot 34: "the usersBar
+/// can be a little longer — the same overall length as the Browsers searchBar").
+/// kidul-browser's Renderer.zig authors its address/search bar as `w * 0.80`, so the
+/// apps list is that SAME fraction of the output: at 1920 logical that is 1536 px of
+/// track (307.2 a segment), where the fixed 5 × 280 gave 1400 and read 68 px short on
+/// each side next to the browser. The two are now one component family on the same
+/// glass (boot 33 matched their HEIGHT at 80; this matches their length).
+///
+/// A MINIMUM, not a fit: the five authored segments are still the floor on a narrow
+/// panel, so the pill never shrinks below the spec's 280 px. It is a WIDTH law, so it
+/// spreads with the panel exactly as the browser's own bar does.
+pub const PILL_BAR_FRACTION: f64 = 0.80;
+
+pub fn trackWidth(w_log: f64) f64 {
+    return @max(PILL_SEG_W * @as(f64, @floatFromInt(PILL_COUNT)), w_log * PILL_BAR_FRACTION);
+}
+
+/// One segment for a given output width. Labels, separators and the focus ring all
+/// read THIS, so the track and its contents cannot disagree about how wide a pill is.
+pub fn segmentWidth(w_log: f64) f64 {
+    return trackWidth(w_log) / @as(f64, @floatFromInt(PILL_COUNT));
+}
 
 /// THE PILL'S TYPE LIFT — 1.28 x the theme's font_size_l (22 -> ~28 at the defaults).
 /// Boot 33 (Barticus): "bigger text for Granny on the pills". Kept as a multiplier so
@@ -112,6 +135,33 @@ pub const EYE_EDGE: f64 = 24.0;
 /// guard (a short band, or a 4K output, still cannot clip an eye). 2.0 = a 600px
 /// pair, 2.4x the old 0.83 under-the-bar cell.
 pub const EYE_SCALE_MAX: f64 = 2.0;
+
+/// THE HOME FACE (Barticus, boot 34): "put your face on the userHome above the
+/// pillsBar centered between the kwidgets with just enough room for a logo above you
+/// ... centered vertically in the top 1/3 — the section above the CFC'd bar & the top
+/// of the screen".
+///
+/// So the top third is a three-part row: weather | Bob | clock. The face is sized to
+/// leave exactly this much air ABOVE it for the small logo that will sit there, and it
+/// is then centred in the band — which means the room above and the room below come out
+/// equal by construction at this one number.
+pub const HOME_FACE_LOGO_ROOM: f64 = 96.0;
+
+/// The home face's box, in LOGICAL px: dead-centre horizontally (the pair is symmetric
+/// about the same axis), centred vertically in the band from the top of the screen to the
+/// CFC'd bar's top edge. Height = band − 2 × logo room; width from the eyes' own aspect,
+/// so the drawn face is never squashed.
+pub fn homeFaceRect(w_log: f64, h_log: f64) grid.Rect {
+    const band_h = (h_log - PILL_TRACK_H) * 0.5;
+    const h = @max(eyes.PAIR_H, band_h - 2.0 * HOME_FACE_LOGO_ROOM);
+    const w = h * eyes.PAIR_W / eyes.PAIR_H;
+    return .{
+        .x = (w_log - w) * 0.5,
+        .y = (band_h - h) * 0.5,
+        .w = w,
+        .h = h,
+    };
+}
 
 /// The one fit law for the face: take the SMALLER of the two axes, then cap it.
 /// Both the real node and the harness call this, so a proof of one is a proof of
@@ -199,12 +249,10 @@ pub const UsersBar = struct {
         // of the screen"). No gap constant, no pinned height: if the display
         // changes, the band changes with it.
         _ = self;
-        const pad_x: f64 = 22.0 * scale_f;
-        const content_w = w_d - 2.0 * pad_x;
-        const pb_seg_w = PILL_SEG_W * scale_f;
+        const w_log = w_d / scale_f;
         const pb_track_h = PILL_TRACK_H * scale_f;
-        const pb_track_w = pb_seg_w * @as(f64, @floatFromInt(PILL_COUNT));
-        const pb_track_x = pad_x + @max(0.0, (content_w - pb_track_w) * 0.5);
+        const pb_track_w = trackWidth(w_log) * scale_f;
+        const pb_track_x = (w_d - pb_track_w) * 0.5;
         const track_y = trackTopLogical(h_d / scale_f) * scale_f;
         const band_y = track_y + pb_track_h;
         return .{
@@ -251,10 +299,14 @@ pub const UsersBar = struct {
         const pad_x: f64 = 22.0 * scale_f;
         const content_w = w_d - 2.0 * pad_x;
 
-        const pb_seg_w = PILL_SEG_W * scale_f;
+        const w_log = w_d / scale_f;
+        const pb_seg_w = segmentWidth(w_log) * scale_f;
         const pb_track_h = PILL_TRACK_H * scale_f;
-        const pb_track_w = pb_seg_w * @as(f64, @floatFromInt(PILL_COUNT));
-        const pb_track_x = pad_x + @max(0.0, (content_w - pb_track_w) * 0.5);
+        const pb_track_w = trackWidth(w_log) * scale_f;
+        // Dead-centre on the OUTPUT, exactly as the browser seats its searchbar
+        // (bar_x = (w - bar_w) * 0.5) — an 80% track inside a padded content box is
+        // not the same line as the browser's.
+        const pb_track_x = (w_d - pb_track_w) * 0.5;
         const pb_track_r = pb_track_h * 0.5;
         const pb_inset = PILL_INSET * scale_f;
         const pb_pill_h = pb_track_h - 2.0 * pb_inset;
@@ -352,6 +404,10 @@ pub const UserHomeSlide = struct {
     /// lives inside it (face for AI, name for the rest) and is the only thing
     /// that moves between apps.
     peek_buffer: ?*wlr.SceneBuffer = null,
+    /// THE HOME FACE — Bob above the bar, centred between the pair. Its own node
+    /// because it BLINKS: a dynamic face in the card pass would turn the static
+    /// picture into a commit loop.
+    face_buffer: ?*wlr.SceneBuffer = null,
     /// Last app whose content is on screen; a change starts the glide.
     peek_placed: UsersBarApp = .library,
     /// Non-null while the glide runs: the app sliding OUT.
@@ -533,6 +589,51 @@ pub fn renderPeekToBuffer(
     return buf;
 }
 
+/// THE HOME FACE — Bob's face in the top third, into its own transparent buffer.
+///
+/// The box IS the design: whatever rect the caller seats is filled edge to edge by the
+/// eyes' own aspect, so the drawn face and the reserved room above it are the same
+/// arithmetic (homeFaceRect). No peek fit, no cap — the box was already solved.
+pub fn renderHomeFaceToBuffer(
+    phase: f64,
+    activity: eyes.Activity,
+    width: i32,
+    height: i32,
+    scale: u32,
+) ?*wlr.Buffer {
+    const scale_f: f64 = @floatFromInt(scale);
+    const w_d: f64 = @floatFromInt(width * @as(i32, @intCast(scale)));
+    const h_d: f64 = @floatFromInt(height * @as(i32, @intCast(scale)));
+    if (w_d < 8.0 or h_d < 8.0) return null;
+    const stride = c.cairo_format_stride_for_width(c.CAIRO_FORMAT_ARGB32, @intFromFloat(w_d));
+    const surface = c.cairo_image_surface_create(c.CAIRO_FORMAT_ARGB32, @intFromFloat(w_d), @intFromFloat(h_d)) orelse return null;
+    if (c.cairo_surface_status(surface) != c.CAIRO_STATUS_SUCCESS) {
+        c.cairo_surface_destroy(surface);
+        return null;
+    }
+    const cr = c.cairo_create(surface) orelse {
+        c.cairo_surface_destroy(surface);
+        return null;
+    };
+    defer c.cairo_destroy(cr);
+
+    const fit: f64 = @min(w_d / scale_f / eyes.PAIR_W, h_d / scale_f / eyes.PAIR_H);
+    eyes.drawEyes(c, cr, w_d * 0.5, h_d * 0.5, eyes.GOLD, phase, activity, 0.0, false, fit * scale_f);
+
+    c.cairo_surface_flush(surface);
+    const data = c.cairo_image_surface_get_data(surface) orelse {
+        c.cairo_surface_destroy(surface);
+        return null;
+    };
+    const buf_size = @as(usize, @intCast(stride)) * @as(usize, @intFromFloat(h_d));
+    const buf = DataBuffer.create(data[0..buf_size], @intFromFloat(w_d), @intFromFloat(h_d), stride) catch {
+        c.cairo_surface_destroy(surface);
+        return null;
+    };
+    c.cairo_surface_destroy(surface);
+    return buf;
+}
+
 // Force compile-time analysis of the render path so a typo in renderCard /
 // renderToBuffer fails the build, not the first runtime frame. Remove once the
 // bar is wired into the render loop (they get called there anyway).
@@ -540,6 +641,9 @@ comptime {
     _ = renderToBuffer;
     _ = renderPeekToBuffer;
     _ = renderEyesToBuffer;
+    _ = renderHomeFaceToBuffer;
+    _ = homeFaceRect;
+    _ = trackWidth;
     _ = UsersBar.moveFocus;
     _ = UsersBar.peekRect;
     _ = UsersBar.faceRect;

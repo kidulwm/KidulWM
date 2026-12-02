@@ -385,7 +385,7 @@ fn run(p: Panel, style_: Style, net: *const network.NetworkWidget) !void {
     {
         const seat_top = kw.PAIR_MARGIN * p.scale;
         const seat_side = (kw.PAIR_MARGIN + kw.PAIR_SIDE_EXTRA) * p.scale;
-        const time_box_x = place.time.x - kw.PAIR_INK_SHIFT * place.k;
+        const time_box_x = place.time.x - kw.PAIR_INK_SHIFT * p.scale * place.k;
         try std.testing.expectApproxEqAbs(seat_top, place.time.y, 1.0);
         try std.testing.expectApproxEqAbs(seat_top, place.weather.y, 1.0);
         try std.testing.expectApproxEqAbs(seat_side, place.weather.x, 1.0);
@@ -400,6 +400,12 @@ fn run(p: Panel, style_: Style, net: *const network.NetworkWidget) !void {
     // Neither column's ink may exceed its box (the weather painter clips to it).
     try std.testing.expect(@as(f64, @floatFromInt(lft.x0)) >= place.weather.x - 1.0);
     try std.testing.expect(@as(f64, @floatFromInt(rgt.x1)) <= place.time.x + place.time.w + 1.0);
+
+    // THE INK IS THE GAP HE SEES (styles — NAMED GAP LAW). A right box and an uneven
+    // pair is still the bug: boot 33 shipped `left 63 / right 70` and his eye caught the
+    // 7 px ("the left seems a little closer than the right"). This is the assertion that
+    // keeps PAIR_INK_SHIFT honest on every panel the harness renders.
+    try std.testing.expect(@abs(gap_left - gap_right) <= 2.0 * p.scale);
 
     // BOTH columns are on their own halves, and both actually stroked inside their box.
     try std.testing.expect(place.time.x >= w_d * 0.5);
@@ -646,6 +652,10 @@ pub fn main() !void {
     try run(.{ .w = 1920, .h = 1080, .scale = 1, .path = "/tmp/kwidget_pair_1080.png", .cap = false }, style_, &net);
     try run(.{ .w = 4320, .h = 4320, .scale = 1, .path = "/tmp/kwidget_pair_4k.png", .cap = true }, style_, &net);
     try run(.{ .w = 1280, .h = 720, .scale = 1, .path = "/tmp/kwidget_pair_720.png", .cap = false }, style_, &net);
+    // THE REAL TV: 3840x2160 at scale 2 (DP-3 on the KSD boot). The 4320x4320 case above
+    // is the cap test; THIS is the glass Barticus looks at, so its gaps are the ones that
+    // must agree.
+    try run(.{ .w = 3840, .h = 2160, .scale = 2, .path = "/tmp/kwidget_pair_tv.png", .cap = false }, style_, &net);
 
     std.debug.print("the pair: both peek painters, above the bar, one factor, 3/4 size\n", .{});
 }

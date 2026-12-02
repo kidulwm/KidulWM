@@ -24,6 +24,32 @@ const kw = @import("ui/kwidgets.zig");
 
 const LABEL_MARGIN: f64 = 12.0; // logical px of air each side of a label, minimum
 
+/// Leftmost/rightmost non-background pixel in one scanline — how the harness proves a
+/// DRAWN edge (the track's own border) instead of re-reading the number it drew from.
+fn rowInkX(surface: *c.cairo_surface_t, y: usize) struct { x0: usize, x1: usize, n: usize } {
+    c.cairo_surface_flush(surface);
+    const data = c.cairo_image_surface_get_data(surface) orelse return .{ .x0 = 0, .x1 = 0, .n = 0 };
+    const stride: usize = @intCast(c.cairo_image_surface_get_stride(surface));
+    const W: usize = @intCast(c.cairo_image_surface_get_width(surface));
+    var x0: usize = W;
+    var x1: usize = 0;
+    var n: usize = 0;
+    var x: usize = 0;
+    while (x < W) : (x += 1) {
+        const i = y * stride + x * 4;
+        const b: i32 = data[i]; // cairo ARGB32 is BGRA in memory on little-endian
+        const g: i32 = data[i + 1];
+        const r: i32 = data[i + 2];
+        // the harness's glass is 0.055/0.055/0.065 -> 14,14,17
+        if (@abs(r - 14) > 6 or @abs(g - 14) > 6 or @abs(b - 17) > 6) {
+            n += 1;
+            if (x < x0) x0 = x;
+            if (x > x1) x1 = x;
+        }
+    }
+    return .{ .x0 = x0, .x1 = x1, .n = n };
+}
+
 fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
     const sf: f64 = @floatFromInt(s);
     const pw: i32 = @intCast(w * @as(usize, @intCast(s)));
@@ -48,7 +74,8 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
     if (@abs(track_top_logical - want_top) > 1e-9) return error.TrackNotCentred;
 
     // ── 2. every label fits its pill at the painted type size ──
-    const pill_w_logical = ub.PILL_SEG_W - 2.0 * ub.PILL_INSET;
+    const w_log: f64 = @floatFromInt(w);
+    const pill_w_logical = ub.segmentWidth(w_log) - 2.0 * ub.PILL_INSET;
     const font = ub.pillFont(style_, sf);
     c.cairo_select_font_face(cr, "Fantasque Sans Mono", c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_NORMAL);
     c.cairo_set_font_size(cr, font);
@@ -76,13 +103,52 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
     c.cairo_text_extents(cr, "Library", &ext2);
     if ((ext2.height / sf) > pill_h_logical - 2.0) return error.TypeTallerThanPill;
 
+    // ── 4. THE LENGTH IS THE BROWSER'S — measured on the pixels, not read off a
+    // constant. kidul-browser authors its searchbar as `w * 0.80`, so the track's two
+    // drawn edges must land where the browser's bar edges land. (Boot 34: "the usersBar
+    // can be a little longer — the same overall length as the Browsers searchBar".)
+    {
+        const want_w = w_log * 0.80;
+        const want_x0 = (w_log - want_w) * 0.5 * sf;
+        const row_y: f64 = (track_top_logical + kw.BAR_TRACK_H * 0.5) * sf;
+        const got = rowInkX(surface, @intFromFloat(row_y));
+        const got_x0: f64 = @floatFromInt(got.x0);
+        const got_w: f64 = @as(f64, @floatFromInt(got.x1)) - got_x0 + 1.0;
+        if (@abs(got_x0 - want_x0) > 2.0 * sf) return error.TrackNotAtBrowserX;
+        if (@abs(got_w - want_w * sf) > 4.0 * sf) return error.TrackNotBrowserWidth;
+        std.debug.print(
+            "  track pixels: x {d:.0}..{d:.0} = {d:.0}px wide (browser's {d:.0}px at x {d:.0})\n",
+            .{ got_x0 / sf, (got_x0 + got_w) / sf, got_w / sf, want_w, want_x0 / sf },
+        );
+    }
+
+    // ── 5. THE HOME FACE — the top third's middle column: dead-centre horizontally,
+    // centred in the band above the CFC'd bar, with the logo room left above it.
+    {
+        const h_log: f64 = @floatFromInt(h);
+        const band_h = ub.UsersBar.trackTopLogical(h_log);
+        const fr = ub.homeFaceRect(w_log, h_log);
+        if (@abs((fr.x * 2.0 + fr.w) - w_log) > 0.5) return error.FaceNotCentredX;
+        if (@abs((fr.y) - (band_h - (fr.y + fr.h))) > 0.5) return error.FaceNotCentredInBand;
+        if (@abs(fr.y - ub.HOME_FACE_LOGO_ROOM) > 0.5) return error.FaceLogoRoomWrong;
+        if (fr.y + fr.h >= band_h) return error.FaceEntersTheBar;
+        // Draw it exactly as the node does: the box is filled by the eyes' own aspect.
+        const eyes = @import("ui/eyes.zig");
+        const fit = @min(fr.w / eyes.PAIR_W, fr.h / eyes.PAIR_H);
+        eyes.drawEyes(c, cr, (fr.x + fr.w * 0.5) * sf, (fr.y + fr.h * 0.5) * sf, eyes.GOLD, 0.33, .attend, 0.0, false, fit * sf);
+        std.debug.print(
+            "  home face: box {d:.0}x{d:.0} at ({d:.0},{d:.0}) — {d:.0}px of logo room above, {d:.0}px to the bar\n",
+            .{ fr.w, fr.h, fr.x, fr.y, fr.y, band_h - (fr.y + fr.h) },
+        );
+    }
+
     c.cairo_surface_flush(surface);
     _ = c.cairo_surface_write_to_png(surface, path.ptr);
     c.cairo_surface_destroy(surface);
 
     std.debug.print(
-        "wrote {s} — {d}x{d} @{d}x | track {d:.0}px (browser parity), pill {d:.0}px, type {d:.1}px, widest label '{s}' {d:.1}px in {d:.0}px\n",
-        .{ path, w, h, s, kw.BAR_TRACK_H, pill_h_logical, font / sf, widest_label, widest_logical, pill_w_logical },
+        "wrote {s} — {d}x{d} @{d}x | track {d:.0}px (browser parity), track W {d:.0}px of {d:.0}, pill {d:.0}px, type {d:.1}px, widest label '{s}' {d:.1}px in {d:.0}px\n",
+        .{ path, w, h, s, kw.BAR_TRACK_H, ub.trackWidth(w_log), w_log, pill_h_logical, font / sf, widest_label, widest_logical, pill_w_logical },
     );
 }
 

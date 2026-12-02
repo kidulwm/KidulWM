@@ -2461,6 +2461,7 @@ pub const Server = struct {
             }
             // The card is above the peek after a raise — put the content back.
             if (output.user_home_slide.peek_buffer) |peek_node| peek_node.node.raiseToTop();
+            if (output.user_home_slide.face_buffer) |face_node| face_node.node.raiseToTop();
             self.overlay_tree.node.raiseToTop();
             return;
         }
@@ -2497,7 +2498,10 @@ pub const Server = struct {
             self.peekGlideArm();
         }
         self.userHomePlacePeek(output, buf_w, buf_h, scale);
-        if (output.user_home_slide.bar.focused == .ai) self.eyeTimerArm();
+        // THE HOME FACE — above the bar, between the pair. Always armed while the
+        // UserHome is open (it blinks on its own clock), never when it is closed.
+        self.userHomePlaceFace(output, buf_w, buf_h, scale);
+        self.eyeTimerArm();
         self.overlay_tree.node.raiseToTop();
     }
 
@@ -2562,6 +2566,41 @@ pub const Server = struct {
         node.node.raiseToTop();
     }
 
+    /// THE HOME FACE — Bob above the bar, centred between the two kwidgets and centred
+    /// vertically in the band from the top of the screen to the CFC'd bar (Barticus,
+    /// boot 34). Its own transparent node, re-rendered on the eyes tick, because it
+    /// blinks: the card underneath is a static picture.
+    fn userHomePlaceFace(self: *Server, output: *Output, buf_w: i32, buf_h: i32, scale: u32) void {
+        _ = self;
+        const s = &output.user_home_slide;
+        const tree = s.tree orelse return;
+        const rect = users_bar_mod.homeFaceRect(@as(f64, @floatFromInt(buf_w)), @as(f64, @floatFromInt(buf_h)));
+        const fw_log: i32 = @intFromFloat(@max(8.0, rect.w));
+        const fh_log: i32 = @intFromFloat(@max(8.0, rect.h));
+        const fx: i32 = @intFromFloat(rect.x);
+        const fy: i32 = @intFromFloat(rect.y);
+        const phase = eyePhaseNow();
+        const buffer = users_bar_mod.renderHomeFaceToBuffer(phase, .attend, fw_log, fh_log, scale) orelse return;
+
+        if (s.face_buffer) |node| {
+            node.setBuffer(buffer);
+            wlr.Buffer.drop(buffer);
+            node.setDestSize(fw_log, fh_log);
+            node.node.setPosition(fx, fy);
+            node.node.raiseToTop();
+            return;
+        }
+        const node = tree.createSceneBuffer(buffer) catch {
+            wlr.Buffer.drop(buffer);
+            return;
+        };
+        wlr.Buffer.drop(buffer);
+        s.face_buffer = node;
+        node.setDestSize(fw_log, fh_log);
+        node.node.setPosition(fx, fy);
+        node.node.raiseToTop();
+    }
+
     /// The butterfly clock: 2π per 60 seconds, DERIVED from CLOCK.MONOTONIC every
     /// time. No accumulator — a remembered phase drifts and dies across a
     /// suspend; a derived one cannot. Same cadence the old sacred butterfly used.
@@ -2585,16 +2624,23 @@ pub const Server = struct {
         var it = self.outputs.iterator(.forward);
         while (it.next()) |output| {
             if (!output.user_home_slide.isOpen()) continue;
-            if (output.user_home_slide.bar.focused != .ai) continue;
-            // The glide owns the peek buffer while it runs (it draws both
-            // layers); a 10fps face painted over it would kill the crossfade.
-            if (output.user_home_slide.peek_glide_from != null) continue;
             const idx = output.deck.findKind(.user_home) orelse continue;
             const target = output.deck.targetForSlide(idx);
             if (target.width <= 0 or target.height <= 0) continue;
             const scale: u32 = @intFromFloat(@max(1.0, output.wlr_output.scale));
-            self.userHomePlacePeek(output, @intCast(target.width), @intCast(target.height), scale);
-            self.ft_eyes += 1;
+            // THE HOME FACE breathes whenever the UserHome is on the glass — it is the
+            // centre of the top third, not a peek. The PEEK's face still only redraws
+            // while AI is the focused pill (every other peek is a static name already
+            // painted into its buffer).
+            self.userHomePlaceFace(output, @intCast(target.width), @intCast(target.height), scale);
+            if (output.user_home_slide.bar.focused == .ai and
+                output.user_home_slide.peek_glide_from == null)
+            {
+                // The glide owns the peek buffer while it runs (it draws both layers);
+                // a 10fps face painted over it would kill the crossfade.
+                self.userHomePlacePeek(output, @intCast(target.width), @intCast(target.height), scale);
+                self.ft_eyes += 1;
+            }
             output.wlr_output.scheduleFrame();
             did_work = true;
         }
@@ -2663,6 +2709,7 @@ pub const Server = struct {
         output.user_home_slide.tree = null;
         output.user_home_slide.card_buffer = null;
         output.user_home_slide.peek_buffer = null;
+        output.user_home_slide.face_buffer = null;
         output.user_home_slide.peek_glide_from = null;
         output.user_home_slide.peek_placed = output.user_home_slide.bar.focused;
         output.user_home_slide.card_last_w = 0;
