@@ -2607,6 +2607,21 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          the *-poster fallback when no exact-stem match exists). Need a manual
          art changer/selector that is NON-OVERWRITABLE — the user's pick persists
          and nothing (jellyfin, scanner, auto-fetch) writes over it.
+    why (2026-12-02 — his whole story, recorded so the spec does not re-invent it):
+         "all are from sharing sites, so i always would only download the actual movie for worry
+         that something in the other file 'could carry malware' so i limited what i actually
+         downloaded 'including the fanArt' ... when i was using jellyfin 'they had links to fanArt
+         sites to get them from' but the problem was jelly always changed them after i selected
+         them SO it came a real mess !!! 'weird creepy stuff on the kids movies is not a good
+         idea !'" => three requirements the picker must carry:
+         (a) NO UNATTENDED FETCH. He will not let the client crawl a fanArt site on its own; art
+             arrives because HE supplies it — a file he already has, or a URL he names one at a
+             time, for one card. The picker is the only door, and it is user-initiated.
+         (b) THE PICK IS LOCKED. Jellyfin re-wrote his selections; a pick must persist and no
+             auto path (scan, resolve order, corpus discovery, fetch) may write over it.
+         (c) KIDS TITLES ARE A SAFETY SURFACE. Wrong-stem art already lands on other kids' films;
+             the picker is how a human corrects one card, and the resolve order should prefer an
+             exact-stem match so wrong art never wins by fallback.
     klink: kmedia ArtFetcher (currently movie-only — TV-series support is a
            separate gap), art-chain.md (the <stem>-poster -> poster -> folder
            resolve order), Scanner.findArt, folder.jpg convention
@@ -4623,3 +4638,22 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
   done:   on a KSD boot, watching a channel twice leaves a watch.state line on the drive and the TV
          pill lands on the most-watched channel after a restart; library.cache exists under the
          drive's media store and a restart does not rescan.
+
+96. PLAYBACK CONTROLS — what the body can do while a film is running  [OPEN — SPEC FIRST, no code]
+         cue:   kmedia
+         why:   Barticus, 2026-12-02, straight after the wall's fan art landed: "after we get this
+                loading properly we should actually start on the 'controls of the playback'".
+                This is the next build after the wall, by his word, and it is a DESIGN docket
+                first: what a viewer can do mid-play (pause, seek, skip, subtitle/audio track,
+                next episode, back out to the wall) and what each one does when the source is a
+                live rail rather than a file. The ledger already knows two sharp edges: the live
+                rail REFUSES pause/resume and logs "live rail DROPS" (2026-12-01 09:45 cut), and
+                nothing currently paints a control surface on the glass at all — the keys are the
+                only grammar.
+         note:  Do not invent the key map here. His standing rule: "Freeze as docs/law spec BEFORE
+                code." The first deliverable is a law page (docs/law/controls.md) with the control
+                set, the live-vs-file behaviour table, and the pixels it costs — then the code.
+         klink: kmedia/docs/law/live-tv.md (live rail semantics), Player.zig (the current key
+                grammar), docs/law/ui.md (the playing surface), the 2026-12-01 pause/resume refusal.
+         done:  the control set is frozen in docs/law/controls.md, and on a KSD boot every control
+                in it works on both a film and a live rail — proven on the TV, not the bench.
