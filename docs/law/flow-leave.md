@@ -129,3 +129,9 @@ HOUSE-WIDE. The same theory covers the Media/Library landing — down 1 drops th
 face, down 2 retires it — and any landing TBD. The rule is written once here; a landing does not get
 to choose its own ladder.
 
+THE LADDER IS ONE NUMBER. Barticus: "if we think you could stay longer OR less in the Flow 'for 1 more
+step' it a single value change". So the retirement depth is a single named constant
+(`face_until_depth`), not a set of conditions scattered through the painters. Tuning "she stays one
+press longer" is that constant moving up by one — no reshuffling of the walk, no second code path. The
+three modes exist so the ladder can be tuned by arithmetic instead of by surgery.
+
