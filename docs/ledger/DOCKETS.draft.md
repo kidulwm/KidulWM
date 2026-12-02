@@ -1833,6 +1833,23 @@ PREV (2026-10-28): #46 move/copy LIFT DONE (commit 49e261d, deployed sha 46ed685
         once, stores it, glows it, and the seat starts in it; no landing anywhere offers an isolation
         pill row.
 
+## DOCKET — SNEAKY DOWNLOAD WATCH (Barticus 2026-12-03, PARKED until production; SecurityBob's lane)
+   cue: ksd
+   why: "thats why we send them to the brigs !!!! & now that will be so elegantly displayed in a
+        single ball telling you hey 'did you do this?'" and, past production, "SecurityBob can do deep
+        dives on any sneaky downloads, note the sites & detail & even publish the results for everyone
+        to see the dodgy operators".
+        Two halves, and only the first one is in this build:
+          NOW  — the brigs hold a download nobody asked for, and the ball asks the question at the edge
+                 of the screen. No accusations, no list, no report: one dot and a burnt-orange ring.
+          LATER — a corpus: which host fired an unsolicited file, what it was, what it tried, published
+                 for everyone. That is a PUBLIC-FACING product, so it needs its own north star: name
+                 sites, never people, and every entry cites the observation, not a suspicion.
+   klink: the isolation docket (brig is where a sneaky download lands), docket 93 (the ball), the
+        browser's downloads bridge, and whatever becomes the public watch list's store.
+   done:  (LATER ONLY) a published, evidence-backed list of hosts that pushed unsolicited downloads,
+        sourced from brigged sessions, with no user data in it.
+
 S1 — SECURITY LANE, read first, queue position is Barticus's call: docket 67 at the bottom of
 this list. The logs are a second door. A world-writable log carries the WPA group key in clear;
 three logs are o+w so any seat uid can forge the net witness; and the browser runs on the
