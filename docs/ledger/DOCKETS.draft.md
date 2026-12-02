@@ -1787,13 +1787,51 @@ PREV (2026-10-28): #46 move/copy LIFT DONE (commit 49e261d, deployed sha 46ed685
         (d) if the bottom bar is freed, it should become a real settings row (engine + a few house
         settings), not a one-control engine bar — a row that holds one rare switch is a row that
         should not be on the landing at all (empty rows are skipped, never a no-man's-land).
-   RULINGS OWED: (1) does the zone colour move into the searchbar (docket #38/#39) and so free the
-        bottom bar? (2) engine = prompt-on-failure + setting (recommended), or a bar — and if a bar,
-        bottom stop only? (3) with Downloads above History, does History keep the previews row and
-        the "History" title, or is the previews row the History row itself (no title)? (4) the
-        download witness: Bob's Ball(s) — one ball per active download, popped on completion?
+   ANSWERED 2026-12-02 (Barticus, same night): the mode bar RETIRES WHOLE — isolation is decided at
+        add time and carried as a glow on the usersHome pills ("we auto brig them ... a glow around
+        the pills"), see the ISOLATION docket. THE PILLS BAR ITSELF STAYS AND BECOMES THE ENGINE BAR
+        AT THE VERY BOTTOM ("the pills bar in the browser either goes OR it becomes the
+        'chromium/webkit' pillsBar ... 'put it at the very bottom' DONE"). The failure prompt is
+        still wanted as well: the bar is the discoverable home, the prompt is where the engine earns
+        its keep — and the bar must be honest when one engine is not in the image.
+   STILL OWED: (3) with Downloads above History, does History keep the previews row and
+        the "History" title, or is the previews row the History row itself (no title)?
+        (4) ANSWERED — ONE breathing ball at the bottom centre, solid + unseen glow on completion,
+        Enter opens kfiles: docket 93 is rewritten with the rule.
    klink: kidul-browser (Renderer.zig LandingLayout + drawSettingsLabel + modebar), build.zig
         renderer switch, docket #38/#39, pair-chrome docket above.
+
+## DOCKET — ISOLATION IS DECIDED AT ADD TIME (Barticus 2026-12-02, RULED — the pen/brig/plank verdict)
+   cue: ksd
+   why: "the pen/brigs/plank we decided to 'do that when the app is added' so for our browser & email
+        clients 'we auto brig them BUT when a user adds an app' they decide then what isolation level
+        it needs & we just put a glow around the pills that are in a pen, brig or plank on the same
+        usersHome pillsBar".
+        So an isolation level is NOT a per-session control and NOT a row on any landing: it is a
+        PROPERTY OF THE SEAT, set once. A level is stored per app registration, not per launch, and
+        no landing UI ever offers it.
+        OUR OWN CLIENTS ARE AUTO-BRIG: kbrowser and the mail client register at brig — network-facing,
+        they eat untrusted bytes, and brig is the calm default that Granny never thinks about (the
+        browser landing law §3 already called brig "best native performance + the most secure native
+        performance; Granny sees nothing").
+        USER-ADDED APPS CHOOSE AT ADD TIME: the add flow asks the level once, in the app's own words
+        (cell / brig / plank with the one-line consequence), and that answer is what the seat starts
+        with. Changing it later = re-adding or an explicit per-app setting, never a pill pressed in
+        the middle of use.
+        THE WITNESS IS THE GLOW: on the usersHome pillsBar a pill carries a glow when its app's level
+        is cell / brig / plank — the three inks are the landing law's own (cell green #6b9e75, brig
+        blue #6a8fc4, plank rust #a8604e), so a level is readable from the home bar with no label and
+        nothing opened. NO glow = the unclassified default; the add flow must never leave one.
+        THIS IS WHY THE BROWSER'S MODE BAR RETIRES: it was the same choice in a worse place (a
+        per-session press on a landing). The browser and mail are brig by registration, so their
+        landings carry no isolation row at all, and the browser's freed bottom row becomes the engine
+        bar (browser landing law §0).
+   klink: KidulWM users_bar.zig (pill paint + the glow), the app registration the usersHome reads,
+        the seat launch path in the daemons lane (the level rides the seat, not the key), the browser
+        landing law §0/§3, the mail client's registration.
+   done:  a fresh usersHome shows our own clients' pills glowing brig; adding an app asks the level
+        once, stores it, glows it, and the seat starts in it; no landing anywhere offers an isolation
+        pill row.
 
 S1 — SECURITY LANE, read first, queue position is Barticus's call: docket 67 at the bottom of
 this list. The logs are a second door. A world-writable log carries the WPA group key in clear;
@@ -4594,9 +4632,31 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
   klink: kbrowser's downloads surface (its OWN repo — copy the four numbers, not the module), Bob's Dot
          (the sibling lit-crumb primitive, skill bobs-dot), the archive drawer's roster, and GRANNY: a
          download must read as downloading / done / failed with no number and no text.
-  done:  a kbrowser download (start, progress, complete, fail) draws the vertical three-ball mark on the
-         house's own timing, exactly one lit at a time, and the state change is legible on a 4K without
-         reading anything.
+  RULED 2026-12-02 (his word, the same evening): "i am liking the idea of a 'breathing ball' ...
+        a slowly breathing single large ball 'so it fades in & out like our ktty cursor timing' & when
+        finished it stays solid & maybe a little glow around until the user looks at it 'as an
+        indicator that you havent looked at it yet' that goes when the user looks at the download".
+        So the THREE-BALL mark above is SUPERSEDED as the indicator: ONE ball, centred at the VERY
+        BOTTOM of the landing ("so nowhere near your face or 3rd eye"), breathing while a transfer
+        runs. load_balls.zig stays (his 1,2,3 idea, proven headless) — do not delete it; it is the
+        multi-download surface if that ever exists, not the default mark.
+        THREE STATES, ONE DOT, NO NUMBER, NO TEXT:
+          RUNNING — breathing: opacity faded in and out, never toggled. The rule is ktty's, verbatim
+                    (src/renderer/cursor.zig:83 "A blinking cursor is still rendered (opacity is
+                    faded, not toggled)"). READ ktty's blink timing before picking the period; do
+                    not invent a number. Motion is the word "alive".
+          DONE    — the breath STOPS on the spot and the ball stands solid. Stillness is the
+                    "finished" signal — which is exactly why the running state must never be still.
+          UNSEEN  — a soft glow (the weather rim's halo idiom) around the solid ball until the user
+                    TOUCHES the download. Clears when the Downloads row gains FOCUS, not when the
+                    file merely exists.
+          FAILED  — settles in the error ink with the same glow. No red flash, no text.
+        Enter on a FOCUSED download opens it in kfiles — the browser shows the transfer, kfiles owns
+        the file (this docket's klink already names kfiles as the one Downloads surface).
+  done:  a download running draws ONE breathing ball at the bottom centre of the landing; it settles
+         solid on completion and carries the unseen glow until the Downloads row is focused; Enter on
+         it opens kfiles on that file; the state reads at 4 m with no number and no text; and a
+         headless harness renders any phase from the CLOCK (derived, never accumulated).
 
 ## DOCKET — NET LEASE TAX: cycle 1 never gets its ACK (8 s on every boot)
   cue:   ksd
