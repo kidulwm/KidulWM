@@ -151,12 +151,18 @@ pub const HOME_FACE_LOGO_ROOM: f64 = 96.0;
 /// about the same axis), centred vertically in the band from the top of the screen to the
 /// CFC'd bar's top edge. Height = band − 2 × logo room; width from the eyes' own aspect,
 /// so the drawn face is never squashed.
+/// THE ACCIDENTAL-PERFECT LAW (Barticus, 2026-12-02, after two "improvements"):
+/// the FIRST home face was right and we could not find it again — "falling
+/// upwards", like the pillsBar. Do not re-derive it from bobPI: this box is the
+/// PILL's fit (PAIR_W/PAIR_H) and renderHomeFaceToBuffer draws the pill's own
+/// face (EYE_SHRINK + the softer nose) at `.attend`. That combination — a pair
+/// 10% inside a 872-wide box, nose just under the eye line — is the hit. The
+/// bobPI face (drawFaceBobPi + drawNoseBobPi, BOBPI_W/BOBPI_FACE_H) lives in
+/// eyes.zig for docket #55 and is NOT what the home wears.
 pub fn homeFaceRect(w_log: f64, h_log: f64) grid.Rect {
     const band_h = (h_log - PILL_TRACK_H) * 0.5;
-    // THE FOOTPRINT IS THE WHOLE FACE (eyes + bobPI's nose overhang), so the box
-    // carries the aspect BOBPI_W/BOBPI_FACE_H — a PAIR_H box clips the nose.
-    const h = @max(eyes.BOBPI_FACE_H, band_h - 2.0 * HOME_FACE_LOGO_ROOM);
-    const w = h * eyes.BOBPI_W / eyes.BOBPI_FACE_H;
+    const h = @max(eyes.PAIR_H, band_h - 2.0 * HOME_FACE_LOGO_ROOM);
+    const w = h * eyes.PAIR_W / eyes.PAIR_H;
     return .{
         .x = (w_log - w) * 0.5,
         .y = (band_h - h) * 0.5,
@@ -617,12 +623,11 @@ pub fn renderHomeFaceToBuffer(
     };
     defer c.cairo_destroy(cr);
 
-    // THE BOBPI FACE, whole: pair at full footprint (no shrink) + the L-stroke nose.
-    // The box is the face's own footprint, so fit on both axes and seat the EYE
-    // CENTRE where bobPI puts it inside that footprint.
-    const fit: f64 = @min(w_d / eyes.BOBPI_W, h_d / eyes.BOBPI_FACE_H);
-    const face_top = (h_d - eyes.BOBPI_FACE_H * fit) * 0.5;
-    eyes.drawFaceBobPi(c, cr, w_d * 0.5, face_top + eyes.BOBPI_EYE_FROM_TOP * fit, eyes.GOLD, phase, false, false, fit);
+    // THE FIRST ATTEMPT, restored verbatim (the accidental-perfect law above):
+    // the PILL's face — EYE_SHRINK and its softer nose — at `.attend`, fitted to
+    // the box. Not bobPI here; that face is docket #55's.
+    const fit: f64 = @min(w_d / eyes.PAIR_W, h_d / eyes.PAIR_H);
+    eyes.drawEyes(c, cr, w_d * 0.5, h_d * 0.5, eyes.GOLD, phase, .attend, 0.0, false, fit);
 
     c.cairo_surface_flush(surface);
     const data = c.cairo_image_surface_get_data(surface) orelse {

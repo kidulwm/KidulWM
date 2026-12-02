@@ -132,13 +132,13 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
         if (@abs((fr.y) - (band_h - (fr.y + fr.h))) > 0.5) return error.FaceNotCentredInBand;
         if (@abs(fr.y - ub.HOME_FACE_LOGO_ROOM) > 0.5) return error.FaceLogoRoomWrong;
         if (fr.y + fr.h >= band_h) return error.FaceEntersTheBar;
-        // Draw it exactly as the node does: the whole BOBPI face in its footprint.
+        // Draw it exactly as the node does: the pill's face at .attend, the FIRST
+        // attempt restored (see homeFaceRect's accidental-perfect law).
         const eyes = @import("ui/eyes.zig");
-        const fit = @min(fr.w / eyes.BOBPI_W, fr.h / eyes.BOBPI_FACE_H);
+        const fit = @min(fr.w / eyes.PAIR_W, fr.h / eyes.PAIR_H);
         const fcx: f64 = (fr.x + fr.w * 0.5) * sf;
-        const face_top: f64 = (fr.y + (fr.h - eyes.BOBPI_FACE_H * fit) * 0.5) * sf;
-        const fcy: f64 = face_top + eyes.BOBPI_EYE_FROM_TOP * fit * sf;
-        eyes.drawFaceBobPi(c, cr, fcx, fcy, eyes.GOLD, 0.33, false, false, fit * sf);
+        const fcy: f64 = (fr.y + fr.h * 0.5) * sf;
+        eyes.drawEyes(c, cr, fcx, fcy, eyes.GOLD, 0.33, .attend, 0.0, false, fit * sf);
         std.debug.print(
             "  home face: box {d:.0}x{d:.0} at ({d:.0},{d:.0}) — {d:.0}px of logo room above, {d:.0}px to the bar\n",
             .{ fr.w, fr.h, fr.x, fr.y, fr.y, band_h - (fr.y + fr.h) },
@@ -170,13 +170,14 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
                 }
             }
             const ink_w: f64 = @floatFromInt(ink_hi - ink_lo + 1);
-            std.debug.print("  home face ink: {d:.0}px in a {d:.0}px box (bobPI fills it)\n", .{ ink_w / sf, fr.w });
-            if (@abs(ink_w / sf - fr.w) > 0.04 * fr.w) return error.FaceNotBobPiFootprint;
+            std.debug.print("  home face ink: {d:.0}px in a {d:.0}px box (the 0.9 pair is the look)\n", .{ ink_w / sf, fr.w });
+            // WITNESS 1 — the shrink is PART of the hit: the ink fills 90% of the box,
+            // not all of it. If someone "fixes" the shrink away, this fails.
+            if (@abs(ink_w / sf - 0.90 * fr.w) > 0.03 * fr.w) return error.FaceLostTheShrink;
 
-            // WITNESS 2 — the nose is BOBPI's, by POSITION: his L-stroke hangs from
-            // 44 units under the eye centre to 69 (pill's softer nose lives at 4.5-15,
-            // i.e. right on the eye line). Probe the ±30-unit gap between the eyes'
-            // inner wings and read where its ink starts and stops.
+            // WITNESS 2 — the nose is the PILL's, by POSITION: its softer stroke hangs
+            // from 4.5 units under the eye centre to 15 (bobPI's L lives at 44..69,
+            // far lower). Probe the ±30-unit gap between the eyes' inner wings.
             var nose_lo: usize = y1;
             var nose_hi: usize = 0;
             var seen = false;
@@ -199,9 +200,9 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
             if (!seen) return error.NoseMissing;
             const nose_top_u: f64 = (@as(f64, @floatFromInt(nose_lo)) - fcy) / (fit * sf);
             const nose_bot_u: f64 = (@as(f64, @floatFromInt(nose_hi)) - fcy) / (fit * sf);
-            std.debug.print("  home face nose: ink {d:.1}..{d:.1} units under the eye centre (bobPI 44..69)\n", .{ nose_top_u, nose_bot_u });
-            if (nose_top_u < 38.0) return error.NoseSitsOnTheEyeLine; // that is the PILL's nose
-            if (nose_bot_u < 60.0 or nose_bot_u > 74.0) return error.NoseNotBobPiDepth;
+            std.debug.print("  home face nose: ink {d:.1}..{d:.1} units under the eye centre (pill 4..14)\n", .{ nose_top_u, nose_bot_u });
+            if (nose_top_u < 1.5 or nose_top_u > 9.0) return error.NoseNotThePillOne;
+            if (nose_bot_u < 9.0 or nose_bot_u > 22.0) return error.NoseNotThePillOne;
         }
     }
 
