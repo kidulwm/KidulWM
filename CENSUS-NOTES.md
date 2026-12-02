@@ -8040,6 +8040,36 @@ DEPLOYED — boot 33 (2026-12-02 11:55, both verified on the drive, drive back r
   (usr-local-bin-20261202-0136.tar.gz) and the named rollback-8265052.
   UNPROVEN until the drive next boots: every one of the above. Read the boot, do not assume.
 
+DEPLOYED — ahead of boot 34 (2026-12-02 17:53, kmedia only, verified on the drive, drive back ro)
+  kmedia   5,450,280 B  sha 7b38a03ec1a1bc06cc2e6ab2622a5299fc194f2f9d19b4881fcc26ddb1767692
+  (previous 5,447,536 B sha 1f5a5b8d… archived to /mnt/ksd/var/archive/usr-local-bin-20261202/kmedia.bak-20261202-1753)
+  WHAT: the TV wall now draws CHANNEL LOGOS. The art was already on the drive and unread: the
+  household pack /home/kidul/.local/share/kmedia/tv.m3u (34 channels) carries tvg-logo= on every
+  channel, with 36 logo PNGs in /home/kidul/.local/share/kmedia/logos/ (curated 2026-11-26). The
+  client never read the attribute — buildChannelCards left art_path null, so every channel card
+  drew a title placeholder. Now tvg-logo IS the card's art_path, painted CONTAIN on the card matte
+  with 15% pad (host parity: media.zig renderTileArt is_logo; COVER would crop a wordmark).
+  NO PACK OR LOGO WAS TOUCHED IN THE END: an earlier pass in this same session added tvg-logo to
+  12 of the 26 channels in /usr/share/kidul/tv/au-qld.m3u and a logo dir beside it — reverted,
+  the pack restored byte-for-byte from /mnt/ksd/var/archive/au-qld.m3u.20261202-1749 (sha
+  16966324…) and the duplicated logo dir archived to /var/archive/tv-logos-usr-share-20261202/.
+  Packs stay drive content, never git: a pack names where the box is.
+  PROOF (headless, this host, against a path-rewritten copy of the REAL household pack): "34
+  channels, 34 carrying tvg-logo / channel cards: 34, with art_path: 34, decoded surfaces: 2",
+  with /tmp/wall_tvpack.png showing the ABC and ABC Kids marks on the first two cards. The two
+  decoded surfaces are correct, not a gap: prewarm warms focus ± 1 only.
+  NOT PROVEN: nothing has run on the drive yet — the boot-34 screen is the settlement.
+  kmedia commit fb943ef (G, local only, NOT pushed — his word: no Codeberg push this cut).
+  FOUND, NOT FIXED (his call, it is curation): TWO packs load on the wall. The system pack
+  /usr/share/kidul/tv/au-qld.m3u (26 channels, no logos, includes TVSN / Sky Racing 1 /
+  Mr Bean Animated / ToonGoggles) and the 34-channel household pack. upsert dedupes by SLUGGED
+  NAME, so "ABC TV (QLD)" and "ABC TV" are different channels: ~60 cards with 8 near-duplicate
+  pairs. Pre-dates this cut. Recommendation: archive the system pack out of /usr/share/kidul/tv
+  so the curated household pack is the only source.
+  NEAR-MISS, recorded because it will bite the next deploy: kmedia is launched by bill.kush from
+  /usr/local/bin/kmedia, NOT /usr/bin/kmedia. Installing to /usr/bin/kmedia created a stray organ
+  in /usr/bin (removed in the same mount). Read bill.kush for the entry path before installing.
+
 NEXT, BY HIS OWN WORD — 90%, NOT "MOVING SOON"
   He explicitly withdrew "moving soon": the miniPC + TV is the goal but there is work left, and the
   remaining 10% gets done the way the first 90% was. Do not plan a move date until he names it.
