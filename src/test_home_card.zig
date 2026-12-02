@@ -51,6 +51,69 @@ fn render(
     if (place.weather.x + place.weather.w > @as(f64, @floatFromInt(pw)) * 0.5) return error.WeatherNotLeft;
 
     c.cairo_surface_flush(surface);
+
+    // 4. THE MARK IS ON KIDULHOME, CFC'd (Barticus 2026-12-02: "copy it over & have
+    // it on the KidulHome CFC'd"). The art is data (src/ui/emblem.zig, embedded and
+    // theme-immune); this proves the PLACEMENT on the glass: the hero size (a quarter
+    // of the frame), dead-centre, the keyhole CUT intact, and ONE mark — nothing
+    // green below the status block.
+    {
+        const data = c.cairo_image_surface_get_data(surface) orelse return error.NoData;
+        const st: usize = @intCast(c.cairo_image_surface_get_stride(surface));
+        const pw_u: usize = @intCast(pw);
+        const ph_u: usize = @intCast(ph);
+        var lo_x: usize = pw_u;
+        var hi_x: usize = 0;
+        var lo_y: usize = ph_u;
+        var hi_y: usize = 0;
+        var bottom_ink: usize = 0;
+        var yy: usize = 0;
+        while (yy < ph_u) : (yy += 1) {
+            var xx: usize = 0;
+            while (xx < pw_u) : (xx += 1) {
+                const ip = yy * st + xx * 4;
+                const r: i32 = data[ip + 2];
+                const g: i32 = data[ip + 1];
+                const b: i32 = data[ip];
+                if (g > r + 40 and g > b + 30) {
+                    if (yy > bottom_ink) bottom_ink = yy;
+                    if (yy < ph_u * 3 / 4) { // the hero's own band; the gold text is not green
+                        if (xx < lo_x) lo_x = xx;
+                        if (xx > hi_x) hi_x = xx;
+                        if (yy < lo_y) lo_y = yy;
+                        if (yy > hi_y) hi_y = yy;
+                    }
+                }
+            }
+        }
+        if (hi_x <= lo_x or hi_y <= lo_y) return error.MarkMissing;
+        const sfloat: f64 = @floatFromInt(s);
+        const ink_h: f64 = @as(f64, @floatFromInt(hi_y - lo_y + 1)) / sfloat;
+        const want_h: f64 = @as(f64, @floatFromInt(h)) * 0.25;
+        const ink_cx: f64 = @as(f64, @floatFromInt(lo_x + hi_x)) * 0.5;
+        if (@abs(ink_h - want_h) > 0.08 * want_h) return error.MarkNotTheHeroSize;
+        if (@abs(ink_cx - @as(f64, @floatFromInt(pw)) * 0.5) > 2.0 * sfloat) return error.MarkNotCentred;
+        // ONE mark, above the sections: no green in the bottom quarter of the frame.
+        if (bottom_ink >= ph_u * 3 / 4) return error.MarkSpillsDownTheFrame;
+        // THE KEYHOLE IS THE ART'S CUT: the centre column crosses background inside
+        // the shape just under its middle. A solid diamond leaves zero rows.
+        var cut_rows: usize = 0;
+        const cx: usize = @intFromFloat(ink_cx);
+        var cyy = lo_y;
+        while (cyy <= hi_y) : (cyy += 1) {
+            const ip = cyy * st + cx * 4;
+            const r: i32 = data[ip + 2];
+            const g: i32 = data[ip + 1];
+            const b: i32 = data[ip];
+            if (!(g > r + 40 and g > b + 30)) cut_rows += 1;
+        }
+        if (cut_rows < 4) return error.MarkHasNoKeyhole;
+        std.debug.print(
+            "  mark: {d:.0}px tall (hero = {d:.0}), centred at x={d:.0}, ink y {d:.0}..{d:.0}, keyhole {d} rows of cut\n",
+            .{ ink_h, want_h, ink_cx / sfloat, @as(f64, @floatFromInt(lo_y)) / sfloat, @as(f64, @floatFromInt(hi_y)) / sfloat, cut_rows },
+        );
+    }
+
     _ = c.cairo_surface_write_to_png(surface, path.ptr);
     c.cairo_surface_destroy(surface);
     std.debug.print(

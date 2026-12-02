@@ -9,6 +9,7 @@ const DataBuffer = @import("../render/buffer.zig").DataBuffer;
 const kwidgets = @import("kwidgets.zig");
 const network = @import("network.zig");
 const kwidget_weather = @import("kwidget_weather.zig");
+const emblem = @import("emblem.zig");
 
 /// Minimal notification feed store (stage 2 demolition): the overlay tray's
 /// NotificationWidget died with tray.zig, but the ingress (kidulwm-control
@@ -202,7 +203,16 @@ pub fn paintCard(
     // The NOTIFICATIONS block grows by one line per extra feed entry.
     const total_h = n * block_h + (n - 1.0) * house_gap +
         (notif_line_count - 1.0) * (line_size + block_gap);
-    var y = (h - total_h) / 2.0;
+
+    // THE MARK IS THE HERO (landing.md: "ART IS DATA, NOT CODE ... the keyless
+    // hero at h/2, ~1/4 viewport", theme-immune Q.E). Barticus 2026-12-02: "copy
+    // it over & have it on the KidulHome CFC'd". It sits above the status
+    // sections and the PAIR is centred on both axes — the mark owns identity, the
+    // sections are status, and neither is placed by the other's accident.
+    const mark_h = h * 0.25;
+    var y = (h - (total_h + mark_h + house_gap)) / 2.0;
+    _ = emblem.paint(cr, w * 0.5, y + mark_h * 0.5, mark_h);
+    y += mark_h + house_gap;
 
     const gold = style.color_gold.toF64();
     const gold_dim = style.color_gold_dim.toF64();

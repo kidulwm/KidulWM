@@ -16,6 +16,7 @@ const grid = @import("kwidget_grid.zig");
 const kwidgets = @import("kwidgets.zig");
 const kwidget_weather = @import("kwidget_weather.zig");
 const network = @import("network.zig");
+const emblem = @import("emblem.zig");
 
 /// The five public apps on the usersBar (naming.md + environment.md). Library is
 /// centred (index 2) and is the fresh-boot default focus. The right-most pill
@@ -74,6 +75,14 @@ pub fn appFromIndex(i: usize) UsersBarApp {
 pub const PILL_SEG_W: f64 = 280.0;
 pub const PILL_TRACK_H: f64 = kwidgets.BAR_TRACK_H;
 pub const PILL_INSET: f64 = 5.0;
+
+/// THE LITTLE MARK — the master emblem in the air above Bob's face on the
+/// UserHome (landing.md: the mark is identity-only, KidulHome + usersBar;
+/// Barticus 2026-12-02: "a little one above your face"). 72 logical px tall,
+/// CENTRED IN THE AIR ABOVE THE FACE by the face's own rect — the slot
+/// `HOME_FACE_LOGO_ROOM` reserved. At 1080p that air is 189px, so the mark runs
+/// 58.5..130.5 and the face still starts at 189: 72 < 96, the room holds it.
+pub const MARK_H: f64 = 72.0;
 pub const PILL_COUNT: usize = 5;
 
 /// THE LENGTH, MATCHED TO THE BROWSER'S SEARCHBAR (Barticus, boot 34: "the usersBar
@@ -359,6 +368,16 @@ pub const UsersBar = struct {
         const title_font: f64 = @as(f64, style_.font_size_l) * 1.5 * scale_f;
 
         c.cairo_select_font_face(cr, @ptrCast("Fantasque Sans Mono"), c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_NORMAL);
+
+        // ---- THE MARK: the master emblem, little, CFC'd in the air above Bob's
+        // face (landing.md's "mark is identity-only" placement; Barticus
+        // 2026-12-02: "a little one above your face"). Positioned from the face's
+        // OWN rect, so it stays centred in that air if the band ever moves.
+        {
+            const fr = homeFaceRect(w_d / scale_f, h_d / scale_f);
+            const mark_h = MARK_H * scale_f;
+            _ = emblem.paint(cr, w_d * 0.5, fr.y * 0.5 * scale_f, mark_h);
+        }
 
         // ---- System title: outline-only, large, above the track. ----
         {
