@@ -19,7 +19,10 @@
 #   (centre_col − focused_col) pitches, so the focused card lands on the same rect every frame;
 #   every OTHER row sits at offset 0 (its 5-across home), so a row you leave snaps back.
 #   The marquee is painted ONCE, after every card, on focusRect() — it cannot move or be covered.
-#   PILL_TRACK_H 56 → 80 = the usersBar's kwidgets.BAR_TRACK_H; the 3 × 280 segments untouched.
+#   PILL SIZE, PASS 2 (a3d9c2a, deployed 23:30): "make the pills the same size as the usersHome, so
+#   the same height & width of individual pills, but only 3 of them". A segment is now the usersBar's
+#   own formula — max(280, w*0.80/5) = 307.2 here — so a media pill is 297.2 x 70 at 1920x1080, the
+#   usersHome pill to the pixel, and the track is 921.6 (was 840). One rule, two bars: no copied 280.
 #   LANDING re-cut (THE BET TO EYEBALL): the top band belongs to the house pair, so the wall's
 #   landing = bar dead centre + rows BELOW (landing == UP+1 now, one home). The row that sat ABOVE
 #   the bar always bled off the top edge — row0_top = −31.2 at 1920x1080, −23 at 1600x900, because
@@ -34,9 +37,11 @@
 #   it and rendered the UP+1 frame as "the landing" (measured: nothing above the bar, one row below).
 #   It now NAMES its state (on_pills=true, up_plus_one=false, focus=0) before every shot. Any future
 #   state shot sets all three explicitly.
-#   DEPLOYED 23:05 (rw by LABEL, cp, sha both sides 89caad42…, sync, umount, ro by LABEL):
-#     kmedia 5,564,408 B — clean ReleaseSafe of d567f1d, NOT a dirty-tree build.
-#   Rollback: /mnt/ksd/var/archive/usr-local-bin-kmedia-20261202-2305/kmedia.bak (0fd3e21).
+#   DEPLOYED 23:05 then 23:30 (rw by LABEL, cp, sha both sides, sync, umount, ro by LABEL):
+#     kmedia d567f1d 5,564,408 B sha 89caad42…, then a3d9c2a 5,564,848 B sha 346416a4… — both clean
+#     ReleaseSafe of a committed tree, NOT dirty-tree builds.
+#   Rollback: /mnt/ksd/var/archive/usr-local-bin-kmedia-20261202-2305/kmedia.bak (0fd3e21) and
+#     /mnt/ksd/var/archive/usr-local-bin-kmedia-20261202-2330/kmedia.bak (d567f1d).
 #   KILL — DO NOT RE-DERIVE: the compositor's boot header prints `kmedia=8eb03a0` and has for 8
 #   commits (8eb03a0..HEAD = 8, measured). The WM bakes that rev at ITS build, so the header is NOT
 #   the installed client rev; read the client's own witness lines in /var/log/<usher>-spawn.log.

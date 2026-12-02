@@ -1756,8 +1756,44 @@ PREV (2026-10-28): #46 move/copy LIFT DONE (commit 49e261d, deployed sha 46ed685
         IS "at the landing", so "goes" is free and "stays" needs a second predicate; recommendation
         is GOES (it is what makes the landing a place). (3) sign-in: same band, and does the face
         belong on the auth surface at all?
-   klink: kidulwm (chrome/landing overlay), kmedia landing, kidul-browser landing (previews sit in
-        that band today and would move down), sign-in.
+   klink: kidulwm (chrome/landing overlay), kmedia landing, kidul-browser landing, sign-in.
+
+## DOCKET — BROWSER LANDING, 2nd stack + the engine axis (Barticus, 2026-12-02, proposed)
+   cue: ksd
+   why: his correction to the pair-chrome caveat, verbatim: "the top band 'previews' are actually
+        going to go below the browsers screen 'where the Settings is now'. That will become
+        'History' & that itself will change when a download has happened in the session & the
+        History will go 1 layer down from the 'Downloads' ... if download in progress Bobs Ball or
+        Balls indicating the download in progress & once downloaded the download/s sit above the
+        History". So NO history previews above the CFC'd searchBar — the band above the searchbar
+        is the pair's, and the landing's full paint stays as it is.
+   THE STACK AS IT IS (src/Renderer.zig LandingLayout.compute): previews / searchbar / favorites /
+        "Settings" cursive title (48 tall) / modebar — the modebar is the BOTTOM STOP and is tucked
+        off-screen at the landing. Focused row centres at h/2, the rest stack a gap above/below.
+        READ THIS BEFORE MOVING ANY OF IT: the modebar is NOT decorative — it is cell/brig/plank
+        (browse/safe/isolate), the isolation selector, and the future VmBackend seat.
+   THE ENGINE AXIS AS IT IS (build.zig:10-14): the renderer backend is a BUILD switch, not a runtime
+        one — `use_cef` → renderer/cef.zig + cef_renderer.cc → kbrowser-cef-renderer; `use_wpe` →
+        kbrowser-wpe-renderer; default → kbrowser-webkitgtk-renderer. zig-out ships webkitgtk + text
+        ONLY (measured). CEF is a plan doc (CEF-ZERO-COPY-PLAN.md) plus build wiring, so a runtime
+        "Chromium | WebKit" bar would have one side that does not exist yet, and shipping both on
+        the 259-binary rootfs means CEF's whole closure in the image.
+   RECOMMENDATION (not a ruling): (a) keep two backends — it is a portability/fallback axis and it
+        costs nothing as a build flag; (b) do NOT put an engine switch above the searchbar — the
+        searchbar is the landing's reason to exist (type → Return) and "which engine am I on?"
+        would become the first thing at every landing; (c) the trigger that is worth something is
+        the FAILURE: a page that will not load in CEF offers "reload in WebKit" at that moment, one
+        press, and the engine becomes a setting in the layer where Settings-class things live;
+        (d) if the bottom bar is freed, it should become a real settings row (engine + a few house
+        settings), not a one-control engine bar — a row that holds one rare switch is a row that
+        should not be on the landing at all (empty rows are skipped, never a no-man's-land).
+   RULINGS OWED: (1) does the zone colour move into the searchbar (docket #38/#39) and so free the
+        bottom bar? (2) engine = prompt-on-failure + setting (recommended), or a bar — and if a bar,
+        bottom stop only? (3) with Downloads above History, does History keep the previews row and
+        the "History" title, or is the previews row the History row itself (no title)? (4) the
+        download witness: Bob's Ball(s) — one ball per active download, popped on completion?
+   klink: kidul-browser (Renderer.zig LandingLayout + drawSettingsLabel + modebar), build.zig
+        renderer switch, docket #38/#39, pair-chrome docket above.
 
 S1 — SECURITY LANE, read first, queue position is Barticus's call: docket 67 at the bottom of
 this list. The logs are a second door. A world-writable log carries the WPA group key in clear;
