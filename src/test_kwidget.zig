@@ -87,6 +87,73 @@ const Surface = struct {
         return n;
     }
 
+    fn absDiff(a: u8, b: u8) u8 {
+        return if (a > b) a - b else b - a;
+    }
+
+    /// Ink bounds inside a horizontal band (x..x+w), above y_lim.
+    fn inkBoundsIn(self: Surface, x_lo: f64, x_hi: f64, y_lim: f64) Ink {
+        c.cairo_surface_flush(self.s);
+        const data = c.cairo_image_surface_get_data(self.s) orelse return .{ .x0 = 0, .y0 = 0, .x1 = 0, .y1 = 0, .n = 0 };
+        const stride: usize = @intCast(c.cairo_image_surface_get_stride(self.s));
+        const W: i64 = @intCast(c.cairo_image_surface_get_width(self.s));
+        const H: i64 = @intCast(c.cairo_image_surface_get_height(self.s));
+        const x0: i64 = std.math.clamp(@as(i64, @intFromFloat(x_lo)), 0, W);
+        const x1: i64 = std.math.clamp(@as(i64, @intFromFloat(x_hi)), 0, W);
+        const yy_lim: i64 = std.math.clamp(@as(i64, @intFromFloat(y_lim)), 0, H);
+        var out: Ink = .{ .x0 = std.math.maxInt(usize), .y0 = std.math.maxInt(usize), .x1 = 0, .y1 = 0, .n = 0 };
+        var yy: i64 = 0;
+        while (yy < yy_lim) : (yy += 1) {
+            var xx = x0;
+            while (xx < x1) : (xx += 1) {
+                const i = @as(usize, @intCast(yy)) * stride + @as(usize, @intCast(xx)) * 4;
+                const dmax = @max(@max(absDiff(data[i], 18), absDiff(data[i + 1], 15)), absDiff(data[i + 2], 15));
+                if (dmax > 4) {
+                    out.n += 1;
+                    out.x0 = @min(out.x0, @as(usize, @intCast(xx)));
+                    out.x1 = @max(out.x1, @as(usize, @intCast(xx)));
+                    out.y0 = @min(out.y0, @as(usize, @intCast(yy)));
+                    out.y1 = @max(out.y1, @as(usize, @intCast(yy)));
+                }
+            }
+        }
+        return out;
+    }
+
+    /// The visible ink's bounding box above `y_lim` — the only honest way to answer
+    /// "is the gap from the sides the same as the gap from the top", because the BOX
+    /// carries the pill's slack and the eye measures the INK.
+    fn inkBounds(self: Surface, y_lim: f64) Ink {
+        c.cairo_surface_flush(self.s);
+        const data = c.cairo_image_surface_get_data(self.s) orelse return .{ .x0 = 0, .y0 = 0, .x1 = 0, .y1 = 0, .n = 0 };
+        const stride: usize = @intCast(c.cairo_image_surface_get_stride(self.s));
+        const W: i64 = @intCast(c.cairo_image_surface_get_width(self.s));
+        const H: i64 = @intCast(c.cairo_image_surface_get_height(self.s));
+        const y1: i64 = std.math.clamp(@as(i64, @intFromFloat(@max(0.0, y_lim))), 0, H);
+        var out: Ink = .{ .x0 = std.math.maxInt(usize), .y0 = std.math.maxInt(usize), .x1 = 0, .y1 = 0, .n = 0 };
+        var yy: i64 = 0;
+        while (yy < y1) : (yy += 1) {
+            var xx: i64 = 0;
+            while (xx < W) : (xx += 1) {
+                const i = @as(usize, @intCast(yy)) * stride + @as(usize, @intCast(xx)) * 4;
+                // The surface is filled opaque, so alpha says nothing; INK is a pixel that
+                // differs from the background (#0f0f12) by more than antialiasing noise.
+                const bgr = data[i];
+                const bgg = data[i + 1];
+                const bgrr = data[i + 2];
+                const dmax = @max(@max(absDiff(bgr, 18), absDiff(bgg, 15)), absDiff(bgrr, 15));
+                if (dmax > 4) {
+                    out.n += 1;
+                    out.x0 = @min(out.x0, @as(usize, @intCast(xx)));
+                    out.x1 = @max(out.x1, @as(usize, @intCast(xx)));
+                    out.y0 = @min(out.y0, @as(usize, @intCast(yy)));
+                    out.y1 = @max(out.y1, @as(usize, @intCast(yy)));
+                }
+            }
+        }
+        return out;
+    }
+
     /// One pixel's RGB — the loader's proof samples the ball centres, because alpha is
     /// opaque for both the lit and the dim ball and only the COLOUR says which is which.
     fn px(self: Surface, x: f64, y: f64) [3]u8 {
@@ -267,10 +334,36 @@ fn run(p: Panel, style_: Style, net: *const network.NetworkWidget) !void {
     const place = kw.place(w_d, h_d, p.scale, unit_h);
 
     const painted = kw.paintPair(surf.cr, w_d, h_d, p.scale, style_, net, &wx);
+    const ink = surf.inkBounds(bar_top - 1.0);
+    const gap_top: f64 = @floatFromInt(ink.y0);
+    const gap_left: f64 = @floatFromInt(ink.x0);
+    const gap_right: f64 = w_d - 1.0 - @as(f64, @floatFromInt(ink.x1));
     std.debug.print(
         "{d}x{d} scale {d:.0}: unit {d:.1}px  factor {d:.2}x  box {d:.0}x{d:.0}  painted {d}  fits {}  weather reading {}\n",
         .{ p.w, p.h, p.scale, unit_h, place.k, place.time.w, place.time.h, painted, place.fits, wx.hasReading() },
     );
+    std.debug.print(
+        "  INK gaps (device px): top {d:.0}  left {d:.0}  right {d:.0}   -> logical: top {d:.1}  left {d:.1}  right {d:.1}\n",
+        .{ gap_top, gap_left, gap_right, gap_top / p.scale, gap_left / p.scale, gap_right / p.scale },
+    );
+    // PER-COLUMN ink width: the box must carry the column's own ink plus the painters' fit
+    // margin, and the visible gap is box gap + that column's centring slack. These are the
+    // numbers that decide PAIR_PILL_W and PAIR_INK_SHIFT, so they are printed every run.
+    const lft = surf.inkBoundsIn(0.0, w_d * 0.5, bar_top - 1.0);
+    const rgt = surf.inkBoundsIn(w_d * 0.5, w_d, bar_top - 1.0);
+    {
+        const lw = @as(f64, @floatFromInt(lft.x1 - lft.x0)) + 1.0;
+        const rw = @as(f64, @floatFromInt(rgt.x1 - rgt.x0)) + 1.0;
+        std.debug.print(
+            "  ink: weather box x {d:.0}..{d:.0} ink {d:.0}w  slack {d:.0}   |   clock box x {d:.0}..{d:.0} ink {d:.0}w  slack {d:.0}\n",
+            .{
+                place.weather.x,      place.weather.x + place.weather.w,
+                lw,                   (place.weather.w - lw) * 0.5,
+                place.time.x,         place.time.x + place.time.w,
+                rw,                   (place.time.w - rw) * 0.5,
+            },
+        );
+    }
     surf.writePng(p.path);
 
     if (!place.fits) {
@@ -278,6 +371,16 @@ fn run(p: Panel, style_: Style, net: *const network.NetworkWidget) !void {
         return;
     }
     try std.testing.expectEqual(@as(usize, 2), painted);
+
+    // THE BOOT-32 LAW, MEASURED ON THE GLASS: the visible gap from the top and from each
+    // side is the SAME number. The box can carry a hair of the painters' own fit margin, so
+    // the tolerance is 8 authored px, not 0 — but a string or factor change that moves the
+    // ink off the seat now fails here instead of costing a boot.
+    try std.testing.expect(@abs(gap_top - gap_left) <= 8.0 * p.scale);
+    try std.testing.expect(@abs(gap_top - gap_right) <= 8.0 * p.scale);
+    // Neither column's ink may exceed its box (the weather painter clips to it).
+    try std.testing.expect(@as(f64, @floatFromInt(lft.x0)) >= place.weather.x - 1.0);
+    try std.testing.expect(@as(f64, @floatFromInt(rgt.x1)) <= place.time.x + place.time.w + 1.0);
 
     // BOTH columns are on their own halves, and both actually stroked inside their box.
     try std.testing.expect(place.time.x >= w_d * 0.5);

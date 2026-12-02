@@ -43,25 +43,34 @@ const network = @import("network.zig");
 /// is how the pair ends up floating a few px off the bar it is anchored to.
 pub const BAR_TRACK_H: f64 = 56.0;
 
-/// The pill's authored width — the OLD clock pill's 185 logical (`clock_max_pill_base` in
-/// the peek), not a number invented here. Both columns use it, so the beacon and the moon
-/// are twins and the two top rows are level. At the peek's own scale this reproduced the
-/// slack either side of the digits (185 pill / ~91 px of "21:47"), which is what "the same
-/// proportions" means once the factor is applied on top of it.
-pub const PAIR_PILL_W: f64 = 185.0;
-/// Breathing room from the card's edges. The peeks were edge-flush; the pair is placed.
-/// 28 -> 16 on Barticus's first boot verdict: "& further to the right".
-/// 16 -> 8 on the boot-31 verdict: "both kwidgets need to be up & in closer to the top
-/// corners ... both top&side gaps 1/2'd".
-pub const PAIR_MARGIN: f64 = 8.0;
-/// Gap between the pair's bottom and the bar's top edge (the collision floor: the pair is
-/// solved to sit above the bar, then raised by PAIR_RISE).
+/// The column's authored width — the OLD clock pill's 185 was this number PLUS the pill's
+/// air (the authored digits are ~91). With the pill's background retired there is no air to
+/// see, so the 185 was pure invisible slack: at 1080 it made a 409 px box around 190 px of
+/// ink, and the boot-32 gap he measured as "the sides" was 158 px of nothing while the top
+/// read 56. The box is the INK's box now, sized to the widest thing either column draws
+/// (the date line) plus the painters' own 4 px fit margin, so what the box is inset by is
+/// what the eye sees. Same visible column — the factor `k` sizes the type, not this.
+pub const PAIR_PILL_W: f64 = 94.0;
+/// THE ONE INSET: the gap from the TOP edge and from BOTH SIDE edges, logical px.
+/// 28 -> 16 on Barticus's first boot verdict ("& further to the right"); 16 -> 8 on
+/// boot 31 ("up & in closer to the top corners"); 8 -> 54 on boot 32, which replaced the
+/// two-gap experiment with an EQUALITY: "the distance from the sides should be equal to
+/// the distance from the top ... the top is closer i think, so make the top a little
+/// closer 'if 68px -> 54px' & match the side gap the same 54px". Boot 31 seated the pair
+/// by PAIR_RISE (a fraction of the bar-anchored solve) while the sides stayed at 8, so the
+/// pair was edge-flush sideways and floating low — the inequality he was looking at.
+/// ONE number, and the same number on all three edges; there is no second gap constant.
+pub const PAIR_MARGIN: f64 = 54.0;
+/// Gap between the pair's bottom and the bar's top edge — the collision floor. The pair is
+/// solved to sit above the bar and is never allowed to breach this.
 pub const PAIR_BREATH: f64 = 24.0;
-/// THE SEAT IS THE TOP CORNER (2026-12-02, boot-31 verdict). The bar-anchored y is still
-/// solved — it is the box that cannot collide with the CFC'd bar — and the pair is then
-/// raised so its gap from the TOP EDGE is HALF that solve. One number, because his eye
-/// moves it: 1.0 is the old bar-hugging seat, 0.5 is "half the top gap".
-pub const PAIR_RISE: f64 = 0.5;
+/// THE CLOCK'S OWN NUDGE, given back. The clock painter centres each row and then nudges
+/// it 4–9 px LEFT inside the box — a compensation authored for the old peek's pill. With
+/// the box hugging the ink that nudge is visible as a wider gap on the RIGHT (measured at
+/// 1080: left 57, right 74 against a 56 top), so the time column is seated this much
+/// further right, in authored px scaled by the same factor as the type. The weather column
+/// is centred by its own painters and needs none of it.
+pub const PAIR_INK_SHIFT: f64 = 6.0;
 /// The ceiling on the single design factor ("maybe 4x bigger").
 pub const PAIR_SCALE_MAX: f64 = 4.0;
 /// The trim on the solved factor: the boot verdict was "3/4 of what it is now".
@@ -89,24 +98,30 @@ pub const Placement = struct {
 /// factor that fills the room above the bar is exact rather than estimated, and the
 /// painter never has to shrink its own date block to fit a box that was guessed.
 pub fn place(w_dev: f64, h_dev: f64, scale_f: f64, unit_h: f64) Placement {
+    const inset = PAIR_MARGIN * scale_f;
     const bar_top = (h_dev / scale_f - BAR_TRACK_H) * 0.5 * scale_f;
-    const room = bar_top - (PAIR_MARGIN + PAIR_BREATH) * scale_f;
+    const room = bar_top - inset - PAIR_BREATH * scale_f;
     const solved: f64 = @min(PAIR_SCALE_MAX, room / @max(1.0, unit_h));
     const k: f64 = @max(1.0, solved * PAIR_TRIM);
 
     const box_w: f64 = PAIR_PILL_W * scale_f * k;
     const box_h: f64 = unit_h * k;
-    // The bar-anchored seat is the collision floor; the pair is then raised so its gap
-    // from the top edge is PAIR_RISE of it. Raising can never collide with the bar.
-    const y_bar = bar_top - PAIR_BREATH * scale_f - box_h;
-    const y = y_bar * PAIR_RISE;
-    const fits = y >= PAIR_MARGIN * scale_f and 2.0 * (box_w + PAIR_MARGIN * scale_f) <= w_dev;
+    // THE SEAT IS THE TOP CORNER, and the gap is the SAME on the top and both sides.
+    // The factor is solved from the room the seat leaves above the bar, so a bigger inset
+    // buys a smaller pair instead of a collision — and on a panel too short for even 1x the
+    // pair refuses to paint rather than breaching the bar or the edge.
+    // The seat is the top corner on all three edges; the clock carries its painter's own
+    // left nudge back (weather is centred and does not need it).
+    const y = inset;
+    const shift = PAIR_INK_SHIFT * k;
+    const fits = y + box_h <= bar_top - PAIR_BREATH * scale_f + 1e-9 and
+        2.0 * (box_w + inset) <= w_dev + 1e-9;
 
     return .{
         .fits = fits,
         .k = k,
-        .time = .{ .x = w_dev - PAIR_MARGIN * scale_f - box_w, .y = y, .w = box_w, .h = box_h },
-        .weather = .{ .x = PAIR_MARGIN * scale_f, .y = y, .w = box_w, .h = box_h },
+        .time = .{ .x = w_dev - inset - box_w + shift, .y = y, .w = box_w, .h = box_h },
+        .weather = .{ .x = inset, .y = y, .w = box_w, .h = box_h },
     };
 }
 
@@ -164,7 +179,7 @@ pub fn paintPair(
 
 // ── tests ────────────────────────────────────────────────────────────────────────
 
-test "the seat is the top corner: half the bar-anchored gap, and never on the bar" {
+test "the seat is the top corner: ONE inset on the top and both sides, never on the bar" {
     const unit = 150.0;
     for ([_]struct { w: f64, h: f64, s: f64 }{
         .{ .w = 1920, .h = 1080, .s = 1.0 },
@@ -173,13 +188,13 @@ test "the seat is the top corner: half the bar-anchored gap, and never on the ba
         const p = place(panel.w, panel.h, panel.s, unit * panel.s);
         try std.testing.expect(p.fits);
         const bar_top = (panel.h / panel.s - BAR_TRACK_H) * 0.5 * panel.s;
-        const y_bar = bar_top - PAIR_BREATH * panel.s - p.time.h;
-        try std.testing.expectApproxEqAbs(y_bar * PAIR_RISE, p.time.y, 1e-6);
-        // Raised means clear of the bar by MORE than the breath, never less.
+        // Boot 32: "the distance from the sides should be equal to the distance from the top".
+        try std.testing.expectApproxEqAbs(PAIR_MARGIN * panel.s, p.time.y, 1e-6);
+        try std.testing.expectApproxEqAbs(PAIR_MARGIN * panel.s, panel.w - (p.time.x + p.time.w), 1e-6);
+        try std.testing.expectApproxEqAbs(PAIR_MARGIN * panel.s, p.weather.x, 1e-6);
+        try std.testing.expectApproxEqAbs(p.time.y, p.weather.y, 1e-9);
+        // And the pair still clears the bar by at least the breath.
         try std.testing.expect(bar_top - (p.time.y + p.time.h) >= PAIR_BREATH * panel.s - 1e-6);
-        // Half the side gap too: 8 logical px, not 16.
-        try std.testing.expectApproxEqAbs(8.0 * panel.s, panel.w - (p.time.x + p.time.w), 1e-6);
-        try std.testing.expectApproxEqAbs(8.0 * panel.s, p.weather.x, 1e-6);
     }
 }
 
