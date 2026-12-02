@@ -4645,18 +4645,32 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
                     (src/renderer/cursor.zig:83 "A blinking cursor is still rendered (opacity is
                     faded, not toggled)"). READ ktty's blink timing before picking the period; do
                     not invent a number. Motion is the word "alive".
-          DONE    — the breath STOPS on the spot and the ball stands solid. Stillness is the
-                    "finished" signal — which is exactly why the running state must never be still.
-          UNSEEN  — a soft glow (the weather rim's halo idiom) around the solid ball until the user
-                    TOUCHES the download. Clears when the Downloads row gains FOCUS, not when the
-                    file merely exists.
-          FAILED  — settles in the error ink with the same glow. No red flash, no text.
+        RULED AGAIN (second pass, same night) — THE BALL TAKES THE WORD'S POSITION: "the download
+        ball is centered at the bottom 'takes over the word History position & when finished it says
+        Downloads' ... 'the warning color that Granny already knows the burnt orange from the beacon
+        & moon for a failed download ... a border around the ball goes warning orange if failed &
+        simply states Downloads if it was successful'". So the mark is the SECTION HEADER of the
+        Downloads row, in the slot where "History" would sit, bottom centre — not a corner badge.
+          RUNNING — breathing ball in the title slot (opacity faded, never toggled, clock-derived).
+          DONE    — the ball RESOLVES INTO THE WORD "Downloads": calm, labelled, nothing moving. This
+                    is why the stillness rule survives: the ball is REPLACED, never frozen, so a ball
+                    still on the glass always means running, failed or unseen — never "finished".
+          UNSEEN  — the neutral house glow around whatever is in the slot (ball or word) until the
+                    Downloads row gains FOCUS, not when the file merely exists.
+          FAILED  — the ball STAYS, wearing a RING in the warning burnt orange (the beacon/moon ink).
+                    No red, no text, no flash.
+          TWO DECORATIONS, TWO MEANINGS, NEVER SWAPPED: glow (neutral house ink) = not looked at;
+          ring (burnt orange) = failed. His own words on the ink: "we must be addicted to that burnt
+          orange? but it says so much with so little & that is what we like." One ink, one meaning is
+          the entire reason it works — the day burnt orange means a second thing it means nothing.
         Enter on a FOCUSED download opens it in kfiles — the browser shows the transfer, kfiles owns
         the file (this docket's klink already names kfiles as the one Downloads surface).
-  done:  a download running draws ONE breathing ball at the bottom centre of the landing; it settles
-         solid on completion and carries the unseen glow until the Downloads row is focused; Enter on
-         it opens kfiles on that file; the state reads at 4 m with no number and no text; and a
-         headless harness renders any phase from the CLOCK (derived, never accumulated).
+  done:  a download running draws ONE breathing ball in the Downloads title slot at the bottom centre;
+         on completion the ball resolves into the word "Downloads" carrying the neutral unseen glow
+         until that row is focused; failure keeps the ball with a burnt-orange ring; Enter on a
+         focused download opens kfiles ON that file with the options on the right half; the state
+         reads at 4 m with no number and no text; and a headless harness renders any phase from the
+         CLOCK (derived, never accumulated).
 
 ## DOCKET — NET LEASE TAX: cycle 1 never gets its ACK (8 s on every boot)
   cue:   ksd
