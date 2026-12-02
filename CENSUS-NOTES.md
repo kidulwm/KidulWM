@@ -8163,3 +8163,31 @@ SAME BOOT, 18:33 — THE BARE TV PILL (kmedia sha 3ba5806d…, commit 289dcb0, G
 NEXT, BY HIS OWN WORD — 90%, NOT "MOVING SOON"
   He explicitly withdrew "moving soon": the miniPC + TV is the goal but there is work left, and the
   remaining 10% gets done the way the first 90% was. Do not plan a move date until he names it.
+
+## DEPLOY STAMP — kmedia thumb persistence (2026-12-02 21:52)
+
+    /mnt/ksd/usr/local/bin/kmedia   sha256 39451b555bbe0faf0cda16848a4359a4bb7acf91ab4297950c9635cbbfd5de0c
+                                    6,247,664 bytes, ReleaseFast, kmedia 38c61c1
+    thumbs on drive                 55 PNG 500x713 in /var/lib/kidulwm/.cache/kmedia/thumbs
+                                    (30 MB, uid 990 gid 990, written by the HOST build
+                                    pre-warming the drive's own HOME)
+    rollback                        var/archive/usr-local-bin-kmedia-20261202-2155/
+                                    kmedia.rollback-f3e0f5b (b4764b9b…) + README
+
+THE CACHE LIVES UNDER THE CONDUCTOR'S HOME, NOT OURS. On KSD the client inherits
+HOME=/var/lib/kidulwm (uid 990), so thumbs land in
+/var/lib/kidulwm/.cache/kmedia/thumbs. Pre-warming from the host is legal and
+cheap: run the host build with HOME/XDG_CACHE_HOME pointed at the drive path and
+KMEDIA_WARM_THUMBS=1 — the key is art path + mtime + size, and both systems see
+the same /mnt/sda_backup strings, so the drive boots into 55 hits.
+
+MISS TO ARCHIVE: the 20:21 binary was overwritten without a .bak (its 20:22
+archive dir holds a DIFFERENT build, 3ba5806d…, 5,495,680 bytes). Archive the
+outgoing organ binary BEFORE install — kmedia skill already says so. Rollback
+here is a rebuild of f3e0f5b, and identical-source ReleaseFast builds do not
+reproduce byte-for-byte on this toolchain, so the exact outgoing file is gone.
+
+FIRST BOOT TO WATCH: landing and grid should be warm at frame 1-2 (60 tiles in
+one frame on the bench), no middle-first crawl. Anything still arriving one card
+at a time is a MISS, i.e. a thumb whose key does not match — check the cache
+count against `awk -F'\t' '$4!="-" {n++} END{print n}'` on library.cache (55).
