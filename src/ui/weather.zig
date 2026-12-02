@@ -118,9 +118,12 @@ pub const WeatherWidget = struct {
     /// up and leaves the amber rim standing alone.
     pub const loader_max_ms: u64 = 90 * 1000;
 
-    /// The breath's period: one slow in-and-out, ~2.4 s. Slow enough to read as alive at
-    /// three metres, and never a strobe.
-    pub const breath_period_ms: u64 = 2400;
+    /// The breath's period: one slow in-and-out. 3600 ms as of 2026-12-02 (docs/law/breath.md).
+    /// Barticus: "the moons timing needs to slow down a bit — a bit quick for Granny, she may call
+    /// it flashing color, but what we want is breathing color". 2400 was 25 breaths a minute, an
+    /// anxious pulse at four metres; 3600 is 17, a resting human breath. ONE number, house-wide —
+    /// the browser's download ring breathes on this same 3600 by law, so tuning it here tunes both.
+    pub const breath_period_ms: u64 = 3600;
 
     /// The breath's repaint cadence. The pair is a static re-render, so the server's
     /// warning tick re-arms on this. 150 ms was 16 steps a cycle and read as a stutter on
@@ -516,7 +519,7 @@ pub const WeatherWidget = struct {
 
     pub fn nowMs() u64 {
         // MONOTONIC, in real milliseconds. Wallclock `time(null)` only has seconds, so a
-        // 2.4 s breath would step three times a cycle — and the wait's expiry must not jump
+        // 3.6 s breath would step three times a cycle — and the wait's expiry must not jump
         // when NTP steps the clock. updateAt() always runs the FIRST poll, so a monotonic
         // clock starting near 0 at boot cannot gate the init poll out.
         var ts: std.os.linux.timespec = undefined;

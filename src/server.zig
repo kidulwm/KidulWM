@@ -1329,7 +1329,7 @@ pub const Server = struct {
     // warning color is more our style, simple & obvious ... a breathing warning glow
     // around the moons border ... just to make it look like its working to find the info".)
     //
-    // The pair is a static re-render on the minute tick, so a breath of ~2.4 s needs a tick
+    // The pair is a static re-render on the minute tick, so a breath of 3.6 s (docs/law/breath.md) needs a tick
     // that is NOT the minute. This one is armed only while the weather column is waiting
     // (`kwidget_weather.Column.isWaiting`) and DISARMS ITSELF on the first tick after a
     // reading lands — the eye timer's shape, for the same reason: a tick that never stops

@@ -4663,6 +4663,22 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
           ring (burnt orange) = failed. His own words on the ink: "we must be addicted to that burnt
           orange? but it says so much with so little & that is what we like." One ink, one meaning is
           the entire reason it works — the day burnt orange means a second thing it means nothing.
+        RULED THIRD PASS (same night) — THE RING BREATHES, and the mark is an EDGE INDICATOR:
+          "the ring can breath 'same as the moons ring' >>>> the balls are our subtle indicators >>>> not
+          in your face ... 'literally not in YOUR face but on the edges of screen as a subtle indicator
+          that there is something to go to if you want to' ... 'we could do the same with the word
+          Download have it breathing & warning color BUT the ball is so much more US & just an
+          indicator'".
+          So: the failed ring breathes on the SAME timing as the moon's warning rim — 3600 ms, cosine,
+          clock-derived, floor 0.35 (docs/law/breath.md, and the moon itself was slowed from 2400 for
+          exactly this reason: "a bit quick for Granny, she may call it flashing color BUT what we want
+          is breathing color"). Breathing colour, NEVER flashing. And the alarm is NEVER a word: a word
+          can breathe and still be furniture; a ball at the edge says "something here if you want it"
+          without asking to be read.
+        ALSO RULED: the Downloads-above-History layering costs nothing, because the user CAUSED the
+        download — "if the user downloads something they will be looking for it, so coming in on top of
+        the history becomes moot in my thoughts as the user did it"; and it lands three presses from the
+        landing, not six. Muscle memory is not broken by an event the user performed.
         Enter on a FOCUSED download opens it in kfiles — the browser shows the transfer, kfiles owns
         the file (this docket's klink already names kfiles as the one Downloads surface).
   done:  a download running draws ONE breathing ball in the Downloads title slot at the bottom centre;
