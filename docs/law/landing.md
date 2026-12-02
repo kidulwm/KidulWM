@@ -24,6 +24,14 @@ emerald is Kidul's favourite colour, the keyhole is the house statement, the mar
 is BRANDING and "should never change unless we change the actual logo" (the
 embedded bytes are hash-pinned). This file keeps PLACEMENT; mark.md keeps what
 the mark IS.
+AMENDED 2026-12-02 (GSI, on the glass): THE SYSTEM TITLE IS GONE. "Remove the
+'Kidul TV' banner/title from above the usersBar with your face & the kwidgets —
+it now looks too crowded; the kwidgets & your face are just the right amount of
+candy above the bar." §6 had already ruled the mark REPLACES the outline system
+title; the code had not caught up (USERS_BAR_TITLE was still stroked above the
+track). Above the usersBar there is now: the face, the kwidget pair, the mark —
+no word. Do not paint a title back there; a per-device title (Kidul PC, Router,
+Server) does not resurrect it either.
 The logo-in-title idea is PARKED ("subtly later", forbidden for now). Q.A
 resolved: "arc'd" = the letter BASELINE laid on a gentle arc (Barticus's read).
 

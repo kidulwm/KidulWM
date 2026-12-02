@@ -246,10 +246,12 @@ fn pillTone(app: UsersBarApp) PillColor {
     };
 }
 
-/// The system title above the usersBar (naming.md) — the PRODUCT name, outline-only,
-/// no logo/sig. "Kidul TV" for the TV device; per-device later (Kidul PC,
-/// Router, Server). Configurable before long.
-const USERS_BAR_TITLE: [:0]const u8 = "Kidul TV";
+/// THE SYSTEM TITLE IS GONE (Barticus 2026-12-02): "remove the 'Kidul TV'
+/// banner/title from above the usersBar with your face & the kwidgets — it now
+/// looks too crowded; the kwidgets & your face are just the right amount of
+/// candy above the bar." The face and the kwidget pair ARE the candy; the
+/// wordmark above them was one thing too many. Do not add a title back here
+/// (branding.md / landing.md carry the re-cut).
 
 fn roundedRect(cr: *c.cairo_t, x: f64, y: f64, w: f64, h: f64, r: f64) void {
     const rr = @min(r, w * 0.5, h * 0.5);
@@ -354,9 +356,6 @@ pub const UsersBar = struct {
     }
 
     pub fn renderCard(self: *UsersBar, cr: *c.cairo_t, w_d: f64, h_d: f64, style_: Style, scale_f: f64) void {
-        const pad_x: f64 = 22.0 * scale_f;
-        const content_w = w_d - 2.0 * pad_x;
-
         const w_log = w_d / scale_f;
         const pb_seg_w = segmentWidth(w_log) * scale_f;
         const pb_track_h = PILL_TRACK_H * scale_f;
@@ -372,10 +371,9 @@ pub const UsersBar = struct {
         const pill_w = pb_seg_w - 2.0 * pb_inset;
         const active_display = displayIndex(self.focused);
 
-        // CFC: the interaction (pill track) is DEAD-CENTRE. Title above, the
-        // focused app's name below.
+        // CFC: the interaction (pill track) is DEAD-CENTRE. Above it: the face
+        // (its own node) and the kwidget pair — nothing else. No title.
         const track_y = trackTopLogical(h_d / scale_f) * scale_f;
-        const title_font: f64 = @as(f64, style_.font_size_l) * 1.5 * scale_f;
 
         c.cairo_select_font_face(cr, @ptrCast("Fantasque Sans Mono"), c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_NORMAL);
 
@@ -385,20 +383,6 @@ pub const UsersBar = struct {
         {
             const fr = homeFaceRect(w_d / scale_f, h_d / scale_f);
             _ = emblem.paint(cr, w_d * 0.5, markCentreY(fr) * scale_f, MARK_H * scale_f);
-        }
-
-        // ---- System title: outline-only, large, above the track. ----
-        {
-            var ext: c.cairo_text_extents_t = undefined;
-            c.cairo_set_font_size(cr, title_font);
-            c.cairo_text_extents(cr, USERS_BAR_TITLE.ptr, &ext);
-            const tx = pad_x + (content_w - ext.width) * 0.5;
-            const ty = track_y - 26.0 * scale_f - ext.height;
-            c.cairo_move_to(cr, tx, ty);
-            c.cairo_text_path(cr, USERS_BAR_TITLE.ptr);
-            c.cairo_set_line_width(cr, 1.5 * scale_f);
-            c.cairo_set_source_rgba(cr, PILL_GOLD.r, PILL_GOLD.g, PILL_GOLD.b, 1.0);
-            c.cairo_stroke(cr);
         }
 
         // ---- The pill track: ONE stadium track, 5 segments. ----
