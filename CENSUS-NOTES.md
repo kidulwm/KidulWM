@@ -1,6 +1,27 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-03 00:40 — THE AMNESIA AUDIT (before any code, on the drive) ----
+#   HIS WORD: "pretty sure it already is? ... SO we may have it already BUT always check if its
+#   leaking anywhere !!!!" — and on the third store: the spoof "gets so elegantly displayed in a
+#   single ball telling you hey 'did you do this?'".
+#   STRUCTURE — IT IS THERE, BY CONSTRUCTION (separate HOMEs, so the vault is per-seat):
+#     /home/kidul/.config/kidul-browser/history.enc.sqlite    0600 dad:dad    2 rows  Nov 12
+#     /home/public/.config/kidul-browser/history.enc.sqlite   0600 1001:1001  2 rows  Nov 18
+#   both dirs 0700; the seats never share $HOME, and the landing paints no real pane — the h+return
+#   manager was the only surface that ever showed it. Soft spot: /home/public itself is 0755.
+#   LEAKS FOUND — ALL THREE ARE DATA, NONE ARE ARCHITECTURE:
+#     1. the PUBLIC vault holds the SAME two real hosts as the user's (brax.me, duckduckgo.com) and
+#        neither is in the decoy seed list — so it is a COPY of a real trail, not a decoy trail. An
+#        amnesia seat should hold nothing, or decoys only. NEEDS BARTICUS: purge or re-seed.
+#     2. a THIRD store — /mnt/ksd/var/lib/kidulwm/.config/kidul-browser/history.sqlite, 0600
+#        990:kvm, Dec 2 20:06, 1 row (brax.me): a harness/VM run with HOME=/var/lib/kidulwm wrote a
+#        real trail into the COMPOSITOR'S state dir. Inside the rootfs, so it would ship. NEEDS HIM.
+#     3. the HOST vault was 0644 in a 0755 dir with 42 real hosts — FIXED ON THE SPOT: dir 0700,
+#        file 0600 (history.db, 0 B from July, left alone).
+#   NAMES: every vault on the drive is still history.enc.sqlite (the old lie name); the code renames
+#   it to history.sqlite on first launch (migrateLegacyHistory), so the next boot of each seat does it.
+# ---- end audit ----
 # ---- 2026-12-02 23:05 — THE FOCUS NEVER MOVES (kmedia d567f1d, DEPLOYED) ----
 #   HIS WORD: "the focus to stay centered & the tiles move to the middle when moved too ... the
 #   border should never move ... the tiles come to it ... when we moved down a row & the row that
