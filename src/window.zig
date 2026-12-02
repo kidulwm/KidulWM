@@ -31,6 +31,12 @@ const Label = struct {
     }
 };
 
+/// FLOW LEAVE depth (docs/law/flow-leave.md, amended 2026-12-03). The kwidgets are
+/// TOOLS — they leave on the FIRST down movement. The face is PRESENCE — it stays one
+/// rung longer ("You stay for 1 more down press"). ONE number: tuning how long she
+/// stays is this constant, never a second code path.
+pub const face_until_depth: u8 = 1;
+
 pub const Window = struct {
     server: *Server,
     toplevel: *wlr.XdgToplevel,
@@ -69,6 +75,12 @@ pub const Window = struct {
     /// could become hidden — back up to the bar = quit — clean cuts and hard
     /// stops").
     at_home: bool = false,
+
+    /// FLOW LEAVE depth — how far the app has walked DOWN from its top spot
+    /// (docs/law/flow-leave.md, amended 2026-12-03). Reset to 0 whenever the app stops
+    /// declaring home, so a stale depth can never paint the wrong rung of the ladder.
+    home_depth: u8 = 0,
+
 
     animation: animation.WindowAnimation,
 
@@ -799,3 +811,14 @@ pub const Window = struct {
         window.applyContainment();
     }
 };
+
+/// FLOW LEAVE (docs/law/flow-leave.md, amended 2026-12-03). THE TWO QUESTIONS a
+/// painter asks instead of `at_home`, so the chrome retires by rung and never
+/// wholesale. File scope, not methods: Zig wants fields first, declarations after.
+pub fn paintsKwidgets(win: *const Window) bool {
+    return win.at_home and win.home_depth == 0;
+}
+
+pub fn paintsFace(win: *const Window) bool {
+    return win.at_home and win.home_depth <= face_until_depth;
+}

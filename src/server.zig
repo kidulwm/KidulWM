@@ -790,10 +790,11 @@ pub const Server = struct {
                     const raw = win.toplevel.app_id orelse continue;
                     if (!std.mem.eql(u8, std.mem.sliceTo(raw, 0), p.app_id)) continue;
                     win.at_home = p.value;
+                    win.home_depth = if (p.value) p.depth else 0;
                     n += 1;
                 }
-                std.log.info("KidulWM: at_home {s} <- {s} ({d} window(s))", .{
-                    p.app_id, if (p.value) "true" else "false", n,
+                std.log.info("KidulWM: at_home {s} <- {s} depth {d} ({d} window(s))", .{
+                    p.app_id, if (p.value) "true" else "false", p.depth, n,
                 });
                 if (n == 0) return .{ .ok = false, .message = "no window with that app_id" };
                 return .{ .ok = true };

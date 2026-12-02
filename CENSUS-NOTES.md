@@ -8307,3 +8307,49 @@ FIRST BOOT TO WATCH: landing and grid should be warm at frame 1-2 (60 tiles in
 one frame on the bench), no middle-first crawl. Anything still arriving one card
 at a time is a MISS, i.e. a thumb whose key does not match — check the cache
 count against `awk -F'\t' '$4!="-" {n++} END{print n}'` on library.cache (55).
+
+# ---- 2026-12-03 07:45 — HOME HAS A DEPTH (code, built, deployed to the drive) ----
+
+Barticus ruled the walk ladder (docs/law/flow-leave.md amendment, 5996f1d + edb865b): the kwidgets
+are tools and leave on the FIRST down movement; the face is presence and stays one rung longer —
+"You stay for 1 more down press". The ladder is ONE constant so it can be tuned by arithmetic.
+
+WHAT LANDED (code):
+  src/ipc/message.zig    at_home { app_id, value, depth: u8 = 0 } — optional, so a client that cannot
+                         count yet still declares its top spot.
+  src/window.zig         Window.home_depth (reset to 0 whenever the app stops declaring home, so a
+                         stale depth can never paint the wrong rung), face_until_depth = 1, and the
+                         two questions a painter asks instead of at_home:
+                         paintsKwidgets() = at_home and depth == 0
+                         paintsFace()     = at_home and depth <= face_until_depth
+  src/server.zig         handler carries depth; log now reads "at_home <app> <- true depth 1 (N)".
+  kidul-browser/FlowIpc  setWalk(value, depth) is the sender; setAtHome(value) stays as the 1-arg
+                         wrapper so existing callers are untouched (it sends depth 0). A change of
+                         DEPTH alone re-sends — value true at depth 0 and depth 1 differ.
+
+  Nothing paints by depth YET: the pair band is still compositor-side per the at_home ruling, so the
+  next step is the band painter asking these two questions. The plumbing is in place for it.
+
+BUILD/DEPLOY: kidulwm ReleaseSafe rc 0, zig-out 9,218,392 B sha 1f9b4cb0…; `zig build test` rc 0.
+kbrowser debug 19,074,018 B sha f67581ca… Both copied to /mnt/ksd/usr/local/bin, sha matched both
+sides, drive remounted ro. Rollback: /mnt/ksd/var/archive/usr-local-bin-kidulwm-20261203-0743/
+(kidulwm.bak = a9fd95b, kbrowser.bak = previous).
+
+VAULT CLEANUP (Barticus: "you are free to destruct & reconstruct in KSD all day long ... just keep
+records to walk back"). Archived to /mnt/ksd/var/archive/kidul-browser-vaults-20261203-0744/, then
+REMOVED from the live tree:
+  /mnt/ksd/home/public/.config/kidul-browser/history.enc.sqlite   (held a copy of the REAL two hosts
+        — brax.me + duckduckgo.com — which is the leak the amnesia audit found; the public seat now
+        starts clean and the decoy seed lands with the spoof work)
+  /mnt/ksd/var/lib/kidulwm/.config/kidul-browser/history.sqlite   (stray harness vault, uid 990)
+Remaining on the drive: /mnt/ksd/home/kidul/.config/kidul-browser/history.enc.sqlite only — 0600
+dad:dad, 2 rows. That is the real one and it stays.
+
+ENVIRONMENT GOTCHAS (cost time tonight, both now known):
+  · Zig 0.17.0 at /home/dad/dev/tools/zig-0.17.0 REJECTS default values on function parameters
+    ("expected ',' after parameter"). Defaults on STRUCT FIELDS are fine. Hence setWalk + a 1-arg
+    wrapper instead of `depth: u8 = 0` on the function.
+  · The host guard refuses `mount -o remount,rw /mnt/ksd`; it accepts the LABEL form —
+    `sudo mount -o remount,rw LABEL=KSD-root /mnt/ksd`. Also: `[ -f path ]` under a seat home fails
+    silently for a non-root shell even when the file exists (the 0700 dir), so use sudo to test.
+

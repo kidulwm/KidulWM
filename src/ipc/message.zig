@@ -101,6 +101,11 @@ pub const Request = union(RequestTag) {
     at_home: struct {
         app_id: []const u8,
         value: bool,
+        /// FLOW LEAVE depth (docs/law/flow-leave.md, amended 2026-12-03): how far the
+        /// app has walked DOWN from its top spot. 0 = at rest on the landing, 1 = one
+        /// down movement, 2+ = deeper. Optional, so a client that cannot count yet can
+        /// still declare its top spot and keep every key it had.
+        depth: u8 = 0,
     },
     get_windows: void,
     debug_status: void,
