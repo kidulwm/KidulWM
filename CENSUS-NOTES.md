@@ -1,6 +1,40 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 20:35 — THE FAN ART ARRIVES BEFORE THE TILE (f3e0f5b, DEPLOYED) ----
+#   HIS WORD: "the player loads nicely now BUT the fanArt is missing or slow to load ... the
+#   fanArt is only loading 1/2 of the tiles ... some dont load until they are moved onto".
+#   THE FAULT WAS THE WINDOW, NOT THE BUDGET. dc1d777 warmed `focus ± 1` = three cards; a
+#   five-column wall DRAWS 5 on the landing (up_plus_one) and up to 20 in the grid, so the
+#   focused tile and its row neighbours were the only warm ones and every other tile was a
+#   placeholder until walked over. The 192 MB ceiling was never reached (a card is 1.4 MB; the
+#   whole real library's posters ≈ 110 MB), so moving that limit would have changed nothing —
+#   the ledger sentence "2 decoded surfaces = the healthy shape" WAS the bug, written from the
+#   wrong premise. Host parity says otherwise: media.zig requestThumb asks for the art of EVERY
+#   tile it draws.
+#   CODE (kmedia f3e0f5b, signed): Wall records the range each frame PAINTS (vis_lo/vis_hi, set
+#   by drawCard, reset at the top of render) and prewarms that + PREWARM_ROWS (1) row above and
+#   below + the focused row ±2 (a landing-restored last-watched card can sit outside the drawn
+#   rows). ONE decode a frame, nearest the focused card first; art_done marks the ATTEMPT per
+#   slot so a card with no art on disk is never retried per frame (that would be a permanent
+#   redraw at decode cost), reset on rebuild / purge / invalidateArt.
+#   PROOF (ReleaseSafe, path-rewritten REAL household pack, 34 logos): landing — painted 0..4
+#   (5 cards), warm 5/5 by frame 5; grid — painted 0..19 (20), warm 20/20 by frame 9;
+#   decoded_total 25 of 34 = the window, not the library. 24-card movie fixture: 24/24 warm.
+#   Bench A/B, same fixture: cold pass 36 ms mean / 86 max (one decode a frame) vs the focus±1
+#   code's 58/143 — the cold cost is the decode itself, so the window is free; pill hops 2 ms.
+#   New harness gate: KMEDIA_PREWARM_PROOF=1 [KMEDIA_PROOF_CAT=tv|movies] zig build walltest
+#   ASSERTS every painted card is warm and prints "PREWARM <state>: painted window a..b (N),
+#   warm N/N, decoded_total M, warm at frame F".
+#   DEPLOYED 20:22 (rw by LABEL, install -o/-g/-m, sha both sides equal, sync, ro, ONE mount):
+#     kmedia 5,506,168 B  fefe0720…  (PREWARM_ROWS / PREWARM_PER_FRAME present in the bytes)
+#   Rollback: /mnt/ksd/var/archive/usr-local-bin-kmedia-20261202-2022/ (bin.tar.gz +
+#   kmedia.bak-20261202-2022). Not pushed to codeberg — this lane's commits stay local.
+#   UNPROVEN UNTIL THE DRIVE BOOTS: every tile on the landing and in the grid carries its art
+#   the moment it is on screen, and no tile arrives blank on a focus move. Docket 94 stays OPEN
+#   for the worker-thread half (a decode still runs on the UI thread — now AHEAD of the draw
+#   instead of at it; the residual is one 86 ms frame while the window fills).
+#   Law: kmedia docs/law/art-chain.md "The warm WINDOW".
 # ---- 2026-12-02 17:40 — THE WALK UP COMES BACK TO KIDULHOME (950ebae/fd76bda/950ebae, DEPLOYED) ----
 #   THE SESSION DIED ON THIS REQUEST AT 15:30 (context boundary; the request was restated after
 #   compaction and never answered). Nothing was lost and nothing was committed: the tree held the

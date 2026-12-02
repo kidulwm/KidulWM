@@ -4579,10 +4579,16 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          no placement docket exists until Barticus names a place.
 
 94  THE COLD CARD — DECODE OFF THE RENDER THREAD  [OPEN — small; the residual of §Warm]
-         STATE 2026-12-02 18:09 — after the art warm, the FIRST pass over a fresh category still
-         pays one decode per new card: 26 ms mean / 61 ms max per render across 12 renders on the
-         bench library. The cache makes every later look free (9 ms back-pass, 2 ms pill hop), so
-         what is left is a single hitch the first time a card is drawn. Fix shape, not yet ruled:
+         STATE 2026-12-02 20:35 — THE WINDOW HALF IS DONE (kmedia f3e0f5b): prewarm no longer
+         warms focus ±1; it warms the range the frame PAINTS plus a row each side plus the
+         focused row, one decode a frame, so every drawn tile has art by frame 5 (landing) /
+         frame 9 (grid) and a focus move no longer lands on a blank card. The decode is still
+         ON the UI thread — it just happens ahead of the draw instead of at it, and the
+         residual is one ~86 ms frame while a fresh window fills. So what is left here is the
+         WORKER: zero inline decodes outside the focused card would drop that hitch to nothing.
+         Prior STATE 18:09 — the FIRST pass over a fresh category still
+         paid one decode per new card: 26 ms mean / 61 ms max per render across 12 renders on
+         the bench library. The cache makes every later look free (9 ms back-pass, 2 ms pill hop). Fix shape, not yet ruled:
          prewarm already knows which slots it wants — decode them on a worker and wake the
          compositor when a surface lands (one `needs_redraw`, no polling), with the sync path kept
          for focus so the centre card is never late. Music is the same shape (folder.jpg per album).
