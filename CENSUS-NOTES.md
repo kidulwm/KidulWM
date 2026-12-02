@@ -30,6 +30,10 @@
 #   OWED: one boot — hero on the landing dead centre, the third eye on the brow, pair unchanged.
 #   LAW: mark.md §4 + landing.md (its RENDER SITES line named `.home` as KidulHome; that
 #   sentence is what put the mark on a surface the landing never draws — patched in place).
+#   DECIDED (his word, 14:35, POLISH — not built): the landing IS "KidulHome", so KidulHome
+#   "probably should have its own .home" — a real slide that can carry the balls (or one ball)
+#   at the bottom meaning "there is somewhere to go" = the usersHome. Docket 93 carries it;
+#   nothing was cut for it today. When it is cut, the hero stays on the boot surface.
 # ---- 2026-12-02 14:05 — BOOT 34: THE MARK SHIPS AS DATA (KidulHome hero + above Bob's face) ----
 #   His word: "copy it over & have it on the KidulHome CFC'd & a little one above your face on
 #   the usersHome >>>> with gsi of course". The art came off the MISO_EFI dongle:
