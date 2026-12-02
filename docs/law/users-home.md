@@ -158,6 +158,43 @@ Related: landing.md (the pillsBar itself), chrome.md (CFC), styles (THE PILL, ba
   VISUAL ONLY means: the portrait renders so Home's look is complete; selecting it does nothing
   until the app exists. No fake landing, no placeholder app, no invented dimming.
 
+  BUILT 2026-12-03 — THE MIRROR IS ON THE GLASS, AND IT IS ONE SIZE.
+  Barticus: "we dont have the topBars of each app showing on the usersHome under the main pillsBar
+  that is a must now that we have your face above"; "for the AI/Assistant app we can have 3 pills
+  'focused on hermes'"; "SO ALL BARS NOW NEED TO BE THE SAME HEIGHT & PILLS THE SAME INDIVIDUAL SIZES
+  for all the Bars we use ... not the overall length: if there is less than 5 pills 'make them
+  shorter' BUT all pills should be the new 'Granny friendly Size'".
+
+  · `users_bar.paintMirror` draws the FOCUSED app's bar in the same pass as the usersBar, one
+    position under it: the SAME pill (280 x 80), length = pills x 280, gap 24 under the bar,
+    centred on the same axis. A two-pill app reads as a two-pill bar. The app's DEFAULT pill is
+    the only lit one (it is the truth about where that app lands).
+  · THE CENSUS, amended 2026-12-03 (his words: "the intentions are clear"):
+        ai       OpenClaw · Hermes · Ollama        default = Hermes
+        games    Solitaire · Deepsea Invaders · Poker
+        library  Movies · TV · Music
+        search   chromium · webkit
+        signin   new · resident · visitor
+  · Proved by number in test_users_bar.zig for all five apps at 1x and 2x: ai/games/library/signin
+    840 px wide, search 560, all 80 high, 24 gap, every one centred. Witness /tmp/usersbar_1080.png.
+
+  TWO RULINGS STILL OPEN (they are numbers, not taste — his to call):
+    1. THE USERSBAR'S OWN PILLS ARE 307.2, NOT 280. Boot 34 ruled its LENGTH = the browser's
+       searchbar (w x 0.80 = 1536 at 1920), which divides into five 307.2 segments. "All pills the
+       same individual size" and "the usersBar is w x 0.80" cannot both hold. Pick one: 5 x 280 =
+       1400 (true one-size, bar 136 px shorter than the searchbar) or keep 0.80 and accept the five
+       app pills being 27 px wider than every other pill in the house.
+    2. ONE PORTRAIT OR FIVE? This section's first paragraph (LOCKED) says the portrait is the
+       FOCUSED app's bar — one row, which is what is built. Five rows at once = 520 px of stack
+       (5 x 80 + 4 x 24) under a CFC'd bar: it fits 1080p only if the bar rises above centre, and
+       it does not fit a 900-tall panel at all. His call.
+
+  THE BADGE (ruled 2026-12-03, not yet cut): "The Ksd logo from the left peek can go centered at
+  the bottom in a small size similar to what it was in the peek, centered under the app pillsBar
+  that show below the CFC'd pillsBar on the usersHome." Next hand: move the emblem out of the peek
+  (tray_slide.zig:214) to a small centred seat under the mirror, and decide what the peek shows
+  instead.
+
 ## 5. The app-bar census, the long view
 
   browser / Search   chromium · webkit

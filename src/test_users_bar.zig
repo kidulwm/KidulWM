@@ -73,8 +73,33 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
     const want_top = (@as(f64, @floatFromInt(h)) - kw.BAR_TRACK_H) * 0.5;
     if (@abs(track_top_logical - want_top) > 1e-9) return error.TrackNotCentred;
 
-    // ── 2. every label fits its pill at the painted type size ──
     const w_log: f64 = @floatFromInt(w);
+
+    // ── 1b. THE MIRROR — the focused app's bar, ONE SIZE for every bar ──
+    // (users-home.md §4; Barticus 2026-12-03: same height, same pill size, length by
+    // pill count.) Proven by number for all five apps, not just the one on glass.
+    inline for ([_]ub.UsersBarApp{ .ai, .games, .library, .search, .signin }) |app| {
+        const labels = ub.mirrorPillLabels(app);
+        const r = ub.mirrorRect(app, w_log, @floatFromInt(h));
+        const want_w = ub.PILL_SEG_W * @as(f64, @floatFromInt(labels.len));
+        if (@abs(r.w - want_w) > 1e-9) return error.MirrorWrongLength;
+        if (@abs(r.h - ub.PILL_TRACK_H) > 1e-9) return error.MirrorWrongHeight;
+        if (@abs(r.x + r.w * 0.5 - w_log * 0.5) > 1e-9) return error.MirrorNotCentred;
+        if (r.y <= track_top_logical + kw.BAR_TRACK_H) return error.MirrorNotBelowTheBar;
+        const want_y = track_top_logical + kw.BAR_TRACK_H + ub.MIRROR_GAP;
+        if (@abs(r.y - want_y) > 1e-9) return error.MirrorWrongOffset;
+    }
+    std.debug.print("mirror: ai {d:.0}px / games {d:.0} / library {d:.0} / search {d:.0} / signin {d:.0} wide, all {d:.0} high, gap {d:.0}\n", .{
+        ub.mirrorRect(.ai, w_log, @floatFromInt(h)).w,
+        ub.mirrorRect(.games, w_log, @floatFromInt(h)).w,
+        ub.mirrorRect(.library, w_log, @floatFromInt(h)).w,
+        ub.mirrorRect(.search, w_log, @floatFromInt(h)).w,
+        ub.mirrorRect(.signin, w_log, @floatFromInt(h)).w,
+        ub.PILL_TRACK_H,
+        ub.MIRROR_GAP,
+    });
+
+    // ── 2. every label fits its pill at the painted type size ──
     const pill_w_logical = ub.segmentWidth(w_log) - 2.0 * ub.PILL_INSET;
     const font = ub.pillFont(style_, sf);
     c.cairo_select_font_face(cr, "Fantasque Sans Mono", c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_NORMAL);

@@ -123,6 +123,8 @@ lives, its LAYER says WHEN it loads.
                                                 "dunt dunt dahh" depth balls, and the MIRROR bar:
                                                 every app's own top bar shown below, portrait only,
                                                 choosing a pill opens that app at that pill.
+                                                BUILT 2026-12-03 (paintMirror, one size: 280x80,
+                                                length = pills x 280); badge move still open.
                                                 Absorbs the never-written assistant-eyes.md.
     flow-leave.md                         LAW   THE TOP SPOT — an app declares at_home with a DEPTH
                                                 (amended 2026-12-03: kwidgets leave on the first down,

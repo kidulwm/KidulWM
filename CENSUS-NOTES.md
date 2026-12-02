@@ -8407,3 +8407,19 @@ row without the bar vanishing.
 Deployed kmedia ReleaseSafe sha d4c0d732… (rollback var/archive/usr-local-bin-kidulwm-20261203-0829/),
 drive ro. Law: kmedia docs/law/ui.md §the pill bar (2026-12-03 amendment). walltest 19 PASS.
 
+# ---- 2026-12-03 08:44 — THE MIRROR GOES ON THE GLASS (usersHome) ----
+
+Barticus: "we dont have the topBars of each app showing on the usersHome under the main pillsBar
+that is a must now that we have your face above"; ai = 3 pills "focused on hermes" (OpenClaw/Hermes/
+Ollama), games = Solitaire/Deepsea Invaders/Poker — "the intentions are clear"; "ALL BARS NOW NEED TO
+BE THE SAME HEIGHT & PILLS THE SAME INDIVIDUAL SIZES ... make them shorter if less than 5 pills".
+
+Built: users_bar.paintMirror — the FOCUSED app's own bar, painted in the usersBar pass one position
+under it, same pill (280x80), length = pills x 280, gap 24, centred; only the app's DEFAULT pill is
+lit. All five apps proved by number in test_users_bar (ai/games/library/signin 840 wide, search 560,
+all 80 high, 24 gap), witness /tmp/usersbar_1080.png read back on the pixels: 3-pill Movies/TV/Music
+portrait with TV lit, 840 wide, under the 1536 bar, no overlap.
+
+Two rulings open (law §4): the usersBar's own pills are 307.2 (boot-34 w x 0.80 vs canonical 280),
+and one portrait (built, locked) vs five stacked (520 px, breaks 900p). Badge move ruled, not cut.
+

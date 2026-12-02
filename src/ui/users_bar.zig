@@ -115,6 +115,124 @@ pub fn segmentWidth(w_log: f64) f64 {
 /// the theme's own typography setting and the DPI scale both still apply.
 pub const PILL_TEXT_LIFT: f64 = 1.28;
 
+// ── THE MIRROR (users-home.md §4, LOCKED 2026-11-29) ────────────────────────
+// "we double down on the pillsBars": directly under the CFC'd usersBar sits a
+// PORTRAIT of the focused app's own top pills bar. It is a PORTRAIT, not a control
+// surface — choosing a pill in the usersBar opens the app where that pill becomes
+// the app's own focus, so the mirror must be honest and must never be nav-able.
+//
+// ONE SIZE FOR EVERY BAR (Barticus 2026-12-03): "ALL BARS NOW NEED TO BE THE SAME
+// HEIGHT & PILLS THE SAME INDIVIDUAL SIZES for all the Bars we use ... not the
+// overall length: if there is less than 5 pills 'make them shorter' BUT all pills
+// should be the new 'Granny friendly Size'". So the portrait is the SAME bar at the
+// SAME pill: 280 x 80 a pill, length = pills x 280, centred — a two-pill app reads
+// as a two-pill bar, never as five stretched segments.
+//
+// THE CENSUS (Barticus 2026-12-03: "the intentions are clear"):
+//   ai       OpenClaw · Hermes · Ollama      default = Hermes ("focused on hermes")
+//   games    Solitaire · Deepsea Invaders · Poker
+//   library  Movies · TV · Music             (kmedia's locked 3-pill bar)
+//   search   chromium · webkit
+//   signin   new · resident · visitor
+// ai and games are VISUAL ONLY until those apps exist: the portrait renders so Home
+// is complete; choosing them does nothing. No fake app, no invented dimming.
+pub fn mirrorPillLabels(app: UsersBarApp) []const [:0]const u8 {
+    return switch (app) {
+        .ai => &[_][:0]const u8{ "OpenClaw", "Hermes", "Ollama" },
+        .games => &[_][:0]const u8{ "Solitaire", "Deepsea Invaders", "Poker" },
+        .library => &[_][:0]const u8{ "Movies", "TV", "Music" },
+        .search => &[_][:0]const u8{ "chromium", "webkit" },
+        .signin => &[_][:0]const u8{ "new", "resident", "visitor" },
+    };
+}
+
+/// Which pill the app opens on — the portrait lights THAT one, because it is the
+/// truth about where the app will land, and the only pill a portrait is allowed to
+/// claim is lit.
+pub fn mirrorDefaultIndex(app: UsersBarApp) usize {
+    return switch (app) {
+        .ai => 1, // Hermes — "3 pills 'focused on hermes'" (Barticus 2026-12-03)
+        .games => 0, // Solitaire
+        .library => 1, // TV is the landing (library-model.md)
+        .search => 0, // chromium
+        .signin => 0, // new
+    };
+}
+
+/// The air between the usersBar's bottom edge and the portrait's top edge.
+pub const MIRROR_GAP: f64 = 24.0;
+
+/// The portrait's rect in LOGICAL px: same height, same pill size, length by count.
+pub fn mirrorRect(app: UsersBarApp, w_log: f64, h_log: f64) grid.Rect {
+    const n = @as(f64, @floatFromInt(mirrorPillLabels(app).len));
+    const track_w = PILL_SEG_W * n;
+    const bar_bottom = (h_log - PILL_TRACK_H) * 0.5 + PILL_TRACK_H;
+    return .{
+        .x = (w_log - track_w) * 0.5,
+        .y = bar_bottom + MIRROR_GAP,
+        .w = track_w,
+        .h = PILL_TRACK_H,
+    };
+}
+
+/// Paint the portrait. Same house pill spec as the real bar — track fill + border,
+/// soft separators, ONE floating pill on the app's default (its meaning tone at
+/// 90/255 + gold ring), idle words in the track border's grey. Drawn at full weight:
+/// a visual-only app is not dimmed to advertise that it is inert.
+pub fn paintMirror(cr: *c.cairo_t, app: UsersBarApp, w_d: f64, h_d: f64, scale_f: f64, style_: Style) void {
+    const r = mirrorRect(app, w_d / scale_f, h_d / scale_f);
+    const mx = r.x * scale_f;
+    const my = r.y * scale_f;
+    const mw = r.w * scale_f;
+    const mh = r.h * scale_f;
+    const labels = mirrorPillLabels(app);
+    const n: f64 = @floatFromInt(labels.len);
+    const seg = mw / n;
+    const inset = PILL_INSET * scale_f;
+    const pill_h = mh - 2.0 * inset;
+    const lit = mirrorDefaultIndex(app);
+
+    roundedRect(cr, mx, my, mw, mh, mh * 0.5);
+    c.cairo_set_source_rgba(cr, PILL_TRACK_FILL.r, PILL_TRACK_FILL.g, PILL_TRACK_FILL.b, 1.0);
+    c.cairo_fill_preserve(cr);
+    c.cairo_set_source_rgba(cr, PILL_TRACK_BORDER.r, PILL_TRACK_BORDER.g, PILL_TRACK_BORDER.b, 1.0);
+    c.cairo_set_line_width(cr, 1.5);
+    c.cairo_stroke(cr);
+
+    c.cairo_set_source_rgba(cr, PILL_TRACK_BORDER.r, PILL_TRACK_BORDER.g, PILL_TRACK_BORDER.b, 90.0 / 255.0);
+    c.cairo_set_line_width(cr, 1.0);
+    var sep: usize = 1;
+    while (sep < labels.len) : (sep += 1) {
+        const sx = mx + @as(f64, @floatFromInt(sep)) * seg;
+        c.cairo_move_to(cr, sx, my + 10.0 * scale_f);
+        c.cairo_line_to(cr, sx, my + mh - 10.0 * scale_f);
+        c.cairo_stroke(cr);
+    }
+
+    {
+        const tone = pillTone(app);
+        const lx = mx + @as(f64, @floatFromInt(lit)) * seg;
+        roundedRect(cr, lx + inset, my + inset, seg - 2.0 * inset, pill_h, pill_h * 0.5);
+        c.cairo_set_source_rgba(cr, tone.r, tone.g, tone.b, 90.0 / 255.0);
+        c.cairo_fill_preserve(cr);
+        c.cairo_set_source_rgba(cr, PILL_GOLD.r, PILL_GOLD.g, PILL_GOLD.b, 200.0 / 255.0);
+        c.cairo_set_line_width(cr, 1.5);
+        c.cairo_stroke(cr);
+    }
+
+    const font = pillFont(style_, scale_f);
+    c.cairo_set_font_size(cr, font);
+    for (labels, 0..) |label, i| {
+        var ext: c.cairo_text_extents_t = undefined;
+        c.cairo_text_extents(cr, label.ptr, &ext);
+        const tcol = if (i == lit) PILL_TEXT_ACTIVE else PILL_TRACK_BORDER;
+        c.cairo_set_source_rgba(cr, tcol.r, tcol.g, tcol.b, 1.0);
+        const seg_x = mx + @as(f64, @floatFromInt(i)) * seg;
+        c.cairo_move_to(cr, seg_x + (seg - ext.width) * 0.5, my + mh * 0.5 + font * 0.30);
+        c.cairo_show_text(cr, label.ptr);
+    }
+}
+
 /// The pill label's type size. ONE place the lift is applied, so the render harness
 /// measures the type that is actually painted instead of a copy of the arithmetic.
 pub fn pillFont(style_: Style, scale_f: f64) f64 {
@@ -446,6 +564,9 @@ pub const UsersBar = struct {
             c.cairo_move_to(cr, seg_x + (pb_seg_w - ext.width) * 0.5, track_y + pb_track_h * 0.5 + pill_font * 0.30);
             c.cairo_show_text(cr, label.ptr);
         }
+
+        // ---- THE MIRROR: the focused app's own bar, one position under ours ----
+        paintMirror(cr, self.focused, w_d, h_d, scale_f, style_);
 
         // ---- Below the track: THE PEEK BAND (ruled 2026-11-28, second pass).
         // NO FRAME IS DRAWN. There used to be a centred rounded box here; he
