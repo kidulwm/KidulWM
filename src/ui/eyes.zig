@@ -13,10 +13,13 @@
 // the other.
 //
 // FIRST DELIBERATE DIVERGENCE (2026-11-28, Barticus): EYE_SHRINK (the pair 10%
-// smaller) and the NOSE. kbrain's copy still has neither, so the two faces now
-// differ on purpose until docket #55 unifies them — record the hand-off in
-// docs/law/assistant-eyes.md when the overlay lands. Do not "resync" this file
-// to kbrain and quietly delete the nose.
+// smaller) and the NOSE. Both are the PILL's face, by his word. kbrain DOES have
+// a nose — Renderer.zig:65, the L-stroke this file now carries as
+// drawNoseBobPi — so the divergence is the SHAPE of the stroke, not its
+// existence: the pill wears a softer curve (rise 4.5, drop 15, alpha 0.62), the
+// home face wears bobPI's L (drop 44, foot 24, alpha 0.95). Do not "resync" this
+// file to kbrain and quietly delete either one; docket #55 unifies the faces and
+// records the hand-off in docs/law/assistant-eyes.md.
 
 const std = @import("std");
 
@@ -234,17 +237,49 @@ pub const GOLD: [4]f64 = .{
     1.0,
 };
 
-// ── Standalone render harness (house pattern: static PNG beats a VM reboot) ──
-// Renders a strip of phases onto one dark surface and counts lit pixels per
 /// ── THE BOBPI REFERENCE ───────────────────────────────────────────────────────
-/// kbrain's `Renderer.zig:184 drawEyes`, VERBATIM: no EYE_SHRINK, no nose, and the
-/// pupil's gaze carrying kbrain's own 2.2x exaggerator at the draw. This is the
-/// shape Barticus calls "the only perfect shaped one" (2026-12-02) — the face the
-/// bobPI app wears. The pill's face above stays diverged on purpose (it wears the
-/// shrink and the nose he asked for THERE); anything that must look like BobPI —
-/// the HOME face — calls this one, at BOBPI_W/BOBPI_H, full footprint.
+/// kbrain's face, VERBATIM: `Renderer.zig:184 drawEyes` for the pair (no
+/// EYE_SHRINK — the shape Barticus calls "the only perfect shaped one",
+/// 2026-12-02) and `Renderer.zig:65` for the NOSE — the L-stroke under the eye
+/// line, same weight as the rings, that twitches rarely on the butterfly clock.
+/// The pill's face above stays diverged on purpose (it wears the shrink and its
+/// own softer nose, the ones he asked for THERE); anything that must look like
+/// bobPI — the HOME face — calls this at BOBPI_W/BOBPI_FACE_H.
+///
+/// The face's footprint is the EYES plus the nose's overhang, not the eyes
+/// alone: the nose starts 44 px under the eye centre and its foot reaches 69,
+/// while the lower lid ends at 53. A fit that reserves only PAIR_H clips it.
+pub const PI_NOSE_DROP: f64 = 44.0;
+pub const PI_NOSE_LEN: f64 = 18.0;
+pub const PI_NOSE_CURL_DOWN: f64 = 24.0;
+pub const PI_NOSE_CURL_RIGHT: f64 = 9.0;
+pub const PI_NOSE_CURL_UP: f64 = 20.0;
+pub const PI_NOSE_ALPHA: f64 = 0.95;
+pub const PI_NOSE_LW: f64 = 2.2;
+/// Ink extents relative to the eye centre, at fit scale 1.0.
+pub const PI_FACE_TOP: f64 = -53.0;
+pub const PI_FACE_BOTTOM: f64 = 69.0;
 pub const BOBPI_W: f64 = PAIR_W;
-pub const BOBPI_H: f64 = PAIR_H;
+pub const BOBPI_FACE_H: f64 = PI_FACE_BOTTOM - PI_FACE_TOP;
+/// Where the eye centre sits inside the face's footprint.
+pub const BOBPI_EYE_FROM_TOP: f64 = -PI_FACE_TOP;
+
+/// bobPI's nose, verbatim (Renderer.zig:65): down stroke, soft foot curling
+/// right, round cap, gold at 0.95. `cy` is the EYE centre. Twitches rarely —
+/// a narrow window of a slow sine — and the twitch moves it, never redraws it.
+pub fn drawNoseBobPi(comptime c: type, cr: *c.cairo_t, cx: f64, cy: f64, gold: [4]f64, phase: f64, scale: f64) void {
+    const nose_y = cy + PI_NOSE_DROP * scale;
+    const tw = @sin(phase * 0.31);
+    const wig: f64 = (if (tw > 0.97) @sin(phase * 40.0) * 2.5 else 0.0) * scale;
+    c.cairo_set_source_rgba(cr, gold[0], gold[1], gold[2], PI_NOSE_ALPHA);
+    c.cairo_set_line_width(cr, PI_NOSE_LW * scale);
+    c.cairo_set_line_cap(cr, c.CAIRO_LINE_CAP_ROUND);
+    c.cairo_new_path(cr);
+    c.cairo_move_to(cr, cx + wig, nose_y);
+    c.cairo_line_to(cr, cx - 1.0 * scale + wig, nose_y + PI_NOSE_LEN * scale);
+    c.cairo_curve_to(cr, cx - 1.5 * scale + wig, nose_y + PI_NOSE_CURL_DOWN * scale, cx + 5.0 * scale + wig, nose_y + PI_NOSE_CURL_DOWN * scale, cx + PI_NOSE_CURL_RIGHT * scale + wig, nose_y + PI_NOSE_CURL_UP * scale);
+    c.cairo_stroke(cr);
+}
 
 pub fn drawFaceBobPi(
     comptime c: type,
@@ -296,6 +331,10 @@ pub fn drawFaceBobPi(
             c.cairo_fill(cr);
         }
     }
+
+    // bobPI draws the nose right after the pair, outside the per-eye squash: a
+    // nose cannot blink.
+    drawNoseBobPi(c, cr, cx, cy, gold, phase, scale);
 }
 
 // ── Standalone render harness (house pattern: static PNG beats a VM reboot) ──

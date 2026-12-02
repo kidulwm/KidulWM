@@ -153,8 +153,10 @@ pub const HOME_FACE_LOGO_ROOM: f64 = 96.0;
 /// so the drawn face is never squashed.
 pub fn homeFaceRect(w_log: f64, h_log: f64) grid.Rect {
     const band_h = (h_log - PILL_TRACK_H) * 0.5;
-    const h = @max(eyes.PAIR_H, band_h - 2.0 * HOME_FACE_LOGO_ROOM);
-    const w = h * eyes.PAIR_W / eyes.PAIR_H;
+    // THE FOOTPRINT IS THE WHOLE FACE (eyes + bobPI's nose overhang), so the box
+    // carries the aspect BOBPI_W/BOBPI_FACE_H — a PAIR_H box clips the nose.
+    const h = @max(eyes.BOBPI_FACE_H, band_h - 2.0 * HOME_FACE_LOGO_ROOM);
+    const w = h * eyes.BOBPI_W / eyes.BOBPI_FACE_H;
     return .{
         .x = (w_log - w) * 0.5,
         .y = (band_h - h) * 0.5,
@@ -615,10 +617,12 @@ pub fn renderHomeFaceToBuffer(
     };
     defer c.cairo_destroy(cr);
 
-    // THE BOBPI REFERENCE SHAPE, not the pill's: no shrink, no nose. The box is
-    // already the face's own footprint (homeFaceRect), so the pair fills it.
-    const fit: f64 = @min(w_d / eyes.BOBPI_W, h_d / eyes.BOBPI_H);
-    eyes.drawFaceBobPi(c, cr, w_d * 0.5, h_d * 0.5, eyes.GOLD, phase, false, false, fit);
+    // THE BOBPI FACE, whole: pair at full footprint (no shrink) + the L-stroke nose.
+    // The box is the face's own footprint, so fit on both axes and seat the EYE
+    // CENTRE where bobPI puts it inside that footprint.
+    const fit: f64 = @min(w_d / eyes.BOBPI_W, h_d / eyes.BOBPI_FACE_H);
+    const face_top = (h_d - eyes.BOBPI_FACE_H * fit) * 0.5;
+    eyes.drawFaceBobPi(c, cr, w_d * 0.5, face_top + eyes.BOBPI_EYE_FROM_TOP * fit, eyes.GOLD, phase, false, false, fit);
 
     c.cairo_surface_flush(surface);
     const data = c.cairo_image_surface_get_data(surface) orelse {
