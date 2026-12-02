@@ -1,6 +1,78 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 12:04 — BOOT 34: THE LINK IS THE SAME LINK, AND BOB GOES ABOVE THE BAR ----
+#   His report (12:07): the network came up "beautifully ... & proven to not just be a one off",
+#   then three carves on the UserHome (the sides, the bar's length, the face). Boot start
+#   2026-12-02 12:04:09 AEST (kernel rtc_cmos 02:04:09 UTC), header kidulwm=10ba017
+#   kmedia=3161a19, session to ~12:07.
+#   NET — this boot's own block, drive read ro:
+#     assoc-psk ok 3320 ms (first attempt nack -16 EBUSY, retried); dhcp start 5393;
+#     OFFER 5439 + REQUEST 5440; window closed 13496 "8000ms window, 11 pkts, no ACK";
+#     fresh DISCOVER 13507; OFFER 13541; ACK 13569; bound 192.168.1.101/24 gw 192.168.1.1
+#     at 13579 ms = 8.2 s after dhcp start, 13.58 s after power-on. The last six boots are the
+#     same numbers (assoc 3310-3326, bound 13543-13629).
+#     FALSIFIED — DO NOT RE-ASSERT "it connected faster this time". Nothing about the link moved.
+#     What reads as instant is the BEACON's 2 s NET_TICK_MS poll (boot 31) sitting on a 3.3 s
+#     assoc: lit by ~4-5 s, and that is his eye, not the modem.
+#   THE 8 s TAX is still unclaimed: cycle 1's REQUEST is never ACKed and cycle 2 ACKs the same
+#     address in 30 ms. Until it is docketed and measured, 13.5 s is the hardware-independent
+#     floor and it will keep reading as "the network is slow".
+#   PROBE WITNESS — boot 33's errno carve LANDED: "probe failed: socket errno=13" x8 this boot
+#     (37813, 54018, 71714, 86783, 102943, 118014, 133041, 148065 ms). errno 13 = EACCES, so the
+#     probe is REFUSED a socket rather than failing to reach anything — a permissions question
+#     (act uid vs CAP_NET_RAW), with ZERO ok lines in the whole block: the witness has never once
+#     succeeded. Instrument, not link — the browser and the weather fetch both worked.
+#   weather  reading 23.7 deg code 2 "(file 1s old)" — the producer won the race this boot.
+#     Loader "256 frame(s), worst gap 105 ms, worst paint 25 ms": the 66 ms 15 fps step is still
+#     not held (105 = 1.6x) while the paint is cheap (25 ms) — the tick/schedule path, same as
+#     boots 31/32.
+#   kplayd  0 STANDBY assertion lines in THIS boot's block (54 launch markers across the file; the
+#     last block is the bare "listening on" marker). The report's "STANDBY x14" is a whole-file
+#     count (15 total).
+#   THE REPORT'S OWN LINES, JUDGED (a FAIL is a claim):
+#     false  "kushd-pipewire-pulse.log / kushd-wireplumber.log: gate line predates this boot".
+#            Both logs' newest [audio-gate] line ("ksd-wait-core: sock /run/user/1001/pipewire-0
+#            after 50ms, core answered after 0 probe(s)") sits immediately above this boot's spawn.
+#            Same parser bug as boot 32.
+#     stale  "usher seated 16 (expected 15)" — the 16th is kweather-fetch, known; "ksound 8
+#            pw_context_connect failures ACROSS BOOTS"; the 14 STANDBY WARNs.
+#     open   4 lines of WPA handshake material in the net log. The material is real; the mode is
+#            0600 (re-checked), so "world-readable" is false. Docket = stop printing the derivation
+#            inputs, not a mode fix.
+#     open   9 x "Failed to add input device" at 0.57-0.69 s; he typed and clicked this boot, so
+#            the nodes he used are not among them. Mapping the 9 to names is a docket.
+#
+#   DEPLOYED 12:23 — 5f74066, ReleaseSafe, sha256
+#   a199cf4936a676529e23763712b6fdae3489eac19b322c77ecb8a69b309b9c21, 8,728,768 B, built
+#   -Drev=5f74066 -Dkmedia-rev=3161a19; in the bytes: new rev 1, old rev (10ba017) 0. Rollback
+#   /mnt/ksd/var/archive/usr-local-bin-20261202-1223.tar.gz (63 MB, the whole bin dir — names no
+#   organ). Drive back ro; the sha on the drive equals the artifact. THE THREE CARVES:
+#     a) PAIR_INK_SHIFT 6.0 -> 9.0, and given back at the PAINTER's scale (scale_f * k, not k).
+#        Measured before: ink gaps left 63 / right 70 at 1080 (his "handfull of PX's, just
+#        noticable") and left 65 / right 73 LOGICAL on the 3840x2160@2 TV — the give-back scaled
+#        with k while the painter's nudge scaled with scale_f * k, so the TV lost twice. After:
+#        63/64 at 1080, 65/63.5 on the TV, 66/64 on 4320x4320@1. kwidget-test prints the INK gaps
+#        every run, ASSERTS |left-right| <= 2 px, and carries a new 3840x2160@2 panel (the real
+#        DP-3 glass) beside the cap case.
+#     b) usersBar track = w * 0.80 — the fraction kidul-browser authors its search/address bar at.
+#        1536 px at 1920 where 5 x 280 = 1400 read 68 px short a side; dead-centre on the OUTPUT,
+#        segments 307.2, label fit checked at the segment width the bar actually paints. The
+#        harness MEASURES the drawn edges (191..1729 = 1538 px; the browser's 1536 at x 192).
+#     c) THE HOME FACE: eyes.zig above the bar, centred between the two kwidgets and centred in the
+#        band above the CFC'd bar (box 872x308 at (524,96) at 1080 = 96 px of logo room above and
+#        96 px to the bar). Its own transparent node, re-rendered on the eyes tick (10 fps) —
+#        never in the card, which is a static picture.
+#   ONE BOOT OWES THE VERDICT: header kidulwm=5f74066; the pair's two ink gaps even to the eye; the
+#     bar's two ends level with the browser's searchbar on the SAME output; Bob blinking above the
+#     bar with clear air left above him for the logo.
+#
+#   KILL, recorded because it nearly shipped: the first cut of (b) anchored track_y to a
+#     WIDTH-derived "logical" height and painted the bar at y=920 on a 1080 panel. Every numeric
+#     assert passed — trackTopLogical() was compared against itself — and the harness's pixel scan
+#     (column 960: ink y 919..1000) was the only thing that caught it. A geometry number asserted
+#     against its own source proves nothing; the scan is the witness.
+
 # ---- 2026-12-02 10:26 — BOOT 32: THE BEACON WAS RIGHT AND THE LINK WAS NOT FASTER (3.3 s assoc,
 #      13.6 s lease — unchanged) + THE PAIR IS NOW THE INK'S BOX, 54 px ON ALL THREE EDGES ----
 #   His report on boot 32 (start 2026-12-02 10:03:44 AEST = kernel rtc_cmos 00:03:44 UTC, header
