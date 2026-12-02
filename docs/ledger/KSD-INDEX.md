@@ -142,7 +142,10 @@ lives, its LAYER says WHEN it loads.
                                                 present master is AI-generated and in service
                                                 until a designer's NEW LOGO is ruled. Placements
                                                 stay landing.md's (KidulHome hero h x 0.25,
-                                                usersBar 72px above the face).
+                                                usersBar 72px above the face). §6 parks the ONE
+                                                secondary mark: the KSD serif monogram from the old
+                                                left peek (assets/ksd_logo_mask.png, KEPT, never
+                                                the main logo, no home until Barticus names one).
     kidul-flow.md                         LAW   the flow verbs (↑ shallower, TL = HOME)
     brain.md                              law   THE BRAIN — 5-layer knowledge architecture (Index/Orchestrator/Sense/Landscape/Resource); the spine
     media-is-a-slide.md                   live  slide semantics (media = normal slide, not a sentinel)

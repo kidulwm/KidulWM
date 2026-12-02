@@ -65,6 +65,20 @@
 #   His read on the future: "yes it may work its way into other places, not sure where yet 'but it
 #   may?'" — recorded as intent, not a ruling: the door stays open, emblem.zig is the only painter an
 #   app may call when the day comes.
+#   ---- 2026-12-02 14:50 — THE OLD MARK IS PARKED, NOT SWEPT (mark.md §6) ----
+#   He came back for the left-peek logo: "i still really like the Ksd logo from the old left peek 'so it
+#   may comeback somewhere too' but no idea yet if & where 'i just think its a nice logo BUT not as our
+#   main logo' ... i did think of a left of pills bar BUT not now & maybe it wont find a home 'i just
+#   still like it !!'". IDENTIFIED (I looked at the file): a big serif K holding a small S and D in its
+#   upper-right counter, three-line wave flourish beneath — monochrome mask, 498x512,
+#   src/ui/assets/ksd_logo_mask.png, born at commit 8d49b45 "ui: KSD logo at bottom of left peek, click
+#   toggles the tray". So the PNG my sweep called "embedded by nothing" is the artefact behind a live
+#   preference, NOT a dead mask: it is now the one sanctioned SECONDARY mark, and the sweep docket
+#   carries "NOT A TARGET — KEPT".
+#   RULED: never the main logo (emerald + keyhole is permanent); no placement docket until he names a
+#   place ("not now", maybe never); if it returns it returns AS ITSELF — monochrome ink/paper, never
+#   re-coloured emerald, never fused into the kite, never given the keyhole. Two marks with one identity
+#   would be neither.
 # ---- 2026-12-02 13:45 — BOOT 34, THE RE-CUT: COLOUR IS THE FOCUS, AND THE FACE IS BOBPI'S ----
 #   His verdict on the 13:11 deploy: "the new usersPillsBar is ugly ... you have them permanently
 #   colored ... THE NON FOCUSED PILLS are not actually pills — they are blank with the TEXT ONLY

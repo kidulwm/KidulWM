@@ -4551,4 +4551,6 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          NEVER-DELETE rule (retire to docs/archive or the drive's archive, do not rm).
   done:  a grep of src/ returns exactly ONE embedded emblem raster and ONE painter — the DM's
          renderer either switched to emblem.zig (only if a DM is ever seated) or retired with its
-         mask.
+         mask. NOT A TARGET: src/ui/assets/ksd_logo_mask.png is KEPT — mark.md §6 parks it as the
+         one sanctioned secondary mark (the KSD monogram he still likes); it is never deleted, and
+         no placement docket exists until Barticus names a place.

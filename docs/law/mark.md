@@ -91,3 +91,34 @@ changing what the mark IS, and does not re-cut where it sits.
      than shipping art. Docketed.
   C. The designer's pass (the old school friend) may replace the master. When it
      does, §3's sequence applies and this law's hashes move with it.
+
+## 6. THE OLD MARK — the KSD monogram: PARKED, LIKED, KEPT
+
+Not every old asset is drift. There is exactly ONE sanctioned secondary mark, and
+this is it: the KSD monogram — a big serif **K** holding a small **S** and **D** in
+its upper-right counter, with a three-line wave flourish beneath. Monochrome, a
+mask, `src/ui/assets/ksd_logo_mask.png` (498×512), born at the bottom of the LEFT
+peek, click-to-toggle (commit 8d49b45). Kept as-is: sha256
+65db3751b1382bd4e6c1693617805678f785ecbb1f3008d5bcfdeb3f373ec4fd — so a later
+session can prove it is still the same artefact and not a redrawn one.
+
+Barticus, verbatim, 2026-12-02: "i still really like the Ksd logo from the old left
+peek 'so it may comeback somewhere too' but no idea yet if & where 'i just think its
+a nice logo BUT not as our main logo' ... SO somewhere in KSD we may use that one
+again too 'just not sure where' i did think of a left of pills bar BUT not now & maybe
+it wont find a home 'i just still like it !!'".
+
+RULED, as far as it goes:
+
+  - It is NEVER the main logo. Emerald + the keyhole is the house mark, permanently;
+    the monogram does not compete with it and never takes its placements (§4).
+  - It has NO home today. A spot left of the pillsBar was floated and then parked by
+    Barticus himself ("not now"), and it may never find one. No docket is raised for
+    a placement: the placement doesn't exist until he says a place.
+  - The FILE is therefore KEPT, not swept. It is the one asset the dead-mask sweep
+    must NOT delete — it is the artefact behind a decision he has made ("i just still
+    like it") rather than a dead mask (§5B).
+  - IF it ever returns, it returns AS ITSELF: monochrome, serif, the wave — painted
+    in ink/paper, never re-coloured emerald, never fused into the kite, never given
+    the keyhole. Two marks with one identity would be neither.
+
