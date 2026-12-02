@@ -4533,16 +4533,22 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          breath witness line itself (it must keep reporting both halves, frames and gaps).
   done:  a boot whose loader line reads worst gap <= 70 ms with the same 66 ms step, on the 4K.
 
-## DOCKET — ONE MARK EVERYWHERE: the login screen still draws the OLD emblem_mask.png
-  cue:   ksd (fires AFTER the boot verdict on e9113c2 — the mark's placement is on the glass first)
-  why:   docs/law/mark.md §5A. The brand mark now lives in `src/ui/emblem.zig` (embedded art,
-         emerald, hash-pinned) and rides KidulHome + the usersBar. The LOGIN screen (kiduldm) still
-         paints its own `emblem_mask.png` mask, and kfiles's chrome carries its own marks: three
-         generations of the house symbol on one system. He has not yet ruled whether the mark goes
-         everywhere — this docket is the question, not the answer.
-  klink: mark.md (the law it must not violate), emblem.zig (the only painter allowed),
-         kiduldm's mask path, kfiles/kidul-files chrome, landing.md's "identity-only" and the two
-         licensed placements.
-  done:  a ruling from Barticus ("one mark everywhere" yes/no), and if yes, kiduldm + kfiles both
-         calling emblem.paint with NO local art left on the drive (grep: no emblem_mask.png in the
-         shipped tree), witnessed in the login harness.
+## DOCKET — THE MARK SWEEP: dead masks in the tree, no DM on the glass
+  cue:   ksd (housekeeping — fires AFTER the boot verdict on e9113c2)
+  why:   docs/law/mark.md §5A-B, corrected by Barticus: "we dont have a dm on KSD ... we kboot
+         straight past it". VERIFIED: the drive has no kiduldm, and the seating plan's bill files
+         seat the face (`kidulwm`) -> /usr/local/bin/kidulwm-session directly, so kboot -> seatd ->
+         the compositor is the whole path — there is no login screen in it. That makes
+         src/dm/render.zig's embedded emblem_mask.png dead on the glass and alive in the tree
+         (kiduldm is seated nowhere; only the mark-test harness runs its renderer), and
+         src/ui/assets/bob/logo.png + src/ui/assets/ksd_logo_mask.png are embedded by NOTHING.
+         Three more generations of the house symbol for a later session to trip over. Census of
+         every app repo (kfiles, kidul-browser, kmedia, kbrain, kweather, ksignals, ktty): NO app
+         ships a mark asset of its own — the compositor is the only surface that draws the mark,
+         and it is already correct. So this is housekeeping, not a visual call.
+  klink: mark.md (the law), emblem.zig (the only painter), src/dm/render.zig + src/dm/test_mark.zig,
+         build.zig's addAnonymousImport("emblem_mask.png"), the three dead PNGs, and the ARCHIVE-
+         NEVER-DELETE rule (retire to docs/archive or the drive's archive, do not rm).
+  done:  a grep of src/ returns exactly ONE embedded emblem raster and ONE painter — the DM's
+         renderer either switched to emblem.zig (only if a DM is ever seated) or retired with its
+         mask.

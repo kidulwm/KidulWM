@@ -73,8 +73,21 @@ changing what the mark IS, and does not re-cut where it sits.
 
 ## 5. OPEN, RECORDED (not yet ruled)
 
-  A. The LOGIN screen (`kiduldm`) still draws the OLD `emblem_mask.png`, and
-     kfiles's chrome carries its own marks. "One mark everywhere" is Barticus's
-     call, not this law's fiat — docketed, awaiting his word.
-  B. The designer's pass (the old school friend) may replace the master. When it
+  A. NO DISPLAY MANAGER ON KSD — corrected by Barticus, 2026-12-02: "we dont have a
+     dm on KSD ... we kboot straight past it". VERIFIED, he is right: the drive has
+     no kiduldm, and kushd's bill.kush seats `kidulwm` -> /usr/local/bin/kidulwm-session
+     directly (kboot -> kushd -> the compositor; no login screen in the path). The
+     old mask is therefore DEAD ON THE GLASS, ALIVE IN THE TREE: src/dm/render.zig
+     still embeds src/ui/assets/bob/emblem_mask.png, but the only binaries carrying
+     it are kiduldm (seated nowhere) and the mark-test harness, and two further files
+     (src/ui/assets/bob/logo.png, src/ui/assets/ksd_logo_mask.png) are embedded by
+     nothing at all.
+  B. THE SWEEP ("good call to do a sweep so all apps are on the same libraries",
+     2026-12-02). Census run against every app repo (kfiles, kidul-browser, kmedia,
+     kbrain, kweather, ksignals, ktty): NO app carries a mark asset of its own. So
+     today the compositor is the only surface that draws the mark, and it is already
+     correct. What remains is housekeeping, not a visual decision: retire or delete
+     the dead masks, and if an app ever wants the mark it calls emblem.zig rather
+     than shipping art. Docketed.
+  C. The designer's pass (the old school friend) may replace the master. When it
      does, §3's sequence applies and this law's hashes move with it.

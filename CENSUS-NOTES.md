@@ -45,10 +45,26 @@
 #   master c4f100a0…bfad20) and home-test hashes the embedded bytes — error.MarkDrifted. NEGATIVE-TESTED
 #   this session: a deliberately wrong pin fails the harness (exit 1, error.MarkDrifted); restored, back
 #   to green. So "never change" is a build constraint, not a memory.
-#   NEW DOCKET: "ONE MARK EVERYWHERE" (kiduldm's old emblem_mask.png + kfiles chrome) — the question
-#   awaits his word; it fires after the boot verdict on e9113c2.
+#   NEW DOCKET: "THE MARK SWEEP" — kiduldm's old emblem_mask.png + two PNGs embedded by nothing;
+#   the question awaits his word; it fires after the boot verdict on e9113c2.
 #   NOT RE-DEPLOYED: the law and the pin are repo-side; the shipped kidulwm e9113c2 already paints the
 #   mark correctly. The pin lands in the binary with the next deploy.
+#   ---- 2026-12-02 14:35 — HIS CORRECTION: NO DM ON KSD, AND THE SWEEP RAN ----
+#   He corrected the docket's premise: "we dont have a dm on KSD if i am correct 'we kboot straight past
+#   it'". VERIFIED — he is right: /mnt/ksd/usr/local/bin has kboot, kushd, kidulwm, kidulwm-session,
+#   kidulwm-control and NO kiduldm; kushd's live bill.kush seats `kidulwm body conductor
+#   /usr/local/bin/kidulwm-session`, so the path is kboot -> kushd -> the compositor with no login
+#   screen in it. So the old emblem_mask.png is DEAD ON THE GLASS, ALIVE IN THE TREE: only kiduldm
+#   (seated nowhere) and the mark-test harness embed it. Two more PNGs, src/ui/assets/bob/logo.png and
+#   src/ui/assets/ksd_logo_mask.png, are embedded by NOTHING at all.
+#   THE SWEEP HE ASKED FOR ("good call to do a sweep so all apps are on the same libraries") — RAN:
+#   every app repo (kfiles, kidul-browser, kmedia, kbrain, kweather, ksignals, ktty) was grepped for
+#   emblem/logo/mark assets and for @embedFile of them. RESULT: NO app carries a mark of its own. The
+#   compositor is the only surface that draws the mark, and it is already correct — so "one mark
+#   everywhere" is not a repaint job, it is three dead files to retire. Docket rewritten accordingly.
+#   His read on the future: "yes it may work its way into other places, not sure where yet 'but it
+#   may?'" — recorded as intent, not a ruling: the door stays open, emblem.zig is the only painter an
+#   app may call when the day comes.
 # ---- 2026-12-02 13:45 — BOOT 34, THE RE-CUT: COLOUR IS THE FOCUS, AND THE FACE IS BOBPI'S ----
 #   His verdict on the 13:11 deploy: "the new usersPillsBar is ugly ... you have them permanently
 #   colored ... THE NON FOCUSED PILLS are not actually pills — they are blank with the TEXT ONLY
