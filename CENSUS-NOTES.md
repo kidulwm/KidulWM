@@ -1,6 +1,75 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 10:26 — BOOT 32: THE BEACON WAS RIGHT AND THE LINK WAS NOT FASTER (3.3 s assoc,
+#      13.6 s lease — unchanged) + THE PAIR IS NOW THE INK'S BOX, 54 px ON ALL THREE EDGES ----
+#   His report on boot 32 (start 2026-12-02 10:03:44 AEST = kernel rtc_cmos 00:03:44 UTC, header
+#   kidulwm=4a1a48d, session to ~10:07): "instant connect I blinked & the beacon was good no warning
+#   color", weather "noticeably slower ... because the network connection seemed instant", and "this
+#   was actually quicker than the 5 s floor I thought we were restricted through hardware".
+#   WHAT THIS BOOT SHOWS (all read from /mnt/ksd/var/log, drive ro, boot block only):
+#     header  kidulwm=4a1a48d — the 09:52 deploy DID run (proof a of the 09:52 card holds).
+#     net     assoc-psk ok 3313 ms (first attempt nack -16 EBUSY, retried); dhcp start 5403;
+#             cycle 1 = 12 pkts / 8000 ms window / NO ACK; fresh DISCOVER 13495; ACK 13559;
+#             bound 192.168.1.101 13563 ms. /mnt/ksd/etc/resolv.conf mtime 10:03:57.20 = +13.2 s,
+#             so two instruments agree on the lease instant.
+#     TREND   the last 6 boots are the same numbers, ±90 ms: assoc 3310-3326, bound 13543-13629.
+#             FALSIFIED — DO NOT RE-ASSERT: "this boot connected faster than before". Nothing about
+#             the link got faster; what changed is the BEACON, whose tick now polls at 2 s
+#             (NET_TICK_MS) instead of riding the minute tick. Assoc at 3.3 s + the first 2 s tick
+#             = lit by ~4-5 s, which is what his eye caught. The link itself still cannot present an
+#             IP before ~13.5 s, and 8 s of that is the wasted first cycle.
+#     THE 8 s TAX (real, every boot): cycle 1 gets an OFFER at 5439 and a REQUEST at 5439, then no
+#             ACK inside the 8000 ms window, while cycle 2 ACKs the same address in 30 ms. Both
+#             cycles send the identical REQUEST to the same server. Until this is docketed and
+#             measured, the lease instant is cycle-1 window + 30 ms, i.e. a hardware-independent
+#             floor of 13.5 s that looks like "the network is slow".
+#     weather producer  per boot: conf -> NameServerFailure (retry 10 s) -> NetworkUnreachable
+#             (retry 10 s) -> success. So the reading lands ~20-25 s after the act seats (~2.1 s):
+#             the second attempt fires ~12 s, 1.5 s BEFORE the lease at 13.56, and its 10 s gate
+#             then costs the whole boot. The compositor read it "file 1s old", 21.1° code 0 — so
+#             "the weather was slower IS the retry gate, not the fetch.
+#     breath witness (proof b)  ONE line: "weather loader: 259 frame(s), worst gap 117 ms, worst
+#             paint 25 ms". X=117 ms is 1.8x the 66 ms step, so the 15 fps cadence is NOT being
+#             held; Y=25 ms says the PAINT is cheap, so the limiter is the tick/schedule path, not
+#             the surface. That is the same stutter he reported on boot 31, now with a number on it.
+#     ghost   "kmedia: stream connect failed ... rc=-112" = 0 lines in this block (it was in all 26
+#             older blocks) — the retired capture thread is no longer started. Rule 15's rent is paid off.
+#     kplayd  0 STANDBY in this boot's block and no died/reseat in the usher spine (last death was
+#             [62602] in an OLDER boot). The report's "[WARN] STANDBY x14" is a whole-file count.
+#   THE REPORT'S OWN LINES, JUDGED (rule 9 — a FAIL is a claim):
+#     false   "kushd-pipewire-pulse.log / kushd-wireplumber.log: gate line predates this boot". Both
+#             logs DO carry a fresh gate line for this boot ("[audio-gate] ksd-wait-core: sock
+#             /run/user/1001/pipewire-0 after 50ms") immediately before the 10:03:45.8 spawn line. The
+#             gate ran. Docket the report's parser, not the bill.
+#     stale   "usher seated 16 (expected 15)" (the 16th is kweather-fetch — known), "ksound: 8
+#             pw_context_connect failures ACROSS BOOTS", the 14 STANDBY lines above.
+#     open    9 x "[ERROR] Failed to add input device" at 0.57-0.69 s (event6-9, 15-19). He typed and
+#             clicked this boot, so the nodes he used are not among them; mapping the 9 to names is a
+#             docket, not a dead-input claim.
+#     open    "4 lines of WPA handshake material in a world-readable log" — the material is real
+#             (snonce/anonce/GTK/KEK inputs) but the file is -rw------- root, so "world-readable" is
+#             false. Docket = stop printing derivation inputs, not a mode fix.
+#     open    knet-watch probe: 12 "probe failed: socket" from 37.8 s to the end, and ZERO ok lines in
+#             the whole block — a witness that never once succeeded this boot (rule 9's both-halves
+#             test), while the browser and the fetch both worked. Instrument bug, not link loss.
+#   DEPLOYED 10:26 — af9cba7, ReleaseSafe, sha256 53c40b7241ab0b4f58a35ba375d8eb4a970f816b009ef65037d
+#   c58635f2dd735a (built -Drev=af9cba7 -Dkmedia-rev=3161a19 --cache-dir scratch; strings = 1 new rev /
+#   0 old). Drive back ro; sha on /usr/local/bin/kidulwm equals the artifact; rev string present in the
+#   DEPLOYED bytes. The change: PAIR_MARGIN 54 is now the ONE inset for the top and both sides,
+#   PAIR_RISE is gone (the seat IS the top corner), PAIR_PILL_W 185 -> 94 because the old 185 was the
+#   pill's width WITH its air — 409 px of box around 190 px of ink, i.e. 110 px of nothing on each side
+#   that he was reading as "the side gap" (158 px) against a 64 px top. PAIR_INK_SHIFT 6 gives the clock
+#   column back its painter's own 4-9 px left nudge (authored for the old peek's pill).
+#   MEASURED by the harness ON THE GLASS (not by arithmetic) — 1080 / 4320 / 720:
+#     top 56 / 57 / 55    left 57 / 57 / 54    right 60 / 64 / 58
+#   and kwidget-test now FAILS if the three gaps drift more than 8 authored px apart, so a future
+#   string or factor change cannot walk the ink off the seat silently.
+#   PROOF OWED NEXT BOOT (read from kushd-kidulwm.log's boot block, drive ro):
+#     a. header reads kidulwm=af9cba7;
+#     b. the gaps are what his eye says: pair in the top corners, equal air on top and both sides;
+#     c. if the breath still stutters, the next number to read is the weather-loader line's worst gap
+#        (117 ms this boot against a 66 ms step) and the fix is the tick path, never the paint.
 # ---- 2026-12-02 09:52 — BOOT 31: THE WEATHER BEAT THE BEACON (it was polled once a minute) + THE
 #      KWIDGETS MOVE TO THE TOP CORNERS + A 15 fps BREATH WITH A WITNESS ----
 #   His report on boot 31 (start 2026-12-02 09:34:19 AEST, header kidulwm=0d46a35): the moon+amber
