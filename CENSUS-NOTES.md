@@ -8423,3 +8423,19 @@ portrait with TV lit, 840 wide, under the 1536 bar, no overlap.
 Two rulings open (law §4): the usersBar's own pills are 307.2 (boot-34 w x 0.80 vs canonical 280),
 and one portrait (built, locked) vs five stacked (520 px, breaks 900p). Badge move ruled, not cut.
 
+# ---- 2026-12-03 09:41 — THE BROWSER'S LEFT PILL IS THE HOUSE MARK ----
+
+Barticus: "we should actually see what our real logo looks like in the search side pill & not what is
+there now (it kinda distracts what we have now)", "the hybrid bar can have an exception", "swap that
+logo in the left button to our house logo as the old one means nothing on here now".
+
+Swapped: kidul-browser drawSearchMark painted the same 56px footprint but now the pinned master
+emblem (src/Emblem.zig, same bytes + same sha d7a6cd2b as KidulWM's), full strength in both states,
+no tint/fade (theme-immunity). The cyan/purple trident is gone. Deployed kbrowser 97b92bea
+(rollback var/archive/usr-local-bin-kbrowser-20261203-0939/), drive ro, codeberg pushed d3fc3af.
+Witness `zig build bar-preview` -> /tmp/kb_bar_emblem.png — read back: emerald kite + keyhole, centred
+in the ring, legible at 56. mark.md gained the THIRD placement; browser-landing.md carries the hybrid
+bar's exception + the ruled-but-unbuilt DIRECT behaviour (https:// in the pill, prefix vanishes when
+focused and the bar keeps full length, right pill hides on focus, left pill = the mark stays).
+His fallback, on record: if the mark still distracts, the pill takes TEXT — never a dimmed mark.
+
