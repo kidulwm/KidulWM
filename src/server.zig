@@ -3496,19 +3496,6 @@ pub const Server = struct {
         self.requestLayout();
     }
 
-    /// Focus the media player slide (spawn if missing) — the
-    /// media_card_toggle redirect target.
-    pub fn mediaSlideFocusOrSpawn(self: *Server) void {
-        const deck = self.spawnDeck();
-        if (deck.findKind(.media_player)) |idx| {
-            deck.focusWindowByIndex(idx);
-            self.clearFocus();
-            self.requestLayout();
-            return;
-        }
-        self.mediaSlideToggle();
-    }
-
     /// C2 Phase 1.1: the media card is the kmedia CLIENT (an .app slide).
     /// Focus-or-spawn: if a kmedia client slide already exists on the spawn
     /// row, focus it (wall state survives, no rescan); else spawn the client —
@@ -4574,18 +4561,6 @@ pub const Server = struct {
         }
     }
 
-    fn focusFirstMapped(self: *Server) void {
-        var it = self.windows.iterator(.forward);
-        while (it.next()) |window| {
-            if (window.toplevel.base.surface.mapped) {
-                self.focusWindow(window);
-                self.requestLayout();
-                return;
-            }
-        }
-        self.clearFocus();
-    }
-
     fn focusLastMapped(self: *Server) void {
         var it = self.windows.iterator(.reverse);
         while (it.next()) |window| {
@@ -5340,16 +5315,6 @@ pub const Server = struct {
         return preferred;
     }
 
-    /// CFC scale law: integer scale only, from pixel density.
-    /// TVs lie about physical size in EDID; pixels don't lie. The "retina"
-    /// crossover for desktop use is FHD-per-scale-unit: anything at or above
-    /// QHD-class (2560px wide) renders at 2x, everything below at 1x.
-    /// 24-28" 4K → 2x (right), 27-32" 1440p → 2x (right), 1080p → 1x.
-    /// Scale is decided HERE and nowhere else.
-    fn pickIntegerScale(wlr_output: *wlr.Output) f32 {
-        return pickIntegerScaleForWidth(wlr_output.width, wlr_output.name);
-    }
-
     /// Decide scale from the MODE we are about to commit, never from live
     /// output state: wlr_output.width is 0 until the mode commit lands, and
     /// reading it early silently picks 1x on a 2x panel (Kogan 4K, 2026-09-04:
@@ -5781,14 +5746,6 @@ pub const Server = struct {
         if (self.background.node) |node| {
             node.setPosition(box.x, box.y);
         }
-    }
-
-    fn loadWallpaper(self: *Server, path: []const u8) !void {
-        _ = path;
-        // Runtime reloads route through the worker too; a reload mid-boot
-        // just replaces the pending result (last write wins on the pipe).
-        // Nothing to do synchronously here.
-        _ = self;
     }
 
     /// Spawn the wallpaper worker thread + arm the event-loop fd that

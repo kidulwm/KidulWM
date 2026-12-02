@@ -476,6 +476,12 @@ pub fn build(b: *std.Build) void {
     test_step.dependOn(&b.addRunArtifact(boot_config_tests).step);
     test_step.dependOn(&b.addRunArtifact(kwidget_grid_tests).step);
 
+    // ZOMBIE SCAN (docs/law/zombie-code.md, docs/ZOMBIE-LEDGER.md): an inventory of
+    // declarations nothing reaches — orphan files and dead declarations. Not a gate:
+    // it prints the list, and the cut is a recorded decision with a build proof.
+    const zombie_step = b.step("zombies", "List orphan files and dead declarations");
+    zombie_step.dependOn(&b.addSystemCommand(&.{ "python3", "tools/zombie-scan.py", "." }).step);
+
     // The PAIR's own arithmetic: the seat (top vs sides), the factor solve, the bar
     // anchor. These assertions lived in kwidgets.zig but no build step ever ran them,
     // so a change to a gap constant was proved by nothing but the eye. The root file

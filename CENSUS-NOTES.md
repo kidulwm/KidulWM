@@ -8371,3 +8371,22 @@ NOT YET: nothing PAINTS from it. The next hand replaces the legacy LandingLayout
 painter asks Window.paintsKwidgets() / paintsFace(). The browser also still declares at_home at depth 0
 only (setAtHome wrapper) — the landing must send Item.depth() once the walk exists.
 
+# ---- 2026-12-03 08:05 — ZOMBIE CODE IS NOW A STANDING TASK (law + tool + first sweep) ----
+
+Barticus: zombie code is a forever task — check at every change, cut but record the cut. Law:
+docs/law/zombie-code.md (ZOMBIE / GHOST / ROACH, the cut protocol, "archive never rm", build proof).
+Record: docs/ZOMBIE-LEDGER.md. Tools (versioned in tools/): zombie-scan.py (identifier census +
+orphan-file finder, ~1s over the tree) and zombie-cut.py (brace-aware declaration remover, dry run by
+default). Wired as `zig build zombies`.
+
+FIRST SWEEP: 8 orphan files, 67 dead declarations. Cut 6 declarations + archived 7 files; build
+(ReleaseSafe) and zig build test green after. Revive point 11228b8. Now 1 orphan, 41 dead.
+
+FINDING THAT NEEDS A VERDICT: src/render/curtain.zig had NO importer at all — the cinema masking law
+claims a renderer nothing imports. Either masking moved into server.zig (this was the old hand) or the
+feature is asleep. Archived, not deleted: docs/archive/zombie-cuts-2026-12-03/render/curtain.zig.
+Also archived: core.zig (older generation beside src/core/), ui/app.zig, ui/card_frame.zig,
+ui/files_card.zig, ui/notifications.zig, render/dmabuf_buffer.zig.
+CASCADE: cutting setHorizontalSplit orphaned SplitKind + orientationFromSplit (layout.zig) — one cut
+exposes the next; the scan runs AFTER a cut for exactly this.
+

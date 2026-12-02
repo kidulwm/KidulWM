@@ -133,47 +133,6 @@ pub fn renderChrome(style: Style, width: i32, height: i32, focused: bool, scale:
     return surface;
 }
 
-/// Render the overview mini focus ring: SINGLE border first (debug step —
-/// if a plain gold ring doesn't render, the problem is the node path, not
-/// the double-border geometry). The double-border language returns once a
-/// single ring is proven on screen.
-pub fn renderMiniRing(style: Style, width: i32, height: i32, scale: u32) ?*c.cairo_surface_t {
-    if (width <= 0 or height <= 0) return null;
-    const s: i32 = @max(1, @as(i32, @intCast(scale)));
-    const bw: i32 = width * s;
-    const bh: i32 = height * s;
-    const surface = c.cairo_image_surface_create(c.CAIRO_FORMAT_ARGB32, bw, bh) orelse return null;
-    const cr = c.cairo_create(surface) orelse {
-        c.cairo_surface_destroy(surface);
-        return null;
-    };
-    defer c.cairo_destroy(cr);
-
-    const w: f64 = @floatFromInt(bw);
-    const h: f64 = @floatFromInt(bh);
-    const sf: f64 = @floatFromInt(s);
-    const line_w: f64 = @max(2.0, @as(f64, style.border_width) * sf * 2.0); // thick enough to read at mini scale
-    const depth: f64 = @max(0.0, @as(f64, style.corner_depth) * sf * 0.5);
-
-    // Transparent start.
-    c.cairo_set_source_rgba(cr, 0.0, 0.0, 0.0, 0.0);
-    c.cairo_set_operator(cr, c.CAIRO_OPERATOR_SOURCE);
-    c.cairo_paint(cr);
-    c.cairo_set_operator(cr, c.CAIRO_OPERATOR_OVER);
-
-    var ring_style = style;
-    ring_style.corner_depth = @floatCast(depth);
-
-    // Single gold ring: stroke centered on the line_w/2 inset path.
-    const inset = line_w * 0.5;
-    windowPath(cr, inset, inset, w - line_w, h - line_w, ring_style);
-    setSource(cr, style.color_gold, 1.0);
-    c.cairo_set_line_width(cr, line_w);
-    c.cairo_stroke(cr);
-
-    return surface;
-}
-
 /// Return the raw ARGB32 pixel slice and stride for a Cairo surface.
 pub fn surfacePixels(surface: *c.cairo_surface_t) struct { pixels: []const u8, width: i32, height: i32, stride: i32 } {
     const stride = c.cairo_image_surface_get_stride(surface);

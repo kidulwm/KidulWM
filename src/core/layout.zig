@@ -272,21 +272,6 @@ pub const LayoutModel = struct {
 
     pub const SplitKind = enum { peek_left, focus, peek_right };
 
-    pub fn setHorizontalSplit(output: *Output, focus_col: SplitKind) void {
-        output.split = .{
-            .left_peek = style.layout.horizontal_split.left_peek,
-            .focus = style.layout.horizontal_split.focus,
-            .right_peek = style.layout.horizontal_split.right_peek,
-        };
-        output.focused_column = switch (focus_col) {
-            .peek_left => 0,
-            .focus => 1,
-            .peek_right => 2,
-        };
-        output.orientation = .horizontal;
-        recalcOutput(output);
-    }
-
     pub fn setVerticalSplit(output: *Output, top: bool, ratio: f32) void {
         const primary = @max(0.2, @min(0.8, ratio));
         const secondary = 1.0 - primary;
