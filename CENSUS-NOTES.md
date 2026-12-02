@@ -8353,3 +8353,21 @@ ENVIRONMENT GOTCHAS (cost time tonight, both now known):
     `sudo mount -o remount,rw LABEL=KSD-root /mnt/ksd`. Also: `[ -f path ]` under a seat home fails
     silently for a non-root shell even when the file exists (the 0700 dir), so use sudo to test.
 
+# ---- 2026-12-03 07:52 — THE NEW LANDING'S GEOMETRY EXISTS (kidul-browser, asserted) ----
+
+kidul-browser/src/Landing.zig — the arithmetic of docs/law/browser-landing.md, no cairo, no shell:
+  cellW  = (0.80w - 4*36)/5 = 278.4 @1920, so five cells + four gaps == bar_w at 1920/1280/3840
+  fav    = 544 cluster, 80 tiles, 36 gaps, centred, never stretched (the user's own, unchanged)
+  walk   = scrollFor(item) centres the focused item at h*0.5; every rect is restY - ONE offset, so
+           nothing above the fold can reflow when the walk moves
+  CFC    = rowCell() pins the focused cell's centre to w*0.5; unfocused rows sit on the bar's measure
+  depth  = Item.depth(): 0 landing, 1 downloads, 2 history, 3 spoof — the SAME ladder KidulWM paints
+           chrome by (d914e28), so the face survives the first down and not the second
+9 tests green (`zig test src/Landing.zig`); wired into Renderer.zig as `pub const Landing`; `zig build`
+and `zig build test` both green. Commit 70398f5.
+
+NOT YET: nothing PAINTS from it. The next hand replaces the legacy LandingLayout stack
+(drawFavorites / drawPreviews / drawSlider / drawSettingsLabel) with these rows, and the compositor band
+painter asks Window.paintsKwidgets() / paintsFace(). The browser also still declares at_home at depth 0
+only (setAtHome wrapper) — the landing must send Item.depth() once the walk exists.
+
