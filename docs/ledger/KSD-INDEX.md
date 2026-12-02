@@ -124,10 +124,19 @@ lives, its LAYER says WHEN it loads.
                                                 every app's own top bar shown below, portrait only,
                                                 choosing a pill opens that app at that pill.
                                                 Absorbs the never-written assistant-eyes.md.
-    flow-leave.md                         LAW   THE TOP SPOT — an app declares at_home over the
-                                                control socket; ↑ there is the system's leave verb
-                                                (BUILT 2026-11-29: kidulwm 9d3aa24b /
-                                                kidul-browser 9eac7fc0). §7 clean cuts, no warm leaves.
+    flow-leave.md                         LAW   THE TOP SPOT — an app declares at_home with a DEPTH
+                                                (amended 2026-12-03: kwidgets leave on the first down,
+                                                the face survives to depth 1). ↑ there is the system's
+                                                leave verb (BUILT 2026-11-29: kidulwm 9d3aa24b /
+                                                kidul-browser 9eac7fc0; depth 2026-12-03 d914e28 —
+                                                plumbing only, nothing paints by it yet).
+    zombie-code.md                        LAW   TRIMMING THE FAT — ZOMBIE (nothing reaches it) /
+                                                GHOST (retired but booted) / ROACH (side-stepped);
+                                                the cut protocol, "archive never rm", build proof.
+                                                Cuts recorded in docs/ZOMBIE-LEDGER.md (never silent);
+                                                `zig build zombies` runs tools/zombie-scan.py.
+                                                NOTE: the browser landing law is the BROWSER repo's
+                                                docs/law/browser-landing.md (geometry in Landing.zig).
     columns.md                            LAW   flow vs deck, the 5 rules, UP = AppHome -> UserHome
     back-home.md                          LAW   where a column lands when it is removed
     landing.md                            LAW   the pillsBar, borrowed flow links
