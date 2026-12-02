@@ -11,11 +11,19 @@ sessions via session_search). Live state lives in the ledger, not here.
   3. CENSUS-NOTES.md              the ledger — the CARD at the top is the position
   4. DOCKETS.draft.md             open work — top non-DONE docket = next action
 
-## Where we are (2026-12-02 12:30, host · after boot 34)
+## Where we are (2026-12-02 14:30, host · after boot 34)
 
-  HEAD 39eb879 (B&B-signed, pushed). DEPLOYED 13:11, sha
-  4205a0cb6a502f9c9efa6fb46257767cbedafd0702001d9eabc55375a62d1321, drive back ro.
-  Rollback: /mnt/ksd/var/archive/usr-local-bin-20261202-1311.tar.gz.
+  HEAD 353c253 (B&B-signed). DEPLOYED 14:30, sha
+  9336a8b7a65f5729634158b3b27f7bac30f56fa3bb9c2a038ecb5bda8c5f2c2c, drive back ro.
+  Rollback: /mnt/ksd/var/archive/usr-local-bin-kidulwm-20261202-1430.tar.gz.
+
+  THE MARK'S HOME (his report after boot 34: "the logo doesnt show on the KidulHome
+  -> the landing" but it DID show above the face): the hero was painted by the
+  `.home` CARD painter, and KidulHome is the EMPTY DECK — no card at boot, so no
+  hero. It now rides `users_bar.paintLanding` (the landing overlay, with the pair);
+  the little one moved onto the brow as the THIRD EYE (54 px, 8 px above the lids).
+  home-test's landing case calls the product's pass now — it used to re-draw the
+  pair itself, which is why a missing hero shipped green.
 
   THE CARVE (his three asks after boot 34, all measured in the harnesses):
     - the pair's SIDES: PAIR_INK_SHIFT is given back at the PAINTER's scale

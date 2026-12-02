@@ -1,6 +1,35 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 14:30 — THE MARK ON THE LANDING + THE THIRD EYE (353c253, DEPLOYED) ----
+#   His word: "the logo doesnt show on the KidulHome -> the 'landing' BUT it does show above
+#   your face ... the kwidgets show perfectly so it may need to match how they print" +
+#   "we give you the indian 3rd eye dot with the logo so it would need to be a little smaller
+#   & just above the eyes".
+#   THE FAULT (code, not a decode failure): KidulHome is the EMPTY DECK (server.zig:198,
+#   5265) — the landing is ONE transparent overlay (landingPairRefresh) and the pair was the
+#   only thing painting on it. The hero was painted by tray_slide.paintCard, which runs only
+#   when a `.home` CARD is spawned by tray_toggle → at boot there was no card, so no hero.
+#   WHY THE HARNESS WAS GREEN: home-test's landing case re-drew `kw.paintPair` ITSELF; it
+#   proved a surface the product never paints. FALSIFIED FIX RULE: a landing harness must
+#   call `users_bar.paintLanding`, never a copy — a planted fixture cannot fail like the glass.
+#   CODE: users_bar.paintLanding (hero h×0.25 CFC'd dead centre + the pair, one buffer) and
+#   renderLandingToBuffer (was renderPairToBuffer; server call renamed). Third eye: MARK_H
+#   72 → 54, placed by `markCentreY(face)` = face.y − MARK_BROW_GAP(8) − MARK_H/2 — the point
+#   11px above the lid line at 1080p (8 + the art's own clear margin), dead-centre on the
+#   face's axis. usersbar-test now asserts the BROW GAP (was "clear of the face").
+#   PIXEL WITNESSES: home-test landing — mark 260px (hero 270) centre x=960 y=537 on a 1080p
+#   frame (h/2=540; the kite's pointed base leaves ~14px of clear art, so the INK centroid
+#   sits 3px high — the tolerance is 1% of the frame, the card's 461 misses by 13x), keyhole
+#   94 rows @1x / 253 @2x, pair still 2 columns. usersbar-test — third eye 52px of ink
+#   128..179, lid line 189, gap 11, keyhole 34 rows. `zig build` + `zig build test` green.
+#   DEPLOYED ReleaseSafe, -Drev=353c253, installed sha
+#   9336a8b7a65f5729634158b3b27f7bac30f56fa3bb9c2a038ecb5bda8c5f2c2c (built == installed,
+#   stamp read back out of the deployed bytes = 1, outgoing e9113c2 = 0, drive remounted ro).
+#   Rollback: /mnt/ksd/var/archive/usr-local-bin-kidulwm-20261202-1430.tar.gz.
+#   OWED: one boot — hero on the landing dead centre, the third eye on the brow, pair unchanged.
+#   LAW: mark.md §4 + landing.md (its RENDER SITES line named `.home` as KidulHome; that
+#   sentence is what put the mark on a surface the landing never draws — patched in place).
 # ---- 2026-12-02 14:05 — BOOT 34: THE MARK SHIPS AS DATA (KidulHome hero + above Bob's face) ----
 #   His word: "copy it over & have it on the KidulHome CFC'd & a little one above your face on
 #   the usersHome >>>> with gsi of course". The art came off the MISO_EFI dongle:
