@@ -41,7 +41,12 @@ const network = @import("network.zig");
 /// The pill track's authored height, logical px. The usersBar's PILL_TRACK_H reads
 /// this one: the pair must know where the bar's TOP edge is, and a second copy of 56
 /// is how the pair ends up floating a few px off the bar it is anchored to.
-pub const BAR_TRACK_H: f64 = 56.0;
+///
+/// 56 -> 80 on boot 33 (Barticus): "we need to make the usersBar the same size as the
+/// browsers searchBar". The browser's address bar is authored at 80 (kidul-browser
+/// Renderer.zig), so the two bars now read as one component family on the same glass.
+/// The pair's solve reads this too, so the anchor stays honest by construction.
+pub const BAR_TRACK_H: f64 = 80.0;
 
 /// The column's authored width — the OLD clock pill's 185 was this number PLUS the pill's
 /// air (the authored digits are ~91). With the pill's background retired there is no air to
@@ -59,8 +64,14 @@ pub const PAIR_PILL_W: f64 = 94.0;
 /// closer 'if 68px -> 54px' & match the side gap the same 54px". Boot 31 seated the pair
 /// by PAIR_RISE (a fraction of the bar-anchored solve) while the sides stayed at 8, so the
 /// pair was edge-flush sideways and floating low — the inequality he was looking at.
-/// ONE number, and the same number on all three edges; there is no second gap constant.
+/// ONE number for the TOP edge. Boot 33 (Barticus): "if we keep the height as they are &
+/// just a little more gap on the side than on the top ... give the sides an extra say
+/// 9px". So the equality is retired by his eye, not by a rescale: the top keeps THIS
+/// number and the sides get PAIR_SIDE_EXTRA on top of it.
 pub const PAIR_MARGIN: f64 = 54.0;
+/// The extra air the SIDES get over the top, logical px (scaled by DPI like everything
+/// else). One number — his eye moved it, so it is a nudge, not a second design.
+pub const PAIR_SIDE_EXTRA: f64 = 9.0;
 /// Gap between the pair's bottom and the bar's top edge — the collision floor. The pair is
 /// solved to sit above the bar and is never allowed to breach this.
 pub const PAIR_BREATH: f64 = 24.0;
@@ -99,6 +110,7 @@ pub const Placement = struct {
 /// painter never has to shrink its own date block to fit a box that was guessed.
 pub fn place(w_dev: f64, h_dev: f64, scale_f: f64, unit_h: f64) Placement {
     const inset = PAIR_MARGIN * scale_f;
+    const side = (PAIR_MARGIN + PAIR_SIDE_EXTRA) * scale_f;
     const bar_top = (h_dev / scale_f - BAR_TRACK_H) * 0.5 * scale_f;
     const room = bar_top - inset - PAIR_BREATH * scale_f;
     const solved: f64 = @min(PAIR_SCALE_MAX, room / @max(1.0, unit_h));
@@ -106,22 +118,23 @@ pub fn place(w_dev: f64, h_dev: f64, scale_f: f64, unit_h: f64) Placement {
 
     const box_w: f64 = PAIR_PILL_W * scale_f * k;
     const box_h: f64 = unit_h * k;
-    // THE SEAT IS THE TOP CORNER, and the gap is the SAME on the top and both sides.
-    // The factor is solved from the room the seat leaves above the bar, so a bigger inset
-    // buys a smaller pair instead of a collision — and on a panel too short for even 1x the
-    // pair refuses to paint rather than breaching the bar or the edge.
-    // The seat is the top corner on all three edges; the clock carries its painter's own
-    // left nudge back (weather is centred and does not need it).
+    // THE SEAT IS THE TOP CORNER: `inset` down from the top, `side` in from each edge —
+    // the sides a nudge wider than the top, by his eye. The factor is solved from the room
+    // the TOP seat leaves above the bar, so a bigger inset buys a smaller pair instead of a
+    // collision — and on a panel too short for even 1x the pair refuses to paint rather
+    // than breaching the bar or the edge.
+    // The clock carries its painter's own left nudge back (weather is centred and does
+    // not need it).
     const y = inset;
     const shift = PAIR_INK_SHIFT * k;
     const fits = y + box_h <= bar_top - PAIR_BREATH * scale_f + 1e-9 and
-        2.0 * (box_w + inset) <= w_dev + 1e-9;
+        2.0 * (box_w + side) <= w_dev + 1e-9;
 
     return .{
         .fits = fits,
         .k = k,
-        .time = .{ .x = w_dev - inset - box_w + shift, .y = y, .w = box_w, .h = box_h },
-        .weather = .{ .x = inset, .y = y, .w = box_w, .h = box_h },
+        .time = .{ .x = w_dev - side - box_w + shift, .y = y, .w = box_w, .h = box_h },
+        .weather = .{ .x = side, .y = y, .w = box_w, .h = box_h },
     };
 }
 
@@ -179,7 +192,7 @@ pub fn paintPair(
 
 // ── tests ────────────────────────────────────────────────────────────────────────
 
-test "the seat is the top corner: ONE inset on the top and both sides, never on the bar" {
+test "the seat: PAIR_MARGIN from the top, PAIR_MARGIN + PAIR_SIDE_EXTRA from each side" {
     const unit = 150.0;
     for ([_]struct { w: f64, h: f64, s: f64 }{
         .{ .w = 1920, .h = 1080, .s = 1.0 },
@@ -188,11 +201,17 @@ test "the seat is the top corner: ONE inset on the top and both sides, never on 
         const p = place(panel.w, panel.h, panel.s, unit * panel.s);
         try std.testing.expect(p.fits);
         const bar_top = (panel.h / panel.s - BAR_TRACK_H) * 0.5 * panel.s;
-        // Boot 32: "the distance from the sides should be equal to the distance from the top".
+        // Boot 32 made top and sides equal; boot 33 gave the sides 9px more — "just a
+        // little more gap on the side than on the top". The top never moves.
+        // The clock's painter nudge (PAIR_INK_SHIFT * k) moves the BOX right, so it is
+        // taken back out before the seat is measured — the seat is the box, not the nudge.
+        const side = (PAIR_MARGIN + PAIR_SIDE_EXTRA) * panel.s;
+        const time_box_x = p.time.x - PAIR_INK_SHIFT * p.k;
         try std.testing.expectApproxEqAbs(PAIR_MARGIN * panel.s, p.time.y, 1e-6);
-        try std.testing.expectApproxEqAbs(PAIR_MARGIN * panel.s, panel.w - (p.time.x + p.time.w), 1e-6);
-        try std.testing.expectApproxEqAbs(PAIR_MARGIN * panel.s, p.weather.x, 1e-6);
+        try std.testing.expectApproxEqAbs(side, panel.w - (time_box_x + p.time.w), 1e-6);
+        try std.testing.expectApproxEqAbs(side, p.weather.x, 1e-6);
         try std.testing.expectApproxEqAbs(p.time.y, p.weather.y, 1e-9);
+        try std.testing.expect(side > PAIR_MARGIN * panel.s);
         // And the pair still clears the bar by at least the breath.
         try std.testing.expect(bar_top - (p.time.y + p.time.h) >= PAIR_BREATH * panel.s - 1e-6);
     }
@@ -222,8 +241,11 @@ test "Time is on the right, Weather on the left, both the same size and level" {
     try std.testing.expectApproxEqAbs(p.time.w, p.weather.w, 1e-9);
     try std.testing.expect(p.time.x > 1920.0 * 0.5);
     try std.testing.expect(p.weather.x < 1920.0 * 0.5);
-    // Breathing room from the right edge, not edge-flush.
-    try std.testing.expectApproxEqAbs(1920.0 - (p.time.x + p.time.w), PAIR_MARGIN, 1e-6);
+    // Breathing room from the right edge, not edge-flush, and a touch wider on the
+    // sides than on the top (boot 33). PAIR_INK_SHIFT is the clock painter's own nudge,
+    // applied to the box, so it comes back out of the measurement.
+    try std.testing.expectApproxEqAbs(1920.0 - (p.time.x - PAIR_INK_SHIFT * p.k + p.time.w),
+        PAIR_MARGIN + PAIR_SIDE_EXTRA, 1e-6);
 }
 
 test "the factor is capped, trimmed to 3/4, and never below 1x" {

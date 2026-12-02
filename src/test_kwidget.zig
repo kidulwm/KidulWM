@@ -372,12 +372,31 @@ fn run(p: Panel, style_: Style, net: *const network.NetworkWidget) !void {
     }
     try std.testing.expectEqual(@as(usize, 2), painted);
 
-    // THE BOOT-32 LAW, MEASURED ON THE GLASS: the visible gap from the top and from each
-    // side is the SAME number. The box can carry a hair of the painters' own fit margin, so
-    // the tolerance is 8 authored px, not 0 — but a string or factor change that moves the
-    // ink off the seat now fails here instead of costing a boot.
-    try std.testing.expect(@abs(gap_top - gap_left) <= 8.0 * p.scale);
-    try std.testing.expect(@abs(gap_top - gap_right) <= 8.0 * p.scale);
+    // THE SEAT LAW, MEASURED ON THE BOX. Boot 32 made top and sides equal; BOOT 33
+    // (Barticus: "just a little more gap on the side than on the top") gave the sides
+    // PAIR_SIDE_EXTRA more, and moved the top not at all. So this is no longer "top ==
+    // sides": it is top == PAIR_MARGIN and sides == PAIR_MARGIN + PAIR_SIDE_EXTRA, read
+    // off the placement rect that the painters are given.
+    //
+    // The INK is deliberately not the measure here. Each column's painter centres its ink
+    // in the box (slack differs per column) and the clock carries PAIR_INK_SHIFT on top of
+    // that, so ink gaps are box gap + that column's slack — they were only equal to the
+    // seat while both slacks happened to match. The box is the thing kw.place() promises.
+    {
+        const seat_top = kw.PAIR_MARGIN * p.scale;
+        const seat_side = (kw.PAIR_MARGIN + kw.PAIR_SIDE_EXTRA) * p.scale;
+        const time_box_x = place.time.x - kw.PAIR_INK_SHIFT * place.k;
+        try std.testing.expectApproxEqAbs(seat_top, place.time.y, 1.0);
+        try std.testing.expectApproxEqAbs(seat_top, place.weather.y, 1.0);
+        try std.testing.expectApproxEqAbs(seat_side, place.weather.x, 1.0);
+        try std.testing.expectApproxEqAbs(seat_side, w_d - (time_box_x + place.time.w), 1.0);
+        // …and the sides really are the WIDER seat, not a silently reverted boot 32.
+        try std.testing.expect(seat_side - seat_top >= 4.0 * p.scale);
+        // The ink must still START at the seat it was given, not float out of it. The
+        // bearing (glyph cap start, moon stroke) scales with the factor k, so the tolerance
+        // does too — at k=3 the top ink line lands 3px below the box, at k=2.15 it lands 2.
+        try std.testing.expect(@abs(gap_top - seat_top) <= 2.0 * p.scale * place.k);
+    }
     // Neither column's ink may exceed its box (the weather painter clips to it).
     try std.testing.expect(@as(f64, @floatFromInt(lft.x0)) >= place.weather.x - 1.0);
     try std.testing.expect(@as(f64, @floatFromInt(rgt.x1)) <= place.time.x + place.time.w + 1.0);

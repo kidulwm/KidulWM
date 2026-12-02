@@ -58,7 +58,7 @@ pub fn displayIndex(app: UsersBarApp) usize {
     };
 }
 
-fn appFromIndex(i: usize) UsersBarApp {
+pub fn appFromIndex(i: usize) UsersBarApp {
     return switch (i) {
         0 => .ai,
         1 => .games,
@@ -71,10 +71,21 @@ fn appFromIndex(i: usize) UsersBarApp {
 // ── THE PILL — brand-locked house spec (styles/pill-spec.md) ─────────────
 // Geometry per segment matches media.zig: track h=56, inset 5, full stadium
 // radius, 280px segments. The usersBar uses FIVE segments, not three.
-const PILL_SEG_W: f64 = 280.0;
-const PILL_TRACK_H: f64 = kwidgets.BAR_TRACK_H;
-const PILL_INSET: f64 = 5.0;
-const PILL_COUNT: usize = 5;
+pub const PILL_SEG_W: f64 = 280.0;
+pub const PILL_TRACK_H: f64 = kwidgets.BAR_TRACK_H;
+pub const PILL_INSET: f64 = 5.0;
+pub const PILL_COUNT: usize = 5;
+
+/// THE PILL'S TYPE LIFT — 1.28 x the theme's font_size_l (22 -> ~28 at the defaults).
+/// Boot 33 (Barticus): "bigger text for Granny on the pills". Kept as a multiplier so
+/// the theme's own typography setting and the DPI scale both still apply.
+pub const PILL_TEXT_LIFT: f64 = 1.28;
+
+/// The pill label's type size. ONE place the lift is applied, so the render harness
+/// measures the type that is actually painted instead of a copy of the arithmetic.
+pub fn pillFont(style_: Style, scale_f: f64) f64 {
+    return @as(f64, style_.font_size_l) * PILL_TEXT_LIFT * scale_f;
+}
 
 /// THE PEEK (ruled 2026-11-28, Barticus: "we want to have a peek of each app
 /// under the CFC'd pillsBar" — and, same day, "the peek REPLACES the focused
@@ -302,8 +313,11 @@ pub const UsersBar = struct {
         c.cairo_set_line_width(cr, 1.5);
         c.cairo_stroke(cr);
 
-        // Segment labels.
-        const pill_font: f64 = @as(f64, style_.font_size_l) * scale_f;
+        // Segment labels. Boot 33 (Barticus): "bigger text for Granny on the pills".
+        // The track grew 56 -> 80 to match the browser's searchbar, so the type grows
+        // with it instead of swimming in the taller pill. A MULTIPLIER on the theme's
+        // font_size_l, not a new size, so a themed or HiDPI build scales the same way.
+        const pill_font: f64 = pillFont(style_, scale_f);
         c.cairo_set_font_size(cr, pill_font);
         for (0..PILL_COUNT) |i| {
             const app = appFromIndex(i);

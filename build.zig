@@ -362,6 +362,31 @@ pub fn build(b: *std.Build) void {
     const home_test_step = b.step("home-test", "Render the KidulHome card at 1080/4K to /tmp");
     home_test_step.dependOn(&home_test_run.step);
 
+    // usersBar — the five pills. Boot 33 asked for browser-searchbar parity (track 80)
+    // and bigger pill type for Granny; this proves both with pixels and numbers.
+    const usersbar_test_mod = b.createModule(.{
+        .root_source_file = b.path("src/test_users_bar.zig"),
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    });
+    usersbar_test_mod.addImport("dm", dm_c_mod);
+    usersbar_test_mod.addImport("c", c_mod);
+    usersbar_test_mod.addImport("wayland", wayland);
+    usersbar_test_mod.addImport("wlroots", wlroots);
+    usersbar_test_mod.addImport("xkbcommon", xkbcommon);
+    usersbar_test_mod.addImport("pixman", pixman);
+    usersbar_test_mod.linkSystemLibrary("cairo", .{});
+    usersbar_test_mod.linkSystemLibrary("wayland-server", .{});
+    usersbar_test_mod.linkSystemLibrary("wlroots-0.20", .{});
+    usersbar_test_mod.linkSystemLibrary("xkbcommon", .{});
+    usersbar_test_mod.linkSystemLibrary("pixman-1", .{});
+    const usersbar_test_exe = b.addExecutable(.{ .name = "usersbar-test", .root_module = usersbar_test_mod });
+    const usersbar_test_run = b.addRunArtifact(usersbar_test_exe);
+    usersbar_test_run.step.dependOn(b.getInstallStep());
+    const usersbar_test_step = b.step("usersbar-test", "Render the usersBar at 1080 to /tmp");
+    usersbar_test_step.dependOn(&usersbar_test_run.step);
+
     // Mark test — proves the EMBEDDED login mark decodes and paints, with no
     // GPU, no seat and no compositor. A missing/unreadable mark fails here
     // instead of at a login screen behind a silent hexagon fallback.
@@ -443,7 +468,28 @@ pub fn build(b: *std.Build) void {
         }),
     });
     const test_step = b.step("test", "Run layout tests");
-    test_step.dependOn(&layout_tests.step);
-    test_step.dependOn(&boot_config_tests.step);
-    test_step.dependOn(&kwidget_grid_tests.step);
+    // NOTE: depending on an addTest() COMPILE step alone does not execute the test
+    // binary under this build runner — it compiled them and reported success, so a
+    // failing assertion in layout.zig, boot_config.zig, kwidget_grid.zig or kwidgets.zig
+    // could not fail the build. Each one is run explicitly here.
+    test_step.dependOn(&b.addRunArtifact(layout_tests).step);
+    test_step.dependOn(&b.addRunArtifact(boot_config_tests).step);
+    test_step.dependOn(&b.addRunArtifact(kwidget_grid_tests).step);
+
+    // The PAIR's own arithmetic: the seat (top vs sides), the factor solve, the bar
+    // anchor. These assertions lived in kwidgets.zig but no build step ever ran them,
+    // so a change to a gap constant was proved by nothing but the eye. The root file
+    // sits in src/ so ui/*.zig's ../core imports stay inside the module path.
+    const kwidgets_unit_tests = b.addTest(.{
+        .name = "kwidgets-test",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/test_ui_units.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+        }),
+    });
+    kwidgets_unit_tests.root_module.addImport("dm", dm_c_mod);
+    kwidgets_unit_tests.root_module.linkSystemLibrary("cairo", .{});
+    test_step.dependOn(&b.addRunArtifact(kwidgets_unit_tests).step);
 }

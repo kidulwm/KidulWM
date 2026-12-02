@@ -4497,3 +4497,38 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
   done:  a kbrowser download (start, progress, complete, fail) draws the vertical three-ball mark on the
          house's own timing, exactly one lit at a time, and the state change is legible on a 4K without
          reading anything.
+
+## DOCKET — NET LEASE TAX: cycle 1 never gets its ACK (8 s on every boot)
+  cue:   ksd
+  why:   boot 32 (CENSUS 10:26): OFFER 5439, REQUEST 5439, 12 pkts / 8000 ms window / no ACK,
+         fresh DISCOVER 13495, ACK 13559, bound 13563 — and the same shape on the six boots before
+         it (bound 13543-13629). Cycle 2 ACKs the SAME address in 30 ms, so the wait is not the AP
+         and not the radio; it is something in cycle 1's request or in the lens that reads the ACK.
+         Everything above the link (weather, browser, page loads) inherits the 8 s.
+  klink: knetd's dhcp state machine and its pkt window, /mnt/ksd/etc/resolv.conf as the lease
+         witness, the weather producer's retry gate (it misses the lease by 1.5 s because of this).
+  done:  two consecutive boots where "dhcp bound" lands at ~5.5 s (cycle 1 ACKed), and the packet
+         window shows the ACK that cycle 1 currently misses.
+
+## DOCKET — WEATHER GATE: a 10 s retry on an attempt that missed the lease by 1.5 s
+  cue:   ksd
+  why:   boot 32: kweather-fetch per boot = conf -> NameServerFailure (retry 10 s) ->
+         NetworkUnreachable (retry 10 s) -> success, so the numbers land ~20-25 s after the act
+         seats. The middle attempt fires ~12 s, the lease binds at 13.56, and the 10 s gate is
+         charged to a miss. The compositor's own reader already learned this (2 s on a miss, long
+         gate on a good reading — boot 27's fix); the producer has not.
+  klink: the weather column's loader (kwidget_weather), the amber breathing moon (the wait's own
+         signal), knetd's lease instant, ksound's "SOUND=magic" patience rule (same class: never
+         make the user wait on a clock that knows better).
+  done:  a boot where the reading is on disk within ~3 s of the lease, with the producer's log
+         showing a short gate on a miss and the long one only after a success.
+
+## DOCKET — BREATH: 66 ms step, 117 ms worst gap (the cadence does not hold)
+  cue:   ksd
+  why:   boot 32's one loader line: 259 frame(s), worst gap 117 ms, worst paint 25 ms. The paint is
+         cheap; the tick/schedule path is losing ~1.8 steps, which is exactly the "a bit stuttery"
+         he reported on boot 31. Do not shorten the step and do not buy a cheaper surface until
+         the gap is understood.
+  klink: server.zig's weatherLoadTimer/netTimer re-arm path, pairRepaintAll's scheduleFrame, the
+         breath witness line itself (it must keep reporting both halves, frames and gaps).
+  done:  a boot whose loader line reads worst gap <= 70 ms with the same 66 ms step, on the 4K.

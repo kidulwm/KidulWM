@@ -104,7 +104,58 @@ pub const NetworkWidget = struct {
         return false;
     }
 
+    /// knetd owns the network truth and publishes it for the ksignals detail channel:
+    ///
+    ///     /tmp/kidul-signals/network.detail
+    ///       ip <addr> <gw> <dns>
+    ///
+    /// "connected" means THE LINK CAN CARRY A PACKET — an address is bound. A radio that
+    /// has finished the 4-way handshake is NOT a connected network: on the KSD the 4-way
+    /// lands at ~5 s and DHCP binds at ~13 s, and operstate reads "up" for that whole
+    /// eight-second gap. Reading operstate alone is how Granny gets told "connected" while
+    /// nothing she opens can reach the world.
+    ///
+    /// Returns null when the file is absent or stale (a dev host with no knetd, or a dead
+    /// knetd whose last word is no longer evidence), and the caller falls back to /sys.
+    fn readKnetdBound() ?bool {
+        const path = "/tmp/kidul-signals/network.detail";
+
+        // Freshness guard: knetd rewrites this on every refresh tick. An old file means the
+        // daemon is gone, and a dead daemon's last word is not evidence about the link.
+        var st: c_std.struct_stat = undefined;
+        if (c_std.stat(path, &st) != 0) return null;
+        const now_s: i64 = @intCast(c_std.time(null));
+        if (now_s - @as(i64, @intCast(st.st_mtim.tv_sec)) > 120) return null;
+
+        const f = c_std.fopen(path, "r") orelse return null;
+        defer _ = c_std.fclose(f);
+
+        var saw_ip = false;
+        var has_addr = false;
+        var line_buf: [256:0]u8 = undefined;
+        while (c_std.fgets(&line_buf, @intCast(line_buf.len), f) != null) {
+            const line = std.mem.trim(u8, std.mem.sliceTo(&line_buf, 0), " \t\r\n");
+            if (!std.mem.startsWith(u8, line, "ip ")) continue;
+            saw_ip = true;
+            var it = std.mem.tokenizeAny(u8, line, " \t");
+            _ = it.next(); // "ip"
+            const addr = it.next() orelse continue;
+            // 0.0.0.0 = no lease. 169.254/16 = the stack gave up on DHCP.
+            if (!std.mem.eql(u8, addr, "0.0.0.0") and !std.mem.startsWith(u8, addr, "169.254.")) {
+                has_addr = true;
+            }
+        }
+        if (!saw_ip) return false; // knetd reported no address line: nothing is bound
+        return has_addr;
+    }
+
     fn scanState(self: *NetworkWidget) void {
+        // knetd's word first (see readKnetdBound): association is not connectivity.
+        if (readKnetdBound()) |bound| {
+            self.state = if (bound) .connected else .disconnected;
+            return;
+        }
+
         var any_iface: bool = false;
         var any_up: bool = false;
 
