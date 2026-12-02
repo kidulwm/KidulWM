@@ -61,6 +61,25 @@ Related: landing.md (the pillsBar itself), chrome.md (CFC), styles (THE PILL, ba
   is "slightly off" — the replica is the flawed copy, never the reference. Restore the copy to the
   original's proportions; never redesign the face to suit a bad seat.
 
+  RULED AGAIN, ON THE GLASS — PX FOR PX (2026-12-02, boot 34). "your face is wrong again & WAY TOO
+  BIG ... the BobPI app ... that is the only nice one ... all others have a weird nose & look off ...
+  match the face in the BobPi app px for px ... if it needs to be bigger we do that after we get it
+  correct first." Which settles, as law:
+
+    · ONE face in the house. `eyes.drawFaceBobPi` / `drawNoseBobPi` — the UNCUT pair (eye_sep 105,
+      eye_w 90, eye_h 52) and the L-stroke nose starting 44 units under the eye line, gold at 0.95,
+      round cap — the nose that TWITCHES (a narrow window of `sin(phase * 0.31)`, wiggle
+      `sin(phase * 40) * 2.5`). Every surface that shows the face calls this. bobPI's own
+      Renderer.zig:65 / :184 is the reference a dispute is settled against.
+    · THE PILL'S FACE IS RETIRED — EYE_SHRINK 0.90 and the soft hook nose. At home size its nose
+      reads as "a pimple", and its shrunk pair is "the only perfect shaped one" only in the pill
+      where he first saw it. Do NOT restore it, and do not "restore the first attempt" a third time.
+    · SIZE = THE REFERENCE'S OWN FOOTPRINT: BOBPI_W 300 × BOBPI_FACE_H 122 at BOBPI_SCALE 1.0,
+      centred. The old box was a FIT that filled the top band, which drew a 784 px pair on a 1080p
+      panel — that fit WAS the "WAY TOO BIG". A taller band buys AIR, never a bigger face. The fit
+      survives only as a shrink-guard (a small cell yields; it never clips a nose).
+    · Bigger is a LATER word from him, and "NOT BY MUCH" when it comes.
+
   The nose sits BETWEEN the eyes, as in the original. Not an accident of layout.
 
   PLACE. The face is not content: it lives on the FILTER LAYER, centred ABOVE the usersBar, the
@@ -92,6 +111,16 @@ Related: landing.md (the pillsBar itself), chrome.md (CFC), styles (THE PILL, ba
   winner". So position and size land first; the movement is tuned where it can be seen.
 
 ## 3. The pill window — 7 visible, paged in 5s
+
+  COLOUR IS THE FOCUS, AND ONLY THE FOCUS (2026-12-02, boot 34 evening, re-cutting the five-tone
+  first cut of that morning): "THE NON FOCUSED PILLS are not actually pills — they are blank with
+  the TEXT ONLY showing, also in border colour — the colour comes in ONLY when the pill is in
+  focus." So the order is the house pill spec and nothing more: track fill + border -> separators ->
+  ONE floating inner pill on the FOCUSED segment (its meaning tone at ~90/255, house gold ring) ->
+  labels. Idle segments draw NOTHING — no fill, no hairline — and their word is the TRACK BORDER's
+  grey #4d4a40. Five permanently tinted pills is the ugly part; a pill that is coloured when it is
+  not the focused pill is a lie about where the focus is. The track's SIZE (80 high, w × 0.80 long)
+  is GOOD and does not move with this rule.
 
   VISIBLE = at most 7: 5 pills in focus, plus 1 either side when more pills exist.
 

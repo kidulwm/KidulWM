@@ -130,11 +130,12 @@ pub const PEEK_GAP: f64 = 22.0;
 // The bar's job is only to say where its top edge is: trackTopLogical().
 /// Breathing margin (layout px) kept between the face and the edges of the band.
 pub const EYE_EDGE: f64 = 24.0;
-/// The face's ceiling. With the cell spanning the whole band the raw fit would
-/// draw a ~1300px face on a 1080p panel; this cap is the DESIGN, the fit is the
-/// guard (a short band, or a 4K output, still cannot clip an eye). 2.0 = a 600px
-/// pair, 2.4x the old 0.83 under-the-bar cell.
-pub const EYE_SCALE_MAX: f64 = 2.0;
+/// The face's ceiling. Barticus, boot 34: "match the face in the BobPi app px for
+/// px ... we can make it a little bigger ... BUT NOT BY MUCH". So the cap IS the
+/// reference scale (1.0) — the previous 2.0 grew a 600px pair in the peek band and
+/// a 784px pair above the bar, which is the "WAY TOO BIG" complaint. The fit below
+/// still guards a small cell; it is a YIELD, not a design.
+pub const EYE_SCALE_MAX: f64 = eyes.BOBPI_SCALE;
 
 /// THE HOME FACE (Barticus, boot 34): "put your face on the userHome above the
 /// pillsBar centered between the kwidgets with just enough room for a logo above you
@@ -147,22 +148,24 @@ pub const EYE_SCALE_MAX: f64 = 2.0;
 /// equal by construction at this one number.
 pub const HOME_FACE_LOGO_ROOM: f64 = 96.0;
 
-/// The home face's box, in LOGICAL px: dead-centre horizontally (the pair is symmetric
-/// about the same axis), centred vertically in the band from the top of the screen to the
-/// CFC'd bar's top edge. Height = band − 2 × logo room; width from the eyes' own aspect,
-/// so the drawn face is never squashed.
-/// THE ACCIDENTAL-PERFECT LAW (Barticus, 2026-12-02, after two "improvements"):
-/// the FIRST home face was right and we could not find it again — "falling
-/// upwards", like the pillsBar. Do not re-derive it from bobPI: this box is the
-/// PILL's fit (PAIR_W/PAIR_H) and renderHomeFaceToBuffer draws the pill's own
-/// face (EYE_SHRINK + the softer nose) at `.attend`. That combination — a pair
-/// 10% inside a 872-wide box, nose just under the eye line — is the hit. The
-/// bobPI face (drawFaceBobPi + drawNoseBobPi, BOBPI_W/BOBPI_FACE_H) lives in
-/// eyes.zig for docket #55 and is NOT what the home wears.
+/// The home face's box, in LOGICAL px: the bobPI reference's FOOTPRINT at
+/// BOBPI_SCALE (300 × 122), dead-centre horizontally (the pair is symmetric about
+/// the same axis), centred vertically in the band from the top of the screen to the
+/// CFC'd bar's top edge.
+///
+/// SUPERSEDES the accidental-perfect carve of 2026-12-02 (pill's face, EYE_SHRINK,
+/// fitted to fill the band). Barticus, same day, on the glass: "your face is wrong
+/// again & WAY TOO BIG ... the BobPI app ... is the only nice one ... all others
+/// have a weird nose ... match the face in the BobPi app px for px". The fitted box
+/// was the size bug (784px of face on a 1080p panel) and the shrunk pair's hook nose
+/// was the pimple. So the box is the reference's own footprint, one constant, no fit
+/// to the band: 1.0 until he says bigger, "and if it needs to be bigger we do that
+/// after we get it correct first".
 pub fn homeFaceRect(w_log: f64, h_log: f64) grid.Rect {
+    const s = homeFaceScale(w_log, h_log);
+    const w = eyes.BOBPI_W * s;
+    const h = eyes.BOBPI_FACE_H * s;
     const band_h = (h_log - PILL_TRACK_H) * 0.5;
-    const h = @max(eyes.PAIR_H, band_h - 2.0 * HOME_FACE_LOGO_ROOM);
-    const w = h * eyes.PAIR_W / eyes.PAIR_H;
     return .{
         .x = (w_log - w) * 0.5,
         .y = (band_h - h) * 0.5,
@@ -171,13 +174,24 @@ pub fn homeFaceRect(w_log: f64, h_log: f64) grid.Rect {
     };
 }
 
+/// The reference scale for the top band: BOBPI_SCALE, shrunk only when the band
+/// (less the logo room above the face) cannot hold the footprint. NEVER grown —
+/// a band taller than the reference does not make a bigger face, it makes more air.
+pub fn homeFaceScale(w_log: f64, h_log: f64) f64 {
+    const band_h = (h_log - PILL_TRACK_H) * 0.5;
+    const fit_w = (w_log - 2.0 * EYE_EDGE) / eyes.BOBPI_W;
+    const fit_h = (band_h - 2.0 * HOME_FACE_LOGO_ROOM) / eyes.BOBPI_FACE_H;
+    return @min(eyes.BOBPI_SCALE, @max(0.05, @min(fit_w, fit_h)));
+}
+
 /// The one fit law for the face: take the SMALLER of the two axes, then cap it.
 /// Both the real node and the harness call this, so a proof of one is a proof of
-/// the other.
+/// the other. The basis is the bobPI FOOTPRINT (BOBPI_W × BOBPI_FACE_H) — the nose
+/// hangs below the lids, so fitting on the eyes alone clips it.
 pub fn peekFitScale(w_layout: f64, h_layout: f64) f64 {
-    const fit_w = (w_layout - 2.0 * EYE_EDGE) / eyes.PAIR_W;
-    const fit_h = (h_layout - 2.0 * EYE_EDGE) / eyes.PAIR_H;
-    return @min(EYE_SCALE_MAX, @max(0.2, @min(fit_w, fit_h)));
+    const fit_w = (w_layout - 2.0 * EYE_EDGE) / eyes.BOBPI_W;
+    const fit_h = (h_layout - 2.0 * EYE_EDGE) / eyes.BOBPI_FACE_H;
+    return @min(EYE_SCALE_MAX, @max(0.05, @min(fit_w, fit_h)));
 }
 
 const PillColor = struct { r: f64, g: f64, b: f64 };
@@ -300,8 +314,8 @@ pub const UsersBar = struct {
         const cell = self.peekRect(w_log * scale_f, h_log * scale_f, scale_f);
         // The fit law speaks LAYOUT px; cell is device px. Divide once, here.
         const fit = peekFitScale(cell.w / scale_f, cell.h / scale_f);
-        const w = eyes.PAIR_W * fit;
-        const h = eyes.PAIR_H * fit;
+        const w = eyes.BOBPI_W * fit;
+        const h = eyes.BOBPI_FACE_H * fit;
         return .{
             .x = cell.x / scale_f + (cell.w / scale_f - w) * 0.5,
             .y = cell.y / scale_f + (cell.h / scale_f - h) * 0.5,
@@ -379,22 +393,24 @@ pub const UsersBar = struct {
             c.cairo_stroke(cr);
         }
 
-        // THE FIVE PILLS carry the theme's five slot tones (Barticus, boot 34:
-        // "now it is too much of the same color ... the actual pills themselves need a
-        // bit of color to stand out"). Colour = meaning (docs/law/theme.md), and the
-        // tones are drawn SOFT — a tinted fill and a quiet hairline, one hue two levels:
-        // idle at 0.20/0.52, the focused pill at 0.34/0.96 of the SAME colour, so focus
-        // reads as the same pill brightening, never as a different colour. The track's
-        // own border and the kwidgets' borders are untouched (his explicit carve).
-        for (0..PILL_COUNT) |i| {
-            const tone = pillTone(appFromIndex(i));
-            const seg_x = pb_track_x + @as(f64, @floatFromInt(i)) * pb_seg_w;
-            const focused = i == active_display;
+        // COLOUR IS THE FOCUS, AND NOTHING ELSE IS COLOURED (Barticus, boot 34
+        // evening, re-cutting the five-tone first cut): "THE NON FOCUSED PILLS are
+        // not actually pills — they are blank with the TEXT ONLY showing, also in
+        // border colour — the colour comes in ONLY when the pill is in focus."
+        //
+        // So this is the HOUSE pill spec verbatim (styles/pill-spec.md, media.zig):
+        // track fill+border -> separators -> ONE floating inner pill on the active
+        // segment (tone fill at the spec's ~90/255, gold ring 1.5) -> labels. The
+        // idle tone fills the previous cut drew on all five read as five permanently
+        // lit pills, and that was the ugly part. The bar itself is untouched.
+        {
+            const tone = pillTone(appFromIndex(active_display));
+            const seg_x = pb_track_x + @as(f64, @floatFromInt(active_display)) * pb_seg_w;
             roundedRect(cr, seg_x + pb_inset, track_y + pb_inset, pill_w, pb_pill_h, pb_pill_r);
-            c.cairo_set_source_rgba(cr, tone.r, tone.g, tone.b, if (focused) 87.0 / 255.0 else 51.0 / 255.0);
+            c.cairo_set_source_rgba(cr, tone.r, tone.g, tone.b, 90.0 / 255.0);
             c.cairo_fill_preserve(cr);
-            c.cairo_set_source_rgba(cr, tone.r, tone.g, tone.b, if (focused) 245.0 / 255.0 else 133.0 / 255.0);
-            c.cairo_set_line_width(cr, if (focused) 1.5 else 1.0);
+            c.cairo_set_source_rgba(cr, PILL_GOLD.r, PILL_GOLD.g, PILL_GOLD.b, 200.0 / 255.0);
+            c.cairo_set_line_width(cr, 1.5);
             c.cairo_stroke(cr);
         }
 
@@ -410,7 +426,11 @@ pub const UsersBar = struct {
             const label = appLabel(app);
             var ext: c.cairo_text_extents_t = undefined;
             c.cairo_text_extents(cr, label.ptr, &ext);
-            const tcol = if (i == active_display) PILL_TEXT_ACTIVE else PILL_TEXT_DIM;
+            // Idle labels are drawn in the TRACK BORDER's colour — "the TEXT ONLY
+            // showing, also in border colour" (Barticus, boot 34). That is the whole
+            // idle pill: the word, in the bar's own grey. No fill, no outline, nothing
+            // to mistake for a lit pill.
+            const tcol = if (i == active_display) PILL_TEXT_ACTIVE else PILL_TRACK_BORDER;
             c.cairo_set_source_rgba(cr, tcol.r, tcol.g, tcol.b, 1.0);
             c.cairo_move_to(cr, seg_x + (pb_seg_w - ext.width) * 0.5, track_y + pb_track_h * 0.5 + pill_font * 0.30);
             c.cairo_show_text(cr, label.ptr);
@@ -558,10 +578,11 @@ pub fn drawPeekContent(
         c.cairo_push_group(cr);
         c.cairo_translate(cr, layer.dx * scale_f, 0.0);
         if (layer.app == .ai) {
-            const cell_w_layout = w_d / scale_f;
-            const cell_h_layout = h_d / scale_f;
-            const fit_layout = peekFitScale(cell_w_layout, cell_h_layout);
-            eyes.drawEyes(c, cr, w_d * 0.5, h_d * 0.5, eyes.GOLD, phase, .attend, 0.0, false, fit_layout * scale_f);
+            // THE SAME FACE, ONE IMPLEMENTATION: bobPI's, at the reference scale
+            // (shrink-only in a cell too small for it). The pill's shrunk pair and
+            // its hook nose are retired from the house — "the BobPI app ... is the
+            // only nice one ... all others have a weird nose" (Barticus, boot 34).
+            _ = eyes.drawFaceBobPiInBox(c, cr, w_d, h_d, eyes.GOLD, phase, false, false, EYE_SCALE_MAX * scale_f);
         } else {
             const label = peekLabel(layer.app);
             const name_font: f64 = @as(f64, style_.font_size_l) * 0.78 * scale_f;
@@ -648,11 +669,13 @@ pub fn renderHomeFaceToBuffer(
     };
     defer c.cairo_destroy(cr);
 
-    // THE FIRST ATTEMPT, restored verbatim (the accidental-perfect law above):
-    // the PILL's face — EYE_SHRINK and its softer nose — at `.attend`, fitted to
-    // the box. Not bobPI here; that face is docket #55's.
-    const fit: f64 = @min(w_d / eyes.PAIR_W, h_d / eyes.PAIR_H);
-    eyes.drawEyes(c, cr, w_d * 0.5, h_d * 0.5, eyes.GOLD, phase, .attend, 0.0, false, fit);
+    // THE BOBPI FACE, PX FOR PX (Barticus, boot 34: "the BobPI app ... that is the
+    // only nice one ... match the face in the BobPi app px for px"). The box is the
+    // reference's footprint, so at scale 1 this draws the app's own pair and the
+    // L-stroke nose that twitches. Not the pill's shrunk face: that one's hook nose
+    // is the "pimple" he keeps seeing.
+    const scale_f: f64 = @floatFromInt(scale);
+    _ = eyes.drawFaceBobPiInBox(c, cr, w_d, h_d, eyes.GOLD, phase, false, false, eyes.BOBPI_SCALE * scale_f);
 
     c.cairo_surface_flush(surface);
     const data = c.cairo_image_surface_get_data(surface) orelse {
@@ -767,12 +790,12 @@ pub fn renderEyesToBuffer(
     };
     defer c.cairo_destroy(cr);
 
-    // Fit the pair to the band: the smaller of the two axes, then the cap. The
-    // band is wide now, so PAIR_H is normally the binding axis.
-    const cell_w_layout = w_d / scale_f;
-    const cell_h_layout = h_d / scale_f;
-    const fit_layout = peekFitScale(cell_w_layout, cell_h_layout);
-    eyes.drawEyes(c, cr, w_d * 0.5, h_d * 0.5, eyes.GOLD, phase, activity, text_x, false, fit_layout * scale_f);
+    // bobPI's face at the reference scale — the SAME painter the home face and the
+    // peek's buffer use, so the house has ONE face. `activity`/`text_x` are kept in
+    // the signature for the peek's callers; bobPI's face has no read-gaze, and the
+    // only pose input it takes is `thinking`.
+    _ = text_x;
+    _ = eyes.drawFaceBobPiInBox(c, cr, w_d, h_d, eyes.GOLD, phase, activity == .think, false, EYE_SCALE_MAX * scale_f);
 
     c.cairo_surface_flush(surface);
     const data = c.cairo_image_surface_get_data(surface) orelse {

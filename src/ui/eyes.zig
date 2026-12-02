@@ -264,6 +264,38 @@ pub const BOBPI_FACE_H: f64 = PI_FACE_BOTTOM - PI_FACE_TOP;
 /// Where the eye centre sits inside the face's footprint.
 pub const BOBPI_EYE_FROM_TOP: f64 = -PI_FACE_TOP;
 
+/// THE REFERENCE SCALE — px for px with the bobPI app. Barticus, boot 34:
+/// "that is the only nice one ... match the face in the BobPi app px for px ...
+/// if it needs to be bigger we do that after we get it correct first". 1.0 draws
+/// the pair at the app's own 105 / 90 / 52 with the L-stroke nose at +44.
+pub const BOBPI_SCALE: f64 = 1.0;
+
+/// bobPI's face, CENTRED in a box of w × h device px, never larger than
+/// `max_scale` and never clipped: in a cell too small for the footprint it
+/// YIELDS (the shrink is a guard, the 1.0 is the design). The box every caller
+/// seats is the footprint — BOBPI_W × BOBPI_FACE_H at BOBPI_SCALE — so "px for
+/// px" is a property of the rect, not of a per-caller fit that drifts. Returns
+/// the scale actually used, so a measure and a paint cannot disagree.
+pub fn drawFaceBobPiInBox(
+    comptime c: type,
+    cr: *c.cairo_t,
+    w: f64,
+    h: f64,
+    gold: [4]f64,
+    phase: f64,
+    thinking: bool,
+    typing: bool,
+    max_scale: f64,
+) f64 {
+    const s = @max(0.05, @min(max_scale, @min(w / BOBPI_W, h / BOBPI_FACE_H)));
+    const cx = w * 0.5;
+    // The eye line sits BOBPI_EYE_FROM_TOP down from the footprint's top edge, and
+    // the footprint is centred in the box — the same two axes, once.
+    const cy = (h - BOBPI_FACE_H * s) * 0.5 + BOBPI_EYE_FROM_TOP * s;
+    drawFaceBobPi(c, cr, cx, cy, gold, phase, thinking, typing, s);
+    return s;
+}
+
 /// bobPI's nose, verbatim (Renderer.zig:65): down stroke, soft foot curling
 /// right, round cap, gold at 0.95. `cy` is the EYE centre. Twitches rarely —
 /// a narrow window of a slow sine — and the twitch moves it, never redraws it.

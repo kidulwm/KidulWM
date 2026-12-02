@@ -122,13 +122,13 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
         );
     }
 
-    // ── 4b. THE FIVE PILLS CARRY FIVE TONES (Barticus, boot 34: "too much of the
-    // same color ... the actual pills themselves need a bit of color"). Measured on
-    // the pixels: read the mean of a patch inside each inner pill (left of the label),
-    // then prove three things — every pill differs from the track's own fill, the five
-    // differ from EACH OTHER, and the focused pill is the brightest of the five (one
-    // hue, two levels: docs/law/theme.md — focus is the same colour, brighter, never a
-    // different one).
+    // ── 4b. COLOUR IS THE FOCUS, AND NOTHING ELSE IS COLOURED (Barticus, boot 34:
+    // "THE NON FOCUSED PILLS are not actually pills — they are blank with the TEXT
+    // ONLY showing ... the colour comes in ONLY when the pill is in focus"). Measured
+    // on the pixels: a patch inside each pill's body, left of its label. The four idle
+    // segments must be the TRACK's own fill — no pill is drawn on them at all — and
+    // the focused one must be lifted visibly off it. A second witness reads the LABEL
+    // ink colour: idle words are the track border's grey, not a tone.
     {
         c.cairo_surface_flush(surface);
         const tdata = c.cairo_image_surface_get_data(surface) orelse return error.NoPixelsHere;
@@ -137,8 +137,8 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
         const track_x0_px = (@as(f64, @floatFromInt(pw)) - track_w_px) * 0.5;
         const seg_px = track_w_px / @as(f64, @floatFromInt(ub.PILL_COUNT));
         const patch_cy: f64 = (track_top_logical + kw.BAR_TRACK_H * 0.5) * sf;
+        const focus_i = ub.displayIndex(.library);
         var means: [ub.PILL_COUNT][3]f64 = undefined;
-        var lum: [ub.PILL_COUNT]f64 = undefined;
         for (0..ub.PILL_COUNT) |pi| {
             const px_c = track_x0_px + (@as(f64, @floatFromInt(pi)) + 0.5) * seg_px - seg_px * 0.34;
             const x0p: usize = @intFromFloat(px_c - 4.0);
@@ -157,53 +157,87 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
                 }
             }
             means[pi] = .{ acc[0] / n, acc[1] / n, acc[2] / n };
-            lum[pi] = 0.2126 * means[pi][0] + 0.7152 * means[pi][1] + 0.0722 * means[pi][2];
-            std.debug.print("  pill {d} ({s}): rgb {d:.0},{d:.0},{d:.0}  luminance {d:.1}\n", .{
-                pi, ub.appLabel(ub.appFromIndex(pi)), means[pi][0], means[pi][1], means[pi][2], lum[pi],
+            std.debug.print("  pill {d} ({s}): rgb {d:.0},{d:.0},{d:.0}{s}\n", .{
+                pi, ub.appLabel(ub.appFromIndex(pi)), means[pi][0], means[pi][1], means[pi][2],
+                if (pi == focus_i) "  <- focused (the tone lives here)" else "  (blank: the track shows through)",
             });
         }
-        // a) never the bare track fill under a pill
-        for (0..ub.PILL_COUNT) |pi| {
-            if (@abs(means[pi][0] - 10.0) < 2.0 and @abs(means[pi][1] - 10.0) < 2.0 and @abs(means[pi][2] - 10.0) < 2.0) {
-                return error.PillWearsNoTone;
-            }
-        }
-        // b) five tones, not one tone five times
-        for (0..ub.PILL_COUNT) |pa| {
-            for (pa + 1..ub.PILL_COUNT) |pb2| {
-                var dmax: f64 = 0;
-                for (0..3) |ch| dmax = @max(dmax, @abs(means[pa][ch] - means[pb2][ch]));
-                if (dmax < 8.0) return error.PillsShareOneTone;
-            }
-        }
-        // c) the focused pill (Library, centre) is the brightest — same hue, brighter
-        const focus_i = ub.displayIndex(.library);
+        // a) every IDLE pill is blank: the track's #0a0a0a, nothing else
         for (0..ub.PILL_COUNT) |pi| {
             if (pi == focus_i) continue;
-            if (lum[focus_i] <= lum[pi] + 2.0) return error.FocusNotBrighterThanIdle;
+            for (0..3) |ch| {
+                if (@abs(means[pi][ch] - 10.0) > 3.0) return error.IdlePillWearsColour;
+            }
+        }
+        // b) the FOCUSED pill carries the colour, and it is not the track
+        var dmax: f64 = 0;
+        for (0..3) |ch| dmax = @max(dmax, @abs(means[focus_i][ch] - 10.0));
+        if (dmax < 8.0) return error.FocusedPillIsBlank;
+        std.debug.print("  focused pill lifts {d:.0} levels off the track — colour is the focus\n", .{dmax});
+
+        // c) an idle LABEL is the track border's grey (#4d4a40 = 77,74,64), never a
+        // tone: the whole idle pill is the word, and the word is the bar's own colour.
+        {
+            const seg_i = ub.displayIndex(.games);
+            const sx0: usize = @intFromFloat(track_x0_px + @as(f64, @floatFromInt(seg_i)) * seg_px + 20.0 * sf);
+            const sx1: usize = @intFromFloat(track_x0_px + @as(f64, @floatFromInt(seg_i + 1)) * seg_px - 20.0 * sf);
+            const sy0: usize = @intFromFloat((track_top_logical + 10.0) * sf);
+            const sy1: usize = @intFromFloat((track_top_logical + kw.BAR_TRACK_H - 10.0) * sf);
+            var best: [3]i32 = .{ 0, 0, 0 };
+            var best_l: f64 = -1.0;
+            var yy = sy0;
+            while (yy <= sy1) : (yy += 1) {
+                var xx = sx0;
+                while (xx <= sx1) : (xx += 1) {
+                    const ii = yy * tst + xx * 4;
+                    const r: i32 = tdata[ii + 2];
+                    const g: i32 = tdata[ii + 1];
+                    const b: i32 = tdata[ii];
+                    const l = 0.2126 * @as(f64, @floatFromInt(r)) + 0.7152 * @as(f64, @floatFromInt(g)) + 0.0722 * @as(f64, @floatFromInt(b));
+                    if (l > best_l) {
+                        best_l = l;
+                        best = .{ r, g, b };
+                    }
+                }
+            }
+            std.debug.print("  idle label ink: rgb {d},{d},{d} (the border's 77,74,64)\n", .{ best[0], best[1], best[2] });
+            if (@abs(best[0] - 77) > 14 or @abs(best[1] - 74) > 14 or @abs(best[2] - 64) > 14) return error.IdleLabelIsNotTheBorderColour;
         }
     }
 
-    // ── 5. THE HOME FACE — the top third's middle column: dead-centre horizontally,
-    // centred in the band above the CFC'd bar, with the logo room left above it.
+    // ── 5. THE HOME FACE — px for px with the bobPI app (Barticus, boot 34: "that is
+    // the only nice one ... match the face in the BobPi app px for px ... if it needs
+    // to be bigger we do that after we get it correct first"). Dead-centre on the
+    // output, centred in the band above the CFC'd bar, logo room above it — and the
+    // box IS the reference's footprint, not a fit that fills the band (that fit grew a
+    // 784px face on 1080p: "WAY TOO BIG").
     {
         const h_log: f64 = @floatFromInt(h);
         const band_h = ub.UsersBar.trackTopLogical(h_log);
         const fr = ub.homeFaceRect(w_log, h_log);
         if (@abs((fr.x * 2.0 + fr.w) - w_log) > 0.5) return error.FaceNotCentredX;
         if (@abs((fr.y) - (band_h - (fr.y + fr.h))) > 0.5) return error.FaceNotCentredInBand;
-        if (@abs(fr.y - ub.HOME_FACE_LOGO_ROOM) > 0.5) return error.FaceLogoRoomWrong;
+        if (fr.y < ub.HOME_FACE_LOGO_ROOM) return error.FaceLogoRoomWrong;
         if (fr.y + fr.h >= band_h) return error.FaceEntersTheBar;
-        // Draw it exactly as the node does: the pill's face at .attend, the FIRST
-        // attempt restored (see homeFaceRect's accidental-perfect law).
+
         const eyes = @import("ui/eyes.zig");
-        const fit = @min(fr.w / eyes.PAIR_W, fr.h / eyes.PAIR_H);
-        const fcx: f64 = (fr.x + fr.w * 0.5) * sf;
-        const fcy: f64 = (fr.y + fr.h * 0.5) * sf;
-        eyes.drawEyes(c, cr, fcx, fcy, eyes.GOLD, 0.33, .attend, 0.0, false, fit * sf);
+        // PX FOR PX: the box is the bobPI footprint at the reference scale.
+        if (@abs(fr.w - eyes.BOBPI_W * eyes.BOBPI_SCALE) > 0.5) return error.FaceNotPxForPx;
+        if (@abs(fr.h - eyes.BOBPI_FACE_H * eyes.BOBPI_SCALE) > 0.5) return error.FaceNotPxForPx;
+
+        // Draw it EXACTLY as the node does: the same box helper, and the node's buffer
+        // IS this box — a translate is the only difference.
+        c.cairo_save(cr);
+        c.cairo_translate(cr, fr.x * sf, fr.y * sf);
+        const fs = eyes.drawFaceBobPiInBox(c, cr, fr.w * sf, fr.h * sf, eyes.GOLD, 0.33, false, false, eyes.BOBPI_SCALE * sf);
+        c.cairo_restore(cr);
+        if (@abs(fs - eyes.BOBPI_SCALE * sf) > 1e-9) return error.FaceNotPxForPx;
+
+        const fcx: f64 = fr.x * sf + fr.w * sf * 0.5;
+        const fcy: f64 = fr.y * sf + eyes.BOBPI_EYE_FROM_TOP * fs;
         std.debug.print(
-            "  home face: box {d:.0}x{d:.0} at ({d:.0},{d:.0}) — {d:.0}px of logo room above, {d:.0}px to the bar\n",
-            .{ fr.w, fr.h, fr.x, fr.y, fr.y, band_h - (fr.y + fr.h) },
+            "  home face: box {d:.0}x{d:.0} at ({d:.0},{d:.0}) — the bobPI footprint at {d:.2}x, {d:.0}px of air to the bar\n",
+            .{ fr.w, fr.h, fr.x, fr.y, fs / sf, band_h - (fr.y + fr.h) },
         );
 
         // WITNESS 1 — it is the BOBPI shape, not the pill's: no EYE_SHRINK, so the ink
@@ -232,19 +266,21 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
                 }
             }
             const ink_w: f64 = @floatFromInt(ink_hi - ink_lo + 1);
-            std.debug.print("  home face ink: {d:.0}px in a {d:.0}px box (the 0.9 pair is the look)\n", .{ ink_w / sf, fr.w });
-            // WITNESS 1 — the shrink is PART of the hit: the ink fills 90% of the box,
-            // not all of it. If someone "fixes" the shrink away, this fails.
-            if (@abs(ink_w / sf - 0.90 * fr.w) > 0.03 * fr.w) return error.FaceLostTheShrink;
+            std.debug.print("  home face ink: {d:.0}px of the {d:.0}px footprint (bobPI: no shrink, ink fills it)\n", .{ ink_w / sf, fr.w });
+            // WITNESS 1 — the pair is the REFERENCE pair: uncut, so the ink spans the
+            // footprint (300 units + a 1px stroke) edge to edge. EYE_SHRINK would leave
+            // it at 90% — that is the pill's face, and it is not what the home wears.
+            if (@abs(ink_w / sf - eyes.BOBPI_W * (fs / sf)) > 0.04 * eyes.BOBPI_W) return error.FaceIsNotTheBobPiPair;
 
-            // WITNESS 2 — the nose is the PILL's, by POSITION: its softer stroke hangs
-            // from 4.5 units under the eye centre to 15 (bobPI's L lives at 44..69,
-            // far lower). Probe the ±30-unit gap between the eyes' inner wings.
+            // WITNESS 2 — the nose is bobPI's L-STROKE, by POSITION: it hangs from 44
+            // units under the eye centre to ~66 (drop 44 + curl), where the pill's
+            // softer hook lived at 4.5..14. Probe the ±30-unit gap between the eyes'
+            // inner wings (which end at 60 units), so only nose ink can be found.
             var nose_lo: usize = y1;
             var nose_hi: usize = 0;
             var seen = false;
-            var xx = @as(usize, @intFromFloat(fcx - 30.0 * fit * sf));
-            const gx1: usize = @intFromFloat(fcx + 30.0 * fit * sf);
+            var xx = @as(usize, @intFromFloat(fcx - 30.0 * fs));
+            const gx1: usize = @intFromFloat(fcx + 30.0 * fs);
             while (xx <= gx1) : (xx += 1) {
                 var yy2 = y0;
                 while (yy2 <= y1) : (yy2 += 1) {
@@ -260,11 +296,11 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
                 }
             }
             if (!seen) return error.NoseMissing;
-            const nose_top_u: f64 = (@as(f64, @floatFromInt(nose_lo)) - fcy) / (fit * sf);
-            const nose_bot_u: f64 = (@as(f64, @floatFromInt(nose_hi)) - fcy) / (fit * sf);
-            std.debug.print("  home face nose: ink {d:.1}..{d:.1} units under the eye centre (pill 4..14)\n", .{ nose_top_u, nose_bot_u });
-            if (nose_top_u < 1.5 or nose_top_u > 9.0) return error.NoseNotThePillOne;
-            if (nose_bot_u < 9.0 or nose_bot_u > 22.0) return error.NoseNotThePillOne;
+            const nose_top_u: f64 = (@as(f64, @floatFromInt(nose_lo)) - fcy) / fs;
+            const nose_bot_u: f64 = (@as(f64, @floatFromInt(nose_hi)) - fcy) / fs;
+            std.debug.print("  home face nose: ink {d:.1}..{d:.1} units under the eye centre (bobPI's L: 44..66)\n", .{ nose_top_u, nose_bot_u });
+            if (nose_top_u < 40.0 or nose_top_u > 48.0) return error.NoseIsNotTheBobPiStroke;
+            if (nose_bot_u < 58.0 or nose_bot_u > 72.0) return error.NoseIsNotTheBobPiStroke;
         }
     }
 
