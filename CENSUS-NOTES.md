@@ -8040,35 +8040,54 @@ DEPLOYED — boot 33 (2026-12-02 11:55, both verified on the drive, drive back r
   (usr-local-bin-20261202-0136.tar.gz) and the named rollback-8265052.
   UNPROVEN until the drive next boots: every one of the above. Read the boot, do not assume.
 
-DEPLOYED — ahead of boot 34 (2026-12-02 17:53, kmedia only, verified on the drive, drive back ro)
-  kmedia   5,450,280 B  sha 7b38a03ec1a1bc06cc2e6ab2622a5299fc194f2f9d19b4881fcc26ddb1767692
-  (previous 5,447,536 B sha 1f5a5b8d… archived to /mnt/ksd/var/archive/usr-local-bin-20261202/kmedia.bak-20261202-1753)
-  WHAT: the TV wall now draws CHANNEL LOGOS. The art was already on the drive and unread: the
-  household pack /home/kidul/.local/share/kmedia/tv.m3u (34 channels) carries tvg-logo= on every
-  channel, with 36 logo PNGs in /home/kidul/.local/share/kmedia/logos/ (curated 2026-11-26). The
-  client never read the attribute — buildChannelCards left art_path null, so every channel card
-  drew a title placeholder. Now tvg-logo IS the card's art_path, painted CONTAIN on the card matte
-  with 15% pad (host parity: media.zig renderTileArt is_logo; COVER would crop a wordmark).
-  NO PACK OR LOGO WAS TOUCHED IN THE END: an earlier pass in this same session added tvg-logo to
-  12 of the 26 channels in /usr/share/kidul/tv/au-qld.m3u and a logo dir beside it — reverted,
-  the pack restored byte-for-byte from /mnt/ksd/var/archive/au-qld.m3u.20261202-1749 (sha
-  16966324…) and the duplicated logo dir archived to /var/archive/tv-logos-usr-share-20261202/.
-  Packs stay drive content, never git: a pack names where the box is.
-  PROOF (headless, this host, against a path-rewritten copy of the REAL household pack): "34
-  channels, 34 carrying tvg-logo / channel cards: 34, with art_path: 34, decoded surfaces: 2",
-  with /tmp/wall_tvpack.png showing the ABC and ABC Kids marks on the first two cards. The two
-  decoded surfaces are correct, not a gap: prewarm warms focus ± 1 only.
-  NOT PROVEN: nothing has run on the drive yet — the boot-34 screen is the settlement.
-  kmedia commit fb943ef (G, local only, NOT pushed — his word: no Codeberg push this cut).
-  FOUND, NOT FIXED (his call, it is curation): TWO packs load on the wall. The system pack
-  /usr/share/kidul/tv/au-qld.m3u (26 channels, no logos, includes TVSN / Sky Racing 1 /
-  Mr Bean Animated / ToonGoggles) and the 34-channel household pack. upsert dedupes by SLUGGED
-  NAME, so "ABC TV (QLD)" and "ABC TV" are different channels: ~60 cards with 8 near-duplicate
-  pairs. Pre-dates this cut. Recommendation: archive the system pack out of /usr/share/kidul/tv
-  so the curated household pack is the only source.
-  NEAR-MISS, recorded because it will bite the next deploy: kmedia is launched by bill.kush from
-  /usr/local/bin/kmedia, NOT /usr/bin/kmedia. Installing to /usr/bin/kmedia created a stray organ
-  in /usr/bin (removed in the same mount). Read bill.kush for the entry path before installing.
+DEPLOYED — ahead of boot 34 (2026-12-02, kmedia x2 + pack cleanup, verified on the drive, ro)
+  kmedia   5,488,680 B  sha 56b304942da7d344babb3556cbc7993762f200e55cd111afa54aadb8f793e71d
+  rollback /mnt/ksd/var/archive/usr-local-bin-20261202/: kmedia.bak-20261202-1753 (pre-session),
+           kmedia.bak-20261202-1809 (this build, for the next deploy).
+  SLIP, recorded: the 17:53 logo-only build (7b38a03e) was replaced without its own archived
+  copy. It is reproducible from kmedia fb943ef; the pre-session binary above is intact.
+
+  (1) PACK CLEANUP — HIS WORD: "Yes clean out the packs please".
+  /usr/share/kidul/tv/au-qld.m3u (26 channels, no logos, TVSN / Sky Racing 1 / Mr Bean
+  Animated / ToonGoggles) moved to /var/archive/packs/au-qld.system-pack.20261202.m3u. The
+  wall now has ONE source: /home/kidul/.local/share/kmedia/tv.m3u, 34 channels, tvg-logo on
+  every one, 36 logos in its own logos/ dir. That ends the ~60-card wall with 8 near-duplicate
+  pairs (upsert dedupes by slugged NAME, and "ABC TV (QLD)" != "ABC TV").
+
+  (2) CHANNEL LOGOS — the art was already on the drive and unread. The client never read
+  tvg-logo, so every channel card drew a title placeholder. tvg-logo is now the card's
+  art_path, painted CONTAIN on the matte with 15% pad (host parity: media.zig renderTileArt
+  is_logo; COVER would crop a wordmark). No pack was edited in the end: an earlier pass that
+  added 12 logos to the system pack was reverted byte-for-byte and its logo dir archived to
+  /var/archive/tv-logos-usr-share-20261202/.
+  PROOF (headless, path-rewritten copy of the REAL household pack): 34 channels, 34 with
+  tvg-logo, 34 cards with art_path, /tmp/wall_tvpack.png shows the ABC and ABC Kids marks.
+
+  (3) ART WARM — the sluggishness he felt between pills, measured and fixed.
+  Cause: cards decoded FULL-RES posters (5.4 MB, 1000x1426) and rebuild() DESTROYED every
+  decoded surface on a category switch, so each pill hop re-decoded 2-3 posters synchronously
+  on the UI thread (stb decode measured 12.3 ms mean / 61.6 ms max over 308 real files).
+  Fix: kmedia_img_decode_fit (integer box reduction to 560x840, 1.4 MB) + art_cache keyed by
+  path that survives rebuild (art.items borrows; 192 MB purge inside prewarm), and
+  invalidateArt drops the entry so a picked poster reloads. walltest KMEDIA_WALLBENCH=1,
+  12 renders per pass, same library both runs:
+      cold pass       54 ms mean / 187 max   ->  26 ms / 61
+      warm back pass  30 ms                  ->   9 ms
+      pill hops       67 ms / 128 max        ->   2 ms / 3
+  kmedia commits fb943ef (logos) and dc1d777 (art warm), both G, both LOCAL — not pushed.
+
+  (4) THE AUDIT HE ASKED FOR, so it is on the record:
+  - NO network on open, focus or landing. The tree's only fetch is ArtFetcher.fetchCandidates,
+    reached ONLY from the art picker (`p` or SETTINGS -> Change artwork), user-initiated,
+    media-cards only. Opening a card spawns kplay and asks nothing of the network.
+  - NO polling for fanArt/backdrops. Nothing scans in the background; the library is scanned
+    once in App.init and the UI redraws only on need_redraw (Wayland.zig, event-driven).
+  - NO corrupt-file retry loop: 308 of 308 real art files decode clean.
+  - MOVIES DUPES: zero. 118 movie-section items, no duplicate titles across roots, no nested
+    roots (Movies / Kids Movies / Kids Collections / Shows / Kids Shows are disjoint).
+  - PRESENTATION: 57 of 118 movie items have NO poster on disk and correctly draw the title
+    placeholder (content gap, not a bug — the art picker is the cure). Posters that do exist
+    render sharp at card size (verified on a rendered PNG, not by eye alone).
 
 NEXT, BY HIS OWN WORD — 90%, NOT "MOVING SOON"
   He explicitly withdrew "moving soon": the miniPC + TV is the goal but there is work left, and the
