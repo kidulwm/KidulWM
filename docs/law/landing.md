@@ -152,15 +152,22 @@ placements keyed to seat identity (public-seat.md):
   off the dongle and lives in `src/ui/assets/kidul/` (2048 master + the 1024 working
   copy), drawn by `src/ui/emblem.zig`: @embedFile'd, decoded once by cairo, painted
   in the art's OWN colours (Q.E theme-immunity — no tint parameter exists). Two
-  placements, both realized: KidulHome = the hero (h × 0.25) above the status
-  sections, the pair centred; usersBar = 72 logical px, centred in the air above
-  Bob's face by the face's own rect.
+  placements, both realized: KidulHome = the hero (h × 0.25) CFC'd dead centre on
+  the LANDING OVERLAY (the boot landing is the EMPTY DECK — no card exists to paint
+  it on; a `.home` card, when tray_toggle spawns one, paints the same hero above its
+  status sections); usersBar = THE THIRD EYE, 54 logical px on Bob's brow, its point
+  8 px above the lid line (Barticus 2026-12-02: "the indian 3rd eye dot with the logo
+  ... a little smaller & just above the eyes").
 
-  RENDER SITES (correcting the docket's pointer): the mark renders on the two
-  compositor slides — `.home` (KidulHome, keyless hero) and `.user_home`
-  (usersBar, top-centre) — server.zig + src/ui/users_bar.zig. NOT media.zig (its
-  LANDING/THE UP/THE DOWN/STANDARD are the media WALL's movement states, a
-  different axis). The media wall is untouched by this cut. Full spec:
+  RENDER SITES (CORRECTED 2026-12-02, on the glass — the old line here cost the mark
+  a boot): the mark renders on the LANDING OVERLAY (server.landingPairRefresh →
+  users_bar.paintLanding, the same pass that carries the kwidget pair) and on the
+  usersBar card (users_bar.renderCard) — NOT on `.home`. `.home` is a status CARD
+  summoned by tray_toggle, not the landing: `KidulHome` is the empty deck
+  (kidul-flow.md), so a mark painted only by `tray_slide.paintCard` never appears at
+  boot — which is exactly what the glass showed (pair visible, hero absent). NOT
+  media.zig (its LANDING/THE UP/THE DOWN/STANDARD are the media WALL's movement
+  states, a different axis). Full spec:
   docs/design/logo-landing-amendment.draft.md (LOCKED, v2).
 
 ## Relationship to existing law

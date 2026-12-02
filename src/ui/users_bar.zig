@@ -76,13 +76,15 @@ pub const PILL_SEG_W: f64 = 280.0;
 pub const PILL_TRACK_H: f64 = kwidgets.BAR_TRACK_H;
 pub const PILL_INSET: f64 = 5.0;
 
-/// THE LITTLE MARK — the master emblem in the air above Bob's face on the
-/// UserHome (landing.md: the mark is identity-only, KidulHome + usersBar;
-/// Barticus 2026-12-02: "a little one above your face"). 72 logical px tall,
-/// CENTRED IN THE AIR ABOVE THE FACE by the face's own rect — the slot
-/// `HOME_FACE_LOGO_ROOM` reserved. At 1080p that air is 189px, so the mark runs
-/// 58.5..130.5 and the face still starts at 189: 72 < 96, the room holds it.
-pub const MARK_H: f64 = 72.0;
+/// THE THIRD EYE — the master emblem on Bob's brow (Barticus, 2026-12-02, on the
+/// glass: "we give you the indian 3rd eye dot with the logo so it would need to be
+/// a little smaller & just above the eyes"). 54 logical px tall, centred on the
+/// face's own axis, its point MARK_BROW_GAP above the LID line — the footprint's top
+/// edge IS the lids (`PI_FACE_TOP` = -(EYE_H + 1)). It replaces the 72 px mark that
+/// floated in the air above the face: same art, one brow lower and a size down.
+pub const MARK_H: f64 = 54.0;
+/// The air kept between the mark's point and the lids, logical px.
+pub const MARK_BROW_GAP: f64 = 8.0;
 pub const PILL_COUNT: usize = 5;
 
 /// THE LENGTH, MATCHED TO THE BROWSER'S SEARCHBAR (Barticus, boot 34: "the usersBar
@@ -191,6 +193,14 @@ pub fn homeFaceScale(w_log: f64, h_log: f64) f64 {
     const fit_w = (w_log - 2.0 * EYE_EDGE) / eyes.BOBPI_W;
     const fit_h = (band_h - 2.0 * HOME_FACE_LOGO_ROOM) / eyes.BOBPI_FACE_H;
     return @min(eyes.BOBPI_SCALE, @max(0.05, @min(fit_w, fit_h)));
+}
+
+/// Where the THIRD EYE's centre sits, in LOGICAL px: the face's own rect decides —
+/// the mark's point clears the lid line by MARK_BROW_GAP, and the lid line IS the
+/// footprint's top (`fr.y`). One arithmetic, read by the painter (renderCard) and by
+/// usersbar-test, so the proof and the paint cannot disagree about the brow.
+pub fn markCentreY(face: grid.Rect) f64 {
+    return face.y - MARK_BROW_GAP - MARK_H * 0.5;
 }
 
 /// The one fit law for the face: take the SMALLER of the two axes, then cap it.
@@ -369,14 +379,12 @@ pub const UsersBar = struct {
 
         c.cairo_select_font_face(cr, @ptrCast("Fantasque Sans Mono"), c.CAIRO_FONT_SLANT_NORMAL, c.CAIRO_FONT_WEIGHT_NORMAL);
 
-        // ---- THE MARK: the master emblem, little, CFC'd in the air above Bob's
-        // face (landing.md's "mark is identity-only" placement; Barticus
-        // 2026-12-02: "a little one above your face"). Positioned from the face's
-        // OWN rect, so it stays centred in that air if the band ever moves.
+        // ---- THE THIRD EYE: the master emblem on the brow, just above the lids.
+        // Positioned from the face's OWN rect (markCentreY), so it rides the face
+        // if the band or the fit ever moves — the mark is never solved twice.
         {
             const fr = homeFaceRect(w_d / scale_f, h_d / scale_f);
-            const mark_h = MARK_H * scale_f;
-            _ = emblem.paint(cr, w_d * 0.5, fr.y * 0.5 * scale_f, mark_h);
+            _ = emblem.paint(cr, w_d * 0.5, markCentreY(fr) * scale_f, MARK_H * scale_f);
         }
 
         // ---- System title: outline-only, large, above the track. ----
@@ -729,15 +737,44 @@ comptime {
     _ = kwidgets.paintPair;
 }
 
-/// THE LANDING PAIR — the same two columns on a TRANSPARENT buffer, for a host that
-/// is not a card: KidulHome is the EMPTY DECK (kidul-flow.md), so the pair rides the
-/// wallpaper there instead of a slide card (kwidgets-toplayer.draft.md §8 — "use the
-/// same possitions for both the KidulHome & the UserHome"; one top layer is what
-/// makes carrying them into another host cheap). Same `kwidgets.paintPair`, same
-/// `place()` maths, same w/h/scale as the card, so the rects ARE the UserHome's
-/// rects by construction. The only difference: nothing else is painted, and the
-/// surface starts empty, so the wallpaper shows through.
-pub fn renderPairToBuffer(
+/// THE LANDING'S PAINT PASS — what goes on the TRANSPARENT overlay that KidulHome
+/// actually is. KidulHome is the EMPTY DECK (kidul-flow.md), so it is not a card: the
+/// kwidget pair rides the wallpaper there (kwidgets-toplayer.draft.md §8 — "use the
+/// same possitions for both the KidulHome & the UserHome"), and the pair's rects are
+/// the UserHome's by construction (same `kwidgets.place()`).
+///
+/// THE HERO RIDES HERE TOO, AND THIS IS THE FIX (on the glass, 2026-12-02): the hero
+/// used to be painted only by `tray_slide.paintCard`, which runs when a `.home` CARD
+/// is spawned — the boot landing has no card, so the pair showed and the mark did
+/// not. `KidulHome = empty deck` means the landing overlay is the only surface at
+/// boot; the keyless hero (landing.md §6: "the mark is the hero, CFC'd dead centre at
+/// h/2, honour-sized ~1/4 viewport") belongs on it, in the same pass.
+///
+/// The harness calls THIS function (never a copy of it): a re-drawn surface cannot
+/// fail the way the product does, which is how this bug passed a green `home-test`.
+pub fn paintLanding(
+    cr: *c.cairo_t,
+    w_d: f64,
+    h_d: f64,
+    s: f64,
+    style_: Style,
+    net: *const network.NetworkWidget,
+    wx: *const kwidget_weather.Column,
+) usize {
+    // h_d is DEVICE px, so the fraction is taken on the logical height (h_d / s) and
+    // given back at the device scale — the same "give it back at the painter's scale"
+    // rule the pair's nudge learned on the 4K.
+    const hero_h = (h_d / s) * LANDING_HERO_FRACTION * s;
+    _ = emblem.paint(cr, w_d * 0.5, h_d * 0.5, hero_h);
+    return kwidgets.paintPair(cr, w_d, h_d, s, style_, net, wx);
+}
+
+/// THE KEYLESS HERO'S SHARE OF THE VIEWPORT (landing.md §6: "~1/4 viewport").
+pub const LANDING_HERO_FRACTION: f64 = 0.25;
+
+/// Render the landing overlay into a wlroots buffer: the hero + the pair on a
+/// surface that starts EMPTY, so the wallpaper shows through everywhere else.
+pub fn renderLandingToBuffer(
     style_: Style,
     net: *const network.NetworkWidget,
     wx: *const kwidget_weather.Column,
@@ -764,7 +801,7 @@ pub fn renderPairToBuffer(
     // nothing" ruling holds for the surface as well as the painter.
     const w_d: f64 = @floatFromInt(pw);
     const h_d: f64 = @floatFromInt(ph);
-    _ = kwidgets.paintPair(cr, w_d, h_d, @floatFromInt(s), style_, net, wx);
+    _ = paintLanding(cr, w_d, h_d, @floatFromInt(s), style_, net, wx);
 
     c.cairo_surface_flush(surface);
     const data = c.cairo_image_surface_get_data(surface) orelse {

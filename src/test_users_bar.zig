@@ -304,11 +304,12 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
         }
     }
 
-    // ── 6. THE MARK — the master emblem, little, in the air above the face ──
-    // Barticus 2026-12-02: "copy it over & have it ... a little one above your face
-    // on the usersHome". The art is DATA (src/ui/emblem.zig: embedded, decoded by
-    // cairo, theme-immune); this proves the PLACEMENT on the glass — its own ink, its
-    // own emerald, the keyhole CUT, dead-centre, and clear of the face beneath it.
+    // ── 6. THE THIRD EYE — the master emblem on Bob's brow ──
+    // Barticus 2026-12-02, on the glass: "we give you the indian 3rd eye dot with the
+    // logo so it would need to be a little smaller & just above the eyes". The art is
+    // DATA (src/ui/emblem.zig: embedded, decoded by cairo, theme-immune); this proves
+    // the PLACEMENT — its own ink, its own emerald, the keyhole CUT, dead-centre, and
+    // its point sitting just above the lids (not floating in the air above the face).
     c.cairo_surface_flush(surface);
     {
         const data = c.cairo_image_surface_get_data(surface) orelse return error.NoData;
@@ -317,7 +318,7 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
         const H: usize = @intCast(c.cairo_image_surface_get_height(surface));
         const h_log: f64 = @floatFromInt(h);
         const fr = ub.homeFaceRect(w_log, h_log);
-        const want_cy = fr.y * 0.5; // centred in the air the face's rect leaves
+        const want_cy = ub.markCentreY(fr); // one arithmetic: the painter's own
 
         var lo_x: usize = W;
         var hi_x: usize = 0;
@@ -344,11 +345,14 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
         const ink_h = @as(f64, @floatFromInt(hi_y - lo_y + 1)) / sf;
         const ink_cx = @as(f64, @floatFromInt(lo_x + hi_x)) * 0.5;
         const ink_cy = @as(f64, @floatFromInt(lo_y + hi_y)) * 0.5 / sf;
+        const point = @as(f64, @floatFromInt(hi_y)) / sf;
         if (@abs(ink_h - ub.MARK_H) > 0.08 * ub.MARK_H) return error.MarkNotItsHeight;
         if (@abs(ink_cx - @as(f64, @floatFromInt(W)) * 0.5) > 2.0 * sf) return error.MarkNotCentred;
-        if (@abs(ink_cy - want_cy) > 2.0) return error.MarkNotInTheAirAboveTheFace;
-        // CLEAR OF THE FACE: the emblem's point ends before the lids begin.
-        if (@as(f64, @floatFromInt(hi_y)) / sf >= fr.y) return error.MarkTouchesTheFace;
+        if (@abs(ink_cy - want_cy) > 2.0) return error.MarkIsNotOnTheBrow;
+        // JUST ABOVE THE EYES, not in the air above the head: the point lands within a
+        // brow's reach of the lid line and clears it by MARK_BROW_GAP (±2px).
+        if (point > fr.y - ub.MARK_BROW_GAP + 2.0) return error.MarkIsOnTheLids;
+        if (point < fr.y - 40.0) return error.MarkFloatsAboveTheBrow;
         // THE KEYHOLE IS THE ART'S OWN CUT, not painted over: the centre column runs
         // through background INSIDE the shape. A solid diamond would leave zero rows.
         var cut_rows: usize = 0;
@@ -363,8 +367,8 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
         }
         if (cut_rows < 4) return error.MarkHasNoKeyhole;
         std.debug.print(
-            "  mark: {d:.0}px tall, ink {d:.0}..{d:.0} at x={d:.0} (face starts {d:.0}), keyhole {d} rows of cut\n",
-            .{ ink_h, @as(f64, @floatFromInt(lo_y)) / sf, @as(f64, @floatFromInt(hi_y)) / sf, ink_cx, fr.y, cut_rows },
+            "  third eye: {d:.0}px tall, ink {d:.0}..{d:.0} at x={d:.0} (lid line {d:.0}, gap {d:.0}), keyhole {d} rows of cut\n",
+            .{ ink_h, @as(f64, @floatFromInt(lo_y)) / sf, point, ink_cx, fr.y, fr.y - point, cut_rows },
         );
     }
 

@@ -2325,8 +2325,11 @@ pub const Server = struct {
     /// "use the same possitions for both the KidulHome & the UserHome"). KidulHome
     /// is the EMPTY DECK (kidul-flow.md), so the host is not a card — it is this one
     /// transparent overlay over the wallpaper, painted by the same
-    /// `users_bar.renderPairToBuffer` → `kwidgets.paintPair` path and solved by the
+    /// `users_bar.paintLanding` → `kwidgets.paintPair` path and solved by the
     /// same `place()`, which is what makes the rects identical rather than similar.
+    /// It carries THE HERO MARK TOO (`paintLanding`): KidulHome has no card at boot,
+    /// so the keyless hero rides this overlay with the pair — the .home CARD is only
+    /// ever spawned by tray_toggle, and a mark painted there never reached the glass.
     /// `visible` is the deck-empty state: the landing is only on the glass then.
     fn landingPairRefresh(self: *Server, output: *Output, visible: bool) void {
         if (!visible and output.landing_pair_buffer == null) return;
@@ -2345,7 +2348,7 @@ pub const Server = struct {
         const geom_same = (buf_w == output.landing_pair_w and buf_h == output.landing_pair_h);
         const net_same = (self.home_widgets.network.generation == output.landing_pair_net_gen);
         if (output.landing_pair_buffer == null or !geom_same or !net_same or output.landing_pair_dirty) {
-            const buffer = users_bar_mod.renderPairToBuffer(
+            const buffer = users_bar_mod.renderLandingToBuffer(
                 self.theme,
                 &self.home_widgets.network,
                 &self.kw_weather,

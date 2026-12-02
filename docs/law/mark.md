@@ -64,9 +64,14 @@ less, is the definition of "we changed the logo".
 The mark is IDENTITY-ONLY: it appears where the house says who it is, never as
 decoration, never as a button, never with a caption.
 
-  KidulHome   the hero — h × 0.25, above the status sections, the pair centred
-  UserHome    the little one — 72 logical px, centred in the air above Bob's face
-              by the face's own rect (the slot `HOME_FACE_LOGO_ROOM` reserved)
+  KidulHome   the hero — h × 0.25, CFC'd dead centre on the LANDING OVERLAY (the
+              empty deck; there is no card at boot — see landing.md's RENDER SITES
+              correction), above the status sections on a `.home` CARD when one is
+              spawned
+  UserHome    THE THIRD EYE — 54 logical px, centred on the face's axis, its point
+              MARK_BROW_GAP (8) above the lid line, by the face's own rect
+              (Barticus 2026-12-02: "give you the indian 3rd eye dot with the logo
+              so it would need to be a little smaller & just above the eyes")
 
 Sizes, positions and the CFC arithmetic are `landing.md`'s; this law forbids
 changing what the mark IS, and does not re-cut where it sits.
