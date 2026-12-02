@@ -169,6 +169,16 @@ pub const SlideDeck = struct {
         };
     }
 
+    /// KIDULHOME IS THE STATE WITH NOTHING FOCUSED (Barticus 2026-12-02).
+    /// The empty deck is KidulHome at boot; `empty_slot == .before_first` — the
+    /// slot ABOVE the first slide, where ↑ out of the usersBar lands — is the
+    /// same place. The landing overlay is drawn for BOTH, or the walk up comes
+    /// back to wallpaper ("back up takes you to an empty screen").
+    /// `.after_last` is NOT KidulHome: that end is the row's right stop, not UP.
+    pub fn atKidulHome(self: *const SlideDeck) bool {
+        return self.slides.items.len == 0 or self.empty_slot == .before_first;
+    }
+
     /// Add a new Slide. New windows open near the centre unless focus is on a
     /// virtual end slot, in which case they open at that end and the closest
     /// existing slide becomes the peek from that side.
@@ -983,6 +993,37 @@ test "miniAtPoint hit-tests the grid" {
 
 fn expectApproxEq(a: f32, b: f32) !void {
     return std.testing.expectApproxEqAbs(a, b, 1.0);
+}
+
+test "KidulHome: the empty deck AND the slot above the usersBar, never the right stop" {
+    const allocator = std.testing.allocator;
+    const split = Split{ .left_peek = 0.06, .focus = 0.88, .right_peek = 0.06 };
+
+    // BOOT: the deck is empty -> KidulHome (the landing overlay paints here).
+    var deck = SlideDeck.init(allocator);
+    defer deck.deinit();
+    deck.sync(800, 600, 0, split, .horizontal);
+    try std.testing.expect(deck.atKidulHome());
+
+    // The usersBar is summoned: focus is on a slide, so this is NOT KidulHome.
+    _ = deck.addCompositorSlide(.user_home, 0, false);
+    try std.testing.expect(!deck.atKidulHome());
+
+    // ↑ out of the usersBar = the slot ABOVE it = KidulHome again (it used to
+    // land on wallpaper: the landing overlay was keyed on slides.len == 0).
+    deck.focusPrev();
+    try std.testing.expectEqual(EmptySlot.before_first, deck.empty_slot);
+    try std.testing.expect(deck.atKidulHome());
+
+    // ↓ back down: the bar is focused again, the landing yields.
+    deck.focusNext();
+    try std.testing.expectEqual(EmptySlot.none, deck.empty_slot);
+    try std.testing.expect(!deck.atKidulHome());
+
+    // The RIGHT stop is not KidulHome: that end is the row's end, not UP.
+    deck.focusNext();
+    try std.testing.expectEqual(EmptySlot.after_last, deck.empty_slot);
+    try std.testing.expect(!deck.atKidulHome());
 }
 
 test "flow leave: UserHome above = go; a deck with none above = neighbour" {

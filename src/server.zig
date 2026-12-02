@@ -206,6 +206,10 @@ pub const Output = struct {
     landing_pair_h: i32 = 0,
     landing_pair_net_gen: u64 = 0,
     landing_pair_dirty: bool = false,
+    /// Last visibility handed to the overlay node. The transition is the only
+    /// interesting event (boot ON, ↓ OFF, ↑ ON again), so it is the only thing
+    /// logged — a boot log then answers "did the walk up come back to KidulHome".
+    landing_pair_visible: bool = false,
 
     pub fn init(self: *Output, server: *Server, wlr_output: *wlr.Output, scene_output: *wlr.SceneOutput) void {
         self.* = .{
@@ -1312,7 +1316,7 @@ pub const Server = struct {
             // layer — same minute poke, same reason.
             if (output.landing_pair_buffer != null) {
                 output.landing_pair_dirty = true;
-                self.landingPairRefresh(output, output.deck.slides.items.len == 0);
+                self.landingPairRefresh(output, output.deck.atKidulHome());
             }
             output.wlr_output.scheduleFrame();
         }
@@ -1380,7 +1384,7 @@ pub const Server = struct {
             }
             if (output.landing_pair_buffer != null) {
                 output.landing_pair_dirty = true;
-                self.landingPairRefresh(output, output.deck.slides.items.len == 0);
+                self.landingPairRefresh(output, output.deck.atKidulHome());
                 did_work = true;
             }
             if (did_work) output.wlr_output.scheduleFrame();
@@ -2373,6 +2377,13 @@ pub const Server = struct {
             node.node.setPosition(box.x, box.y);
             node.node.setEnabled(visible);
             if (visible) node.node.raiseToTop();
+        }
+        if (visible != output.landing_pair_visible) {
+            output.landing_pair_visible = visible;
+            std.log.info("KidulWM: KidulHome landing {s} (deck {s})", .{
+                if (visible) "ON" else "OFF",
+                if (output.deck.slides.items.len == 0) "empty" else "holds slides",
+            });
         }
     }
 
@@ -5099,15 +5110,16 @@ pub const Server = struct {
             // the walk. Nothing here shows or hides furniture on fullscreen — the
             // deck's own chrome does that.
 
-            if (output.deck.slides.items.len == 0) {
-                // KIDULHOME — the empty deck — paints the pair on the wallpaper
-                // layer (kwidgets-toplayer.draft.md §8). Done before the skip so
-                // the landing is the one state that never leaves this loop
-                // without the pair.
-                self.landingPairRefresh(output, true);
-                continue;
-            }
-            self.landingPairRefresh(output, false);
+            // KIDULHOME = NO FOCUSED SLIDE (Barticus 2026-12-02). KidulHome is the
+            // empty deck, but it is ALSO the slot ABOVE the first slide: ↑ out of
+            // the usersBar lands on `empty_slot == .before_first` while the deck
+            // still holds the bar, and keying the overlay on `slides.len == 0`
+            // alone switched the landing OFF there — the walk up came back to
+            // wallpaper ("back up takes you to an empty screen"). The landing is
+            // the state with nothing focused, by definition (kidul-flow.md).
+            const at_kidulhome = output.deck.atKidulHome();
+            self.landingPairRefresh(output, at_kidulhome);
+            if (output.deck.slides.items.len == 0) continue;
             any_slides = true;
             // While the overview slide is open on this output, the
             // slides' scene trees are REPARENTED into the card with tile

@@ -19,8 +19,10 @@ each is right about its own room.
 
 ## The three homes (the tree)
 
-  KidulHome    the system home ("our home"), the boot root — "Kidul TV" CFC'd +
-               the widget faces + navDots, drawn on the Top layer.
+  KidulHome    the system home ("our home"), the boot root — the mark + the
+               widget faces + navDots, drawn on the Top layer. (Was "Kidul TV"
+               CFC'd: the wordmark was retired from above the usersBar
+               2026-12-02 — the mark is the identity, landing.md.)
   UserHome     the user's home — the apps list (the pill bar). "My apps." Generic:
                one concept, many users. publicHome (the public seat — a
                restricted, "useless & harmless by design" account) and bartsHome
@@ -110,6 +112,14 @@ each is right about its own room.
   Top layer, coded per side (slide count). Inter-app navigation stays per-app.
   BobsBalls fill the empty-slides' visual space.
 
+  BUILT 2026-12-02: the LEFT one already is. KidulHome is "the state with nothing
+  focused", which is the EMPTY DECK at boot AND `.before_first` — the slot ↑ out of
+  the usersBar lands on; `SlideDeck.atKidulHome()` is the one predicate the landing
+  overlay is keyed on (it used to be `slides.len == 0` alone, so the walk up landed
+  on bare wallpaper: "back up takes you to an empty screen"). The RIGHT slot
+  (`.after_last`) is the row's right end, not UP, and stays a balls placeholder
+  until that is cut.
+
 ## The deck
 
   The deck (slides side-by-side) is keyboard/mouse only. The remote never walks
@@ -121,7 +131,8 @@ each is right about its own room.
   environment.md  UserHome is no longer autostarted at boot; KidulHome is the boot
                   root and UserHome is summoned (↓/TL). "up ALWAYS = home" refines
                   to "up = one level shallower, all the way to KidulHome".
-  landing.md      "Kidul TV" stays; it doubles as KidulHome's CFC'd mark.
+  landing.md      the wordmark above the usersBar RETIRED 2026-12-02; the MARK
+                  (landing.md §6 / mark.md) is KidulHome's identity.
   kidul-remote    the remote collapses to arrows + enter + TL + TR + dial; the
                   second D-pad and the deck walk are retired.
   naming.md       three names (RatuKidulTech / Kidul Systems / Kidul Works) unchanged.
