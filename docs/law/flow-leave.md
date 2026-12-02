@@ -52,6 +52,14 @@ the default is safe, so apps are not obliged to participate to keep working.
   ktty       an empty prompt — never inside nano, a pager, or a running program
   kbrain-ui  its home face
 
+  BUILT (2026-12-02): browser (`landing_mode && focused == .address`, nothing open) and
+  kmedia (`wall_ready && !player_active && !audio_active && !picker.open &&
+  !expansion.isExpanded() && on_pills && up_plus_one` — the WALL's landing, which is
+  where rebuild() seats you). Both send the same one-JSON-line `{"at_home":{...}}` on
+  change, wired with `defer syncFlowTop()` in the per-turn tick AND after every key —
+  a key is not the only way to move a top spot, and a film ending must release the bit.
+  kfiles / ktty / kbrain-ui do not declare yet: Up there is still theirs.
+
   ENGAGED means not at top: a page, a full-screen video, nano. There the flow does not apply
   and the app keeps Up (scroll, move, whatever it does).
 
