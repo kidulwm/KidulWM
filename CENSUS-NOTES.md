@@ -67,6 +67,23 @@
 #     bar's two ends level with the browser's searchbar on the SAME output; Bob blinking above the
 #     bar with clear air left above him for the logo.
 #
+#   FACE ADDENDUM (12:32) — THE ACCIDENT, AND TWO FALSE STARTS. After the deploy he asked
+#   "did you copy your eyes from the BobPI app?" — I had used the PILL's copy (EYE_SHRINK +
+#   its own softer nose), then shipped bobPI's uncut pair (no nose) at 872x308, then bobPI's
+#   L-stroke at 757x308. His verdict: "you accidentally nailed the FIRST attempt ... accident
+#   BUT PERFECT, now we chase that perfection" — the pill's face at .attend inside the
+#   872x308 box IS the hit. Restored verbatim, pinned by pixel witnesses:
+#     ink 790px in an 872px box (|ink - 0.90*box| <= 3%) -> FaceLostTheShrink
+#     the pill's nose at 3.8..14.1 units under the eye centre -> NoseNotThePillOne
+#     (bobPI's L at 44..69 FAILS that witness by design — do not "fix" it back)
+#   LAW (styles + kidulwm-ui/usersbar reference): the accident is the spec; never re-derive
+#   it from the PI app. bobPI's face (drawFaceBobPi + drawNoseBobPi) stays in eyes.zig as
+#   docket #55's reference and the home must NOT call it.
+#   RE-DEPLOYED 12:32 — 92603fd, ReleaseSafe, sha
+#   cd9ba60c49eac62aca654b84b755388cd232c20dc952ecbe16e0995732ee90b8, rev 1 in the bytes
+#   (8caf7d6 zero), drive back ro, rollback /mnt/ksd/var/archive/usr-local-bin-20261202-1252
+#   .tar.gz. THE BOOT HEADER IS 92603fd.
+
 #   KILL, recorded because it nearly shipped: the first cut of (b) anchored track_y to a
 #     WIDTH-derived "logical" height and painted the bar at y=920 on a 1080 panel. Every numeric
 #     assert passed — trackTopLogical() was compared against itself — and the harness's pixel scan

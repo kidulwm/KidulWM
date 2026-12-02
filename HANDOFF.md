@@ -13,9 +13,9 @@ sessions via session_search). Live state lives in the ledger, not here.
 
 ## Where we are (2026-12-02 12:30, host · after boot 34)
 
-  HEAD 5f74066 (B&B-signed, pushed). DEPLOYED to the drive 12:23, sha
-  a199cf4936a676529e23763712b6fdae3489eac19b322c77ecb8a69b309b9c21, 8,728,768 B,
-  drive back ro. Rollback: /mnt/ksd/var/archive/usr-local-bin-20261202-1223.tar.gz.
+  HEAD 92603fd (B&B-signed, pushed). DEPLOYED 12:32, sha
+  cd9ba60c49eac62aca654b84b755388cd232c20dc952ecbe16e0995732ee90b8, drive back ro.
+  Rollback: /mnt/ksd/var/archive/usr-local-bin-20261202-1252.tar.gz.
 
   THE CARVE (his three asks after boot 34, all measured in the harnesses):
     - the pair's SIDES: PAIR_INK_SHIFT is given back at the PAINTER's scale
@@ -30,8 +30,12 @@ sessions via session_search). Live state lives in the ledger, not here.
     - BOB ABOVE THE BAR: eyes.zig in the top third, centred between the two kwidgets
       and centred in the band above the CFC'd bar, with 96 px of logo room left above
       him. Its own transparent node on the eyes tick (10 fps) — never in the card.
+      THE FACE IS THE ACCIDENTAL HIT and it is LAW: the PILL's face (drawEyes at
+      .attend — EYE_SHRINK 0.90 + its softer nose) in the 872x308 box. Two
+      "improvements" to match bobPI lost it; bobPI's face stays in eyes.zig for
+      docket #55 and the home must not call it. usersbar-test pins both by pixel.
 
-  ONE BOOT OWES THE VERDICT: header kidulwm=5f74066; the pair's two ink gaps even to
+  ONE BOOT OWES THE VERDICT: header kidulwm=92603fd; the pair's two ink gaps even to
   the eye; the bar's ends level with the browser's searchbar on the SAME output; Bob
   blinking above the bar with clear air above him for the logo.
 
