@@ -7708,3 +7708,51 @@ STATE OF THE TREE
   "keep it as is until we have a working player"); the Drive binary is ddbf219f, built ReleaseSafe
   from that tree. kushd on branch test/timing-window (dc2c8a37 built, not installed). Drive /mnt/ksd
   mounted ro again. Nothing else touched.
+
+ORGANS ON THE HOST — ASKED, ANSWERED, RULED (2026-12-02)
+  Barticus: "do we actually have any organs on the host? ... if no organs we can wipe that rule".
+  The answer is NO, the rule is not moot — the host runs one, and it is the network.
+  /usr/local/bin/knetd, 15,105,144 B, 2026-10-14 15:06, sha fd1dc3d6, knetd.service ENABLED and
+  ACTIVE (PID 1069 this boot); the unit's own header, written by us: "knetd IS the network manager
+  — nothing else may bring links up. flip.sh disables NetworkManager before enabling this; unflip.sh
+  reverses it", with Conflicts=NetworkManager/wpa_supplicant/dhcpcd. Proven live: NM inactive, no
+  wpa_supplicant, no dhcpcd, /var/log/knetd.log "dhcp bound 192.168.1.101/24 gw 192.168.1.1", default
+  route on wlan0. This workstation has reached the network through our own organ since 14 Oct.
+  Also on the host: kushd 3,454,056 B (06 Oct, no unit, NOT running — inert), /etc/kushd/ (only
+  input-trust.pub), ksound running as uid 1000 from the dev tree, and kplayd/kbrain/kweather/kmedia/
+  kfiles installed. rig/flip.sh + rig/unflip.sh exist in the repo, NOT in PATH, so the unit's comment
+  points at nothing an operator would find.
+  RULING (his words): "keep it >>> we need the network & it works, so leave it as don't touch
+  'organs on the HOST' as you need to be able to mess with the organs on KSD, just not on the HOST".
+  So: no law change, no guard change, nothing restarted, nothing reinstalled. kdevd and kushd stay
+  banned outright; host knetd is left exactly as it stands. The host stays off the work list.
+  This corrects an error that lived in the agent's own memory ("kdevd/kushd/knetd NEVER run here") —
+  knetd DOES run here, by design, and a session that "fixes" it takes the workstation offline.
+
+WHY THE DEPLOY STALLED — GUARD FRICTION, NOT LAW (same day)
+  scope.md already says /mnt/ksd* is FULL ACCESS, "no asking", "installing is not executing", and
+  agent-team.md G5 already pairs deploy with a signed commit. The stop was two guard refusals, both
+  from the SHAPE of the command: (1) `mount -o remount,rw /mnt/ksd` — the guard sanctions mount only
+  when an argument starts with LABEL=KSD, so the label form is mandatory; (2) `install ... $T/knetd`
+  — the guard resolves a non-absolute last argument against the CWD, so a shell variable stops
+  looking like a /mnt/ksd path and the organ-name rule fires "could execute it". Written out in
+  full, `sudo install -m 0755 -o root -g root <staged> /mnt/ksd/usr/local/bin/knetd` passes cleanly.
+  Both skills corrected (ksd-rootfs-provisioning and knetd taught the wrong thing — knetd said the
+  organ rule blocks the destination basename and told the agent to hand the exemption to the user:
+  false, and it is what parked a lawful deploy for a session).
+
+DEPLOYED — boot 33 (2026-12-02 11:55, both verified on the drive, drive back ro, single mount)
+  kidulwm  8,720,024 B  sha b39e6797b1692aa7bc00bc964114bbc357d37704f170670b5d9836969e813081
+  knetd    4,532,504 B  sha ecbc1303393bb6b9f478c27ed49de1c269dedba120210fa4f11eb0d0e5a2ce0b
+  carves: the side seat (+9, top unmoved), usersBar track at the browser's 80 with 28.2px pill
+  type, the connect icon that reads a BOUND ADDRESS instead of operstate, knetd's probe failure now
+  logging its errno, and build.zig test steps that actually RUN (they only compiled before — two
+  pre-existing kwidgets assertions were wrong). Commits 845d912 (KidulWM) and 4fa7a25 (knetd), both
+  G, both pushed, both trees clean ahead=0. Rollback: /mnt/ksd/var/archive/usr-local-bin-20261202-1155/.
+  /var/archive pruned 1.2G -> 757M, keeping ONE rollback per organ plus the newest whole snapshot
+  (usr-local-bin-20261202-0136.tar.gz) and the named rollback-8265052.
+  UNPROVEN until the drive next boots: every one of the above. Read the boot, do not assume.
+
+NEXT, BY HIS OWN WORD — 90%, NOT "MOVING SOON"
+  He explicitly withdrew "moving soon": the miniPC + TV is the goal but there is work left, and the
+  remaining 10% gets done the way the first 90% was. Do not plan a move date until he names it.
