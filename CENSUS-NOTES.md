@@ -1,6 +1,40 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 13:45 — BOOT 34, THE RE-CUT: COLOUR IS THE FOCUS, AND THE FACE IS BOBPI'S ----
+#   His verdict on the 13:11 deploy: "the new usersPillsBar is ugly ... you have them permanently
+#   colored ... THE NON FOCUSED PILLS are not actually pills — they are blank with the TEXT ONLY
+#   showing, also in border colour; the colour comes in ONLY when the pill is in focus ... the size
+#   of the Bar is good"; and "your face is wrong again & WAY TOO BIG ... the BobPI app ... is the
+#   only nice one ... all others have a weird nose ... match the face in the BobPi app px for px ...
+#   if it needs to be bigger we do that after we get it correct first."
+#   PILLS (KidulWM ed4e999): the five-tone cut (a tone fill + hairline on ALL five) is dead. The draw
+#   order is the house spec and nothing else: track fill+border -> separators -> ONE inner pill on the
+#   FOCUSED segment (its tone at 90/255 + gold ring 1.5) -> labels. Idle segments draw NOTHING; their
+#   word is the track border's #4d4a40. Track size untouched (80 h, w x 0.80 long) — it was good.
+#   PIXEL WITNESS (zig build usersbar-test, 1080 @1x AND @2x): pills 0/1/3/4 read rgb 10,10,10 (the
+#   bare track, no pill), the focused Library pill reads 43,56,75 (lifts 65 levels), idle label ink
+#   is exactly 77,74,64 = the border colour. PASS.
+#   FACE (same commit): ONE face in the house — eyes.drawFaceBobPiInBox -> drawFaceBobPi /
+#   drawNoseBobPi, the UNCUT pair (105/90/52) + bobPI's L-stroke nose at +44 with its twitch. The
+#   pill's face (EYE_SHRINK 0.90 + the soft hook nose) is RETIRED: at home size the hook reads as a
+#   pimple. Home face box = the reference FOOTPRINT 300x122 at BOBPI_SCALE 1.0, centred in the top
+#   band — it used to be a FIT that filled that band and drew a 784px pair, which WAS the "WAY TOO
+#   BIG". The peek cap EYE_SCALE_MAX went 2.0 -> 1.0, so the below-bar face is the same face too.
+#   WITNESS: box 300x122 at (810,189) on 1080p, 301px of ink in it (uncut pair), nose ink 43..67
+#   units under the eye centre (= bobPI's 44..66; the pill's hook lived at 4..14). PASS @1x and @2x.
+#   DEPLOYED: ReleaseSafe, FRESH --cache-dir, -Drev=ed4e999; installed sha
+#   cf365e682724193ef285e2a1d72e7e7dee64fac63e01aaac6dfd3ea656248888 (built == installed), stamp
+#   ed4e999 read back out of the deployed bytes, drive remounted ro. Rollback (the 12:39 outgoing):
+#   /mnt/ksd/var/archive/usr-local-bin-kidulwm-20261202-1342.tar.gz.
+#   LAW AMENDED IN THE SAME SESSION — this is the part that keeps biting: docs/law/users-home.md §1
+#   now reads px for px / one face / the pill's face retired, and the `styles` skill's "two faces"
+#   carve (which told the next session to wear the PILL's face on Home) is replaced by THE ONE FACE
+#   LAW + THE COLOUR-IS-THE-FOCUS LAW. RULE: a stored "accidental-perfect" law loses to his LIVE
+#   verdict, and must be amended the moment he rejects it, or the next boot repeats the mistake.
+#   PROOF OWED ON HIS BOOT: kushd-kidulwm.log's header reads kidulwm=ed4e999; on the glass the four
+#   idle pills are word-only, the focused pill is the only colour, and Bob above the bar is 300px of
+#   the bobPI face with the L nose. Preview without a boot: /tmp/usersbar_1080.png (and _2x).
 # ---- 2026-12-02 12:04 — BOOT 34: THE LINK IS THE SAME LINK, AND BOB GOES ABOVE THE BAR ----
 #   His report (12:07): the network came up "beautifully ... & proven to not just be a one off",
 #   then three carves on the UserHome (the sides, the bar's length, the face). Boot start
