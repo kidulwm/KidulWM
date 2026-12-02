@@ -32,6 +32,16 @@ Three writers read it, and nothing else does:
                  there and a household override still wins. The atom's job is to
                  place the right pack, never to invent its contents.
 
+STATE 2026-12-02 (where writer 3 writes on THIS box): the drive's
+/usr/share/kidul/tv/ is EMPTY — the shipped au-qld pack is archived to
+/mnt/ksd/var/archive/packs/ and kmedia's wall reads only the household
+~/.local/share/kmedia/tv.m3u (34 channels, every one with tvg-logo). So the atom
+must move the household list OUT of the way in the same transaction as it places
+a regional pack, or place nothing: two packs for one region do not merge (dedupe
+is by slugged channel name, "ABC TV" != "ABC TV (QLD)") and the wall fills with
+near-duplicate cards. Placement is docket 91's call at build time; the law's
+intent (one region, one list) is unchanged.
+
 Derived for free, never stored: is_day and sunrise/sunset (the forecast API
 answers them from the same cell), "seven days" (same request), and the guide's
 times (they are the local clock, i.e. writer 2). Units by region belong here too
