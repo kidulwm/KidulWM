@@ -91,3 +91,41 @@ the default is safe, so apps are not obliged to participate to keep working.
   Scroll position inside a page. WebKit owns that offset and the compositor never sees it; a
   page scrolled to its very top is CONTENT, not a top position. Esc/Back returns to the
   address bar, which is the browser's top spot.
+
+## AMENDED 2026-12-03 — HOME HAS A DEPTH (Barticus, on the browser walk)
+
+"the first down brings the searchBar up above BUT there is still room above for your eyes/face BUT the
+kwidgets should go 'just for that first 1 down' & the second down 'could still fit your face BUT I
+think we remove it on the second down'" — and "the same theory of 'down 1 place' removes the Kwidgets
+BUT NOT your face — 'You stay for 1 more down press'".
+
+at_home stays a STATE, but a boolean is too coarse for a walk. It gains a depth:
+
+    at_home { app_id, value: bool, depth: u8 = 0 }
+
+  depth 0     at rest on the landing — both layers: the kwidgets AND the face.
+  depth 1     the first down movement — the kwidgets GO, the FACE STAYS. There is still room above
+              the searchbar, and that room belongs to her eyes.
+  depth >= 2  the face goes too. Content only.
+
+WHY THIS ORDER, NOT A BINARY. The kwidgets are tools — things you act WITH — so they are the first to
+get out of the way. The face is presence, not furniture: it is what tells her she is still home, and
+it is the one thing she should lose last. Dropping the tools on the first movement and the company on
+the second is also the only order that reads as moving THROUGH a place instead of having it switched
+off.
+
+WHY IT IS CHEAP. The pair and the kwidgets are painted by the compositor over the app's surface, and
+the app already tells us at_home. One more integer in a state message we already send costs nothing:
+the painters ask depth == 0 (kwidgets) and depth <= 1 (face) instead of at_home.
+
+WHY IT WILL NOT JUMP. Nothing reflows. The band keeps the height it had at rest and the stack keeps
+moving under the finger; a layer simply stops being painted from depth N onwards. The retirement
+lands inside a movement SHE made, in the same frame — echo, not surprise; a stop, never a tween.
+
+THE WAY BACK MUST BE SYMMETRIC. Up one restores the face (kwidgets still gone); up to the top
+restores both. A walk that eats things is not a walk.
+
+HOUSE-WIDE. The same theory covers the Media/Library landing — down 1 drops the kwidgets and keeps the
+face, down 2 retires it — and any landing TBD. The rule is written once here; a landing does not get
+to choose its own ladder.
+

@@ -4851,3 +4851,15 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
          done:  a spawned app can `system("true")` and get 0 on the drive, while the compositor still
                 reaps its own children with no zombies (check: no increasing defunct count over a
                 session), and ktty's killpg lines stop reporting ESRCH.
+
+## DOCKET — HOME GAINS A DEPTH (Barticus 2026-12-03, docs/law/flow-leave.md amendment)
+
+NOW (small, and it unblocks every landing): `at_home` gains `depth: u8 = 0` on the existing state
+message (src/ipc/message.zig), carried into `Window.at_home` (src/window.zig:71) alongside the bool.
+Painters key on depth: kwidgets when `depth == 0`, the face when `depth <= 1`. Walk up restores in
+reverse. Draw it in the browser landing and the media/library landing in the same pass.
+
+WHY NOW: the browser walk is being built; if the chrome keeps keying on a boolean it will be switched
+off wholesale on the first movement and the face goes with the furniture — the exact thing Barticus
+ruled against. Depth first, then the landings.
+
