@@ -1,6 +1,45 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 17:40 — THE WALK UP COMES BACK TO KIDULHOME (950ebae/fd76bda/950ebae, DEPLOYED) ----
+#   THE SESSION DIED ON THIS REQUEST AT 15:30 (context boundary; the request was restated after
+#   compaction and never answered). Nothing was lost and nothing was committed: the tree held the
+#   KidulHome fix, green and PROBED but UNDEPLOYED, plus a dirty kmedia. This block closes it.
+#   HIS WORD: "the system lands on the KidulHome & down goes to the usersHome BUT back up takes
+#   you to an empty screen it should go back up to the KidulHome ... remove the 'Kidul TV'
+#   banner/title from above the usersBar ... the library needs to do the same as the browser &
+#   'at the top an UP movement takes you back to the usersHome & another UP goes to the KidulHome'".
+#   1. KIDULHOME = THE STATE WITH NOTHING FOCUSED. SlideDeck.atKidulHome() = empty deck OR
+#      empty_slot == .before_first (the slot ↑ out of the usersBar lands on, deck still holding the
+#      bar). The landing overlay was keyed on slides.len == 0 alone, so the walk up switched the
+#      landing OFF and drew wallpaper. server.zig keys all three landing paths (layout pass, minute
+#      poke, beacon poke) on the predicate and LOGS the transition. .after_last is NOT KidulHome.
+#      WITNESSES: unit test (boot / ↓ / ↑ / ↓ / right end); headless probe log read
+#      "landing ON (deck empty) -> OFF (holds slides) -> ON (holds slides) -> OFF", and the boot and
+#      ↑ frames differ by 544 px (the clock tick) — the same picture came back.
+#   2. THE "KIDUL TV" WORDMARK IS GONE — landing.md §6 had already ruled the mark REPLACES the
+#      outline system title; the code had not caught up. USERS_BAR_TITLE + the stroked block
+#      deleted (pad_x / content_w / title_font went with them). WITNESS: usersbar-test @1x — the
+#      air between the face bottom (y311) and the track top (y500) is ONE flat colour (14,14,16),
+#      188 rows, zero ink where the words sat. Above the bar: face, pair, mark. No word.
+#   3. THE LIBRARY DECLARES ITS TOP SPOT (kmedia). flow-leave.md §4 always named kmedia's top spot
+#      as the WALL; nothing declared it, so Up there was an in-app hard stop. src/FlowIpc.zig (same
+#      one-line protocol as the browser, app_id com.kidulworks.kmedia) + App.syncFlowTop() =
+#      wall_ready && !player && !audio && !picker && !expansion && on_pills && up_plus_one,
+#      declared with defer in tick() and after every key. FlowIpc unit test PASS; app_id matches
+#      the toplevel (Wayland.zig/main.zig). Up at the Library landing → usersBar; Up again →
+#      KidulHome (userHomeKey's ↑ already did that — the fix in (1) is what makes it visible).
+#   DEPLOYED 17:40 (rw by LABEL, both shas prove both sides, sync, ro, ONE mount)
+#     kidulwm  9,199,424 B  d4120aa2…  rev strings in the bytes: 950ebae + 8eb03a0 (old 9336a8b7 gone)
+#     kmedia   5,447,536 B  1f5a5b8d…  "[FlowIpc] at_home -> " + kidulwm-control.sock in the bytes
+#   RIDERS, SAID OUT LOUD: the drive's kmedia was a NOV 27 DEBUG build (19,960,250 B); today's is
+#   ReleaseSafe 5.4 MB — the build MODE changed as well as the code — AND the sink-caps commit
+#   3161a19 rides with it (never on the drive before). If audio misbehaves, that is the suspect,
+#   not the flow. kplayd was NOT redeployed: its live-rail fix is already the drive's ddbf219f, and
+#   the tree copy that had never been committed is now committed (8eb03a0) so a rebuild cannot
+#   revert it.
+#   Rollback: /mnt/ksd/var/archive/usr-local-bin-20261202-1740.tar.gz (kidulwm + kmedia, pre-change).
+#   UNPROVEN UNTIL THE DRIVE BOOTS: all three carves. Read the boot; never assume.
 # ---- 2026-12-02 14:30 — THE MARK ON THE LANDING + THE THIRD EYE (353c253, DEPLOYED) ----
 #   His word: "the logo doesnt show on the KidulHome -> the 'landing' BUT it does show above
 #   your face ... the kwidgets show perfectly so it may need to match how they print" +

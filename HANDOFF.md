@@ -11,11 +11,32 @@ sessions via session_search). Live state lives in the ledger, not here.
   3. CENSUS-NOTES.md              the ledger — the CARD at the top is the position
   4. DOCKETS.draft.md             open work — top non-DONE docket = next action
 
-## Where we are (2026-12-02 14:30, host · after boot 34)
+## Where we are (2026-12-02 17:40, host · after boot 34, no boot since)
 
-  HEAD 353c253 (B&B-signed). DEPLOYED 14:30, sha
-  9336a8b7a65f5729634158b3b27f7bac30f56fa3bb9c2a038ecb5bda8c5f2c2c, drive back ro.
-  Rollback: /mnt/ksd/var/archive/usr-local-bin-kidulwm-20261202-1430.tar.gz.
+  HEAD 950ebae (B&B-signed, KidulWM) / 8eb03a0 (kmedia), both pushed.
+  DEPLOYED 17:40, drive back ro, ONE mount:
+    kidulwm  d4120aa282e9327dca2b26755370909299ccfaea7951bb37e14837484d789be1
+    kmedia   1f5a5b8d2df11e75ed0c26378d42b8a67accebad51aaedc49fb7012555b54eea
+  Rollback: /mnt/ksd/var/archive/usr-local-bin-20261202-1740.tar.gz (both, pre-change).
+
+  THE WALK UP (his ask, and the fix the 15:30 session died holding): KidulHome is
+  "the state with nothing focused" — the EMPTY DECK *and* `.before_first` (↑ out of
+  the usersBar). `SlideDeck.atKidulHome()` is the one predicate; the overlay used to
+  key on `slides.len == 0` alone and the walk up landed on wallpaper. Probed
+  headless: ON (deck empty) → OFF → ON (holds slides); boot and ↑ frames differ by
+  544 px (the clock). The "Kidul TV" wordmark above the bar is GONE (the face, the
+  pair and the mark are the candy); the air between face and track is one flat
+  colour in usersbar-test. kmedia — the Library — now DECLARES the WALL as its top
+  spot over kidulwm-control.sock, so ↑ at its landing leaves to the usersBar and ↑
+  again reaches KidulHome.
+
+  ONE BOOT OWES THE VERDICT: ↑ out of the usersBar = the KidulHome picture (pair +
+  hero, no bar), ↓ back = the bar with NO title above it, and Up at the Library
+  landing → usersBar → KidulHome. RIDERS on this deploy (census says so plainly):
+  kmedia went Debug(19.9 MB, Nov 27) → ReleaseSafe(5.4 MB) and brings the sink-caps
+  commit 3161a19 with it.
+
+  PRIOR — kept as history until the next recycle (all of it deployed 14:30, 9336a8b7…):
 
   THE MARK'S HOME (his report after boot 34: "the logo doesnt show on the KidulHome
   -> the landing" but it DID show above the face): the hero was painted by the
