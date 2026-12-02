@@ -8047,6 +8047,43 @@ DEPLOYED — ahead of boot 34 (2026-12-02, kmedia x2 + pack cleanup, verified on
   SLIP, recorded: the 17:53 logo-only build (7b38a03e) was replaced without its own archived
   copy. It is reproducible from kmedia fb943ef; the pre-session binary above is intact.
 
+SAME BOOT, 18:33 — THE BARE TV PILL (kmedia sha 3ba5806d…, commit 289dcb0, G, pushed)
+  Barticus: "Movies show nicely & the empty tiles in the music also show but the TV show
+  nothing but the pills, all tiles can't be seen or navigated to". Root cause is (1) above,
+  finishing the job: the pack cleanup left the household file as the wall's ONLY source, and
+  the loader resolved it through $HOME — which on KSD is the CONDUCTOR's dir
+  (/var/lib/kidulwm, uid 990 mode 0770). The cued client runs as uid 1001 and cannot even
+  traverse it; kplayd is seated with an EMPTY env. So ~ pointed at a directory with no pack
+  while the pack sat on the same drive, and a missing pack is LEGAL, so it failed in
+  silence: zero channels, zero cards. Movies kept drawing because KMEDIA_ROOTS is a real env
+  seam, not a HOME walk.
+  Fix (kmedia 289dcb0): the household pack is resolved by a CANDIDATE LIST, first candidate
+  that yields channels wins, so ONE file still means ONE wall:
+      $KMEDIA_TV_PACK (added to /etc/kidulwm/media.env — machine-local)
+      -> $HOME/.local/share/kmedia/tv.m3u
+      -> /home/kidul/.local/share/kmedia/tv.m3u (the drive's seat-user home; kplayd's only
+         route, since it is seated with an empty env)
+  load() now logs `[tv] channels loaded=N` — the per-pill instrument that did not exist, so
+  this symptom can never again be settleable only by eye.
+  PROOF (headless): tvpacktest asserts the order and loads 34 channels in the drive's exact
+  env (HOME=/var/lib/kidulwm + the seam), ReleaseSafe too; the same env WITHOUT the seam
+  yields 0 on a box with no system pack. walltest with a path-rewritten copy of the REAL
+  pack: 34 landing cards, 34 with art_path, 2 decoded surfaces (focus ±1 prewarm = the
+  healthy shape). uid 1001 CAN read the pack (755 dirs / 644 file) and CANNOT enter
+  /var/lib/kidulwm/.local — measured with setpriv, not assumed.
+  Deployed: kmedia 5,495,680 B sha
+  3ba5806ddb6fb6417988d34f1cb1bd7d463b3278421bc366157c32d53b19f791, copy-parity verified
+  (source = destination), drive back ro, one mount.
+  Rollback: /mnt/ksd/var/archive/usr-local-bin-kmedia-20261202-1833/kmedia.bak-20261202-1833.
+  NOTE — byte-reproducibility is NOT available on this toolchain: three ReleaseSafe builds of
+  IDENTICAL source at different prefixes gave 5,488,680 / 5,488,696 / 5,488,808 B, so
+  base-commit byte-parity cannot serve as the deploy proof here; copy-parity + behaviour proof
+  is the honest pair. (kmedia 56b30494 did match its build, which is why the older ritual read
+  green.) kplayd on the drive is UNTOUCHED and its TvChannels call (the av-offset lookup) is
+  inert: the pack carries no av-offset attribute.
+  UNPROVEN until boot 34: the pill on the glass. Expect `[tv] channels loaded=34` in
+  /mnt/ksd/var/log/kushd-spawn.log.
+
   (1) PACK CLEANUP — HIS WORD: "Yes clean out the packs please".
   /usr/share/kidul/tv/au-qld.m3u (26 channels, no logos, TVSN / Sky Racing 1 / Mr Bean
   Animated / ToonGoggles) moved to /var/archive/packs/au-qld.system-pack.20261202.m3u. The

@@ -4594,3 +4594,26 @@ content on the compositor's identity. Items 1-4 of its sweep answer with no boot
   done:  the first look at a fresh category renders every card it draws with no inline decode
          (instrumented: decode calls on the render thread = 0 outside focus), and the bench's cold
          pass mean drops to the warm back-pass's. No behaviour change when a decode fails.
+
+95  THE OTHER TWO `$HOME` PATHS UNDER KSD — LIBRARY CACHE AND WATCH STATE  [OPEN — small; the same root cause as the bare TV pill]
+         STATE 2026-12-02 18:33 — the TV-pack fix proved what the client's $HOME really is on KSD:
+         the CONDUCTOR's dir (/var/lib/kidulwm, uid 990 mode 0770), which the uid-1001 client
+         cannot even traverse, and kplayd gets an EMPTY env. TvChannels now carries a candidate
+         list; the other two HOME-derived paths in the same process still do not:
+           src/App.zig  cache_path  $HOME/.local/share/kmedia/library.cache  -> the mkdir fails, so
+                                    the cache never persists and every launch rescans (cheap at 86
+                                    items today; it is a silent miss, not yet a felt bug)
+           WatchState.path          $HOME/.local/state/kmedia/watch.state    -> read fails (no
+                                    usage ordering) AND writes fail, so "usage IS the vote"
+                                    (live-tv.md §Ordering) does not persist on the drive — the
+                                    18:09 commit that mirrored host TV ordering is therefore
+                                    unproven there by construction, not by luck.
+         Do NOT "fix" it by pointing writes at /home/kidul: that home is uid 1000 mode 755 and the
+         client is uid 1001 — reads work, writes cannot. Either name a writable uid-1001 state dir
+         in media.env, or stop deriving media paths from $HOME at all (the honest endgame).
+  cue:   kmedia
+  klink: docs/law/live-tv.md §Ordering; App.init; WatchState; the `export HOME=/var/lib/kidulwm`
+         line in /usr/local/bin/kidulwm-session; and TvChannels.packCandidates (the pattern to copy).
+  done:   on a KSD boot, watching a channel twice leaves a watch.state line on the drive and the TV
+         pill lands on the most-watched channel after a restart; library.cache exists under the
+         drive's media store and a restart does not rescan.
