@@ -196,6 +196,23 @@ const PILL_GOLD = pc(0x948e7b);
 const PILL_TEXT_ACTIVE = pc(0xe8e6df);
 const PILL_TEXT_DIM = pc(0x6a6354);
 
+/// THE FIVE PILL TONES — the theme's meaning slots (docs/law/theme.md), muted to
+/// sit in the bar rather than shout from it. AI keeps the house gold (the
+/// assistant's own voice, the colour Bob has always worn); the four doors take
+/// the four meaning anchors: Games = PURPLE (play), Library = BLUE (the LANDING
+/// anchor — and it is this bar's centred default, property 3 of the law),
+/// Search = GREEN (books/status: the browser door), Sign In = ORANGE (least-safe:
+/// the one door that changes who you are). FIRST CUT — Barticus re-cuts by eye.
+fn pillTone(app: UsersBarApp) PillColor {
+    return switch (app) {
+        .ai => PILL_GOLD,
+        .games => pc(0xBD00FF), // PURPLE — play
+        .library => pc(0x6a8fc4), // BLUE — calm / landing
+        .search => pc(0x6b9e75), // GREEN — books / status
+        .signin => pc(0xd9722e), // ORANGE — least-safe
+    };
+}
+
 /// The system title above the usersBar (naming.md) — the PRODUCT name, outline-only,
 /// no logo/sig. "Kidul TV" for the TV device; per-device later (Kidul PC,
 /// Router, Server). Configurable before long.
@@ -362,16 +379,24 @@ pub const UsersBar = struct {
             c.cairo_stroke(cr);
         }
 
-        // Floating inner pill on the focused segment (gold ring; the
-        // environment-colour glow arrives in slice B).
-        const pill_x = pb_track_x + @as(f64, @floatFromInt(active_display)) * pb_seg_w + pb_inset;
-        const pill_y = track_y + pb_inset;
-        roundedRect(cr, pill_x, pill_y, pill_w, pb_pill_h, pb_pill_r);
-        c.cairo_set_source_rgba(cr, PILL_GOLD.r, PILL_GOLD.g, PILL_GOLD.b, 90.0 / 255.0);
-        c.cairo_fill_preserve(cr);
-        c.cairo_set_source_rgba(cr, PILL_GOLD.r, PILL_GOLD.g, PILL_GOLD.b, 200.0 / 255.0);
-        c.cairo_set_line_width(cr, 1.5);
-        c.cairo_stroke(cr);
+        // THE FIVE PILLS carry the theme's five slot tones (Barticus, boot 34:
+        // "now it is too much of the same color ... the actual pills themselves need a
+        // bit of color to stand out"). Colour = meaning (docs/law/theme.md), and the
+        // tones are drawn SOFT — a tinted fill and a quiet hairline, one hue two levels:
+        // idle at 0.20/0.52, the focused pill at 0.34/0.96 of the SAME colour, so focus
+        // reads as the same pill brightening, never as a different colour. The track's
+        // own border and the kwidgets' borders are untouched (his explicit carve).
+        for (0..PILL_COUNT) |i| {
+            const tone = pillTone(appFromIndex(i));
+            const seg_x = pb_track_x + @as(f64, @floatFromInt(i)) * pb_seg_w;
+            const focused = i == active_display;
+            roundedRect(cr, seg_x + pb_inset, track_y + pb_inset, pill_w, pb_pill_h, pb_pill_r);
+            c.cairo_set_source_rgba(cr, tone.r, tone.g, tone.b, if (focused) 87.0 / 255.0 else 51.0 / 255.0);
+            c.cairo_fill_preserve(cr);
+            c.cairo_set_source_rgba(cr, tone.r, tone.g, tone.b, if (focused) 245.0 / 255.0 else 133.0 / 255.0);
+            c.cairo_set_line_width(cr, if (focused) 1.5 else 1.0);
+            c.cairo_stroke(cr);
+        }
 
         // Segment labels. Boot 33 (Barticus): "bigger text for Granny on the pills".
         // The track grew 56 -> 80 to match the browser's searchbar, so the type grows

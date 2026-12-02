@@ -122,6 +122,68 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
         );
     }
 
+    // ── 4b. THE FIVE PILLS CARRY FIVE TONES (Barticus, boot 34: "too much of the
+    // same color ... the actual pills themselves need a bit of color"). Measured on
+    // the pixels: read the mean of a patch inside each inner pill (left of the label),
+    // then prove three things — every pill differs from the track's own fill, the five
+    // differ from EACH OTHER, and the focused pill is the brightest of the five (one
+    // hue, two levels: docs/law/theme.md — focus is the same colour, brighter, never a
+    // different one).
+    {
+        c.cairo_surface_flush(surface);
+        const tdata = c.cairo_image_surface_get_data(surface) orelse return error.NoPixelsHere;
+        const tst: usize = @intCast(c.cairo_image_surface_get_stride(surface));
+        const track_w_px = ub.trackWidth(w_log) * sf;
+        const track_x0_px = (@as(f64, @floatFromInt(pw)) - track_w_px) * 0.5;
+        const seg_px = track_w_px / @as(f64, @floatFromInt(ub.PILL_COUNT));
+        const patch_cy: f64 = (track_top_logical + kw.BAR_TRACK_H * 0.5) * sf;
+        var means: [ub.PILL_COUNT][3]f64 = undefined;
+        var lum: [ub.PILL_COUNT]f64 = undefined;
+        for (0..ub.PILL_COUNT) |pi| {
+            const px_c = track_x0_px + (@as(f64, @floatFromInt(pi)) + 0.5) * seg_px - seg_px * 0.34;
+            const x0p: usize = @intFromFloat(px_c - 4.0);
+            const y0p: usize = @intFromFloat(patch_cy - 4.0);
+            var acc: [3]f64 = .{ 0, 0, 0 };
+            var n: f64 = 0;
+            var dy: usize = 0;
+            while (dy < 8) : (dy += 1) {
+                var dx: usize = 0;
+                while (dx < 8) : (dx += 1) {
+                    const ii = (y0p + dy) * tst + (x0p + dx) * 4;
+                    acc[0] += @floatFromInt(tdata[ii + 2]); // BGRA in memory
+                    acc[1] += @floatFromInt(tdata[ii + 1]);
+                    acc[2] += @floatFromInt(tdata[ii]);
+                    n += 1.0;
+                }
+            }
+            means[pi] = .{ acc[0] / n, acc[1] / n, acc[2] / n };
+            lum[pi] = 0.2126 * means[pi][0] + 0.7152 * means[pi][1] + 0.0722 * means[pi][2];
+            std.debug.print("  pill {d} ({s}): rgb {d:.0},{d:.0},{d:.0}  luminance {d:.1}\n", .{
+                pi, ub.appLabel(ub.appFromIndex(pi)), means[pi][0], means[pi][1], means[pi][2], lum[pi],
+            });
+        }
+        // a) never the bare track fill under a pill
+        for (0..ub.PILL_COUNT) |pi| {
+            if (@abs(means[pi][0] - 10.0) < 2.0 and @abs(means[pi][1] - 10.0) < 2.0 and @abs(means[pi][2] - 10.0) < 2.0) {
+                return error.PillWearsNoTone;
+            }
+        }
+        // b) five tones, not one tone five times
+        for (0..ub.PILL_COUNT) |pa| {
+            for (pa + 1..ub.PILL_COUNT) |pb2| {
+                var dmax: f64 = 0;
+                for (0..3) |ch| dmax = @max(dmax, @abs(means[pa][ch] - means[pb2][ch]));
+                if (dmax < 8.0) return error.PillsShareOneTone;
+            }
+        }
+        // c) the focused pill (Library, centre) is the brightest — same hue, brighter
+        const focus_i = ub.displayIndex(.library);
+        for (0..ub.PILL_COUNT) |pi| {
+            if (pi == focus_i) continue;
+            if (lum[focus_i] <= lum[pi] + 2.0) return error.FocusNotBrighterThanIdle;
+        }
+    }
+
     // ── 5. THE HOME FACE — the top third's middle column: dead-centre horizontally,
     // centred in the band above the CFC'd bar, with the logo room left above it.
     {
