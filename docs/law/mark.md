@@ -72,6 +72,19 @@ decoration, never as a button, never with a caption.
               MARK_BROW_GAP (8) above the lid line, by the face's own rect
               (Barticus 2026-12-02: "give you the indian 3rd eye dot with the logo
               so it would need to be a little smaller & just above the eyes")
+  browser     THE LEFT PILL of the hybrid bar — the search button in kidul-browser,
+              at the old trident's footprint (56 px tall inside the 80 px ring),
+              painted at full strength in both states
+              (Barticus 2026-12-03: "swap that logo in the left button to our house
+              logo as the old one means nothing on here now & the house logo does").
+              It replaced a cyan/purple trident that was a genuine third-party mark —
+              "it kinda distracts what we have now". THE FALLBACK HE NAMED: if the
+              mark still reads as a distraction on the glass, the pill takes TEXT, not
+              a dimmed mark — the mark is never faded to behave (theme-immunity, Q.E).
+
+The browser copy is `kidul-browser/src/Emblem.zig`: the same bytes, pinned to the same
+sha256, copied verbatim so the two copies cannot drift silently. Its `zig build
+bar-preview` writes /tmp/kb_bar_emblem.png — the mark at real size in its ring.
 
 Sizes, positions and the CFC arithmetic are `landing.md`'s; this law forbids
 changing what the mark IS, and does not re-cut where it sits.
