@@ -596,12 +596,10 @@ pub fn renderPeekToBuffer(
 /// arithmetic (homeFaceRect). No peek fit, no cap — the box was already solved.
 pub fn renderHomeFaceToBuffer(
     phase: f64,
-    activity: eyes.Activity,
     width: i32,
     height: i32,
     scale: u32,
 ) ?*wlr.Buffer {
-    const scale_f: f64 = @floatFromInt(scale);
     const w_d: f64 = @floatFromInt(width * @as(i32, @intCast(scale)));
     const h_d: f64 = @floatFromInt(height * @as(i32, @intCast(scale)));
     if (w_d < 8.0 or h_d < 8.0) return null;
@@ -617,8 +615,10 @@ pub fn renderHomeFaceToBuffer(
     };
     defer c.cairo_destroy(cr);
 
-    const fit: f64 = @min(w_d / scale_f / eyes.PAIR_W, h_d / scale_f / eyes.PAIR_H);
-    eyes.drawEyes(c, cr, w_d * 0.5, h_d * 0.5, eyes.GOLD, phase, activity, 0.0, false, fit * scale_f);
+    // THE BOBPI REFERENCE SHAPE, not the pill's: no shrink, no nose. The box is
+    // already the face's own footprint (homeFaceRect), so the pair fills it.
+    const fit: f64 = @min(w_d / eyes.BOBPI_W, h_d / eyes.BOBPI_H);
+    eyes.drawFaceBobPi(c, cr, w_d * 0.5, h_d * 0.5, eyes.GOLD, phase, false, false, fit);
 
     c.cairo_surface_flush(surface);
     const data = c.cairo_image_surface_get_data(surface) orelse {

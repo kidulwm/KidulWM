@@ -132,14 +132,60 @@ fn render(w: usize, h: usize, s: i32, path: [:0]const u8, style_: Style) !void {
         if (@abs((fr.y) - (band_h - (fr.y + fr.h))) > 0.5) return error.FaceNotCentredInBand;
         if (@abs(fr.y - ub.HOME_FACE_LOGO_ROOM) > 0.5) return error.FaceLogoRoomWrong;
         if (fr.y + fr.h >= band_h) return error.FaceEntersTheBar;
-        // Draw it exactly as the node does: the box is filled by the eyes' own aspect.
+        // Draw it exactly as the node does: the BOBPI shape at full footprint.
         const eyes = @import("ui/eyes.zig");
-        const fit = @min(fr.w / eyes.PAIR_W, fr.h / eyes.PAIR_H);
-        eyes.drawEyes(c, cr, (fr.x + fr.w * 0.5) * sf, (fr.y + fr.h * 0.5) * sf, eyes.GOLD, 0.33, .attend, 0.0, false, fit * sf);
+        const fit = @min(fr.w / eyes.BOBPI_W, fr.h / eyes.BOBPI_H);
+        const fcx: f64 = (fr.x + fr.w * 0.5) * sf;
+        const fcy: f64 = (fr.y + fr.h * 0.5) * sf;
+        eyes.drawFaceBobPi(c, cr, fcx, fcy, eyes.GOLD, 0.33, false, false, fit * sf);
         std.debug.print(
             "  home face: box {d:.0}x{d:.0} at ({d:.0},{d:.0}) — {d:.0}px of logo room above, {d:.0}px to the bar\n",
             .{ fr.w, fr.h, fr.x, fr.y, fr.y, band_h - (fr.y + fr.h) },
         );
+
+        // WITNESS 1 — it is the BOBPI shape, not the pill's: no EYE_SHRINK, so the ink
+        // FILLS the box (before this carve it filled 90% of it).
+        c.cairo_surface_flush(surface);
+        {
+            const data = c.cairo_image_surface_get_data(surface) orelse return error.NoData;
+            const st: usize = @intCast(c.cairo_image_surface_get_stride(surface));
+            const W: usize = @intCast(c.cairo_image_surface_get_width(surface));
+            const H: usize = @intCast(c.cairo_image_surface_get_height(surface));
+            const x0: usize = @intFromFloat(@max(0.0, fr.x * sf));
+            const x1: usize = @intFromFloat(@min(@as(f64, @floatFromInt(W)) - 1.0, (fr.x + fr.w) * sf));
+            const y0: usize = @intFromFloat(@max(0.0, fr.y * sf));
+            const y1: usize = @intFromFloat(@min(@as(f64, @floatFromInt(H)) - 1.0, (fr.y + fr.h) * sf));
+            var ink_lo: usize = W;
+            var ink_hi: usize = 0;
+            var yy = y0;
+            while (yy <= y1) : (yy += 1) {
+                var xx = x0;
+                while (xx <= x1) : (xx += 1) {
+                    const ip = yy * st + xx * 4;
+                    if (@abs(@as(i32, data[ip + 2]) - 14) > 6 or @abs(@as(i32, data[ip]) - 16) > 6) {
+                        if (xx < ink_lo) ink_lo = xx;
+                        if (xx > ink_hi) ink_hi = xx;
+                    }
+                }
+            }
+            const ink_w: f64 = @floatFromInt(ink_hi - ink_lo + 1);
+            std.debug.print("  home face ink: {d:.0}px in a {d:.0}px box (bobPI fills it)\n", .{ ink_w / sf, fr.w });
+            if (@abs(ink_w / sf - fr.w) > 0.04 * fr.w) return error.FaceNotBobPiFootprint;
+
+            // WITNESS 2 — NO NOSE: bobPI draws nothing between the eyes. The gap is
+            // ±60 at the fit scale; probe ±30 across the box's full height.
+            var xx = @as(usize, @intFromFloat(fcx - 30.0 * fit * sf));
+            const gx1: usize = @intFromFloat(fcx + 30.0 * fit * sf);
+            while (xx <= gx1) : (xx += 1) {
+                var yy2 = y0;
+                while (yy2 <= y1) : (yy2 += 1) {
+                    const ii = yy2 * st + xx * 4;
+                    if (@abs(@as(i32, data[ii + 2]) - 14) > 6 or @abs(@as(i32, data[ii]) - 16) > 6) {
+                        return error.NoseWhereBobPiHasNone;
+                    }
+                }
+            }
+        }
     }
 
     c.cairo_surface_flush(surface);

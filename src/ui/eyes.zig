@@ -236,6 +236,70 @@ pub const GOLD: [4]f64 = .{
 
 // ── Standalone render harness (house pattern: static PNG beats a VM reboot) ──
 // Renders a strip of phases onto one dark surface and counts lit pixels per
+/// ── THE BOBPI REFERENCE ───────────────────────────────────────────────────────
+/// kbrain's `Renderer.zig:184 drawEyes`, VERBATIM: no EYE_SHRINK, no nose, and the
+/// pupil's gaze carrying kbrain's own 2.2x exaggerator at the draw. This is the
+/// shape Barticus calls "the only perfect shaped one" (2026-12-02) — the face the
+/// bobPI app wears. The pill's face above stays diverged on purpose (it wears the
+/// shrink and the nose he asked for THERE); anything that must look like BobPI —
+/// the HOME face — calls this one, at BOBPI_W/BOBPI_H, full footprint.
+pub const BOBPI_W: f64 = PAIR_W;
+pub const BOBPI_H: f64 = PAIR_H;
+
+pub fn drawFaceBobPi(
+    comptime c: type,
+    cr: *c.cairo_t,
+    cx: f64,
+    cy: f64,
+    gold: [4]f64,
+    phase: f64,
+    thinking: bool,
+    typing: bool,
+    scale: f64,
+) void {
+    // kbrain's derivation, kept VERBATIM: the blink is a narrow window at the sine
+    // crest of the 60 s phase; the drift is two slow sines; the 2.2x lives HERE, at
+    // the pupil, exactly as bobPI draws it — not in a pose struct.
+    const blink_wave = @sin(phase);
+    const openness: f64 = if (blink_wave > BLINK_CREST) 0.15 else 1.0;
+    const think_squint: f64 = if (thinking) THINK_SQUINT else 1.0;
+    const open_f = openness * think_squint;
+    const gx = @sin(phase * 0.37) * 4.0;
+    const gy: f64 = @cos(phase * 0.23) * 1.5 + (if (typing) @as(f64, 3.0) else @as(f64, 0.0));
+
+    const eye_sep: f64 = 105.0 * scale;
+    const eye_w: f64 = 90.0 * scale;
+    const eye_h: f64 = 52.0 * scale * open_f;
+
+    var side_i: usize = 0;
+    while (side_i < 2) : (side_i += 1) {
+        const side: f64 = if (side_i == 0) -1.0 else 1.0;
+        const ex = cx + side * eye_sep;
+
+        c.cairo_save(cr);
+        c.cairo_translate(cr, ex, cy);
+        c.cairo_scale(cr, 1.0, @max(0.08, open_f));
+        c.cairo_translate(cr, -ex, -cy);
+        c.cairo_set_source_rgba(cr, gold[0], gold[1], gold[2], 0.85);
+        c.cairo_set_line_width(cr, 2.0 * scale);
+        c.cairo_new_path(cr);
+        c.cairo_move_to(cr, ex - eye_w * 0.5, cy);
+        c.cairo_curve_to(cr, ex - eye_w * 0.25, cy - eye_h, ex + eye_w * 0.25, cy - eye_h, ex + eye_w * 0.5, cy);
+        c.cairo_curve_to(cr, ex + eye_w * 0.25, cy + eye_h, ex - eye_w * 0.25, cy + eye_h, ex - eye_w * 0.5, cy);
+        c.cairo_stroke(cr);
+        c.cairo_restore(cr);
+
+        if (open_f > 0.3) {
+            c.cairo_new_path(cr);
+            c.cairo_arc(cr, ex + gx * 2.2 * scale, cy + gy * 2.2 * scale, 12.0 * scale, 0, 2.0 * std.math.pi);
+            c.cairo_set_source_rgba(cr, gold[0], gold[1], gold[2], 0.85 * open_f);
+            c.cairo_fill(cr);
+        }
+    }
+}
+
+// ── Standalone render harness (house pattern: static PNG beats a VM reboot) ──
+// Renders a strip of phases onto one dark surface and counts lit pixels per
 // cell, so the geometry is checked by NUMBERS as well as by eye.
 pub fn renderTestStrip(comptime c: type, path: [*:0]const u8) !void {
     const cells = 6;

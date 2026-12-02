@@ -2580,7 +2580,7 @@ pub const Server = struct {
         const fx: i32 = @intFromFloat(rect.x);
         const fy: i32 = @intFromFloat(rect.y);
         const phase = eyePhaseNow();
-        const buffer = users_bar_mod.renderHomeFaceToBuffer(phase, .attend, fw_log, fh_log, scale) orelse return;
+        const buffer = users_bar_mod.renderHomeFaceToBuffer(phase, fw_log, fh_log, scale) orelse return;
 
         if (s.face_buffer) |node| {
             node.setBuffer(buffer);
