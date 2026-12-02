@@ -1,6 +1,35 @@
 # KSD RESET LEDGER — live state (bobdotrix, migrated from media census 2026-09-20)
 #
 # ============ CARD — READ THIS FIRST, QUOTE IT BACK, THEN WORK ============
+# ---- 2026-12-02 14:05 — BOOT 34: THE MARK SHIPS AS DATA (KidulHome hero + above Bob's face) ----
+#   His word: "copy it over & have it on the KidulHome CFC'd & a little one above your face on
+#   the usersHome >>>> with gsi of course". The art came off the MISO_EFI dongle:
+#   kidulStuff/'Kidul Master Emblem — True Inverted Kite, Pointed Base.png' (2048², emerald, one
+#   KEYHOLE cut as negative space, no text) — the file he had made at 13:40 and could not reach
+#   without kfiles. Copied verbatim into src/ui/assets/kidul/emblem-master.png; the embedded
+#   working copy is emblem.png (1024²).
+#   CODE: src/ui/emblem.zig — landing.md's "ART IS DATA, NOT CODE" finally has its art: the PNG is
+#   @embedFile'd and decoded ONCE through cairo's PNG STREAM reader (no file on the drive, no path
+#   to drift, no new dep, no per-frame alloc). THEME-IMMUNE (Q.E): painted in its own emerald and
+#   there is deliberately NO tint parameter.
+#   PLACEMENTS (landing.md RE-CUT v3, identity-only): KidulHome = the hero at h x 0.25 above the
+#   status sections, the pair centred on both axes (tray_slide.paintCard); usersBar = 72 logical px
+#   centred in the AIR ABOVE BOB'S FACE by the face's own rect — the slot HOME_FACE_LOGO_ROOM
+#   (96) reserved for exactly this (users_bar.renderCard). At 1080p: mark 58.5..126, face 189.
+#   PIXEL WITNESSES, @1x and @2x, both PASS: home-test — mark 260px (hero 270), centred x=960, ink
+#   y 331..590, keyhole 94 rows of cut, no green in the bottom quarter (ONE mark, above the text).
+#   usersbar-test — mark 67px, ink 60..126 at x=960, face starts 189, keyhole 20 rows of cut. Both
+#   prove the keyhole is the ART's negative space, not a painted circle.
+#   `zig build` + `zig build test` green. DEPLOYED ReleaseSafe, fresh cache, -Drev=e9113c2, installed
+#   sha 6b42ab8526e6881d7c1204abc91c754eb8d857a8f21ad64089aaf52f0470fa93 (built == installed, stamp
+#   e9113c2 read back out of the deployed bytes, drive remounted ro). Rollback (the ed4e999 outgoing):
+#   /mnt/ksd/var/archive/usr-local-bin-kidulwm-20261202-1358.tar.gz.
+#   STILL OLD, NOT ASKED: the LOGIN screen (kiduldm) draws the OLD emblem_mask.png, and kfiles's
+#   own chrome carries its own marks — one mark everywhere is the next word, not this one.
+#   KFILES (his aside: "i have no kfiles on here any more"): kfiles IS on the drive (Nov 11 build,
+#   /usr/local/bin/kfiles) but it is NOT on the public usersBar — the five public pills are AI, Games,
+#   Library, Search, Sign In, and every other app is an OWNER pill (environment.md). The newer
+#   kidul-files build (Dec 1) was never deployed. Docket, not a carve.
 # ---- 2026-12-02 13:45 — BOOT 34, THE RE-CUT: COLOUR IS THE FOCUS, AND THE FACE IS BOBPI'S ----
 #   His verdict on the 13:11 deploy: "the new usersPillsBar is ugly ... you have them permanently
 #   colored ... THE NON FOCUSED PILLS are not actually pills — they are blank with the TEXT ONLY

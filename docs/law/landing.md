@@ -142,8 +142,14 @@ placements keyed to seat identity (public-seat.md):
 
   ART IS DATA, NOT CODE: the mark is a data asset in the mark registry (with the
   Batik corners, §3); the two placements (dead-centre hero / top-centre) are the
-  only layout facts the code knows. The mark's own ART (the keyhole symbol
-  drawing) ships as data later — a placeholder symbol carries the slot first.
+  only layout facts the code knows. SHIPPED 2026-12-02 (the placeholder era ends):
+  Barticus's master — the true inverted kite, pointed base, one keyhole cut — came
+  off the dongle and lives in `src/ui/assets/kidul/` (2048 master + the 1024 working
+  copy), drawn by `src/ui/emblem.zig`: @embedFile'd, decoded once by cairo, painted
+  in the art's OWN colours (Q.E theme-immunity — no tint parameter exists). Two
+  placements, both realized: KidulHome = the hero (h × 0.25) above the status
+  sections, the pair centred; usersBar = 72 logical px, centred in the air above
+  Bob's face by the face's own rect.
 
   RENDER SITES (correcting the docket's pointer): the mark renders on the two
   compositor slides — `.home` (KidulHome, keyless hero) and `.user_home`
